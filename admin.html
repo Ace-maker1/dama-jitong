@@ -366,5 +366,546 @@
       if (!error) loadAdminPosts();
     }
   </script>
+
+  <!-- =====================================================================
+       [DamaJitong Admin Super-Console v5.0]
+       - Strictly additive: zero deletion of existing lines
+       - Adds Full Post Edit & Image Replacement/Removal Modal
+       - Adds Admin Quick-Create Post Modal (with auto-trilingual & photo upload)
+       - Adds Forum (`forum_posts`) Moderation & Reply Management Panel
+       - Adds Suspicious/Mismatched Image Quick Filter & ESC modal close
+       ===================================================================== -->
+
+  <!-- 全能编辑信息 & 更换/清空图片弹窗 -->
+  <div id="adminEditModal" onclick="closeAdminEditModal()" class="fixed inset-0 bg-black/65 z-50 hidden flex items-center justify-center p-3">
+    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-xl rounded-3xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto space-y-3.5">
+      <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+        <div>
+          <h3 id="editModalHeading" class="font-black text-base text-gray-900">✏️ 编辑帖子与图片</h3>
+          <p id="editModalSub" class="text-[11px] text-gray-400">修改后实时同步至前台与数据库</p>
+        </div>
+        <button type="button" onclick="closeAdminEditModal()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold">✕</button>
+      </div>
+
+      <input type="hidden" id="editPostId" />
+
+      <!-- 图片更换 / 清空区 -->
+      <div class="bg-gray-50 border border-gray-200 rounded-2xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-gray-700">🖼️ 封面与实拍图片管理</span>
+          <div class="flex items-center gap-1.5">
+            <label class="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl transition">
+              📤 上传新图片
+              <input type="file" id="editNewImageFile" accept="image/*" onchange="handleEditImageUpload(event)" class="hidden" />
+            </label>
+            <button type="button" onclick="clearEditImageUrl()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition">
+              🗑️ 清空图片
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <img id="editImgPreview" src="" alt="预览" class="hidden w-20 h-20 rounded-xl object-cover border border-gray-300 shrink-0 bg-white" />
+          <div id="editImgEmptyBox" class="w-20 h-20 rounded-xl bg-gray-200/70 text-gray-400 flex items-center justify-center text-[11px] font-bold shrink-0">无图片</div>
+          <div class="flex-1 min-w-0 space-y-1">
+            <label class="block text-[10px] font-bold text-gray-500">图片链接 URL（可直接粘贴或由上方上传自动填入）：</label>
+            <input type="text" id="editImageUrl" oninput="syncEditImgPreview()" placeholder="https://..."
+                   class="w-full bg-white border border-gray-200 rounded-xl px-2.5 py-1.5 text-xs font-mono text-gray-700 focus:outline-none focus:border-blue-500" />
+            <div id="editUploadStatus" class="hidden text-[11px] font-bold text-blue-600"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        <div>
+          <label class="block text-[11px] font-bold text-gray-700 mb-1">分类</label>
+          <select id="editCategory" class="w-full border border-gray-200 bg-gray-50 rounded-xl p-2 text-xs font-bold">
+            <option value="找房子">🏠 找房子</option>
+            <option value="找工作">💼 找工作</option>
+            <option value="二手闲置">🛍️ 二手闲置</option>
+            <option value="本地优惠">🏪 本地商家</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-gray-700 mb-1">州属 / 城市</label>
+          <input type="text" id="editCity" placeholder="例如：槟城 / 吉隆坡"
+                 class="w-full border border-gray-200 bg-gray-50 rounded-xl p-2 text-xs font-bold" />
+        </div>
+        <div class="col-span-2 sm:col-span-1">
+          <label class="block text-[11px] font-bold text-gray-700 mb-1">置顶状态</label>
+          <select id="editPinned" class="w-full border border-gray-200 bg-gray-50 rounded-xl p-2 text-xs font-bold">
+            <option value="false">普通展示</option>
+            <option value="true">🔥 置顶广告位</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="block text-[11px] font-bold text-gray-700">主标题（中文 / 默认）*</label>
+          <button type="button" id="editAutoTransBtn" onclick="autoTranslateEditFields()" class="text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold px-2.5 py-0.5 rounded-lg">
+            🌐 一键同步生成英/马三语
+          </button>
+        </div>
+        <input type="text" id="editTitle" required class="w-full border border-gray-200 bg-gray-50 rounded-xl p-2.5 text-sm font-bold" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input type="text" id="editTitleEn" placeholder="English Title (英文标题)" class="w-full border border-gray-200 bg-gray-50 rounded-xl p-2 text-xs" />
+          <input type="text" id="editTitleMs" placeholder="Tajuk BM (马来文标题)" class="w-full border border-gray-200 bg-gray-50 rounded-xl p-2 text-xs" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[11px] font-bold text-gray-700 mb-1">价格 / 薪资 / 优惠</label>
+          <input type="text" id="editPrice" class="w-full border border-gray-200 bg-gray-50 rounded-xl p-2 text-xs font-bold text-red-600" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-gray-700 mb-1">联系电话 / WhatsApp</label>
+          <input type="text" id="editWhatsapp" class="w-full border border-gray-200 bg-gray-50 rounded-xl p-2 text-xs font-mono" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-bold text-gray-700 mb-1">详细描述（支持保留 [[MAP:...]] 坐标标签）</label>
+        <textarea id="editDescription" rows="4" class="w-full border border-gray-200 bg-gray-50 rounded-xl p-2.5 text-xs leading-relaxed"></textarea>
+      </div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button type="button" onclick="closeAdminEditModal()" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold">
+          取消
+        </button>
+        <button type="button" id="saveEditPostBtn" onclick="saveAdminPostEdit()" class="flex-1 bg-red-600 hover:bg-red-700 text-white text-xs font-black py-3 rounded-xl shadow transition">
+          💾 保存修改并立即生效
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 论坛审核（大马吹水站）独立面板 -->
+  <div id="forumModerationSection" class="hidden max-w-4xl mx-auto px-4 pb-16">
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-indigo-100 mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="font-extrabold text-gray-900 text-sm">💬 大马吹水站（论坛帖子与审核管理）</h2>
+        <p class="text-xs text-gray-400">新发布话题默认处于「待审核」，点击通过后立即在前台吹水站公开展示</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <select id="forumStatusFilter" onchange="renderAdminForumList()" class="border border-gray-200 bg-gray-50 rounded-xl px-3 py-1.5 text-xs font-bold">
+          <option value="all">全部状态</option>
+          <option value="pending">⏳ 仅看待审核</option>
+          <option value="approved">✅ 已公开展示</option>
+        </select>
+        <button type="button" onclick="loadAdminForumPosts()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl">
+          🔄 刷新论坛
+        </button>
+      </div>
+    </div>
+    <div id="adminForumList" class="space-y-3">
+      <div class="text-center py-10 text-gray-400 text-sm">点击上方刷新加载论坛帖子...</div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      let adminForumPosts = [];
+      let currentAdminTab = 'posts';
+
+      // 1. Inject Tab Switcher & Quick-Create Button right above search bar
+      const searchBoxParent = document.getElementById('adminSearch')?.parentElement;
+      if (searchBoxParent && searchBoxParent.parentElement) {
+        const navBar = document.createElement('div');
+        navBar.className = 'flex flex-wrap items-center justify-between gap-2 mb-3';
+        navBar.innerHTML = `
+          <div class="flex items-center gap-2">
+            <button type="button" id="tabBtnPosts" onclick="switchAdminWorkspace('posts')"
+                    class="px-4 py-2 rounded-xl text-xs font-black bg-red-600 text-white shadow-xs transition">
+              📋 分类信息与商家库
+            </button>
+            <button type="button" id="tabBtnForum" onclick="switchAdminWorkspace('forum')"
+                    class="px-4 py-2 rounded-xl text-xs font-black bg-white text-gray-700 border border-gray-200 hover:bg-indigo-50 transition">
+              💬 吹水站论坛审核 <span id="pendingForumBadge" class="hidden ml-1 bg-amber-500 text-white text-[10px] px-1.5 py-0.2 rounded-full">0</span>
+            </button>
+          </div>
+          <button type="button" onclick="openAdminCreateModal()"
+                  class="px-4 py-2 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition">
+            ➕ 后台代发新帖 / 商家
+          </button>
+        `;
+        searchBoxParent.parentElement.insertBefore(navBar, searchBoxParent);
+      }
+
+      // 2. Add "仅看可疑/错配图文" option to adminImgFilter
+      const imgFilter = document.getElementById('adminImgFilter');
+      if (imgFilter) {
+        const opt = document.createElement('option');
+        opt.value = 'suspect';
+        opt.textContent = '⚠️ 可疑/新闻错配图排查';
+        imgFilter.appendChild(opt);
+      }
+
+      // 3. Patch renderAdminList to support 'suspect' filter & inject "✏️ 编辑/换图" button on every card
+      const origRenderAdminList = window.renderAdminList;
+      window.renderAdminList = function() {
+        const imgMode = document.getElementById('adminImgFilter')?.value || 'all';
+        if (imgMode === 'suspect') {
+          const kw = document.getElementById('adminSearch').value.trim().toLowerCase();
+          const cat = document.getElementById('adminCatFilter').value;
+          const container = document.getElementById('adminPostList');
+          const suspectRx = /(murder|forbidden affair|gruesome|crime|killed|death|police|court|chinapress|sinchew|orientaldaily|youtube|ytimg|mqdefault|hqdefault|分尸|凶杀|命案|法庭|车祸)/i;
+
+          const filtered = postsData.filter(p => {
+            const matchCat = cat === '全部' || p.category === cat;
+            const blob = `${p.title || ''} ${p.image_url || ''} ${p.description || ''}`;
+            const isSuspect = Boolean(p.image_url) && suspectRx.test(blob);
+            const matchKw = !kw || String(p.id).includes(kw) || (p.title && p.title.toLowerCase().includes(kw));
+            return matchCat && isSuspect && matchKw;
+          });
+
+          lastAdminFiltered = filtered;
+          if (filtered.length === 0) {
+            document.getElementById('adminLoadMoreWrap')?.classList.add('hidden');
+            container.innerHTML = `<div class="bg-white rounded-2xl p-10 text-center text-gray-400 text-sm">暂未发现可疑错配图记录</div>`;
+            return;
+          }
+          paintAdminSlice();
+          injectEditButtons();
+          return;
+        }
+        origRenderAdminList();
+        injectEditButtons();
+      };
+
+      const origPaintSlice = window.paintAdminSlice;
+      window.paintAdminSlice = function() {
+        origPaintSlice();
+        injectEditButtons();
+      };
+
+      function injectEditButtons() {
+        const container = document.getElementById('adminPostList');
+        if (!container) return;
+        const cards = container.children;
+        for (let i = 0; i < cards.length; i++) {
+          const card = cards[i];
+          if (card.dataset.hasEditBtn) continue;
+          const idSpan = card.querySelector('.font-mono');
+          const actionRow = card.querySelector('.shrink-0.self-end, .sm\:self-center');
+          if (!idSpan || !actionRow) continue;
+          const idNum = Number(idSpan.textContent.replace('#', '').trim());
+          if (!idNum) continue;
+          card.dataset.hasEditBtn = '1';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-blue-50 text-blue-700 hover:bg-blue-100 transition';
+          editBtn.textContent = '✏️ 编辑/换图';
+          editBtn.onclick = function() { openAdminEditModal(idNum); };
+          actionRow.insertBefore(editBtn, actionRow.firstChild);
+        }
+      }
+
+      window.switchAdminWorkspace = function(tab) {
+        currentAdminTab = tab;
+        const listEl = document.getElementById('adminPostList');
+        const moreEl = document.getElementById('adminLoadMoreWrap');
+        const forumSec = document.getElementById('forumModerationSection');
+        const btnPosts = document.getElementById('tabBtnPosts');
+        const btnForum = document.getElementById('tabBtnForum');
+
+        if (tab === 'forum') {
+          if (listEl) listEl.classList.add('hidden');
+          if (moreEl) moreEl.classList.add('hidden');
+          if (forumSec) forumSec.classList.remove('hidden');
+          if (btnPosts) btnPosts.className = 'px-4 py-2 rounded-xl text-xs font-black bg-white text-gray-700 border border-gray-200 hover:bg-red-50 transition';
+          if (btnForum) btnForum.className = 'px-4 py-2 rounded-xl text-xs font-black bg-indigo-600 text-white shadow-xs transition';
+          loadAdminForumPosts();
+        } else {
+          if (listEl) listEl.classList.remove('hidden');
+          if (forumSec) forumSec.classList.add('hidden');
+          if (btnPosts) btnPosts.className = 'px-4 py-2 rounded-xl text-xs font-black bg-red-600 text-white shadow-xs transition';
+          if (btnForum) btnForum.className = 'px-4 py-2 rounded-xl text-xs font-black bg-white text-gray-700 border border-gray-200 hover:bg-indigo-50 transition';
+          renderAdminList();
+        }
+      };
+
+      window.syncEditImgPreview = function() {
+        const url = (document.getElementById('editImageUrl')?.value || '').trim();
+        const img = document.getElementById('editImgPreview');
+        const empty = document.getElementById('editImgEmptyBox');
+        if (url) {
+          img.src = url;
+          img.classList.remove('hidden');
+          empty.classList.add('hidden');
+        } else {
+          img.src = '';
+          img.classList.add('hidden');
+          empty.classList.remove('hidden');
+        }
+      };
+
+      window.clearEditImageUrl = function() {
+        document.getElementById('editImageUrl').value = '';
+        syncEditImgPreview();
+      };
+
+      function compressAdminImage(file, maxW = 1080, q = 0.82) {
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.readAsDataURL(file);
+          reader.onload = (e) => {
+            const img = new Image();
+            img.src = e.target.result;
+            img.onload = () => {
+              let w = img.width, h = img.height;
+              if (w > maxW) {
+                h = Math.round((h * maxW) / w);
+                w = maxW;
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              canvas.toBlob((blob) => resolve(blob || file), 'image/jpeg', q);
+            };
+          };
+        });
+      }
+
+      window.handleEditImageUpload = async function(ev) {
+        const file = ev.target.files && ev.target.files[0];
+        ev.target.value = '';
+        if (!file) return;
+        const st = document.getElementById('editUploadStatus');
+        st.textContent = '⏳ 正在压缩并上传到云端存储...';
+        st.classList.remove('hidden');
+        try {
+          const blob = await compressAdminImage(file);
+          const fname = `admin_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.jpg`;
+          const { error } = await supabaseClient.storage.from('images').upload(fname, blob, { contentType: 'image/jpeg' });
+          if (error) throw error;
+          const { data } = supabaseClient.storage.from('images').getPublicUrl(fname);
+          if (data?.publicUrl) {
+            document.getElementById('editImageUrl').value = data.publicUrl;
+            syncEditImgPreview();
+            st.textContent = '✅ 新图片上传成功，点击下方「保存修改」即可生效！';
+          }
+        } catch (err) {
+          st.textContent = '❌ 上传失败：' + (err.message || err);
+        }
+      };
+
+      async function quickTranslateAdmin(text, tl) {
+        if (!text || !text.trim()) return text || '';
+        const clean = text.replace(/【/g, '[').replace(/】/g, '] ');
+        try {
+          const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${tl}&dt=t&q=${encodeURIComponent(clean)}`;
+          const res = await fetch(url);
+          const json = await res.json();
+          return (json[0] || []).map(x => x[0]).join('').trim() || clean;
+        } catch (_) {
+          return clean;
+        }
+      }
+
+      window.autoTranslateEditFields = async function() {
+        const title = document.getElementById('editTitle').value.trim();
+        if (!title) return;
+        const btn = document.getElementById('editAutoTransBtn');
+        btn.disabled = true;
+        btn.textContent = '⏳ 翻译中...';
+        try {
+          const [en, ms] = await Promise.all([
+            quickTranslateAdmin(title, 'en'),
+            quickTranslateAdmin(title, 'ms')
+          ]);
+          document.getElementById('editTitleEn').value = en;
+          document.getElementById('editTitleMs').value = ms;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '🌐 一键同步生成英/马三语';
+        }
+      };
+
+      window.openAdminEditModal = function(postId) {
+        const p = postsData.find(x => Number(x.id) === Number(postId));
+        if (!p) return;
+        document.getElementById('editPostId').value = p.id;
+        document.getElementById('editModalHeading').textContent = `✏️ 编辑帖子 #${p.id}`;
+        document.getElementById('editUploadStatus').classList.add('hidden');
+        document.getElementById('editImageUrl').value = p.image_url || '';
+        syncEditImgPreview();
+        document.getElementById('editCategory').value = p.category || '本地优惠';
+        document.getElementById('editCity').value = p.city || '槟城';
+        document.getElementById('editPinned').value = p.is_pinned ? 'true' : 'false';
+        document.getElementById('editTitle').value = p.title || '';
+        document.getElementById('editTitleEn').value = p.title_en || '';
+        document.getElementById('editTitleMs').value = p.title_ms || '';
+        document.getElementById('editPrice').value = p.price || '';
+        document.getElementById('editWhatsapp').value = p.whatsapp || '';
+        document.getElementById('editDescription').value = p.description || '';
+        document.getElementById('adminEditModal').classList.remove('hidden');
+      };
+
+      window.openAdminCreateModal = function() {
+        document.getElementById('editPostId').value = '';
+        document.getElementById('editModalHeading').textContent = '➕ 后台代发新帖 / 录入商户';
+        document.getElementById('editUploadStatus').classList.add('hidden');
+        document.getElementById('editImageUrl').value = '';
+        syncEditImgPreview();
+        document.getElementById('editCategory').value = '本地优惠';
+        document.getElementById('editCity').value = '槟城';
+        document.getElementById('editPinned').value = 'false';
+        document.getElementById('editTitle').value = '';
+        document.getElementById('editTitleEn').value = '';
+        document.getElementById('editTitleMs').value = '';
+        document.getElementById('editPrice').value = '到店咨询 / 实惠价';
+        document.getElementById('editWhatsapp').value = '';
+        document.getElementById('editDescription').value = '';
+        document.getElementById('adminEditModal').classList.remove('hidden');
+      };
+
+      window.closeAdminEditModal = function() {
+        document.getElementById('adminEditModal').classList.add('hidden');
+      };
+
+      window.saveAdminPostEdit = async function() {
+        const idRaw = document.getElementById('editPostId').value.trim();
+        const title = document.getElementById('editTitle').value.trim();
+        if (!title) {
+          alert('请填写主标题！');
+          return;
+        }
+        const btn = document.getElementById('saveEditPostBtn');
+        btn.disabled = true;
+        btn.textContent = '⏳ 正在保存到云端...';
+
+        let titleEn = document.getElementById('editTitleEn').value.trim();
+        let titleMs = document.getElementById('editTitleMs').value.trim();
+        if (!titleEn || !titleMs) {
+          const [autoEn, autoMs] = await Promise.all([
+            titleEn ? Promise.resolve(titleEn) : quickTranslateAdmin(title, 'en'),
+            titleMs ? Promise.resolve(titleMs) : quickTranslateAdmin(title, 'ms')
+          ]);
+          titleEn = autoEn;
+          titleMs = autoMs;
+        }
+
+        const price = document.getElementById('editPrice').value.trim() || '面议';
+        const desc = document.getElementById('editDescription').value.trim();
+        const imgUrl = document.getElementById('editImageUrl').value.trim() || null;
+
+        const payload = {
+          category: document.getElementById('editCategory').value,
+          city: document.getElementById('editCity').value.trim() || '全马',
+          is_pinned: document.getElementById('editPinned').value === 'true',
+          title: title,
+          title_zh: title,
+          title_en: titleEn,
+          title_ms: titleMs,
+          price: price,
+          price_zh: price,
+          whatsapp: document.getElementById('editWhatsapp').value.trim() || 'NO_PHONE',
+          description: desc,
+          desc_zh: desc,
+          image_url: imgUrl
+        };
+
+        try {
+          if (idRaw) {
+            const { error } = await supabaseClient.from('posts').update(payload).eq('id', Number(idRaw));
+            if (error) throw error;
+          } else {
+            const { error } = await supabaseClient.from('posts').insert([payload]);
+            if (error) throw error;
+          }
+          closeAdminEditModal();
+          await loadAdminPosts();
+          alert('✅ 保存成功！前台与数据库已同步更新。');
+        } catch (err) {
+          alert('❌ 保存失败：' + (err.message || err));
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '💾 保存修改并立即生效';
+        }
+      };
+
+      // Forum Moderation logic
+      window.loadAdminForumPosts = async function() {
+        const box = document.getElementById('adminForumList');
+        if (box) box.innerHTML = '<div class="text-center py-8 text-gray-400 text-xs">⏳ 正在加载吹水站帖子...</div>';
+        const { data, error } = await supabaseClient
+          .from('forum_posts')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(200);
+        if (error) {
+          if (box) box.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-red-500 text-xs">加载失败：${error.message}</div>`;
+          return;
+        }
+        adminForumPosts = data || [];
+        const pendingCnt = adminForumPosts.filter(x => x.status === 'pending').length;
+        const badge = document.getElementById('pendingForumBadge');
+        if (badge) {
+          badge.textContent = pendingCnt;
+          badge.classList.toggle('hidden', pendingCnt === 0);
+        }
+        renderAdminForumList();
+      };
+
+      window.renderAdminForumList = function() {
+        const box = document.getElementById('adminForumList');
+        const stFilter = document.getElementById('forumStatusFilter')?.value || 'all';
+        const rows = adminForumPosts.filter(p => stFilter === 'all' || p.status === stFilter);
+        if (!box) return;
+        if (rows.length === 0) {
+          box.innerHTML = '<div class="bg-white rounded-2xl p-8 text-center text-gray-400 text-xs">当前筛选条件下暂无论坛帖子</div>';
+          return;
+        }
+        box.innerHTML = rows.map(p => {
+          const isPending = p.status === 'pending';
+          const cleanBody = String(p.content || '').replace(/\[\[IMGS:[\s\S]*?\]\]/g, '').trim();
+          return `
+            <div class="bg-white rounded-2xl p-4 shadow-sm border ${isPending ? 'border-amber-300 bg-amber-50/20' : 'border-gray-100'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="min-w-0 space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[11px] font-mono text-gray-400">#${p.id}</span>
+                  ${isPending
+                    ? '<span class="bg-amber-100 text-amber-800 text-[10px] font-black px-2 py-0.5 rounded-full">⏳ 待审核</span>'
+                    : '<span class="bg-emerald-100 text-emerald-700 text-[10px] font-black px-2 py-0.5 rounded-full">✅ 已公开</span>'}
+                  <span class="text-xs font-bold text-indigo-700">${p.author_name || '匿名'}</span>
+                </div>
+                <h4 class="font-bold text-sm text-gray-900">${p.title || ''}</h4>
+                <p class="text-xs text-gray-600 line-clamp-2">${cleanBody}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                ${isPending ? `<button type="button" onclick="approveForumPost(${p.id})" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700">✅ 通过公开</button>` : ''}
+                <button type="button" onclick="deleteForumPostAdmin(${p.id})" class="px-3 py-2 rounded-xl text-xs font-bold bg-red-100 text-red-700 hover:bg-red-200">🗑️ 删除</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      };
+
+      window.approveForumPost = async function(id) {
+        const { error } = await supabaseClient.from('forum_posts').update({ status: 'approved' }).eq('id', id);
+        if (!error) loadAdminForumPosts();
+      };
+
+      window.deleteForumPostAdmin = async function(id) {
+        if (!confirm(`确定永久删除论坛帖子 #${id} 吗？`)) return;
+        const { error } = await supabaseClient.from('forum_posts').delete().eq('id', id);
+        if (!error) loadAdminForumPosts();
+      };
+
+      // Preload forum pending count badge silently after dashboard login
+      if (sessionStorage.getItem('dama_admin_auth') === 'true') {
+        setTimeout(() => { loadAdminForumPosts(); }, 800);
+      }
+
+      document.addEventListener('keydown', function(ev) {
+        if (ev.key === 'Escape') closeAdminEditModal();
+      });
+    })();
+  </script>
 </body>
+</html>
 </html>
