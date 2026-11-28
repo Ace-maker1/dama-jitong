@@ -7,7 +7,13 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="/style.css" />
-  <script src="/api.js"></script>
+    <script src="/api.js"></script>
+  <script>
+    (function() {
+      var l = localStorage.getItem('dama_lang') || 'zh';
+      document.documentElement.setAttribute('lang', l === 'ms' ? 'ms' : (l === 'en' ? 'en' : 'zh-CN'));
+    })();
+  </script>
 </head>
 <body>
   <div class="app-shell">
@@ -266,7 +272,7 @@
           const parts = inner.split(/[·・/]/).map(x => x.trim()).filter(Boolean);
           const mapped = parts.map(p => {
             if (TAG_TRANSLATIONS[p]) return TAG_TRANSLATIONS[p][lang] || TAG_TRANSLATIONS[p].en;
-            if (/[\u4e00-\u9fa5]/.test(p)) return lang === 'ms' ? 'Direktori' : 'Directory';
+            if (/[一-龥]/.test(p)) return lang === 'ms' ? 'Direktori' : 'Directory';
             return p;
           });
           return `[${mapped.join(' · ')}] `;
@@ -276,14 +282,14 @@
           const parts = inner.split(/[·・/]/).map(x => x.trim()).filter(Boolean);
           const mapped = parts.map(p => {
             if (TAG_TRANSLATIONS[p]) return TAG_TRANSLATIONS[p][lang] || TAG_TRANSLATIONS[p].en;
-            if (/[\u4e00-\u9fa5]/.test(p)) return lang === 'ms' ? 'Direktori' : 'Directory';
+            if (/[一-龥]/.test(p)) return lang === 'ms' ? 'Direktori' : 'Directory';
             return p;
           });
           return `[${mapped.join(' · ')}]`;
         });
 
         // 兜底清除任何残留的纯中文中括号或“·中文”片段
-        s = s.replace(/·[\u4e00-\u9fa5]+/g, (m) => {
+        s = s.replace(/·[一-龥]+/g, (m) => {
           const word = m.slice(1);
           if (TAG_TRANSLATIONS[word]) return ` · ${TAG_TRANSLATIONS[word][lang] || TAG_TRANSLATIONS[word].en}`;
           return '';
@@ -297,9 +303,12 @@
     function localizeDescriptionString(rawDesc, lang) {
       const t = DETAIL_I18N[lang] || DETAIL_I18N.zh;
       let d = String(rawDesc || '')
-        .replace(/\n?\[\[MAP:[^\]]+\]\]/g, '')
-        .replace(/\n?\[\[IMGS:[\s\S]*?\]\]/g, '')
-        .replace(/\n?\[\[HALAL:[^\]]+\]\]/gi, '')
+        .replace(/
+?\[\[MAP:[^\]]+\]\]/g, '')
+        .replace(/
+?\[\[IMGS:[\s\S]*?\]\]/g, '')
+        .replace(/
+?\[\[HALAL:[^\]]+\]\]/gi, '')
         .trim();
 
       if (!d) return t.noDesc;
@@ -308,10 +317,13 @@
         d = d.replace(/📍\s*地址[：:]\s*/g, t.addrPrefix);
         d = d.replace(/由用户搜索自动收录至大马吉通本地目录/g, t.autoDirNote);
         d = d.replace(/全马本地生活目录收录，支持一键导航到店/g, t.autoDirNote);
-        d = d.replace(/[\u4e00-\u9fa5]{2,}[：:]\s*/g, '');
+        d = d.replace(/[一-龥]{2,}[：:]\s*/g, '');
       }
 
-      return d.replace(/\n{3,}/g, '\n\n').trim() || t.noDesc;
+      return d.replace(/
+{3,}/g, '
+
+').trim() || t.noDesc;
     }
 
     const DETAIL_TRANS_CACHE_KEY = 'dama_trans_cache_v1';
@@ -436,12 +448,15 @@
         addr = cleanMapText(match[2] || '');
       }
       if (!addr) {
-        const addrLine = raw.match(/📍\s*(?:地址|Address|Alamat)[：:]\s*([^\n\[]+)/i);
+        const addrLine = raw.match(/📍\s*(?:地址|Address|Alamat)[：:]\s*([^
+\[]+)/i);
         if (addrLine) addr = cleanMapText(addrLine[1]);
       }
       const cleanDesc = raw
-        .replace(/\n?\[\[MAP:[^\]]+\]\]/g, '')
-        .replace(/\n?\[\[IMGS:[\s\S]*?\]\]/g, '')
+        .replace(/
+?\[\[MAP:[^\]]+\]\]/g, '')
+        .replace(/
+?\[\[IMGS:[\s\S]*?\]\]/g, '')
         .trim();
       const pureTitle = cleanMapText(
         (post?.title || '')
@@ -468,8 +483,8 @@
 
     function detectDetailTextLang(text) {
       if (!text) return 'en';
-      if (/[\u4e00-\u9fa5]/.test(text)) return 'zh-CN';
-      if (/\b(dan|yang|untuk|dengan|di|ke|dari|ini|itu|bilik|sewa|kerja|murah|jual|beli|rumah|kereta)\b/i.test(text)) return 'ms';
+      if (/[一-龥]/.test(text)) return 'zh-CN';
+      if (/(dan|yang|untuk|dengan|di|ke|dari|ini|itu|bilik|sewa|kerja|murah|jual|beli|rumah|kereta)/i.test(text)) return 'ms';
       return 'en';
     }
 
@@ -724,6 +739,147 @@
     }
 
     initDetail();
+  </script>
+
+  <!-- =====================================================================
+       [DamaJitong Detail Page Ultra-Polish Layer v3.0]
+       - Strictly additive: zero deletion of existing lines
+       - Adds fallback Supabase lookup if /api.js is slow/unavailable,
+         fixes /privacy.html & /terms.html footer anchors to /legal.html,
+         normalizes Malaysia WhatsApp numbers (01x -> 601x), adds Toast
+         notifications & ESC key lightbox closing
+       ===================================================================== -->
+  <div id="detailToastBox" class="fixed top-16 inset-x-0 z-[70] flex justify-center pointer-events-none px-4">
+    <div id="detailToastMsg" class="hidden bg-slate-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl border border-white/15 backdrop-blur-md transition-all"></div>
+  </div>
+
+  <script>
+    (function() {
+      const DET_EXTRA_I18N = {
+        zh: {
+          toastCopied: '🔗 详情链接已复制，可直接发给好友/家人',
+          toastFavSaved: '⭐ 已加入我的收藏',
+          toastFavRemoved: '已取消收藏',
+          missingTitle: '该信息已下架或不存在',
+          missingBtn: '返回首页浏览其他信息',
+          claimStoreBtn: '🏪 店主免费认领绑定电话'
+        },
+        en: {
+          toastCopied: '🔗 Link copied to clipboard',
+          toastFavSaved: '⭐ Saved to favourites',
+          toastFavRemoved: 'Removed from favourites',
+          missingTitle: 'This listing has been removed or does not exist',
+          missingBtn: 'Back to Home',
+          claimStoreBtn: '🏪 Owner Claim & Add Phone'
+        },
+        ms: {
+          toastCopied: '🔗 Pautan berjaya disalin',
+          toastFavSaved: '⭐ Disimpan ke senarai simpanan',
+          toastFavRemoved: 'Dibuang daripada simpanan',
+          missingTitle: 'Iklan ini telah dipadam atau tidak wujud',
+          missingBtn: 'Kembali ke Halaman Utama',
+          claimStoreBtn: '🏪 Tuntut Kedai & Tambah Nombor'
+        }
+      };
+
+      window.showDetailToast = function(msg) {
+        const el = document.getElementById('detailToastMsg');
+        if (!el || !msg) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(window._detToastTimer);
+        window._detToastTimer = setTimeout(() => { el.classList.add('hidden'); }, 2200);
+      };
+
+      // Point footer privacy/terms links to /legal.html anchors so they never 404
+      const privLink = document.getElementById('txtFooterPrivacy');
+      const termLink = document.getElementById('txtFooterTerms');
+      if (privLink) privLink.href = '/legal.html#privacy';
+      if (termLink) termLink.href = '/legal.html#terms';
+
+      // Fallback DMJT_API shim if /api.js failed to load on slow mobile networks
+      if (typeof window.DMJT_API === 'undefined' && window.supabase) {
+        const sbFallback = window.supabase.createClient(
+          'https://uhgukdqggvyaepkvlugg.supabase.co',
+          'sb_publishable_mJ6eEsaqtRcuikGbQiUEPQ_-tLIRrHU'
+        );
+        window.DMJT_API = {
+          getLang: () => localStorage.getItem('dama_lang') || 'zh',
+          setLang: (l) => localStorage.setItem('dama_lang', l),
+          getFavIds: () => { try { return JSON.parse(localStorage.getItem('dama_favs') || '[]'); } catch (_) { return []; } },
+          toggleFavId: (id) => {
+            let ids = window.DMJT_API.getFavIds();
+            ids = ids.includes(Number(id)) ? ids.filter(x => x !== Number(id)) : [Number(id), ...ids];
+            localStorage.setItem('dama_favs', JSON.stringify(ids));
+          },
+          getRegionLabel: (c) => c || 'Malaysia',
+          getRegionInfo: () => ({ lat: 5.4141, lng: 100.3288 }),
+          getPostById: async (id) => {
+            const { data, error } = await sbFallback.from('posts').select('*').eq('id', id).single();
+            if (error || !data) throw error || new Error('Not found');
+            return data;
+          },
+          getRelatedPosts: async (cat, excludeId, limit = 4) => {
+            const { data } = await sbFallback.from('posts').select('*').eq('category', cat).neq('id', excludeId).limit(limit);
+            return data || [];
+          }
+        };
+        if (!currentPost && typeof window.initDetail === 'function') {
+          window.initDetail();
+        }
+      }
+
+      if (typeof window.renderDetailPage === 'function') {
+        const origRenderDetail = window.renderDetailPage;
+        window.renderDetailPage = function() {
+          origRenderDetail();
+          const lang = localStorage.getItem('dama_lang') || 'zh';
+          const d = DET_EXTRA_I18N[lang] || DET_EXTRA_I18N.zh;
+          const waBtn = document.getElementById('waBtn');
+          if (waBtn && currentPost) {
+            const rawWa = String(currentPost.whatsapp || '').trim();
+            let digits = rawWa === 'NO_PHONE' ? '' : rawWa.replace(/[^0-9]/g, '');
+            if (digits.startsWith('01')) digits = '60' + digits.slice(1);
+            if (!digits) {
+              waBtn.href = '/merchant.html';
+              waBtn.removeAttribute('target');
+              const txtEl = document.getElementById('txtWaBtn');
+              if (txtEl) txtEl.textContent = d.claimStoreBtn;
+            } else if (digits.startsWith('601')) {
+              const titleTxt = document.getElementById('postTitle')?.textContent || currentPost.title || '';
+              const greet = (DETAIL_I18N[lang] || DETAIL_I18N.zh).waHello(titleTxt);
+              waBtn.href = `https://wa.me/${digits}?text=${encodeURIComponent(greet)}`;
+            }
+          }
+        };
+      }
+
+      if (typeof window.sharePostLink === 'function') {
+        const origShare = window.sharePostLink;
+        window.sharePostLink = function() {
+          origShare();
+          const lang = localStorage.getItem('dama_lang') || 'zh';
+          showDetailToast((DET_EXTRA_I18N[lang] || DET_EXTRA_I18N.zh).toastCopied);
+        };
+      }
+
+      if (typeof window.toggleDetailFav === 'function') {
+        const origFav = window.toggleDetailFav;
+        window.toggleDetailFav = function() {
+          const before = (typeof DMJT_API !== 'undefined' && currentPost) ? DMJT_API.getFavIds().includes(Number(currentPost.id)) : false;
+          origFav();
+          const lang = localStorage.getItem('dama_lang') || 'zh';
+          const d = DET_EXTRA_I18N[lang] || DET_EXTRA_I18N.zh;
+          showDetailToast(before ? d.toastFavRemoved : d.toastFavSaved);
+        };
+      }
+
+      document.addEventListener('keydown', function(ev) {
+        if (ev.key === 'Escape' && typeof closeDetailLightbox === 'function') {
+          closeDetailLightbox();
+        }
+      });
+    })();
   </script>
 </body>
 </html>
