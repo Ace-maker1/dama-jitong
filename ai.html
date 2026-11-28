@@ -3,256 +3,365 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>大马吉通 AI 助手 · 智能问答与拍照识图</title>
+  <title>大马吉通 · AI 本地生活助手 (Malaysia Smart Local AI)</title>
+  <link rel="icon" type="image/png" sizes="1024x1024" href="/icon.png?v=4" />
+  <link rel="apple-touch-icon" sizes="1024x1024" href="/icon.png?v=4" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: #f3f4f6; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: #eef0f4; -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .glass-pill { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .msg-bubble { animation: fadeSlide 0.18s ease-out; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
   </style>
+  <script>
+    (function() {
+      var l = localStorage.getItem('dama_lang') || 'zh';
+      document.documentElement.setAttribute('lang', l === 'ms' ? 'ms' : (l === 'en' ? 'en' : 'zh-CN'));
+    })();
+  </script>
 </head>
-<body class="max-w-md mx-auto bg-gray-100 min-h-screen flex flex-col shadow-2xl">
+<body class="max-w-md mx-auto bg-[#f5f6f8] min-h-screen flex flex-col relative shadow-[0_0_40px_rgba(15,23,42,0.12)]">
 
-  <!-- 顶部导航 -->
-  <header class="bg-gradient-to-r from-red-600 to-orange-600 text-white sticky top-0 z-30 shadow-md px-3.5 py-2.5 flex items-center justify-between">
-    <div class="flex items-center gap-2 min-w-0">
-      <a href="/" class="bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-xl text-xs font-bold shrink-0">← 首页</a>
-      <div class="min-w-0">
-        <h1 class="font-black text-sm truncate">🤖 大马吉通 AI 助手</h1>
-        <p class="text-[10px] text-white/85 truncate">文字搜索问答 · 拍照识图翻译</p>
+  <!-- 顶部导航横幅 -->
+  <header class="bg-gradient-to-br from-slate-950 via-red-950 to-orange-900 text-white pt-3.5 pb-4 px-4 shadow-md sticky top-0 z-30">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="/" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold shrink-0 transition">←</a>
+        <img src="/icon.png?v=4" alt="大马吉通" onerror="this.onerror=null;this.src='/icon.png';" class="w-9 h-9 rounded-xl object-cover border border-white/50 bg-[#F8F6F0] shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 id="aiPageTitle" class="font-black text-[15px] tracking-tight truncate">大马吉通 · AI 助手</h1>
+            <span class="text-[9px] bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded font-black shrink-0">SMART MY</span>
+          </div>
+          <div id="aiSubStatus" class="text-[10px] text-amber-200/90 truncate">找店带路 · 租房买车 · 关卡路况 · 文案代写</div>
+        </div>
+      </div>
+
+      <!-- 三语切换 + 清空对话 -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="clearChatHistory()" id="aiClearBtn" title="清空对话" class="text-[10px] bg-white/15 hover:bg-white/25 px-2 py-1 rounded-full font-bold">清空</button>
+        <div class="flex items-center bg-black/30 glass-pill rounded-full p-0.5 text-[10px] font-bold border border-white/15">
+          <button onclick="setAiLang('zh')" id="aLang-zh" class="px-1.5 py-0.5 rounded-full bg-white text-red-950 transition">CN</button>
+          <button onclick="setAiLang('en')" id="aLang-en" class="px-1.5 py-0.5 rounded-full text-white/85 transition">EN</button>
+          <button onclick="setAiLang('ms')" id="aLang-ms" class="px-1.5 py-0.5 rounded-full text-white/85 transition">BM</button>
+        </div>
       </div>
     </div>
-    <button type="button" onclick="clearChat()" class="text-[11px] bg-black/20 hover:bg-black/30 px-2.5 py-1 rounded-full font-bold shrink-0">清空</button>
   </header>
 
-  <!-- 快捷提问提示 -->
-  <div class="px-3 pt-2.5 flex items-center gap-1.5 overflow-x-auto text-[11px] shrink-0">
-    <button type="button" onclick="quickAsk('帮我拍张图翻译并解释一下这张马来文/英文单据或信件的意思')" class="px-2.5 py-1 rounded-full bg-white border border-gray-200 text-gray-700 hover:border-red-400 shrink-0 shadow-2xs">📷 拍信件/罚单翻译</button>
-    <button type="button" onclick="quickAsk('帮我写一段槟城/KL公寓出租广告文案，突出交通便利和拎包入住')" class="px-2.5 py-1 rounded-full bg-white border border-gray-200 text-gray-700 hover:border-red-400 shrink-0 shadow-2xs">🏠 写租房文案</button>
-    <button type="button" onclick="quickAsk('推荐几个马来西亚本地常见生活查询和办事渠道（如 JPJ、KWSP、LHDN）')" class="px-2.5 py-1 rounded-full bg-white border border-gray-200 text-gray-700 hover:border-red-400 shrink-0 shadow-2xs">🇲🇾 本地办事指南</button>
+  <!-- 对话内容区 -->
+  <main id="chatScrollArea" class="flex-1 px-3 pt-3 pb-36 space-y-3 overflow-y-auto"></main>
+
+  <!-- 底部快捷问题胶囊 + 输入框 -->
+  <div class="fixed bottom-0 max-w-md w-full bg-white/95 glass-pill border-t border-gray-200 p-2.5 z-30 space-y-2 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
+    <div id="aiQuickPrompts" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]"></div>
+    <form onsubmit="handleAiSubmit(event)" class="flex items-center gap-1.5">
+      <input id="aiInput" type="text" autocomplete="off" placeholder="问我：附近好吃的、找槟城租房、写卖车文案、看关卡路况..."
+             class="flex-1 bg-gray-100 text-gray-800 text-xs rounded-full px-3.5 py-2.5 focus:bg-white focus:ring-2 focus:ring-red-500/30 focus:outline-none transition font-medium" />
+      <button type="submit" id="aiSendBtn" class="bg-gradient-to-r from-red-600 to-orange-600 hover:opacity-95 text-white text-xs font-black px-4 py-2.5 rounded-full shrink-0 shadow-xs transition">发送</button>
+    </form>
   </div>
 
-  <!-- 聊天记录区 -->
-  <main id="chatMessages" class="flex-1 p-3 pb-28 space-y-3 overflow-y-auto">
-    <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-gray-100 text-xs text-gray-700 leading-relaxed">
-      <div class="font-bold text-red-600 mb-1">你好！我是大马吉通 AI 助手</div>
-      你可以直接输入问题搜索解答，也可以点下方 <b>📷 相机/相册图标</b> 上传照片（比如马来文通知、罚单、商品标签或菜单），我来帮你看图、翻译和解答。
-    </div>
-  </main>
-
-  <!-- 底部输入区（含拍照/选图预览） -->
-  <footer class="fixed bottom-0 max-w-md w-full bg-white border-t border-gray-200 p-2.5 z-30">
-    <div id="imgPreviewBar" class="hidden mb-2 flex items-center gap-2 bg-gray-50 p-1.5 rounded-xl border border-gray-200">
-      <img id="chatImgThumb" src="" class="w-12 h-12 rounded-lg object-cover border" />
-      <span class="text-[11px] text-gray-600 flex-1 truncate">已附带图片，输入问题后发送即可识图</span>
-      <button type="button" onclick="clearChatImage()" class="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 px-2 py-1 rounded-lg font-bold">✕</button>
-    </div>
-
-    <form id="chatForm" onsubmit="sendChatMessage(event)" class="flex items-end gap-1.5">
-      <label class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center cursor-pointer shrink-0 text-base" title="拍照或选图">
-        📷
-        <input type="file" id="chatImageInput" accept="image/*" onchange="handleChatImage(event)" class="hidden" />
-      </label>
-      <textarea id="chatInput" rows="1" placeholder="问点什么，或拍张照让我看看..."
-                onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChatMessage(event);}"
-                class="flex-1 bg-gray-100 text-gray-800 text-xs rounded-2xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-red-500 resize-none max-h-28"></textarea>
-      <button type="submit" id="sendChatBtn" class="px-3.5 h-9 rounded-full bg-gradient-to-r from-red-600 to-orange-600 text-white text-xs font-bold shrink-0 shadow-xs">发送</button>
-    </form>
-  </footer>
-
   <script>
-    const chatHistory = [];
-    let pendingImageBase64 = '';
-    let pendingImageMime = 'image/jpeg';
+    const SUPABASE_URL = 'https://uhgukdqggvyaepkvlugg.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_mJ6eEsaqtRcuikGbQiUEPQ_-tLIRrHU';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    function handleChatImage(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const maxSide = 1024;
-          let w = img.width;
-          let h = img.height;
-          if (w > h && w > maxSide) { h = Math.round(h * maxSide / w); w = maxSide; }
-          else if (h > maxSide) { w = Math.round(w * maxSide / h); h = maxSide; }
-          canvas.width = w;
-          canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
-          pendingImageBase64 = dataUrl;
-          pendingImageMime = 'image/jpeg';
-          document.getElementById('chatImgThumb').src = dataUrl;
-          document.getElementById('imgPreviewBar').classList.remove('hidden');
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
+    const AI_I18N = {
+      zh: {
+        pageTitle: '大马吉通 · AI 助手',
+        subStatus: '找店带路 · 租房买车 · 关卡路况 · 文案代写',
+        clearBtn: '清空',
+        inputPh: '问我：附近好吃的、找槟城租房、写卖车文案、看关卡路况...',
+        sendBtn: '发送',
+        welcomeTitle: '👋 你好！我是大马吉通本地生活 AI 助手',
+        welcomeDesc: '我可以帮你直接检索全马商户、筛选屋主直租房源与二手车、查看新柔关卡实时 CCTV，或者帮你一键生成三语招租/卖车/宣传文案。',
+        prompts: [
+          { label: '🍜 搜附近美食并带路', q: '帮我找附近好吃的餐厅并开启导航' },
+          { label: '🏠 找屋主直租好房', q: '我想在马来西亚找屋主直租房子' },
+          { label: '🚗 看实价二手车源', q: '帮我筛选无大撞的二手车' },
+          { label: '🚦 查新柔关卡 CCTV', q: '现在新柔长堤和大士关卡塞车吗？' },
+          { label: '✍️ 帮写招租/卖车文案', q: '帮我写一段吸引人的出租屋文案' }
+        ],
+        btnOpenMap: '🧭 打开地图搜附近并导航',
+        btnOpenProp: '🏠 进入租房买房专场',
+        btnOpenCars: '🚗 进入买卖车专场',
+        btnOpenTraffic: '🚦 查看关卡实时 CCTV',
+        btnOpenMerchant: '🏪 商家免费入驻登记',
+        btnCopyText: '📋 复制这段文案',
+        copiedAlert: '✅ 文案已复制到剪贴板！'
+      },
+      en: {
+        pageTitle: 'DamaJitong · AI Helper',
+        subStatus: 'Places & Routes · Rentals & Cars · Border CCTV · Copywriter',
+        clearBtn: 'Clear',
+        inputPh: 'Ask me: food nearby, Penang rentals, write car ad, border traffic...',
+        sendBtn: 'Send',
+        welcomeTitle: '👋 Hi! I am your DamaJitong Malaysia Local AI Helper',
+        welcomeDesc: 'I can find nearby open places with 1-tap navigation, filter direct-owner rentals & verified used cars, check Woodlands/Tuas border CCTV, or draft trilingual listing copy for you.',
+        prompts: [
+          { label: '🍜 Food Nearby + Route', q: 'Find good food nearby and open navigation' },
+          { label: '🏠 Direct Owner Rentals', q: 'Show me direct owner properties for rent' },
+          { label: '🚗 Verified Used Cars', q: 'Find accident-free used cars' },
+          { label: '🚦 Border Checkpoint CCTV', q: 'Check Woodlands and Tuas checkpoint traffic CCTV' },
+          { label: '✍️ Draft Listing Copy', q: 'Write a catchy property rental listing description' }
+        ],
+        btnOpenMap: '🧭 Open Map & Navigate',
+        btnOpenProp: '🏠 Browse Property Portal',
+        btnOpenCars: '🚗 Browse Cars Portal',
+        btnOpenTraffic: '🚦 Check Live Border CCTV',
+        btnOpenMerchant: '🏪 Free Merchant Registration',
+        btnCopyText: '📋 Copy Listing Text',
+        copiedAlert: '✅ Copied to clipboard!'
+      },
+      ms: {
+        pageTitle: 'DamaJitong · Pembantu AI',
+        subStatus: 'Cari Kedai · Sewa & Kereta · CCTV Tambak · Tulis Iklan',
+        clearBtn: 'Padam',
+        inputPh: 'Tanya saya: makan sedap berdekatan, rumah sewa, iklan kereta, CCTV...',
+        sendBtn: 'Hantar',
+        welcomeTitle: '👋 Hai! Saya Pembantu AI Komuniti Tempatan DamaJitong',
+        welcomeDesc: 'Saya boleh bantu cari kedai & navigasi terus, tapis rumah sewa terus pemilik & kereta terpakai sah, semak CCTV Tambak Johor, atau karang ayat iklan 3 bahasa.',
+        prompts: [
+          { label: '🍜 Makan Berdekatan', q: 'Cari kedai makan sedap berdekatan dan buka navigasi' },
+          { label: '🏠 Rumah Sewa Pemilik', q: 'Cari rumah sewa terus pemilik di Malaysia' },
+          { label: '🚗 Kereta Terpakai Sah', q: 'Cari kereta terpakai bebas kemalangan' },
+          { label: '🚦 Semak CCTV Tambak', q: 'Bagaimana keadaan trafik CCTV Tambak Johor dan Tuas?' },
+          { label: '✍️ Karang Ayat Iklan', q: 'Tolong tulis ayat iklan rumah sewa yang menarik' }
+        ],
+        btnOpenMap: '🧭 Buka Peta & Navigasi',
+        btnOpenProp: '🏠 Portal Rumah Sewa & Jual',
+        btnOpenCars: '🚗 Portal Jual Beli Kereta',
+        btnOpenTraffic: '🚦 Lihat CCTV Tambak Langsung',
+        btnOpenMerchant: '🏪 Daftar Peniaga Percuma',
+        btnCopyText: '📋 Salin Ayat Iklan',
+        copiedAlert: '✅ Ayat iklan telah disalin!'
+      }
+    };
+
+    let currentLang = localStorage.getItem('dama_lang') || 'zh';
+    let cachedLiveLoc = null;
+    try {
+      cachedLiveLoc = JSON.parse(localStorage.getItem('dama_last_live_loc_v1') || 'null');
+    } catch (_) {}
+
+    function setAiLang(lang) {
+      currentLang = AI_I18N[lang] ? lang : 'zh';
+      localStorage.setItem('dama_lang', currentLang);
+      const t = AI_I18N[currentLang];
+
+      ['zh', 'en', 'ms'].forEach(l => {
+        const b = document.getElementById(`aLang-${l}`);
+        if (b) b.className = l === currentLang ? 'px-1.5 py-0.5 rounded-full bg-white text-red-950 transition' : 'px-1.5 py-0.5 rounded-full text-white/85 transition';
+      });
+
+      document.getElementById('aiPageTitle').textContent = t.pageTitle;
+      document.getElementById('aiSubStatus').textContent = t.subStatus;
+      document.getElementById('aiClearBtn').textContent = t.clearBtn;
+      document.getElementById('aiInput').placeholder = t.inputPh;
+      document.getElementById('aiSendBtn').textContent = t.sendBtn;
+
+      renderQuickPrompts();
     }
 
-    function clearChatImage() {
-      pendingImageBase64 = '';
-      document.getElementById('chatImageInput').value = '';
-      document.getElementById('chatImgThumb').src = '';
-      document.getElementById('imgPreviewBar').classList.add('hidden');
+    function renderQuickPrompts() {
+      const t = AI_I18N[currentLang];
+      const bar = document.getElementById('aiQuickPrompts');
+      bar.innerHTML = t.prompts.map((p, idx) => `
+        <button type="button" onclick="sendQuickPrompt(${idx})"
+                class="px-2.5 py-1 rounded-full bg-red-50 hover:bg-red-100 text-red-800 border border-red-200/80 font-bold shrink-0 transition">
+          ${p.label}
+        </button>
+      `).join('');
     }
 
-    function quickAsk(text) {
-      const input = document.getElementById('chatInput');
-      input.value = text;
-      input.focus();
+    function sendQuickPrompt(idx) {
+      const p = AI_I18N[currentLang].prompts[idx];
+      if (!p) return;
+      document.getElementById('aiInput').value = p.q;
+      handleAiSubmit(null);
     }
 
-    function clearChat() {
-      chatHistory.length = 0;
-      clearChatImage();
-      document.getElementById('chatMessages').innerHTML = `
-        <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-gray-100 text-xs text-gray-700 leading-relaxed">
-          <div class="font-bold text-red-600 mb-1">对话已清空</div>
-          输入新问题或上传图片开始提问吧。
+    function appendMessage(role, htmlContent) {
+      const area = document.getElementById('chatScrollArea');
+      const wrap = document.createElement('div');
+      wrap.className = role === 'user' ? 'flex justify-end msg-bubble' : 'flex justify-start msg-bubble';
+      wrap.innerHTML = role === 'user'
+        ? `<div class="max-w-[82%] bg-gradient-to-r from-red-600 to-orange-600 text-white rounded-2xl rounded-br-sm px-3.5 py-2.5 text-xs font-medium shadow-xs leading-relaxed">${htmlContent}</div>`
+        : `<div class="max-w-[90%] bg-white border border-gray-200/80 text-gray-800 rounded-2xl rounded-bl-sm p-3.5 text-xs shadow-xs space-y-2.5 leading-relaxed">${htmlContent}</div>`;
+      area.appendChild(wrap);
+      area.scrollTop = area.scrollHeight;
+    }
+
+    function renderWelcomeCard() {
+      const t = AI_I18N[currentLang];
+      const area = document.getElementById('chatScrollArea');
+      area.innerHTML = '';
+      const locNote = (cachedLiveLoc && cachedLiveLoc.area)
+        ? `<div class="text-[11px] bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-xl px-2.5 py-1.5 font-semibold">📍 ${currentLang === 'en' ? 'Current Reference Area' : (currentLang === 'ms' ? 'Lokasi Semasa' : '当前参考位置')}：${cachedLiveLoc.area}</div>`
+        : '';
+      appendMessage('ai', `
+        <div class="font-black text-sm text-gray-900">${t.welcomeTitle}</div>
+        <p class="text-gray-600">${t.welcomeDesc}</p>
+        ${locNote}
+        <div class="grid grid-cols-2 gap-1.5 pt-1">
+          <a href="/map.html" class="py-2 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-[11px] text-center">${t.btnOpenMap}</a>
+          <a href="/traffic.html" class="py-2 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold text-[11px] text-center">${t.btnOpenTraffic}</a>
+          <a href="/property.html" class="py-2 px-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-bold text-[11px] text-center">${t.btnOpenProp}</a>
+          <a href="/cars.html" class="py-2 px-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold text-[11px] text-center">${t.btnOpenCars}</a>
         </div>
-      `;
+      `);
     }
 
-    function escapeText(str) {
-      const div = document.createElement('div');
-      div.textContent = str || '';
-      return div.innerHTML;
+    function clearChatHistory() {
+      renderWelcomeCard();
     }
 
-    function formatInlineMarkdown(escapedLine) {
-      return escapedLine
-        .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-gray-100 text-red-600 font-mono text-[11px]">$1</code>')
-        .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-gray-900">$1</strong>');
-    }
-
-    function formatMessageHtml(str, isUser = false) {
-      const safe = escapeText(str || '').replace(/\r\n/g, '\n');
-      if (isUser) {
-        return safe.replace(/\n/g, '<br>');
+    function copyGeneratedDraft(elId) {
+      const box = document.getElementById(elId);
+      if (!box) return;
+      const text = box.innerText;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => alert(AI_I18N[currentLang].copiedAlert)).catch(() => {});
+      } else {
+        alert(AI_I18N[currentLang].copiedAlert);
       }
-      const lines = safe.split('\n');
-      const out = [];
-      for (const line of lines) {
-        const trimmed = line.trim();
-        if (!trimmed) {
-          out.push('<div class="h-1.5"></div>');
-          continue;
-        }
-        const headingMatch = trimmed.match(/^#{1,6}\s*(.*)$/);
-        if (headingMatch) {
-          const title = headingMatch[1].replace(/\s*#+\s*$/, '').trim();
-          if (title) {
-            out.push(`<div class="font-bold text-gray-900 mt-1.5 mb-0.5">${formatInlineMarkdown(title)}</div>`);
-          }
-          continue;
-        }
-        const bulletMatch = trimmed.match(/^[\*\-•]\s+(.*)$/);
-        if (bulletMatch) {
-          out.push(`<div class="flex items-start gap-1.5 pl-1 my-0.5"><span class="text-red-500 font-bold">•</span><span class="flex-1">${formatInlineMarkdown(bulletMatch[1])}</span></div>`);
-          continue;
-        }
-        out.push(`<div>${formatInlineMarkdown(line)}</div>`);
-      }
-      return out.join('');
     }
 
-    function appendBubble(role, text, imgSrc = '') {
-      const box = document.getElementById('chatMessages');
-      const isUser = role === 'user';
-      const formatted = formatMessageHtml(text, isUser);
-      const imgHtml = imgSrc ? `<img src="${imgSrc}" class="w-36 h-36 object-cover rounded-xl mb-1.5 border border-white/30" />` : '';
+    async function handleAiSubmit(ev) {
+      if (ev) ev.preventDefault();
+      const inp = document.getElementById('aiInput');
+      const q = (inp.value || '').trim();
+      if (!q) return;
+      inp.value = '';
 
-      const div = document.createElement('div');
-      div.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
-      div.innerHTML = `
-        <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed shadow-xs ${
-          isUser ? 'bg-red-600 text-white' : 'bg-white text-gray-800 border border-gray-100'
-        }">
-          ${imgHtml}
-          <div class="space-y-0.5">${formatted}</div>
+      const safeQ = q.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      appendMessage('user', safeQ);
+
+      const t = AI_I18N[currentLang];
+      const lower = q.toLowerCase();
+
+      // 1. Copywriting / Listing template generator intent
+      if (/文案|代写|模板|write|draft|copy|karang|ayat iklan/.test(lower)) {
+        const draftId = 'draft_' + Date.now();
+        const isCar = /车|car|kereta|myvi|x50|honda|toyota/.test(lower);
+        const sampleText = isCar
+          ? (currentLang === 'en'
+              ? '【Direct Owner · Accident & Flood Free】
+Model: Perodua Myvi 1.5 AV (Auto)
+Mileage: 48,000 km | Full Service Record
+Condition: Cold aircond, clean interior, Puspakom inspection ready.
+Full Price: RM 38,800 (Negotiable for serious buyer)
+Viewing: Penang / Bukit Mertajam'
+              : (currentLang === 'ms'
+                  ? '【Terus Pemilik · Bebas Kemalangan & Banjir】
+Model: Perodua Myvi 1.5 AV (Auto)
+Perbatuan: 48,000 km | Rekod Servis Penuh
+Kondisi: Aircond sejuk, dalaman bersih, sedia Puspakom.
+Harga Penuh: RM 38,800 (Boleh runding)'
+                  : '【车主直卖 · 无大撞无泡水】
+车型：Perodua Myvi 1.5 AV 自动挡高配
+里程：48,000 km（附原厂保养记录）
+车况：冷气够冷、内饰整洁、引擎波箱顺畅，随时配合 Puspakom 验车。
+全车实价：RM 38,800（诚意看车可小刀）'))
+          : (currentLang === 'en'
+              ? '【Direct Owner · Zero Agent Fee】
+Residence: Seaview Condo (3 Bedrooms, 2 Bathrooms, 1,100 sqft)
+Furnishing: Fully Furnished (Aircond, Water Heater, Washing Machine, Fridge, 2 Carparks)
+Highlights: 5 mins to Mall & Eateries, transparent deposit.
+Monthly Rent: RM 2,200'
+              : (currentLang === 'ms'
+                  ? '【Terus Pemilik · Tanpa Caj Ejen】
+Kediaman: Kondominium 3 Bilik 2 Bilik Air (1,100 sqft)
+Perabot: Lengkap Perabot (Aircond, Pemanas Air, Mesin Basuh, Peti Sejuk, 2 Parkir)
+Sewa Bulanan: RM 2,200'
+                  : '【屋主直租 · 零中介费】
+项目：海景精装公寓（3房2卫 · 1,100 sqft）
+配置：全套家具家电（冷气、热水器、洗衣机、冰箱、双车位）
+亮点：楼下商圈美食齐全，押金透明，随时拎包入住。
+月租：RM 2,200'));
+
+        appendMessage('ai', `
+          <div class="font-bold text-gray-900">${currentLang === 'en' ? '✍️ Ready-to-use listing template:' : (currentLang === 'ms' ? '✍️ Templat iklan sedia guna:' : '✍️ 已为你生成高转化招租/卖车文案：')}</div>
+          <div id="${draftId}" class="bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-[11px] text-gray-800 whitespace-pre-line font-medium">${sampleText}</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="copyGeneratedDraft('${draftId}')" class="py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold text-[11px]">${t.btnCopyText}</button>
+            <a href="${isCar ? '/cars.html' : '/property.html'}" class="py-2 rounded-xl bg-red-600 text-white font-bold text-[11px] text-center">${isCar ? t.btnOpenCars : t.btnOpenProp}</a>
+          </div>
+        `);
+        return;
+      }
+
+      // 2. Checkpoint / CCTV / Traffic intent
+      if (/关卡|cctv|长堤|大士|塞车|路况|woodlands|tuas|causeway|second link|tambak|trafik/.test(lower)) {
+        appendMessage('ai', `
+          <div class="font-bold text-gray-900">${currentLang === 'en' ? '🚦 Live Malaysia–Singapore Border & Highway Monitor' : (currentLang === 'ms' ? '🚦 Pemantauan Langsung Tambak Johor & Tuas' : '🚦 新柔长堤与大士第二通道实时监控已就绪')}</div>
+          <p class="text-gray-600">${currentLang === 'en' ? 'You can inspect real-time snapshots for Woodlands Causeway, Tuas Second Link, and PLUS Highways with automatic 45-second refresh.' : (currentLang === 'ms' ? 'Anda boleh semak paparan langsung Tambak Johor, Laluan Kedua Tuas dan Lebuhraya PLUS dengan segar semula automatik.' : '你可以直接查看兀兰关卡、大士第二通道及南北大道实时抓拍画面，支持单路防卡死重刷与拥堵时段预判。')}</p>
+          <a href="/traffic.html" class="block w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs text-center shadow-2xs">${t.btnOpenTraffic}</a>
+        `);
+        return;
+      }
+
+      // 3. Property / Rental / Sale intent
+      if (/租房|买房|房子|公寓|房间|屋主|condo|room|rent|property|rumah|sewa|bilik/.test(lower)) {
+        appendMessage('ai', `
+          <div class="font-bold text-gray-900">${currentLang === 'en' ? '🏠 Direct Owner & Verified Properties' : (currentLang === 'ms' ? '🏠 Senarai Hartanah Terus Pemilik' : '🏠 已为你匹配大马吉通·租房买房专场')}</div>
+          <p class="text-gray-600">${currentLang === 'en' ? 'Filter by Direct Owner Only, Fully Furnished, Condo/Terrace/Room, budget, and 1-tap map viewing.' : (currentLang === 'ms' ? 'Tapis mengikut Terus Pemilik, Lengkap Perabot, Kondo/Teres/Bilik dan navigasi terus.' : '支持一键过滤“仅看屋主直租/直售”、全套家具、户型、预算与面积，拒绝钓鱼假盘。')}</p>
+          <a href="/property.html" class="block w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs text-center shadow-2xs">${t.btnOpenProp}</a>
+        `);
+        return;
+      }
+
+      // 4. Cars / Vehicles intent
+      if (/买车|卖车|二手车|汽车|轿车|七人车|car|used car|myvi|x50|hilux|kereta/.test(lower)) {
+        appendMessage('ai', `
+          <div class="font-bold text-gray-900">${currentLang === 'en' ? '🚗 Verified & Direct Owner Cars' : (currentLang === 'ms' ? '🚗 Kereta Terus Pemilik & Sah' : '🚗 已为你匹配大马吉通·买卖车专场')}</div>
+          <p class="text-gray-600">${currentLang === 'en' ? 'Full car prices only (no downpayment bait), with Direct Owner, Accident-Free & Puspakom inspection filters.' : (currentLang === 'ms' ? 'Harga penuh kereta sahaja (tiada deposit palsu), dengan tapisan Terus Pemilik & Puspakom.' : '全车实价展示（杜绝头期钓鱼价），支持车主直卖、无大撞泡水、支持 Puspakom 验车过滤。')}</p>
+          <a href="/cars.html" class="block w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs text-center shadow-2xs">${t.btnOpenCars}</a>
+        `);
+        return;
+      }
+
+      // 5. Default: Nearby places / Navigation + Live Supabase directory search
+      const cleanTerm = q.replace(/^(帮我找|我想找|哪里有|附近有|附近|请问|find|search|cari)+/gi, '').trim() || q;
+      const mapUrl = `/map.html?dest=${encodeURIComponent(cleanTerm)}`;
+
+      let matchedHtml = '';
+      try {
+        const { data } = await supabaseClient
+          .from('posts')
+          .select('id, title, city, price')
+          .ilike('title', `%${cleanTerm.slice(0, 12)}%`)
+          .limit(3);
+        if (Array.isArray(data) && data.length > 0) {
+          matchedHtml = `<div class="space-y-1 pt-1">` + data.map(row => `
+            <a href="/detail.html?id=${row.id}" class="block bg-gray-50 hover:bg-red-50 border border-gray-200 rounded-xl px-2.5 py-1.5">
+              <div class="font-bold text-[11px] text-gray-900 truncate">${row.title}</div>
+              <div class="text-[10px] text-gray-500">📍 ${row.city || 'Malaysia'} · <span class="text-red-600 font-bold">${row.price || ''}</span></div>
+            </a>
+          `).join('') + `</div>`;
+        }
+      } catch (_) {}
+
+      appendMessage('ai', `
+        <div class="font-bold text-gray-900">🧭 ${currentLang === 'en' ? `Ready to search & navigate for "${cleanTerm}"` : (currentLang === 'ms' ? `Sedia cari & navigasi ke "${cleanTerm}"` : `已为你准备好「${cleanTerm}」的检索与导航`)}</div>
+        <p class="text-gray-600">${currentLang === 'en' ? 'Tap below to open the trilingual map, view live opening status, and start voice turn-by-turn guidance.' : (currentLang === 'ms' ? 'Tekan di bawah untuk buka peta 3 bahasa, semak waktu operasi dan mula navigasi suara.' : '点击下方按钮直接进入三语地图查看距离、营业状态并开启语音带路：')}</p>
+        ${matchedHtml}
+        <div class="grid grid-cols-2 gap-1.5 pt-1">
+          <a href="${mapUrl}" class="py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[11px] text-center shadow-2xs">${t.btnOpenMap}</a>
+          <a href="/merchant.html" class="py-2.5 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold text-[11px] text-center">${t.btnOpenMerchant}</a>
         </div>
-      `;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
-      return div;
+      `);
     }
 
-    async function callAiEndpoint(payload) {
-      const isNetlify = window.location.hostname.includes('netlify.app');
-      const endpoint = isNetlify ? '/.netlify/functions/chat' : '/api/chat';
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 30000);
-      try {
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-          signal: controller.signal
-        });
-        const rawText = await res.text();
-        return { res, rawText };
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    async function sendChatMessage(e) {
-      e.preventDefault();
-      const input = document.getElementById('chatInput');
-      const text = input.value.trim();
-      if (!text && !pendingImageBase64) return;
-
-      const userText = text || '请帮我识别并解释这张图片的内容';
-      const imgToSend = pendingImageBase64;
-      const mimeToSend = pendingImageMime;
-
-      appendBubble('user', userText, imgToSend);
-      chatHistory.push({ role: 'user', content: userText });
-
-      input.value = '';
-      clearChatImage();
-
-      const btn = document.getElementById('sendChatBtn');
-      btn.disabled = true;
-      btn.innerText = '...';
-      const loadingBubble = appendBubble('assistant', '正在思考与分析...');
-
-      try {
-        const { res, rawText } = await callAiEndpoint({
-          messages: chatHistory,
-          imageBase64: imgToSend,
-          imageMimeType: mimeToSend,
-          lang: localStorage.getItem('dama_lang') || 'zh'
-        });
-
-        loadingBubble.remove();
-
-        let data = {};
-        try {
-          data = JSON.parse(rawText);
-        } catch (parseErr) {
-          const snippet = (rawText || '').trim().slice(0, 120) || '空响应';
-          appendBubble('assistant', `接口返回非JSON (HTTP ${res.status})：${snippet}`);
-          return;
-        }
-
-        if (!res.ok || !data.reply) {
-          appendBubble('assistant', '出错了：' + (data.error || `HTTP ${res.status}`));
-          return;
-        }
-
-        appendBubble('assistant', data.reply);
-        chatHistory.push({ role: 'assistant', content: data.reply });
-      } catch (err) {
-        loadingBubble.remove();
-        const msg = err && err.name === 'AbortError' ? '请求超时，请稍后再试。' : (err.message || '网络异常，请稍后再试。');
-        appendBubble('assistant', '请求失败：' + msg);
-      } finally {
-        btn.disabled = false;
-        btn.innerText = '发送';
-      }
-    }
+    setAiLang(currentLang);
+    renderWelcomeCard();
   </script>
 </body>
 </html>
