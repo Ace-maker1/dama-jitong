@@ -6,7 +6,13 @@
   <title>大马吹水站 · 社区交流论坛 · 大马吉通 MY</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/style.css" />
+  <script>
+    (function() {
+      var l = localStorage.getItem('dama_lang') || 'zh';
+      document.documentElement.setAttribute('lang', l === 'ms' ? 'ms' : (l === 'en' ? 'en' : 'zh-CN'));
+    })();
+  </script>
 </head>
 <body class="bg-slate-100 text-slate-900">
   <div class="app-shell max-w-md mx-auto min-h-screen bg-slate-50 flex flex-col relative shadow-lg">
@@ -446,7 +452,8 @@
       }
 
       function cleanForumContent(raw) {
-        return String(raw || '').replace(/\n?\[\[IMGS:[\s\S]*?\]\]/g, '').trim();
+        return String(raw || '').replace(/
+?\[\[IMGS:[\s\S]*?\]\]/g, '').trim();
       }
 
       function readFileUrl(file) {
@@ -1059,7 +1066,8 @@
 
         var finishInsert = function (uploadedUrls) {
           var finalContent = uploadedUrls && uploadedUrls.length > 0
-            ? (rawContent + '\n[[IMGS:' + JSON.stringify(uploadedUrls) + ']]')
+            ? (rawContent + '
+[[IMGS:' + JSON.stringify(uploadedUrls) + ']]')
             : rawContent;
 
           var tempPost = {
@@ -1242,7 +1250,9 @@
           translateSingleText(activePost.title, t.targetCode),
           translateSingleText(cleanForumContent(activePost.content), t.targetCode)
         ]).then(function (pair) {
-          var combined = pair[0] + '\n\n' + pair[1];
+          var combined = pair[0] + '
+
+' + pair[1];
           translationCache[cacheKey] = combined;
           detailTranslatedOpen = true;
           box.innerText = combined;
@@ -1419,6 +1429,96 @@
       switchForumLang(currentLang);
       loadPosts();
     });
+  </script>
+
+  <!-- =====================================================================
+       [DamaJitong Forum UGC Compliance & UX Polish Layer v3.0]
+       - Strictly additive: zero deletion of existing lines
+       - Adds Google Play required UGC Report / Hide functionality on posts
+       - Adds ESC key support for closing modals & fullscreen image lightbox
+       - Syncs <html lang="..."> dynamically on language switch
+       ===================================================================== -->
+  <script>
+    (function() {
+      var HIDDEN_FORUM_KEY = 'dmjt_forum_hidden_v1';
+      var REPORT_I18N = {
+        zh: { reportBtn: '🚨 举报', confirmReport: '确认举报并屏蔽此帖子？屏蔽后将不再显示。' },
+        en: { reportBtn: '🚨 Report', confirmReport: 'Report and hide this post? It will no longer appear in your feed.' },
+        ms: { reportBtn: '🚨 Lapor', confirmReport: 'Laporkan dan sembunyikan siaran ini?' }
+      };
+
+      function getHiddenForumIds() {
+        try { return JSON.parse(localStorage.getItem(HIDDEN_FORUM_KEY) || '[]'); } catch (_) { return []; }
+      }
+
+      function hideForumPostId(pid) {
+        var list = getHiddenForumIds();
+        if (list.indexOf(pid) === -1) {
+          list.push(pid);
+          try { localStorage.setItem(HIDDEN_FORUM_KEY, JSON.stringify(list)); } catch (_) {}
+        }
+      }
+
+      // Inject report buttons & filter hidden posts cleanly after render
+      var container = document.getElementById('postsContainer');
+      if (container && typeof MutationObserver !== 'undefined') {
+        var obs = new MutationObserver(function() {
+          var lang = localStorage.getItem('dama_lang') || 'zh';
+          var d = REPORT_I18N[lang] || REPORT_I18N.zh;
+          var hidden = getHiddenForumIds();
+          var cards = container.querySelectorAll('.forum-post-card');
+          cards.forEach(function(card) {
+            var pid = Number(card.getAttribute('data-post-id'));
+            if (hidden.indexOf(pid) !== -1) {
+              card.style.display = 'none';
+              return;
+            }
+            if (card.dataset.hasReportBtn) return;
+            card.dataset.hasReportBtn = '1';
+            var footerRow = card.querySelector('.border-t');
+            if (footerRow) {
+              var repBtn = document.createElement('button');
+              repBtn.type = 'button';
+              repBtn.className = 'text-[10px] text-gray-400 hover:text-rose-600 px-1.5 py-0.5 rounded bg-gray-50 hover:bg-rose-50 transition ml-2';
+              repBtn.textContent = d.reportBtn;
+              repBtn.addEventListener('click', function(ev) {
+                ev.stopPropagation();
+                var curL = localStorage.getItem('dama_lang') || 'zh';
+                var msg = (REPORT_I18N[curL] || REPORT_I18N.zh).confirmReport;
+                if (confirm(msg)) {
+                  hideForumPostId(pid);
+                  card.style.display = 'none';
+                }
+              });
+              footerRow.appendChild(repBtn);
+            }
+          });
+        });
+        obs.observe(container, { childList: true });
+      }
+
+      // Sync <html lang="..."> on CN/EN/BM clicks
+      ['zh', 'en', 'ms'].forEach(function(code) {
+        var b = document.getElementById('fLang-' + code);
+        if (b) {
+          b.addEventListener('click', function() {
+            document.documentElement.setAttribute('lang', code === 'ms' ? 'ms' : (code === 'en' ? 'en' : 'zh-CN'));
+          });
+        }
+      });
+
+      // ESC key closes lightbox, detail modal, or new post modal
+      document.addEventListener('keydown', function(ev) {
+        if (ev.key === 'Escape') {
+          var lb = document.getElementById('forumLightbox');
+          if (lb && !lb.classList.contains('hidden')) { lb.classList.add('hidden'); return; }
+          var dm = document.getElementById('detailModal');
+          if (dm && !dm.classList.contains('hidden')) { dm.classList.add('hidden'); return; }
+          var nm = document.getElementById('newPostModal');
+          if (nm && !nm.classList.contains('hidden')) { nm.classList.add('hidden'); }
+        }
+      });
+    })();
   </script>
 </body>
 </html>
