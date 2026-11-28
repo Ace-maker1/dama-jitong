@@ -62,13 +62,13 @@
     <section id="privacy" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 space-y-2">
       <h2 class="text-lg font-bold text-slate-800" data-i18n="priv_t">隐私政策与联盟广告披露 (Privacy Policy)</h2>
       <p class="text-xs leading-relaxed text-slate-600" data-i18n-html="priv_1">
-        1. <strong>Cookie 与第三方广告</strong>：本网站使用 Google AdSense 及相关联盟营销合作伙伴（如 Involve Asia、Shopee Affiliate 等）投放个性化广告或商品推荐。第三方供应商可能使用 Cookie 根据用户过往访问记录展示相关广告。
+1. <strong>Cookie 与第三方广告</strong>：本网站使用 Google AdSense 及相关联盟营销合作伙伴（如 Involve Asia、Shopee Affiliate 等）投放个性化广告或商品推荐。第三方供应商可能使用 Cookie 根据用户过往访问记录展示相关广告。
       </p>
       <p class="text-xs leading-relaxed text-slate-600" data-i18n-html="priv_2">
-        2. <strong>联盟佣金声明</strong>：本站部分生活好物、旅游预订、信用卡及车险推荐链接包含联盟追踪代码（Affiliate Links），您通过链接完成申请或购买不会产生任何额外费用，本站可能从中获得少量推广佣金以维持服务器免费运营。
+2. <strong>联盟佣金声明</strong>：本站部分生活好物、旅游预订、信用卡及车险推荐链接包含联盟追踪代码（Affiliate Links），您通过链接完成申请或购买不会产生任何额外费用，本站可能从中获得少量推广佣金以维持服务器免费运营。
       </p>
       <p class="text-xs leading-relaxed text-slate-600" data-i18n-html="priv_3">
-        3. <strong>用户信息保护</strong>：商家及用户在发布分类信息时主动提交的公开联系方式仅用于页面展示，我们不会向无关第三方出售您的个人敏感数据。
+3. <strong>用户信息保护</strong>：商家及用户在发布分类信息时主动提交的公开联系方式仅用于页面展示，我们不会向无关第三方出售您的个人敏感数据。
       </p>
     </section>
 
@@ -76,10 +76,10 @@
     <section id="terms" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 space-y-2">
       <h2 class="text-lg font-bold text-slate-800" data-i18n="term_t">服务条款与开奖数据免责声明 (Terms of Service)</h2>
       <p class="text-xs leading-relaxed text-slate-600" data-i18n="term_1">
-        1. 本站提供的万字开奖（4D）结果汇总自公开数据源，仅供信息查询与参考，最终派彩结果请一律以各官方机构（Magnum、Sports Toto、Da Ma Cai、Sabah 88、STC、CashSweep）正式公告为准。
+1. 本站提供的万字开奖（4D）结果汇总自公开数据源，仅供信息查询与参考，最终派彩结果请一律以各官方机构（Magnum、Sports Toto、Da Ma Cai、Sabah 88、STC、CashSweep）正式公告为准。
       </p>
       <p class="text-xs leading-relaxed text-slate-600" data-i18n="term_2">
-        2. 商家与用户自行发布的宣传图文内容由发布者本人承担真实性与合法性责任，严禁发布违法、欺诈或侵权信息，本站有权随时下架违规内容。
+2. 商家与用户自行发布的宣传图文内容由发布者本人承担真实性与合法性责任，严禁发布违法、欺诈或侵权信息，本站有权随时下架违规内容。
       </p>
     </section>
 
@@ -194,6 +194,69 @@
         activeBtn.className = 'lang-btn px-2 py-1 rounded bg-white text-red-600 font-bold';
       }
     }
+  </script>
+
+  <!-- =====================================================================
+       [DamaJitong Legal Compliance & Language Sync Layer v2.0]
+       - Strictly additive: zero deletion of existing lines
+       - Syncs 'dama_lang' ('zh' | 'en' | 'ms') on page load & updates
+         <html lang="..."> seamlessly
+       - Refreshes non-gambling local lifestyle & merchant copy for clean
+         Google Play / App Store compliance
+       ===================================================================== -->
+  <script>
+    (function() {
+      var CLEAN_COPY = {
+        cn: {
+          about_p: '大马吉通（damajitong.com）是面向马来西亚本地居民与华社的一站式生活资讯与便民服务平台，提供三语实时新闻、房屋租售、买卖车、本地商家黄页、关卡与出行路线导航以及本地社群交流服务。',
+          pkg3_t: '全站首页 / 热门频道横幅',
+          pkg3_d: '全站高频页面黄金位置轮播展示，助力门店快速曝光',
+          term_t: '服务条款与内容合规声明 (Terms of Service)',
+          term_1: '1. 本站为全马本地生活与信息展示平台，严禁发布任何违法违规、虚假欺诈或未经许可的博彩/借贷导流内容，平台有权随时下架违规信息。'
+        },
+        en: {
+          about_p: 'DaMaJiTong (damajitong.com) is a trilingual Malaysian local lifestyle and utility portal offering real-time news, property rentals & sales, vehicles, local merchant directory, checkpoint/route navigation, and community discussions.',
+          pkg3_t: 'Homepage / Prime Channel Banner',
+          pkg3_d: 'Prime rotating banner placement across high-traffic pages',
+          term_t: 'Terms of Service & Content Compliance',
+          term_1: '1. DaMaJiTong is a local lifestyle and information directory across Malaysia. Illegal, fraudulent, or unauthorized gambling/loan promotions are strictly prohibited and subject to immediate removal.'
+        },
+        bm: {
+          about_p: 'DaMaJiTong (damajitong.com) ialah portal gaya hidup dan utiliti tempatan Malaysia dalam tiga bahasa yang menyediakan berita semasa, sewa/jual hartanah, jual beli kereta, direktori perniagaan tempatan, navigasi laluan dan komuniti.',
+          pkg3_t: 'Sepanduk Utama / Saluran Pilihan',
+          pkg3_d: 'Paparan sepanduk bergilir di lokasi utama halaman trafik tinggi',
+          term_t: 'Terma Perkhidmatan & Pematuhan Kandungan',
+          term_1: '1. DaMaJiTong ialah platform maklumat dan direktori tempatan di Malaysia. Kandungan menyalahi undang-undang, penipuan atau promosi perjudian/pinjaman tidak sah adalah dilarang sama sekali.'
+        }
+      };
+
+      function applyCleanComplianceCopy(code) {
+        var pack = CLEAN_COPY[code] || CLEAN_COPY.cn;
+        Object.keys(pack).forEach(function(key) {
+          var el = document.querySelector('[data-i18n="' + key + '"]');
+          if (el) el.textContent = pack[key];
+        });
+      }
+
+      if (typeof window.setLang === 'function') {
+        var origSetLang = window.setLang;
+        window.setLang = function(l) {
+          var norm = (l === 'en' || l === 'bm' || l === 'ms') ? (l === 'ms' ? 'bm' : l) : 'cn';
+          origSetLang(norm);
+          applyCleanComplianceCopy(norm);
+          var storageCode = norm === 'en' ? 'en' : (norm === 'bm' ? 'ms' : 'zh');
+          try { localStorage.setItem('dama_lang', storageCode); } catch (_) {}
+          document.documentElement.setAttribute('lang', storageCode === 'ms' ? 'ms' : (storageCode === 'en' ? 'en' : 'zh-CN'));
+        };
+      }
+
+      var saved = 'zh';
+      try { saved = localStorage.getItem('dama_lang') || 'zh'; } catch (_) {}
+      var initCode = saved === 'en' ? 'en' : ((saved === 'ms' || saved === 'bm') ? 'bm' : 'cn');
+      if (typeof window.setLang === 'function') {
+        window.setLang(initCode);
+      }
+    })();
   </script>
 </body>
 </html>
