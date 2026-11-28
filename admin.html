@@ -369,11 +369,11 @@
 
   <!-- =====================================================================
        [DamaJitong Admin Super-Console v5.0]
-       - Strictly additive: zero deletion of existing lines
-       - Adds Full Post Edit & Image Replacement/Removal Modal
-       - Adds Admin Quick-Create Post Modal (with auto-trilingual & photo upload)
-       - Adds Forum (`forum_posts`) Moderation & Reply Management Panel
-       - Adds Suspicious/Mismatched Image Quick Filter & ESC modal close
+- Strictly additive: zero deletion of existing lines
+- Adds Full Post Edit & Image Replacement/Removal Modal
+- Adds Admin Quick-Create Post Modal (with auto-trilingual & photo upload)
+- Adds Forum (`forum_posts`) Moderation & Reply Management Panel
+- Adds Suspicious/Mismatched Image Quick Filter & ESC modal close
        ===================================================================== -->
 
   <!-- 全能编辑信息 & 更换/清空图片弹窗 -->
@@ -588,7 +588,7 @@
           const card = cards[i];
           if (card.dataset.hasEditBtn) continue;
           const idSpan = card.querySelector('.font-mono');
-          const actionRow = card.querySelector('.shrink-0.self-end, .sm\:self-center');
+          const actionRow = card.querySelector('.shrink-0.self-end');
           if (!idSpan || !actionRow) continue;
           const idNum = Number(idSpan.textContent.replace('#', '').trim());
           if (!idNum) continue;
@@ -907,5 +907,4 @@
     })();
   </script>
 </body>
-</html>
 </html>
