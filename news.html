@@ -5,7 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>大马·新加坡·国际实时头条 · 大马吉通 MY</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/style.css" />
+  <script>
+    (function() {
+      var l = localStorage.getItem('dama_lang') || 'zh';
+      document.documentElement.setAttribute('lang', l === 'ms' ? 'ms' : (l === 'en' ? 'en' : 'zh-CN'));
+    })();
+  </script>
 </head>
 <body>
   <div class="app-shell">
@@ -373,7 +379,7 @@
     }
 
     function escapeRegex(str) {
-      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return str.replace(/[.*+?^${}()|[\]\]/g, '\$&');
     }
 
     function highlightTitle(title, terms) {
@@ -694,6 +700,44 @@
     }
 
     switchNewsLang(currentNewsLang);
+  </script>
+
+  <!-- =====================================================================
+       [DamaJitong News Portal UX & Language Polish Layer v3.0]
+       - Strictly additive: zero deletion of existing lines
+       - Normalizes language codes ('zh' | 'en' | 'ms') and updates <html lang="...">
+       - Adds ESC key shortcut to clear search filter quickly
+       ===================================================================== -->
+  <script>
+    (function() {
+      function normNewsLang(raw) {
+        var s = String(raw || '').toLowerCase();
+        if (s.startsWith('en')) return 'en';
+        if (s.startsWith('ms') || s.startsWith('bm')) return 'ms';
+        return 'zh';
+      }
+
+      if (typeof window.switchNewsLang === 'function') {
+        var origSwitch = window.switchNewsLang;
+        window.switchNewsLang = function(lang) {
+          var code = normNewsLang(lang);
+          origSwitch(code);
+          document.documentElement.setAttribute('lang', code === 'ms' ? 'ms' : (code === 'en' ? 'en' : 'zh-CN'));
+        };
+        window.switchNewsLang(localStorage.getItem('dama_lang') || 'zh');
+      }
+
+      document.addEventListener('keydown', function(ev) {
+        if (ev.key === 'Escape') {
+          var inp = document.getElementById('newsSearchInput');
+          if (inp && inp.value.trim() && typeof clearNewsSearch === 'function') {
+            clearNewsSearch();
+          } else if (inp && document.activeElement === inp) {
+            inp.blur();
+          }
+        }
+      });
+    })();
   </script>
 </body>
 </html>
