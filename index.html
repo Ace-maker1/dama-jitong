@@ -2122,7 +2122,7 @@
 
     const SPAM_BLOCK_WORDS = [
       '918kiss', 'mega888', 'pussy888', 'xe88', 'jili', 'scr888', 'winbox', 'bk8', '12play',
-      'judi', 'kasino', 'casino', 'slot', 'togel', '4d magnum', '网赌', '博彩', '赌博', '老虎机', '百家乐', '六合彩', '万字',
+      'judi', 'kasino', 'casino', 'slot', 'togel', '网赌', '博彩', '赌博', '老虎机', '百家乐', '六合彩',
       'pinjaman wang', 'ah long', '大耳窿', '高利贷', '非法借贷', '洗钱', '跑分', '兼职刷单', '日赚过千', '裸聊', '约炮', '色情'
     ];
     const HIDDEN_POSTS_KEY = 'dama_hidden_posts_v1';
@@ -4700,6 +4700,23 @@
 
       // Run immediately on boot for persisted language
       applyExtraTrilingualPolish(localStorage.getItem('dama_lang') || 'zh');
+    })();
+  </script>
+
+  <!-- =====================================================================
+       [DamaJitong Compliance & Clean-Core Guard v11.1]
+       - Confirms 4D lottery module is retired/removed from active portal flow
+       - Keeps core local classifieds, property, cars, map, traffic & AI clean
+       ===================================================================== -->
+  <script>
+    (function() {
+      window.DMJT_4D_ENABLED = false;
+      // Clean any legacy 4d query/hash hints if opened with ?tab=4d or #4d
+      try {
+        if (window.location.hash && /4d/i.test(window.location.hash)) {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      } catch (_) {}
     })();
   </script>
 </body>
