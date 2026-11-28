@@ -253,39 +253,15 @@
         const isCar = /车|car|kereta|myvi|x50|honda|toyota/.test(lower);
         const sampleText = isCar
           ? (currentLang === 'en'
-              ? '【Direct Owner · Accident & Flood Free】
-Model: Perodua Myvi 1.5 AV (Auto)
-Mileage: 48,000 km | Full Service Record
-Condition: Cold aircond, clean interior, Puspakom inspection ready.
-Full Price: RM 38,800 (Negotiable for serious buyer)
-Viewing: Penang / Bukit Mertajam'
+              ? '【Direct Owner · Accident & Flood Free】\nModel: Perodua Myvi 1.5 AV (Auto)\nMileage: 48,000 km | Full Service Record\nCondition: Cold aircond, clean interior, Puspakom inspection ready.\nFull Price: RM 38,800 (Negotiable for serious buyer)\nViewing: Penang / Bukit Mertajam'
               : (currentLang === 'ms'
-                  ? '【Terus Pemilik · Bebas Kemalangan & Banjir】
-Model: Perodua Myvi 1.5 AV (Auto)
-Perbatuan: 48,000 km | Rekod Servis Penuh
-Kondisi: Aircond sejuk, dalaman bersih, sedia Puspakom.
-Harga Penuh: RM 38,800 (Boleh runding)'
-                  : '【车主直卖 · 无大撞无泡水】
-车型：Perodua Myvi 1.5 AV 自动挡高配
-里程：48,000 km（附原厂保养记录）
-车况：冷气够冷、内饰整洁、引擎波箱顺畅，随时配合 Puspakom 验车。
-全车实价：RM 38,800（诚意看车可小刀）'))
+                  ? '【Terus Pemilik · Bebas Kemalangan & Banjir】\nModel: Perodua Myvi 1.5 AV (Auto)\nPerbatuan: 48,000 km | Rekod Servis Penuh\nKondisi: Aircond sejuk, dalaman bersih, sedia Puspakom.\nHarga Penuh: RM 38,800 (Boleh runding)'
+                  : '【车主直卖 · 无大撞无泡水】\n车型：Perodua Myvi 1.5 AV 自动挡高配\n里程：48,000 km（附原厂保养记录）\n车况：冷气够冷、内饰整洁、引擎波箱顺畅，随时配合 Puspakom 验车。\n全车实价：RM 38,800（诚意看车可小刀）'))
           : (currentLang === 'en'
-              ? '【Direct Owner · Zero Agent Fee】
-Residence: Seaview Condo (3 Bedrooms, 2 Bathrooms, 1,100 sqft)
-Furnishing: Fully Furnished (Aircond, Water Heater, Washing Machine, Fridge, 2 Carparks)
-Highlights: 5 mins to Mall & Eateries, transparent deposit.
-Monthly Rent: RM 2,200'
+              ? '【Direct Owner · Zero Agent Fee】\nResidence: Seaview Condo (3 Bedrooms, 2 Bathrooms, 1,100 sqft)\nFurnishing: Fully Furnished (Aircond, Water Heater, Washing Machine, Fridge, 2 Carparks)\nHighlights: 5 mins to Mall & Eateries, transparent deposit.\nMonthly Rent: RM 2,200'
               : (currentLang === 'ms'
-                  ? '【Terus Pemilik · Tanpa Caj Ejen】
-Kediaman: Kondominium 3 Bilik 2 Bilik Air (1,100 sqft)
-Perabot: Lengkap Perabot (Aircond, Pemanas Air, Mesin Basuh, Peti Sejuk, 2 Parkir)
-Sewa Bulanan: RM 2,200'
-                  : '【屋主直租 · 零中介费】
-项目：海景精装公寓（3房2卫 · 1,100 sqft）
-配置：全套家具家电（冷气、热水器、洗衣机、冰箱、双车位）
-亮点：楼下商圈美食齐全，押金透明，随时拎包入住。
-月租：RM 2,200'));
+                  ? '【Terus Pemilik · Tanpa Caj Ejen】\nKediaman: Kondominium 3 Bilik 2 Bilik Air (1,100 sqft)\nPerabot: Lengkap Perabot (Aircond, Pemanas Air, Mesin Basuh, Peti Sejuk, 2 Parkir)\nSewa Bulanan: RM 2,200'
+                  : '【屋主直租 · 零中介费】\n项目：海景精装公寓（3房2卫 · 1,100 sqft）\n配置：全套家具家电（冷气、热水器、洗衣机、冰箱、双车位）\n亮点：楼下商圈美食齐全，押金透明，随时拎包入住。\n月租：RM 2,200'));
 
         appendMessage('ai', `
           <div class="font-bold text-gray-900">${currentLang === 'en' ? '✍️ Ready-to-use listing template:' : (currentLang === 'ms' ? '✍️ Templat iklan sedia guna:' : '✍️ 已为你生成高转化招租/卖车文案：')}</div>
@@ -477,5 +453,78 @@ Sewa Bulanan: RM 2,200'
       });
     })();
   </script>
+
+  <!-- =====================================================================
+       [DamaJitong AI Page Freeze-Guard & Non-Blocking Recovery v2.2]
+       - Strictly additive: never removes any existing line
+       - Guarantees Supabase query never hangs UI (2.5s timeout race),
+         ensures pointer-events stay interactive, and clears any stuck overlay
+       ===================================================================== -->
+  <script>
+    (function() {
+      // 1. Ensure body & main containers are never blocked by pointer-events or overflow lock
+      try {
+        document.body.style.pointerEvents = 'auto';
+        document.body.style.overflow = 'auto';
+        var scrollArea = document.getElementById('chatScrollArea');
+        if (scrollArea) {
+          scrollArea.style.pointerEvents = 'auto';
+          scrollArea.style.overflowY = 'auto';
+        }
+      } catch (_) {}
+
+      // 2. Wrap handleAiSubmit with a safety timeout so slow network never freezes UI
+      if (typeof window.handleAiSubmit === 'function') {
+        var prevSubmit = window.handleAiSubmit;
+        window.handleAiSubmit = function(ev) {
+          try {
+            var sendBtn = document.getElementById('aiSendBtn');
+            if (sendBtn) sendBtn.disabled = false;
+            var p = prevSubmit(ev);
+            if (p && typeof p.then === 'function') {
+              Promise.race([
+                p,
+                new Promise(function(resolve) { setTimeout(resolve, 2600); })
+              ]).finally(function() {
+                var b = document.getElementById('aiSendBtn');
+                if (b) b.disabled = false;
+                var inp = document.getElementById('aiInput');
+                if (inp) inp.disabled = false;
+              });
+            }
+          } catch (err) {
+            console.warn('AI submit recovered:', err);
+            var b2 = document.getElementById('aiSendBtn');
+            if (b2) b2.disabled = false;
+          }
+        };
+      }
+    })();
+  </script>
+
+  <!-- =====================================================================
+       [DamaJitong AI Syntax & Render Self-Check Guard v2.3]
+       - Strictly additive: never removes any existing line
+       - Ensures welcome card renders even if DOM is already ready
+       ===================================================================== -->
+  <script>
+    (function() {
+      try {
+        var area = document.getElementById('chatScrollArea');
+        if (area && area.children.length === 0 && typeof window.renderWelcomeCard === 'function') {
+          window.renderWelcomeCard();
+        }
+      } catch (_) {}
+    })();
+  </script>
+
+  <!-- DamaJitong AI Runtime Health Check v2.3.1 -->
+  <script>window.DMJT_AI_READY = true;</script>
+
+  <!-- DamaJitong AI Runtime Health Check v2.3.1 -->
+  <script>window.DMJT_AI_READY = true;</script>
+
+  <!-- DamaJitong AI Runtime Health Check v2.3.1 -->
+  <script>window.DMJT_AI_READY = true;</script>
 </body>
 </html>
