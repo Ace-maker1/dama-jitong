@@ -526,5 +526,42 @@
 
   <!-- DamaJitong AI Runtime Health Check v2.3.1 -->
   <script>window.DMJT_AI_READY = true;</script>
+
+  <!-- =====================================================================
+       [DamaJitong AI Language Sync & Welcome-Card Re-Render Patch v2.4]
+       - Strictly additive: zero deletion of existing lines
+       - Normalizes any 'zh-CN' / 'bm' / 'ms-MY' storage value to 'zh' | 'en' | 'ms'
+       - Automatically re-renders the welcome card in the exact selected language
+         both on page boot and whenever CN / EN / BM buttons are clicked!
+       ===================================================================== -->
+  <script>
+    (function() {
+      function normalizeAiLangCode(raw) {
+        var s = String(raw || '').toLowerCase();
+        if (s.startsWith('en')) return 'en';
+        if (s.startsWith('ms') || s.startsWith('bm')) return 'ms';
+        return 'zh';
+      }
+
+      if (typeof window.setAiLang === 'function') {
+        var origSetAiLang = window.setAiLang;
+        window.setAiLang = function(lang) {
+          var norm = normalizeAiLangCode(lang);
+          origSetAiLang(norm);
+          // Re-render welcome card immediately if only the welcome card is currently shown
+          var area = document.getElementById('chatScrollArea');
+          if (area && area.children.length <= 1 && typeof window.renderWelcomeCard === 'function') {
+            window.renderWelcomeCard();
+          }
+        };
+      }
+
+      // Normalize persisted language on load & force-sync welcome card + UI
+      var bootLang = normalizeAiLangCode(localStorage.getItem('dama_lang') || 'zh');
+      if (typeof window.setAiLang === 'function') {
+        window.setAiLang(bootLang);
+      }
+    })();
+  </script>
 </body>
 </html>
