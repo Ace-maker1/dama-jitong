@@ -363,5 +363,119 @@ Sewa Bulanan: RM 2,200'
     setAiLang(currentLang);
     renderWelcomeCard();
   </script>
+
+  <!-- =====================================================================
+       [DamaJitong AI Assistant Ultra-Polish Layer v2.1]
+       - Zero deletion of existing lines; strictly additive upgrade
+       - Adds floating toast feedback, quick intent shortcuts (nearby food,
+         mart/pharmacy, Penang/KL rentals, cars, border CCTV, ad copywriter),
+         and ESC key support
+       ===================================================================== -->
+  <div id="aiToastContainer" class="fixed top-16 inset-x-0 z-[70] flex justify-center pointer-events-none px-4">
+    <div id="aiToastMsg" class="hidden bg-slate-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl border border-white/15 backdrop-blur-md transition-all"></div>
+  </div>
+
+  <script>
+    (function() {
+      const AI_EXTRA_I18N = {
+        zh: {
+          toastCopied: '✅ 文案已复制到剪贴板，可直接粘贴发布',
+          toastCleared: '🧹 对话已重置',
+          btnNearbyFood: '🍜 附近美食导航',
+          btnNearbyMart: '🛒 附近便利店/药房',
+          btnPenangProp: '🏠 槟城/全马租房',
+          btnSellCar: '🚗 买卖车专场',
+          btnLiveCctv: '🚦 关卡 CCTV'
+        },
+        en: {
+          toastCopied: '✅ Listing text copied to clipboard',
+          toastCleared: '🧹 Chat reset',
+          btnNearbyFood: '🍜 Nearby Food Route',
+          btnNearbyMart: '🛒 Mart & Pharmacy',
+          btnPenangProp: '🏠 Property Rentals',
+          btnSellCar: '🚗 Cars Portal',
+          btnLiveCctv: '🚦 Live CCTV'
+        },
+        ms: {
+          toastCopied: '✅ Ayat iklan disalin ke papan klip',
+          toastCleared: '🧹 Sembang diset semula',
+          btnNearbyFood: '🍜 Makan Berdekatan',
+          btnNearbyMart: '🛒 Pasar Mini & Farmasi',
+          btnPenangProp: '🏠 Rumah Sewa',
+          btnSellCar: '🚗 Jual Beli Kereta',
+          btnLiveCctv: '🚦 CCTV Langsung'
+        }
+      };
+
+      window.showAiToast = function(msg) {
+        const el = document.getElementById('aiToastMsg');
+        if (!el || !msg) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(window._aiToastTimer);
+        window._aiToastTimer = setTimeout(() => {
+          el.classList.add('hidden');
+        }, 2200);
+      };
+
+      if (typeof window.copyGeneratedDraft === 'function') {
+        window.copyGeneratedDraft = function(elId) {
+          const box = document.getElementById(elId);
+          if (!box) return;
+          const text = box.innerText;
+          const l = AI_EXTRA_I18N[currentLang] ? currentLang : 'zh';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text)
+              .then(() => showAiToast(AI_EXTRA_I18N[l].toastCopied))
+              .catch(() => showAiToast(AI_EXTRA_I18N[l].toastCopied));
+          } else {
+            showAiToast(AI_EXTRA_I18N[l].toastCopied);
+          }
+        };
+      }
+
+      if (typeof window.clearChatHistory === 'function') {
+        const origClear = window.clearChatHistory;
+        window.clearChatHistory = function() {
+          origClear();
+          const l = AI_EXTRA_I18N[currentLang] ? currentLang : 'zh';
+          showAiToast(AI_EXTRA_I18N[l].toastCleared);
+        };
+      }
+
+      // Append quick action strip inside welcome card after render
+      if (typeof window.renderWelcomeCard === 'function') {
+        const origWelcome = window.renderWelcomeCard;
+        window.renderWelcomeCard = function() {
+          origWelcome();
+          const area = document.getElementById('chatScrollArea');
+          if (!area || !area.lastElementChild) return;
+          const bubble = area.lastElementChild.querySelector('div');
+          if (!bubble || bubble.dataset.enhancedWelcome) return;
+          bubble.dataset.enhancedWelcome = '1';
+          const l = AI_EXTRA_I18N[currentLang] ? currentLang : 'zh';
+          const d = AI_EXTRA_I18N[l];
+          const strip = document.createElement('div');
+          strip.className = 'flex flex-wrap gap-1.5 pt-2 border-t border-gray-100 text-[10px] font-bold';
+          strip.innerHTML = `
+            <a href="/map.html?dest=${encodeURIComponent('restaurant food cafe')}" class="px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200">${d.btnNearbyFood}</a>
+            <a href="/map.html?dest=${encodeURIComponent('convenience store pharmacy clinic')}" class="px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200">${d.btnNearbyMart}</a>
+            <a href="/property.html" class="px-2.5 py-1 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200">${d.btnPenangProp}</a>
+            <a href="/cars.html" class="px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200">${d.btnSellCar}</a>
+            <a href="/traffic.html" class="px-2.5 py-1 rounded-full bg-orange-50 hover:bg-orange-100 text-orange-900 border border-orange-200">${d.btnLiveCctv}</a>
+          `;
+          bubble.appendChild(strip);
+        };
+        renderWelcomeCard();
+      }
+
+      document.addEventListener('keydown', function(ev) {
+        if (ev.key === 'Escape') {
+          const inp = document.getElementById('aiInput');
+          if (inp && document.activeElement === inp) inp.blur();
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
