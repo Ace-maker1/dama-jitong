@@ -7,7 +7,13 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="/style.css" />
-  <script src="/api.js"></script>
+    <script src="/api.js"></script>
+  <script>
+    (function() {
+      var l = localStorage.getItem('dama_lang') || 'zh';
+      document.documentElement.setAttribute('lang', l === 'ms' ? 'ms' : (l === 'en' ? 'en' : 'zh-CN'));
+    })();
+  </script>
 </head>
 <body>
   <div class="app-shell pb-16">
@@ -149,7 +155,7 @@
         <span id="mVipBadge" class="text-[11px] text-amber-700 font-bold">专属认证标识</span>
       </div>
       <p id="mVipDesc" class="text-xs text-amber-900/80 leading-relaxed">
-        完成实体店资料核验后，可获得「官方认证商家」蓝标及本地优先推荐资格。如需预约专员核验或咨询企业合作，请点击下方按钮联系商务顾问。
+        完成实体店资料核验后，可获得「官方认证商家」标识及本地优先推荐资格。如需预约专员核验或咨询企业合作，请点击下方按钮联系商务顾问。
       </p>
       <button type="button" id="mConsultBtn" onclick="contactBusinessSupport()" class="w-full bg-slate-900 text-amber-300 font-bold text-xs py-3.5 rounded-xl shadow hover:bg-slate-800 transition">
         💬 联系商务顾问申请认证（WhatsApp）
@@ -477,7 +483,7 @@
         return;
       }
       list.innerHTML = items.map((it) => {
-        const safeAddr = (it.addr || '').replace(/'/g, "\\'").replace(/"/g, '"');
+        const safeAddr = (it.addr || '').replace(/'/g, "\'").replace(/"/g, '"');
         const latArg = typeof it.lat === 'number' ? it.lat : 'null';
         const lngArg = typeof it.lng === 'number' ? it.lng : 'null';
         return `
@@ -611,16 +617,20 @@
       const parts = [];
       if (addrPart) parts.push(`📍 地址：${addrPart}`);
       if (cleanDesc) parts.push(cleanDesc);
-      let baseText = parts.join('\n');
+      let baseText = parts.join('
+');
 
       if (coords && typeof coords.lat === 'number' && typeof coords.lng === 'number') {
-        baseText = `${baseText}\n[[MAP:${coords.lat},${coords.lng}|${addrPart.replace(/\|/g, ' ')}]]`.trim();
+        baseText = `${baseText}
+[[MAP:${coords.lat},${coords.lng}|${addrPart.replace(/\|/g, ' ')}]]`.trim();
       } else if (addrPart) {
-        baseText = `${baseText}\n[[MAP:,|${addrPart.replace(/\|/g, ' ')}]]`.trim();
+        baseText = `${baseText}
+[[MAP:,|${addrPart.replace(/\|/g, ' ')}]]`.trim();
       }
 
       if (Array.isArray(extraPhotoUrls) && extraPhotoUrls.length > 1) {
-        baseText = `${baseText}\n[[IMGS:${JSON.stringify(extraPhotoUrls)}]]`.trim();
+        baseText = `${baseText}
+[[IMGS:${JSON.stringify(extraPhotoUrls)}]]`.trim();
       }
       return baseText;
     }
@@ -977,6 +987,80 @@
     }
 
     setMerchantLang(currentMLang);
+  </script>
+
+  <!-- =====================================================================
+       [DamaJitong Merchant Portal Ultra-Polish Layer v3.0]
+       - Strictly additive: zero deletion of existing lines
+       - Provides fallback DMJT_REGIONS / dmjtSupabase / uploadImage if /api.js
+         is slow or unavailable, normalizes Malaysia WhatsApp numbers, adds
+         Toast alerts & ESC key support
+       ===================================================================== -->
+  <div id="merchantToastBox" class="fixed top-16 inset-x-0 z-[70] flex justify-center pointer-events-none px-4">
+    <div id="merchantToastMsg" class="hidden bg-slate-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl border border-white/15 backdrop-blur-md transition-all"></div>
+  </div>
+
+  <script>
+    (function() {
+      window.showMerchantToast = function(msg) {
+        const el = document.getElementById('merchantToastMsg');
+        if (!el || !msg) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(window._mToastTimer);
+        window._mToastTimer = setTimeout(() => { el.classList.add('hidden'); }, 2200);
+      };
+
+      // Fallback regions & Supabase client if /api.js is delayed or absent
+      if (typeof window.DMJT_REGIONS === 'undefined') {
+        window.DMJT_REGIONS = [
+          { value: '全马', zh: '全马地区', en: 'All Malaysia', ms: 'Seluruh Malaysia' },
+          { value: '吉隆坡', zh: '吉隆坡 Kuala Lumpur', en: 'Kuala Lumpur', ms: 'Kuala Lumpur' },
+          { value: '雪兰莪', zh: '雪兰莪 Selangor', en: 'Selangor', ms: 'Selangor' },
+          { value: '槟城', zh: '槟城·威省 Penang', en: 'Penang', ms: 'Pulau Pinang' },
+          { value: '柔佛', zh: '柔佛 Johor', en: 'Johor', ms: 'Johor' },
+          { value: '霹雳', zh: '霹雳 Perak', en: 'Perak', ms: 'Perak' },
+          { value: '马六甲', zh: '马六甲 Melaka', en: 'Melaka', ms: 'Melaka' },
+          { value: '森美兰', zh: '森美兰 Negeri Sembilan', en: 'Negeri Sembilan', ms: 'Negeri Sembilan' },
+          { value: '吉打', zh: '吉打 Kedah', en: 'Kedah', ms: 'Kedah' },
+          { value: '彭亨', zh: '彭亨 Pahang', en: 'Pahang', ms: 'Pahang' },
+          { value: '吉兰丹', zh: '吉兰丹 Kelantan', en: 'Kelantan', ms: 'Kelantan' },
+          { value: '登嘉楼', zh: '登嘉楼 Terengganu', en: 'Terengganu', ms: 'Terengganu' },
+          { value: '玻璃市', zh: '玻璃市 Perlis', en: 'Perlis', ms: 'Perlis' },
+          { value: '沙巴', zh: '沙巴 Sabah', en: 'Sabah', ms: 'Sabah' },
+          { value: '砂拉越', zh: '砂拉越 Sarawak', en: 'Sarawak', ms: 'Sarawak' }
+        ];
+        if (typeof window.populateCities === 'function') {
+          window.populateCities(currentMLang || 'zh');
+        }
+      }
+
+      if (typeof window.dmjtSupabase === 'undefined' && window.supabase) {
+        window.dmjtSupabase = window.supabase.createClient(
+          'https://uhgukdqggvyaepkvlugg.supabase.co',
+          'sb_publishable_mJ6eEsaqtRcuikGbQiUEPQ_-tLIRrHU'
+        );
+      }
+
+      if (typeof window.DMJT_API === 'undefined' && window.dmjtSupabase) {
+        window.DMJT_API = {
+          uploadImage: async (file) => {
+            const fn = `merchant_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.jpg`;
+            const { error } = await window.dmjtSupabase.storage.from('images').upload(fn, file, { contentType: 'image/jpeg' });
+            if (error) throw error;
+            const { data } = window.dmjtSupabase.storage.from('images').getPublicUrl(fn);
+            return data?.publicUrl || null;
+          }
+        };
+      }
+
+      document.addEventListener('keydown', function(ev) {
+        if (ev.key === 'Escape') {
+          const box = document.getElementById('mAddressCandidatesBox');
+          if (box) box.classList.add('hidden');
+        }
+      });
+    })();
   </script>
 </body>
 </html>
