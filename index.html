@@ -41,48 +41,29 @@
 </head>
 <body class="max-w-md mx-auto bg-[#f5f6f8] min-h-screen flex flex-col relative shadow-[0_0_40px_rgba(15,23,42,0.12)]">
 
-  <!-- 顶部沉浸式横幅 + 地区/三语 + 悬浮胶囊搜索框 -->
-  <header id="homeHeader" class="relative bg-gradient-to-br from-red-600 via-rose-600 to-orange-500 text-white pt-3.5 pb-8 px-4 shadow-md overflow-hidden rounded-b-[26px]">
-    <!-- 纯代码装饰矢量几何背景（零外链图片） -->
-    <svg class="absolute right-0 bottom-0 w-48 h-40 opacity-15 pointer-events-none" viewBox="0 0 200 160" fill="none">
-      <circle cx="155" cy="35" r="70" fill="white"/>
-      <rect x="25" y="75" width="28" height="85" rx="4" fill="white"/>
-      <rect x="62" y="45" width="34" height="115" rx="4" fill="white"/>
-      <rect x="105" y="65" width="30" height="95" rx="4" fill="white"/>
-      <rect x="144" y="30" width="36" height="130" rx="4" fill="white"/>
-    </svg>
-
-    <div class="relative z-10 flex items-start justify-between gap-2 mb-3">
+  <!-- 精简顶部栏 + 地区/定位/三语 -->
+  <header id="homeHeader" class="relative bg-gradient-to-br from-red-600 via-rose-600 to-orange-500 text-white pt-3 pb-7 px-4 shadow-sm overflow-hidden rounded-b-[22px]">
+    <div class="relative z-10 flex items-center justify-between gap-2">
       <!-- 左侧 Logo + 州属选择 -->
       <div class="flex items-center space-x-2 min-w-0 flex-1">
-        <img src="/icon.png?v=4" sizes="1024x1024" alt="大马吉通" onerror="this.onerror=null;this.src='/icon.png';" class="w-10 h-10 rounded-2xl object-cover shadow-md bg-[#F8F6F0] border-2 border-white/60 shrink-0">
+        <img src="/icon.png?v=4" sizes="1024x1024" alt="大马吉通" onerror="this.onerror=null;this.src='/icon.png';" class="w-9 h-9 rounded-xl object-cover shadow-sm bg-[#F8F6F0] border border-white/60 shrink-0">
         <div class="min-w-0 flex-1">
-          <div class="flex items-center space-x-1.5">
-            <span id="brandTitle" class="font-black text-[16px] tracking-tight truncate">大马吉通</span>
-            <span class="text-[9px] bg-white/25 glass-pill px-1.5 py-0.5 rounded-md font-extrabold tracking-wider shrink-0">MY PRO</span>
-          </div>
-          <div class="flex items-center gap-1 mt-0.5 flex-wrap">
-            <select id="cityFilter" onchange="onCityDropdownChange()" class="bg-transparent text-white text-[11px] font-semibold focus:outline-none cursor-pointer -ml-1 max-w-[105px] truncate">
+          <div class="flex items-center gap-1.5">
+            <span id="brandTitle" class="font-black text-[15px] tracking-tight truncate">大马吉通</span>
+            <select id="cityFilter" onchange="onCityDropdownChange()" class="bg-white/15 rounded-full px-2 py-0.5 text-white text-[11px] font-semibold focus:outline-none cursor-pointer max-w-[100px] truncate">
             </select>
-            <button onclick="autoDetectState(true)" id="autoStateBtn" title="重新获取高精度 GPS" class="text-[10px] bg-white/20 hover:bg-white/30 glass-pill px-1.5 py-0.5 rounded-full font-bold shrink-0 transition">📍定位</button>
-            <button onclick="openLocationCalibrateModal()" id="calibrateLocBtn" title="手动校准当前所在街区/地标" class="text-[10px] bg-amber-300/25 hover:bg-amber-300/40 text-amber-100 glass-pill px-1.5 py-0.5 rounded-full font-bold shrink-0 transition">🎯校准</button>
+            <button onclick="openLocationCalibrateModal()" id="calibrateLocBtn" title="手动校准当前所在街区/地标" class="text-[10px] bg-amber-300/25 hover:bg-amber-300/40 text-amber-100 px-1.5 py-0.5 rounded-full font-bold shrink-0 transition">🎯校准</button>
           </div>
-          <div id="liveLocationBadge" onclick="openLocationCalibrateModal()" title="点击手动校准位置" class="hidden cursor-pointer underline decoration-dotted text-[10px] text-amber-100/95 font-semibold mt-0.5 truncate max-w-[195px]"></div>
+          <div id="liveLocationBadge" onclick="openLocationCalibrateModal()" title="点击手动校准位置" class="hidden cursor-pointer underline decoration-dotted text-[10px] text-amber-100/95 font-medium mt-0.5 truncate max-w-[215px]"></div>
         </div>
       </div>
 
       <!-- 右侧三语切换器 -->
-      <div class="flex items-center bg-black/20 glass-pill rounded-full p-0.5 text-[10px] font-bold shrink-0 border border-white/15 mt-0.5">
+      <div class="flex items-center bg-black/20 glass-pill rounded-full p-0.5 text-[10px] font-bold shrink-0 border border-white/15">
         <button onclick="setLang('zh')" id="langBtn-zh" class="px-2 py-0.5 rounded-full bg-white text-red-600 transition">CN</button>
         <button onclick="setLang('en')" id="langBtn-en" class="px-2 py-0.5 rounded-full text-white/90 hover:text-white transition">EN</button>
         <button onclick="setLang('ms')" id="langBtn-ms" class="px-2 py-0.5 rounded-full text-white/90 hover:text-white transition">BM</button>
       </div>
-    </div>
-
-    <!-- 横幅标语 -->
-    <div class="relative z-10 px-0.5">
-      <div id="heroBannerHeadline" class="font-black text-[17px] tracking-tight leading-snug drop-shadow-xs">全马华人本地生活 · 租房求职商家直通</div>
-      <div id="heroBannerSub" class="text-[11px] text-amber-100/95 mt-0.5 font-medium">零佣金免费发布 · 一键导航到店 · WhatsApp 直聊</div>
     </div>
   </header>
 
@@ -100,28 +81,13 @@
       </form>
     </div>
     <div id="searchHistoryBar" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-1.5 border-b border-gray-100"></div>
-    <div id="quickHotSearchBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-1.5 border-b border-gray-100 text-[10px]">
+    <div id="quickHotSearchBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5 text-[10px]">
       <button type="button" onclick="openLeaderboardModal()" id="hotLeaderboardChip" class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-2xs font-black shrink-0 transition">🏆 探索榜 · 0分</button>
       <button type="button" id="hotChipNearbyAll" onclick="applySearchHistoryTerm(I18N[currentLang].hotNearbyAllQ)" class="px-2 py-0.5 rounded-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-extrabold shrink-0 transition">✨ 附近好店</button>
       <button type="button" id="hotChipFood" onclick="applySearchHistoryTerm(I18N[currentLang].hotFoodQ)" class="px-2 py-0.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 font-bold shrink-0 transition">🍜 附近美食</button>
       <button type="button" id="hotChipMart" onclick="applySearchHistoryTerm(I18N[currentLang].hotMartQ)" class="px-2 py-0.5 rounded-full bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200/80 font-bold shrink-0 transition">🛒 便利店/myNEWS</button>
       <button type="button" id="hotChipClinic" onclick="applySearchHistoryTerm(I18N[currentLang].hotClinicQ)" class="px-2 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 font-bold shrink-0 transition">🏥 医院药房</button>
       <button type="button" id="hotChipSchool" onclick="applySearchHistoryTerm(I18N[currentLang].hotSchoolQ)" class="px-2 py-0.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200/80 font-bold shrink-0 transition">🎓 学校</button>
-    </div>
-
-    <div class="grid grid-cols-3 divide-x divide-gray-100 text-center text-xs font-bold text-gray-700 pt-0.5">
-      <button type="button" onclick="switchTab('history')" class="flex items-center justify-center gap-1.5 py-1 hover:text-red-600 transition">
-        <span class="text-amber-500">🕒</span>
-        <span id="quickHistoryText">浏览记录</span>
-      </button>
-      <button type="button" onclick="switchTab('fav')" class="flex items-center justify-center gap-1.5 py-1 hover:text-red-600 transition">
-        <span class="text-red-500">⭐</span>
-        <span id="quickFavText">我的收藏</span>
-      </button>
-      <button type="button" onclick="switchTab('myPosts')" class="flex items-center justify-center gap-1.5 py-1 hover:text-red-600 transition">
-        <span class="text-blue-500">📝</span>
-        <span id="quickMyPostsText">我的帖子</span>
-      </button>
     </div>
   </div>
 
@@ -185,99 +151,40 @@
       </div>
     </section>
 
-    <!-- 快捷工具条：大马吹水站 + 关卡 CCTV + 出行导航 + 公共假期 + 预留每日神券 -->
-    <section class="mx-3 mt-2.5 bg-white rounded-2xl p-3 shadow-xs border border-gray-100 space-y-2.5">
-      <div class="grid grid-cols-2 gap-1.5">
-        <a href="/forum.html" class="bg-gradient-to-r from-indigo-50 to-blue-50/70 hover:from-indigo-100/80 border border-indigo-100 rounded-xl px-2.5 py-2 flex items-center justify-between transition min-w-0">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span class="text-sm shrink-0">💬</span>
-            <div class="min-w-0">
-              <div id="idxForumTitle" class="font-black text-[11px] text-indigo-950 truncate">大马吹水站</div>
-              <div id="idxForumSub" class="text-[9px] text-indigo-600 truncate">本地吹水问答</div>
-            </div>
-          </div>
-          <span class="text-indigo-400 font-bold text-xs shrink-0">›</span>
-        </a>
-
-        <a href="/traffic.html" class="bg-gradient-to-r from-amber-50 to-orange-50/80 hover:from-amber-100/80 border border-amber-200/80 rounded-xl px-2.5 py-2 flex items-center justify-between transition min-w-0">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span class="text-sm shrink-0">🚦</span>
-            <div class="min-w-0">
-              <div id="idxCctvTitle" class="font-black text-[11px] text-amber-950 truncate">关卡 CCTV</div>
-              <div id="idxCctvSub" class="text-[9px] text-amber-700 truncate">兀兰·大士路况</div>
-            </div>
-          </div>
-          <span class="text-amber-500 font-bold text-xs shrink-0">›</span>
-        </a>
-
-        <a href="/map.html" class="bg-gradient-to-r from-emerald-50 to-teal-50/70 hover:from-emerald-100/80 border border-emerald-100 rounded-xl px-2.5 py-2 flex items-center justify-between transition min-w-0">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span class="text-sm shrink-0">🧭</span>
-            <div class="min-w-0">
-              <div id="idxMapTitle" class="font-black text-[11px] text-emerald-950 truncate">出行导航</div>
-              <div id="idxMapSub" class="text-[9px] text-emerald-600 truncate">搜店路线规划</div>
-            </div>
-          </div>
-          <span class="text-emerald-500 font-bold text-xs shrink-0">›</span>
-        </a>
-
-        <a href="/holidays.html" class="bg-gradient-to-r from-rose-50 to-pink-50/80 hover:from-rose-100/80 border border-rose-200/80 rounded-xl px-2.5 py-2 flex items-center justify-between transition min-w-0">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span class="text-sm shrink-0">📅</span>
-            <div class="min-w-0">
-              <div id="idxHolidayTitle" class="font-black text-[11px] text-rose-950 truncate">公共假期</div>
-              <div id="idxHolidaySub" class="text-[9px] text-rose-600 truncate">大马连假日历</div>
-            </div>
-          </div>
-          <span class="text-rose-400 font-bold text-xs shrink-0">›</span>
-        </a>
-      </div>
-
-      <!-- 等优惠券折扣码正式上架后，删掉上下两行注释符号即可放开「每日神券」入口 -->
-      <!--
-      <a href="/promos.html" class="bg-gradient-to-r from-orange-50 to-amber-50 hover:from-orange-100/80 border border-orange-200/80 rounded-xl px-2.5 py-2 flex items-center justify-between transition min-w-0">
-        <div class="flex items-center gap-1.5 min-w-0">
-          <span class="text-sm shrink-0">🎟️</span>
-          <div class="min-w-0">
-            <div id="idxPromoTitle" class="font-black text-[11px] text-orange-950 truncate">每日神券</div>
-            <div id="idxPromoSub" class="text-[9px] text-orange-700 truncate">全平台一键领券</div>
-          </div>
-        </div>
-        <span class="text-orange-500 font-bold text-xs shrink-0">›</span>
-      </a>
-      -->
-
-      <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
-        <div class="bg-gray-50/90 rounded-xl py-1.5 px-1 border border-gray-100">
-          <div class="text-[9px] text-gray-400">RON95 / 97</div>
-          <div id="fuelPriceDisplay" class="font-extrabold text-red-600">RM 1.99 <span class="text-gray-400 font-normal">/ 4.00</span></div>
-        </div>
-        <div class="bg-gray-50/90 rounded-xl py-1.5 px-1 border border-gray-100">
-          <div id="rateCnyLabel" class="text-[9px] text-gray-400">马币兑人民币</div>
-          <div id="rateCnyDisplay" class="font-extrabold text-amber-600">1 MYR ≈ 1.62 CNY</div>
-        </div>
-        <div class="bg-gray-50/90 rounded-xl py-1.5 px-1 border border-gray-100">
-          <div id="rateSgdLabel" class="text-[9px] text-gray-400">新币兑马币</div>
-          <div id="rateSgdDisplay" class="font-extrabold text-blue-600">1 SGD ≈ 3.19 MYR</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 热门城市快捷切换胶囊 -->
-    <section class="mx-3 mt-2.5 bg-white rounded-2xl px-3 py-2 shadow-xs border border-gray-100">
+    <!-- 精简横向工具胶囊带 + 一行油价汇率速览 -->
+    <section class="mx-3 mt-2 bg-white rounded-2xl px-3 py-2.5 shadow-xs border border-gray-100 space-y-2">
       <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]">
-        <span id="hotCityLabel" class="text-gray-400 shrink-0 font-medium">热门：</span>
-        <button type="button" id="qCity-all" onclick="selectQuickCity('全马')" data-quick-city="全马" class="quick-city-btn px-2.5 py-1 rounded-full bg-red-600 text-white font-bold shrink-0 transition">全马</button>
-        <button type="button" id="qCity-penang" onclick="selectQuickCity('槟城')" data-quick-city="槟城" class="quick-city-btn px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 hover:bg-red-50 shrink-0 transition">槟城·威省</button>
-        <button type="button" id="qCity-ipoh" onclick="selectQuickCity('霹雳')" data-quick-city="霹雳" class="quick-city-btn px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 hover:bg-red-50 shrink-0 transition">怡保 Ipoh</button>
-        <button type="button" id="qCity-kl" onclick="selectQuickCity('吉隆坡')" data-quick-city="吉隆坡" class="quick-city-btn px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 hover:bg-red-50 shrink-0 transition">吉隆坡 KL</button>
-        <button type="button" id="qCity-selangor" onclick="selectQuickCity('雪兰莪')" data-quick-city="雪兰莪" class="quick-city-btn px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 hover:bg-red-50 shrink-0 transition">雪兰莪</button>
-        <button type="button" id="qCity-jb" onclick="selectQuickCity('柔佛')" data-quick-city="柔佛" class="quick-city-btn px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 hover:bg-red-50 shrink-0 transition">新山 JB</button>
+        <a href="/forum.html" class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-900 border border-indigo-100 font-bold shrink-0 flex items-center gap-1">
+          <span>💬</span><span id="idxForumTitle">大马吹水站</span>
+        </a>
+        <a href="/traffic.html" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200/80 font-bold shrink-0 flex items-center gap-1">
+          <span>🚦</span><span id="idxCctvTitle">关卡 CCTV</span>
+        </a>
+        <a href="/map.html" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-900 border border-emerald-100 font-bold shrink-0 flex items-center gap-1">
+          <span>🧭</span><span id="idxMapTitle">出行导航</span>
+        </a>
+        <a href="/holidays.html" class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-900 border border-rose-200/80 font-bold shrink-0 flex items-center gap-1">
+          <span>📅</span><span id="idxHolidayTitle">公共假期</span>
+        </a>
+        <!-- 等优惠券正式上架后删掉注释符号即可放开 -->
+        <!--
+        <a href="/promos.html" class="px-2.5 py-1 rounded-full bg-orange-50 text-orange-900 border border-orange-200/80 font-bold shrink-0 flex items-center gap-1">
+          <span>🎟️</span><span id="idxPromoTitle">每日神券</span>
+        </a>
+        -->
+      </div>
+
+      <div class="flex items-center justify-between text-[10px] text-gray-500 bg-gray-50 rounded-xl px-2.5 py-1.5 border border-gray-100 overflow-x-auto no-scrollbar gap-2">
+        <span class="shrink-0">⛽ RON95 <b id="fuelPriceDisplay" class="text-red-600">RM 1.99</b></span>
+        <span class="text-gray-300">|</span>
+        <span class="shrink-0"><span id="rateCnyLabel" class="hidden">马币兑人民币</span><b id="rateCnyDisplay" class="text-amber-700">1 MYR ≈ 1.62 CNY</b></span>
+        <span class="text-gray-300">|</span>
+        <span class="shrink-0"><span id="rateSgdLabel" class="hidden">新币兑马币</span><b id="rateSgdDisplay" class="text-blue-700">1 SGD ≈ 3.19 MYR</b></span>
       </div>
     </section>
 
-    <!-- 多维过滤器面板 -->
-    <section id="smartFilterPanel" class="mx-3 mt-2.5 bg-white rounded-2xl p-3 shadow-xs border border-gray-100 space-y-2 text-xs">
+    <!-- 多维过滤器面板（默认收起，点击列表右侧「筛选」展开） -->
+    <section id="smartFilterPanel" class="hidden mx-3 mt-2 bg-white rounded-2xl p-3 shadow-xs border border-gray-100 space-y-2 text-xs">
       <div class="flex items-center justify-between">
         <span id="filterPanelTitle" class="font-bold text-gray-700 text-[11px]">🎛️ 精准筛选条件</span>
         <button type="button" id="clearSubFilterBtn" onclick="resetSubFilters()" class="text-[10px] text-gray-400 hover:text-red-600 font-semibold">清空筛选项</button>
@@ -399,7 +306,8 @@
         <span id="postCountBadge" class="text-[11px] bg-red-50 text-red-600 border border-red-100 px-2 py-0.5 rounded-full font-bold shrink-0">0</span>
         <span id="syncIndicatorBadge" class="hidden text-[10px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full font-semibold animate-pulse shrink-0"></span>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="toggleSmartFilterPanel()" id="toggleFilterBtn" class="text-[11px] bg-white border border-gray-200 text-gray-700 font-bold px-2.5 py-0.5 rounded-full hover:bg-gray-50 transition">🎛️ 筛选</button>
         <button type="button" onclick="resetAllFilters()" id="resetFilterBtn" class="hidden text-[11px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full hover:bg-amber-200 transition">重置</button>
         <button onclick="openPostModal()" id="topFreePostBtn" class="text-xs text-red-600 font-bold flex items-center space-x-1 hover:underline">
           📝 免费发帖
@@ -2379,6 +2287,11 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
       renderPosts();
     }
 
+    function toggleSmartFilterPanel() {
+      const p = document.getElementById('smartFilterPanel');
+      if (p) p.classList.toggle('hidden');
+    }
+
     function syncSubFilterVisibility(cat) {
       document.querySelectorAll('.subfilter-box').forEach(box => box.classList.add('hidden'));
       const target = document.getElementById(`subfilter-${cat}`) || document.getElementById('subfilter-全部');
@@ -3450,7 +3363,7 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
           .eq('id', 1)
           .single();
         if (!error && data && data.ron95 && data.ron97) {
-          document.getElementById('fuelPriceDisplay').innerHTML = `RM ${data.ron95} <span class="text-gray-400 font-normal">/ ${data.ron97}</span>`;
+          document.getElementById('fuelPriceDisplay').innerText = `RM ${data.ron95}`;
         }
       } catch (e) {}
     }
@@ -3513,12 +3426,12 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
       if (document.getElementById('footerContact')) document.getElementById('footerContact').innerText = t.footerContact;
 
       document.getElementById('brandTitle').innerText = t.brandTitle;
-      document.getElementById('heroBannerHeadline').innerText = t.heroHeadline;
-      document.getElementById('heroBannerSub').innerText = t.heroSub;
+      if (document.getElementById('heroBannerHeadline')) document.getElementById('heroBannerHeadline').innerText = t.heroHeadline;
+      if (document.getElementById('heroBannerSub')) document.getElementById('heroBannerSub').innerText = t.heroSub;
       document.getElementById('searchInput').placeholder = t.searchPlaceholder;
-      document.getElementById('quickHistoryText').innerText = t.quickHistory;
-      document.getElementById('quickFavText').innerText = t.quickFav;
-      document.getElementById('quickMyPostsText').innerText = t.quickMyPosts;
+      if (document.getElementById('quickHistoryText')) document.getElementById('quickHistoryText').innerText = t.quickHistory;
+      if (document.getElementById('quickFavText')) document.getElementById('quickFavText').innerText = t.quickFav;
+      if (document.getElementById('quickMyPostsText')) document.getElementById('quickMyPostsText').innerText = t.quickMyPosts;
       document.getElementById('bigCardHouseTitle').innerText = t.bigHouseTitle;
       document.getElementById('bigCardHouseSub').innerText = t.bigHouseSub;
       document.getElementById('bigCardJobTitle').innerText = t.bigJobTitle;
