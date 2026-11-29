@@ -2272,8 +2272,7 @@
         const msTag = TITLE_TAG_MAP[indTag]?.ms || 'Servis';
         const fullTitle = `【${indTag}】${item.name}`;
         const packedDesc = `📍 地址：${item.addr}
-全马本地生活目录收录，支持一键导航到店
-[[MAP:${item.lat},${item.lng}|${item.addr.replace(/\|/g, ' ')}]]`;
+全马本地生活目录收录，支持一键导航到店\n[[MAP:${item.lat},${item.lng}|${item.addr.replace(/\|/g, ' ')}]]`;
 
         const payload = {
           category: '本地优惠',
@@ -2290,11 +2289,9 @@
           description: packedDesc,
           desc_zh: packedDesc,
           desc_en: `📍 Address: ${item.addr}
-DamaJitong Local Directory
-[[MAP:${item.lat},${item.lng}|${item.addr.replace(/\|/g, ' ')}]]`,
+DamaJitong Local Directory\n[[MAP:${item.lat},${item.lng}|${item.addr.replace(/\|/g, ' ')}]]`,
           desc_ms: `📍 Alamat: ${item.addr}
-Direktori Tempatan DamaJitong
-[[MAP:${item.lat},${item.lng}|${item.addr.replace(/\|/g, ' ')}]]`,
+Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace(/\|/g, ' ')}]]`,
           image_url: null,
           is_pinned: false
         };
@@ -2400,8 +2397,7 @@ Direktori Tempatan DamaJitong
       const lines = [];
       if (addrPart) lines.push(`📍 地址：${addrPart}`);
       if (cleanDesc) lines.push(cleanDesc);
-      let bodyText = lines.join('
-');
+      let bodyText = lines.join('\n');
       if (coords && typeof coords.lat === 'number' && typeof coords.lng === 'number') {
         bodyText = `${bodyText}
 [[MAP:${coords.lat},${coords.lng}|${addrPart.replace(/\|/g, ' ')}]]`.trim();
@@ -4122,7 +4118,7 @@ Direktori Tempatan DamaJitong
 
         const matchKey = searchTerms.length === 0 || searchTerms.some(term => {
           if (/^[a-z0-9]+$/i.test(term)) {
-            return new RegExp(`\b${term}\b`, 'i').test(searchBlob);
+            return new RegExp(`\\b${term}\\b`, 'i').test(searchBlob);
           }
           return searchBlob.includes(term);
         });
