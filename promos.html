@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN" translate="no" class="notranslate">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="google" content="notranslate" />
+  <title>大马吉通 · 全马每日优惠券与省钱码 (Malaysia Promos & Vouchers)</title>
+  <link rel="icon" type="image/png" sizes="1024x1024" href="/icon.png?v=4" />
+  <link rel="apple-touch-icon" sizes="1024x1024" href="/icon.png?v=4" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: #eef0f4; -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .glass-pill { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .promo-card { transition: transform 0.16s ease, box-shadow 0.16s ease; }
+    .promo-card:active { transform: scale(0.992); }
+  </style>
+  <script>
+    (function() {
+      var l = localStorage.getItem('dama_lang') || 'zh';
+      document.documentElement.setAttribute('lang', l === 'ms' ? 'ms' : (l === 'en' ? 'en' : 'zh-CN'));
+    })();
+  </script>
+</head>
+<body class="max-w-md mx-auto bg-[#f5f6f8] min-h-screen flex flex-col relative shadow-[0_0_40px_rgba(15,23,42,0.12)]">
+
+  <!-- 顶部横幅 -->
+  <header class="relative bg-gradient-to-br from-rose-600 via-red-600 to-amber-500 text-white pt-3.5 pb-7 px-4 shadow-md overflow-hidden rounded-b-[26px]">
+    <div class="relative z-10 flex items-center justify-between gap-2 mb-2.5">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="/" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold shrink-0 transition">←</a>
+        <img src="/icon.png?v=4" alt="大马吉通" onerror="this.onerror=null;this.src='/icon.png';" class="w-9 h-9 rounded-xl object-cover border border-white/50 bg-[#F8F6F0] shrink-0">
+        <div class="min-w-0">
+          <h1 id="prPageTitle" class="font-black text-[15px] tracking-tight truncate">大马吉通 · 每日省钱券码</h1>
+          <div id="prPageSub" class="text-[11px] text-amber-100/95 truncate">咖啡买一送一 · 外卖满减 · 超市大促直达</div>
+        </div>
+      </div>
+
+      <!-- 三语切换 -->
+      <div class="flex items-center bg-black/25 glass-pill rounded-full p-0.5 text-[11px] font-bold shrink-0 border border-white/15">
+        <button onclick="setPromoLang('zh')" id="pLang-zh" class="px-2 py-0.5 rounded-full bg-white text-red-600 transition">CN</button>
+        <button onclick="setPromoLang('en')" id="pLang-en" class="px-2 py-0.5 rounded-full text-white/90 transition">EN</button>
+        <button onclick="setPromoLang('ms')" id="pLang-ms" class="px-2 py-0.5 rounded-full text-white/90 transition">BM</button>
+      </div>
+    </div>
+
+    <div class="relative z-10 bg-black/15 glass-pill rounded-2xl p-2.5 border border-white/15 flex items-center justify-between gap-2">
+      <div class="text-xs font-bold leading-snug" id="prTipBanner">💡 点「复制券码」后直接跳转官方 App / 活动页下单立减</div>
+      <a href="/holidays.html" id="prGoHolidayBtn" class="bg-white text-red-600 font-black text-[11px] px-2.5 py-1.5 rounded-xl shrink-0 shadow-xs">📅 假期日历</a>
+    </div>
+  </header>
+
+  <!-- 分类胶囊筛选 -->
+  <section class="relative z-20 -mt-4 mx-3 bg-white rounded-2xl shadow-sm border border-gray-100 p-2.5">
+    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px] font-extrabold">
+      <button onclick="selectPromoCat('all')" id="pCat-all" class="px-3 py-1.5 rounded-full bg-red-600 text-white shrink-0 transition">🔥 全部优惠</button>
+      <button onclick="selectPromoCat('coffee')" id="pCat-coffee" class="px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 shrink-0 transition">☕ 咖啡奶茶</button>
+      <button onclick="selectPromoCat('food')" id="pCat-food" class="px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 shrink-0 transition">🍔 外卖快餐</button>
+      <button onclick="selectPromoCat('shop')" id="pCat-shop" class="px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 shrink-0 transition">🛒 网购超市</button>
+      <button onclick="selectPromoCat('travel')" id="pCat-travel" class="px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 shrink-0 transition">✈️ 酒店出行</button>
+    </div>
+  </section>
+
+  <!-- 优惠券列表 -->
+  <main id="promoList" class="px-3 mt-3 pb-24 space-y-3 flex-1"></main>
+
+  <!-- 底部合规披露 -->
+  <div class="px-4 pb-20 text-center text-[10px] text-gray-400">
+    <span id="prAffiliateNote">* 部分链接含官方联盟推广追踪，您领券下单无任何额外费用。</span>
+  </div>
+
+  <!-- 底部导航 -->
+  <nav class="fixed bottom-0 max-w-md w-full bg-white/95 glass-pill border-t border-gray-200 grid grid-cols-3 items-center py-2 z-30 text-center">
+    <a href="/" class="flex flex-col items-center text-gray-500 hover:text-red-600">
+      <span class="text-base">🏠</span>
+      <span id="pNavHome" class="text-[10px] font-bold mt-0.5">返回首页</span>
+    </a>
+    <a href="/holidays.html" class="flex flex-col items-center text-gray-500 hover:text-amber-600">
+      <span class="text-base">📅</span>
+      <span id="pNavHol" class="text-[10px] font-bold mt-0.5">公共假期</span>
+    </a>
+    <a href="/merchant.html" class="flex flex-col items-center text-gray-500 hover:text-red-600">
+      <span class="text-base">🏪</span>
+      <span id="pNavBiz" class="text-[10px] font-bold mt-0.5">商家入驻</span>
+    </a>
+  </nav>
+
+  <!-- Toast 提示 -->
+  <div id="promoToast" class="fixed top-16 inset-x-0 z-50 flex justify-center pointer-events-none px-4">
+    <div id="promoToastMsg" class="hidden bg-slate-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 【赚钱配置区】等你 Involve Asia / Shopee 审核通过后，把专属短链替换到下面 url 即可！
+    // =========================================================================
+    const PROMO_ITEMS = [
+      {
+        id: 'shopee-payday',
+        cat: 'shop',
+        brand: 'Shopee Malaysia',
+        badgeZh: '免邮 + 满减券', badgeEn: 'Free Shipping + RM15 Off', badgeMs: 'Penghantaran Percuma + Diskaun',
+        titleZh: 'Shopee MY 每日免邮券 & 电子数码/日用满减专场',
+        titleEn: 'Shopee MY Daily Free Shipping & Electronics / Grocery Vouchers',
+        titleMs: 'Baucar Penghantaran Percuma Harian & Diskaun Barangan Shopee MY',
+        descZh: '下单前先点下方领券，支持全马西马/东马指定卖家免邮及银行卡立减。',
+        descEn: 'Claim daily vouchers before checkout for free shipping & bank card rebates.',
+        descMs: 'Tuntut baucar harian sebelum bayar untuk penghantaran percuma & rebat bank.',
+        code: 'NO_CODE_NEEDED',
+        // 审核通过后把下面换成你的 Involve Asia / Shopee 专属推广链接：
+        url: 'https://shopee.com.my/m/free-shipping-deals',
+        color: 'from-orange-500 to-red-600',
+        icon: '🛍️'
+      },
+      {
+        id: 'zus-coffee',
+        cat: 'coffee',
+        brand: 'ZUS Coffee MY',
+        badgeZh: '新客/会员特惠', badgeEn: 'App Member Deal', badgeMs: 'Promosi Ahli App',
+        titleZh: 'ZUS Coffee 招牌椰云拿铁 / 美式咖啡优惠券码',
+        titleEn: 'ZUS Coffee Signature Spanish Latte / Americano Promo Code',
+        titleMs: 'Kod Promo ZUS Coffee Spanish Latte / Americano',
+        descZh: '打开 ZUS Coffee App 自取或外送，输入券码享首单买一送一或指定饮品折扣。',
+        descEn: 'Apply in ZUS Coffee App for Buy 1 Free 1 or selected handcrafted drinks deal.',
+        descMs: 'Gunakan dalam aplikasi ZUS Coffee untuk promosi Beli 1 Percuma 1 atau diskaun.',
+        code: 'ZUSNEWB1F1',
+        url: 'https://zuscoffee.com/',
+        color: 'from-blue-700 to-indigo-900',
+        icon: '☕'
+      },
+      {
+        id: 'foodpanda-my',
+        cat: 'food',
+        brand: 'foodpanda Malaysia',
+        badgeZh: '外卖立减 RM12', badgeEn: 'RM12 Off Delivery', badgeMs: 'Diskaun RM12 Penghantaran',
+        titleZh: 'foodpanda 全马午餐/晚餐外卖满 RM25 减 RM12 通用码',
+        titleEn: 'foodpanda Nationwide Lunch & Dinner RM12 Off (Min. Spend RM25)',
+        titleMs: 'foodpanda Diskaun RM12 Seluruh Malaysia (Belanja Min. RM25)',
+        descZh: '适用于指定合作餐厅与 pandamart 生鲜百货，每天限量先到先得。',
+        descEn: 'Valid on participating restaurants & pandamart orders while daily quota lasts.',
+        descMs: 'Sah untuk restoran terpilih & pesanan pandamart sementara kuota masih ada.',
+        code: 'PESTAPANDA',
+        // 审核通过后在 Involve Asia 生成 foodpanda 推广链接替换此处：
+        url: 'https://www.foodpanda.my/',
+        color: 'from-pink-600 to-rose-600',
+        icon: '🍔'
+      },
+      {
+        id: 'chagee-my',
+        cat: 'coffee',
+        brand: 'CHAGEE 霸王茶姬 MY',
+        badgeZh: '每周新品/周边', badgeEn: 'Weekly Tea Deal', badgeMs: 'Promosi Mingguan',
+        titleZh: '霸王茶姬 CHAGEE 伯牙绝弦 / 桂馥兰香小程序积分与礼券',
+        titleEn: 'CHAGEE Malaysia Mini-Program Member Vouchers & Tea Bundles',
+        titleMs: 'Baucar Ahli & Set Minuman CHAGEE Malaysia',
+        descZh: '全马门店通用，使用 CHAGEE MY App 提前下单免排队领第二杯半价券。',
+        descEn: 'Skip the queue via CHAGEE MY App and unlock member combo vouchers.',
+        descMs: 'Pesan awal melalui aplikasi CHAGEE MY untuk tebus baucar kombo ahli.',
+        code: 'CHAGEEMY',
+        url: 'https://www.chagee.com.my/',
+        color: 'from-red-700 to-rose-900',
+        icon: '🧋'
+      },
+      {
+        id: 'lazada-my',
+        cat: 'shop',
+        brand: 'Lazada Malaysia',
+        badgeZh: 'LazFlash 闪购', badgeEn: 'LazFlash & Bonus', badgeMs: 'LazFlash & Bonus',
+        titleZh: 'Lazada MY 每日百亿补贴 & 家电日用跨店满减券',
+        titleEn: 'Lazada Malaysia Daily Bonus Vouchers & Home Appliance Deals',
+        titleMs: 'Baucar Bonus Harian Lazada Malaysia & Diskaun Perkakas Rumah',
+        descZh: '领 Lazada Bonus 叠加店铺券，槟城/吉隆坡/新山最快次日达。',
+        descEn: 'Stack Lazada Bonus with store vouchers for fast nationwide delivery.',
+        descMs: 'Gabungkan Lazada Bonus dengan baucar kedai untuk penghantaran pantas.',
+        code: 'NO_CODE_NEEDED',
+        // 审核通过后在 Involve Asia 生成 Lazada 推广链接替换此处：
+        url: 'https://www.lazada.com.my/',
+        color: 'from-indigo-600 to-purple-700',
+        icon: '📦'
+      },
+      {
+        id: 'agoda-trip',
+        cat: 'travel',
+        brand: 'Agoda / Trip.com MY',
+        badgeZh: '连假订房特惠', badgeEn: 'Holiday Hotel Deal', badgeMs: 'Promosi Hotel Cuti',
+        titleZh: '马来西亚及周边（槟城/云顶/合艾/新加坡）酒店早鸟 85 折',
+        titleEn: 'Up to 15% Off Hotels in Penang, Genting, Hat Yai & Singapore',
+        titleMs: 'Diskaun Sehingga 15% Hotel di Penang, Genting, Hat Yai & Singapura',
+        descZh: '配合大马公共假期提前订房享额外折扣，支持免费取消房型。',
+        descEn: 'Book early for Malaysia long weekends with free-cancellation room options.',
+        descMs: 'Tempah awal sempena cuti umum Malaysia dengan pilihan pembatalan percuma.',
+        code: 'AGODAMY',
+        // 审核通过后在 Involve Asia 生成 Agoda / Trip.com 推广链接替换此处：
+        url: 'https://www.agoda.com/',
+        color: 'from-sky-600 to-teal-700',
+        icon: '🏨'
+      }
+    ];
+
+    const PR_I18N = {
+      zh: {
+        pageTitle: '大马吉通 · 每日省钱券码',
+        pageSub: '咖啡买一送一 · 外卖满减 · 超市大促直达',
+        tipBanner: '💡 点「复制券码」后直接跳转官方 App / 活动页下单立减',
+        goHoliday: '📅 假期日历',
+        catAll: '🔥 全部优惠', catCoffee: '☕ 咖啡奶茶', catFood: '🍔 外卖快餐', catShop: '🛒 网购超市', catTravel: '✈️ 酒店出行',
+        copyBtn: '📋 复制券码', noCodeTag: '免输码 · 自动减', goUseBtn: '去领券下单 ›',
+        copiedToast: (c) => `✅ 已复制券码：${c}，去下单页面粘贴即可！`,
+        affiliateNote: '* 部分链接含官方联盟推广追踪，您领券下单无任何额外费用。',
+        navHome: '返回首页', navHol: '公共假期', navBiz: '商家入驻'
+      },
+      en: {
+        pageTitle: 'DamaJitong · Daily Vouchers',
+        pageSub: 'Buy 1 Free 1 Coffee · Food Delivery · Shopping Deals',
+        tipBanner: '💡 Copy promo code and tap to redeem on the official app/page',
+        goHoliday: '📅 Holidays',
+        catAll: '🔥 All Deals', catCoffee: '☕ Coffee & Tea', catFood: '🍔 Food Delivery', catShop: '🛒 Shopping', catTravel: '✈️ Travel & Hotels',
+        copyBtn: '📋 Copy Code', noCodeTag: 'Auto-Applied', goUseBtn: 'Claim Deal ›',
+        copiedToast: (c) => `✅ Copied code: ${c}! Paste at checkout.`,
+        affiliateNote: '* Some links contain affiliate tracking at zero extra cost to you.',
+        navHome: 'Home', navHol: 'Holidays', navBiz: 'Merchants'
+      },
+      ms: {
+        pageTitle: 'DamaJitong · Baucar Harian',
+        pageSub: 'Kopi Beli 1 Percuma 1 · Penghantaran Makanan · Beli-belah',
+        tipBanner: '💡 Salin kod promo dan tekan untuk tebus di laman/aplikasi rasmi',
+        goHoliday: '📅 Cuti Umum',
+        catAll: '🔥 Semua', catCoffee: '☕ Kopi & Teh', catFood: '🍔 Makanan', catShop: '🛒 Beli-belah', catTravel: '✈️ Hotel & Cuti',
+        copyBtn: '📋 Salin Kod', noCodeTag: 'Auto Diskaun', goUseBtn: 'Tebus Sekarang ›',
+        copiedToast: (c) => `✅ Kod disalin: ${c}! Tampal semasa bayaran.`,
+        affiliateNote: '* Sesetengah pautan mengandungi penjejakan afiliasi tanpa caj tambahan.',
+        navHome: 'Utama', navHol: 'Cuti Umum', navBiz: 'Peniaga'
+      }
+    };
+
+    let currentLang = localStorage.getItem('dama_lang') || 'zh';
+    let activeCat = 'all';
+
+    function showToast(msg) {
+      const el = document.getElementById('promoToastMsg');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._pToastT);
+      window._pToastT = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function copyPromoCode(code) {
+      if (!code || code === 'NO_CODE_NEEDED') return;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(code).catch(() => {});
+      }
+      showToast(PR_I18N[currentLang].copiedToast(code));
+    }
+
+    function setPromoLang(lang) {
+      currentLang = PR_I18N[lang] ? lang : 'zh';
+      localStorage.setItem('dama_lang', currentLang);
+      const t = PR_I18N[currentLang];
+
+      ['zh', 'en', 'ms'].forEach(l => {
+        const b = document.getElementById(`pLang-${l}`);
+        if (b) b.className = l === currentLang ? 'px-2 py-0.5 rounded-full bg-white text-red-600 transition' : 'px-2 py-0.5 rounded-full text-white/90 transition';
+      });
+
+      document.getElementById('prPageTitle').textContent = t.pageTitle;
+      document.getElementById('prPageSub').textContent = t.pageSub;
+      document.getElementById('prTipBanner').textContent = t.tipBanner;
+      document.getElementById('prGoHolidayBtn').textContent = t.goHoliday;
+      document.getElementById('pCat-all').textContent = t.catAll;
+      document.getElementById('pCat-coffee').textContent = t.catCoffee;
+      document.getElementById('pCat-food').textContent = t.catFood;
+      document.getElementById('pCat-shop').textContent = t.catShop;
+      document.getElementById('pCat-travel').textContent = t.catTravel;
+      document.getElementById('prAffiliateNote').textContent = t.affiliateNote;
+      document.getElementById('pNavHome').textContent = t.navHome;
+      document.getElementById('pNavHol').textContent = t.navHol;
+      document.getElementById('pNavBiz').textContent = t.navBiz;
+
+      renderPromos();
+    }
+
+    function selectPromoCat(cat) {
+      activeCat = cat;
+      ['all', 'coffee', 'food', 'shop', 'travel'].forEach(c => {
+        const b = document.getElementById(`pCat-${c}`);
+        if (!b) return;
+        b.className = c === cat
+          ? 'px-3 py-1.5 rounded-full bg-red-600 text-white shrink-0 transition'
+          : 'px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 shrink-0 transition';
+      });
+      renderPromos();
+    }
+
+    function renderPromos() {
+      const t = PR_I18N[currentLang];
+      const box = document.getElementById('promoList');
+      const list = activeCat === 'all' ? PROMO_ITEMS : PROMO_ITEMS.filter(x => x.cat === activeCat);
+
+      box.innerHTML = list.map(item => {
+        const badge = currentLang === 'en' ? item.badgeEn : (currentLang === 'ms' ? item.badgeMs : item.badgeZh);
+        const title = currentLang === 'en' ? item.titleEn : (currentLang === 'ms' ? item.titleMs : item.titleZh);
+        const desc = currentLang === 'en' ? item.descEn : (currentLang === 'ms' ? item.descMs : item.descZh);
+        const hasCode = item.code && item.code !== 'NO_CODE_NEEDED';
+
+        return `
+          <article class="promo-card bg-white rounded-2xl overflow-hidden shadow-xs border border-gray-100">
+            <div class="bg-gradient-to-r ${item.color} px-3.5 py-2.5 text-white flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-lg shrink-0">${item.icon}</span>
+                <span class="font-black text-xs tracking-wide truncate">${item.brand}</span>
+              </div>
+              <span class="bg-white/20 glass-pill text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0">${badge}</span>
+            </div>
+            <div class="p-3.5 space-y-2.5">
+              <h2 class="font-black text-gray-900 text-sm leading-snug">${title}</h2>
+              <p class="text-xs text-gray-500 leading-relaxed">${desc}</p>
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-dashed border-gray-200">
+                ${
+                  hasCode
+                    ? `<button type="button" onclick="copyPromoCode('${item.code}')" class="bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-mono font-black text-xs px-3 py-2 rounded-xl transition">${t.copyBtn}: ${item.code}</button>`
+                    : `<span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-xl">${t.noCodeTag}</span>`
+                }
+                <a href="${item.url}" target="_blank" rel="noopener noreferrer" onclick="copyPromoCode('${item.code}')"
+                   class="bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-2xs shrink-0 transition">
+                  ${t.goUseBtn}
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    setPromoLang(currentLang);
+  </script>
+</body>
+</html>
