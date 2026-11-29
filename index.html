@@ -1492,6 +1492,7 @@
         .replace(/\[\[IMGS:[\s\S]*?\]\]/g, '')
         .replace(/\[\[MAP:[^\]]+\]\]/g, '')
         .replace(/\[\[HALAL:[^\]]+\]\]/gi, '')
+        .replace(/\[\[HOURS:[^\]]+\]\]/gi, '')
         .trim();
 
       if (lang !== 'zh' && d) {
@@ -1916,14 +1917,11 @@
         }
       }
 
-      if (typeof post?.lat === 'number' && typeof post?.lng === 'number' && !Number.isNaN(post.lat) && !Number.isNaN(post.lng)) {
+      if (typeof post?.lat === 'number' && typeof post?.lng === 'number' && !Number.isNaN(post.lat) && !Number.isNaN(post.lng) && !(post.lat === 0 && post.lng === 0)) {
         return { lat: post.lat, lng: post.lng };
       }
 
-      const explicitState = inferStateFromText(`${post?.title || ''} ${desc}`);
-      const stateKey = explicitState || post?.city;
-      const reg = MY_REGIONS.find(r => r.value === stateKey && r.lat && r.lng);
-      return reg ? { lat: reg.lat, lng: reg.lng } : null;
+      return null;
     }
 
     function calcDistanceKm(lat1, lng1, lat2, lng2) {
