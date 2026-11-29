@@ -185,7 +185,7 @@
   </div>
 
   <script>
-    const ADMIN_WA = '601125490636';
+    const ADMIN_WA = '601125534643';
 
     const DETAIL_I18N = {
       zh: {
@@ -303,12 +303,9 @@
     function localizeDescriptionString(rawDesc, lang) {
       const t = DETAIL_I18N[lang] || DETAIL_I18N.zh;
       let d = String(rawDesc || '')
-        .replace(/
-?\[\[MAP:[^\]]+\]\]/g, '')
-        .replace(/
-?\[\[IMGS:[\s\S]*?\]\]/g, '')
-        .replace(/
-?\[\[HALAL:[^\]]+\]\]/gi, '')
+        .replace(/\n?\[\[MAP:[^\]]+\]\]/g, '')
+        .replace(/\n?\[\[IMGS:[\s\S]*?\]\]/g, '')
+        .replace(/\n?\[\[HALAL:[^\]]+\]\]/gi, '')
         .trim();
 
       if (!d) return t.noDesc;
@@ -320,10 +317,7 @@
         d = d.replace(/[一-龥]{2,}[：:]\s*/g, '');
       }
 
-      return d.replace(/
-{3,}/g, '
-
-').trim() || t.noDesc;
+      return d.replace(/\n{3,}/g, '\n\n').trim() || t.noDesc;
     }
 
     const DETAIL_TRANS_CACHE_KEY = 'dama_trans_cache_v1';
@@ -347,8 +341,8 @@
       const m = blob.match(/\[\[IMGS:(\[[\s\S]*?\])\]\]/);
       if (m) {
         try {
-          const arr = JSON.parse(m[1]);
-          if (Array.isArray(arr)) arr.forEach(add);
+          const parsed = JSON.parse(m[1]);
+          if (Array.isArray(parsed)) arr.forEach(add);
         } catch (_) {}
       }
       return list;
@@ -448,15 +442,12 @@
         addr = cleanMapText(match[2] || '');
       }
       if (!addr) {
-        const addrLine = raw.match(/📍\s*(?:地址|Address|Alamat)[：:]\s*([^
-\[]+)/i);
+        const addrLine = raw.match(/📍\s*(?:地址|Address|Alamat)[：:]\s*([^\n\[]+)/i);
         if (addrLine) addr = cleanMapText(addrLine[1]);
       }
       const cleanDesc = raw
-        .replace(/
-?\[\[MAP:[^\]]+\]\]/g, '')
-        .replace(/
-?\[\[IMGS:[\s\S]*?\]\]/g, '')
+        .replace(/\n?\[\[MAP:[^\]]+\]\]/g, '')
+        .replace(/\n?\[\[IMGS:[\s\S]*?\]\]/g, '')
         .trim();
       const pureTitle = cleanMapText(
         (post?.title || '')
@@ -484,7 +475,7 @@
     function detectDetailTextLang(text) {
       if (!text) return 'en';
       if (/[一-龥]/.test(text)) return 'zh-CN';
-      if (/(dan|yang|untuk|dengan|di|ke|dari|ini|itu|bilik|sewa|kerja|murah|jual|beli|rumah|kereta)/i.test(text)) return 'ms';
+      if (/\b(dan|yang|untuk|dengan|di|ke|dari|ini|itu|bilik|sewa|kerja|murah|jual|beli|rumah|kereta)\b/i.test(text)) return 'ms';
       return 'en';
     }
 
@@ -743,8 +734,8 @@
 
   <!-- =====================================================================
        [DamaJitong Detail Page Ultra-Polish Layer v3.0]
-       - Strictly additive: zero deletion of existing lines
-       - Adds fallback Supabase lookup if /api.js is slow/unavailable,
+- Strictly additive: zero deletion of existing lines
+- Adds fallback Supabase lookup if /api.js is slow/unavailable,
          fixes /privacy.html & /terms.html footer anchors to /legal.html,
          normalizes Malaysia WhatsApp numbers (01x -> 601x), adds Toast
          notifications & ESC key lightbox closing
@@ -883,3 +874,4 @@
   </script>
 </body>
 </html>
+
