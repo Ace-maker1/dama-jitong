@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN" translate="no" class="notranslate">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="google" content="notranslate" />
+  <title>大马吉通 · 2026–2027 全马各州公共假期与拼假日历 (Malaysia Public Holidays)</title>
+  <link rel="icon" type="image/png" sizes="1024x1024" href="/icon.png?v=4" />
+  <link rel="apple-touch-icon" sizes="1024x1024" href="/icon.png?v=4" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: #eef0f4; -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .glass-pill { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .hol-card { transition: transform 0.16s ease, box-shadow 0.16s ease; }
+    .hol-card:active { transform: scale(0.992); }
+  </style>
+  <script>
+    (function() {
+      var l = localStorage.getItem('dama_lang') || 'zh';
+      document.documentElement.setAttribute('lang', l === 'ms' ? 'ms' : (l === 'en' ? 'en' : 'zh-CN'));
+    })();
+  </script>
+</head>
+<body class="max-w-md mx-auto bg-[#f5f6f8] min-h-screen flex flex-col relative shadow-[0_0_40px_rgba(15,23,42,0.12)]">
+
+  <!-- 顶部横幅 -->
+  <header class="relative bg-gradient-to-br from-emerald-700 via-teal-700 to-cyan-800 text-white pt-3.5 pb-7 px-4 shadow-md overflow-hidden rounded-b-[26px]">
+    <div class="relative z-10 flex items-center justify-between gap-2 mb-2.5">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="/" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold shrink-0 transition">←</a>
+        <img src="/icon.png?v=4" alt="大马吉通" onerror="this.onerror=null;this.src='/icon.png';" class="w-9 h-9 rounded-xl object-cover border border-white/50 bg-[#F8F6F0] shrink-0">
+        <div class="min-w-0">
+          <h1 id="hlPageTitle" class="font-black text-[15px] tracking-tight truncate">大马吉通 · 公共假期与拼假</h1>
+          <div id="hlPageSub" class="text-[11px] text-emerald-100/95 truncate">全马联邦及各州假期 · 连假倒计时 · 出游订房指南</div>
+        </div>
+      </div>
+
+      <!-- 三语切换 -->
+      <div class="flex items-center bg-black/25 glass-pill rounded-full p-0.5 text-[11px] font-bold shrink-0 border border-white/15">
+        <button onclick="setHolidayLang('zh')" id="hLang-zh" class="px-2 py-0.5 rounded-full bg-white text-emerald-800 transition">CN</button>
+        <button onclick="setHolidayLang('en')" id="hLang-en" class="px-2 py-0.5 rounded-full text-white/90 transition">EN</button>
+        <button onclick="setHolidayLang('ms')" id="hLang-ms" class="px-2 py-0.5 rounded-full text-white/90 transition">BM</button>
+      </div>
+    </div>
+
+    <!-- 下一个假期实时倒计时卡 -->
+    <div class="relative z-10 bg-black/20 glass-pill rounded-2xl p-3 border border-white/15 flex items-center justify-between gap-2.5">
+      <div class="min-w-0">
+        <div id="nextHolLabel" class="text-[10px] font-extrabold text-amber-200 uppercase tracking-wider">⏳ 距离下一个公共假期</div>
+        <div id="nextHolName" class="font-black text-sm text-white truncate mt-0.5">计算中...</div>
+        <div id="nextHolDate" class="text-[11px] text-emerald-100/90 mt-0.5 truncate">--</div>
+      </div>
+      <div class="bg-amber-400 text-slate-950 rounded-2xl px-3 py-2 text-center shrink-0 shadow-sm">
+        <div id="nextHolDays" class="font-black text-lg leading-none">--</div>
+        <div id="nextHolUnit" class="text-[10px] font-extrabold mt-0.5">天后</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 州属筛选与年份切换 -->
+  <section class="relative z-20 -mt-4 mx-3 bg-white rounded-2xl shadow-sm border border-gray-100 p-3 space-y-2.5">
+    <div class="grid grid-cols-2 gap-2">
+      <select id="hlStateFilter" onchange="renderHolidays()" class="bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-2 text-xs font-bold text-gray-800">
+        <option value="ALL">🇲🇾 全马通用 / 所有州属</option>
+        <option value="PNG">🏝️ 槟城 Penang</option>
+        <option value="KUL">🏙️ 吉隆坡 / 布城 KL</option>
+        <option value="SGR">🏢 雪兰莪 Selangor</option>
+        <option value="JHR">🌉 柔佛 Johor</option>
+        <option value="PRK">⛰️ 霹雳 Perak</option>
+        <option value="MLK">🏛️ 马六甲 Melaka</option>
+        <option value="KDH">🌾 吉打 Kedah</option>
+        <option value="SBH">🌋 沙巴 Sabah</option>
+        <option value="SWK">🏞️ 砂拉越 Sarawak</option>
+      </select>
+
+      <div class="grid grid-cols-2 gap-1 bg-gray-100 p-1 rounded-xl text-xs font-extrabold">
+        <button type="button" onclick="selectHolYear('all')" id="hYear-all" class="py-1 rounded-lg bg-emerald-600 text-white transition">近期全部</button>
+        <button type="button" onclick="selectHolYear('long')" id="hYear-long" class="py-1 rounded-lg text-gray-600 transition">🔥 连假推荐</button>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between text-[11px] pt-0.5">
+      <span id="hlPromoHint" class="text-amber-800 font-bold truncate">✈️ 趁连假去槟城/合艾/云顶/新加坡？</span>
+      <a href="/promos.html" id="hlPromoLink" class="text-red-600 font-black hover:underline shrink-0">领酒店/外卖券 ›</a>
+    </div>
+  </section>
+
+  <!-- 假期卡片列表 -->
+  <main id="holidayList" class="px-3 mt-3 pb-24 space-y-2.5 flex-1"></main>
+
+  <!-- 底部导航 -->
+  <nav class="fixed bottom-0 max-w-md w-full bg-white/95 glass-pill border-t border-gray-200 grid grid-cols-3 items-center py-2 z-30 text-center">
+    <a href="/" class="flex flex-col items-center text-gray-500 hover:text-red-600">
+      <span class="text-base">🏠</span>
+      <span id="hNavHome" class="text-[10px] font-bold mt-0.5">返回首页</span>
+    </a>
+    <a href="/promos.html" class="flex flex-col items-center text-gray-500 hover:text-red-600">
+      <span class="text-base">🎟️</span>
+      <span id="hNavPromo" class="text-[10px] font-bold mt-0.5">省钱券码</span>
+    </a>
+    <a href="/traffic.html" class="flex flex-col items-center text-gray-500 hover:text-amber-600">
+      <span class="text-base">🚦</span>
+      <span id="hNavCctv" class="text-[10px] font-bold mt-0.5">关卡路况</span>
+    </a>
+  </nav>
+
+  <script>
+    const HOLIDAYS_DATA = [
+      // 2026 岁末假期
+      {
+        date: '2026-12-11',
+        states: ['SGR'],
+        isLongWeekend: true,
+        zh: '雪兰莪苏丹诞辰',
+        en: 'Sultan of Selangor\'s Birthday',
+        ms: 'Hari Keputeraan Sultan Selangor',
+        scopeZh: '仅雪兰莪', scopeEn: 'Selangor Only', scopeMs: 'Selangor Sahaja',
+        tipZh: '周五公假，雪州上班族自动连休 3 天（12月11日–13日）！',
+        tipEn: 'Friday holiday — automatic 3-day long weekend (Dec 11–13) in Selangor!',
+        tipMs: 'Cuti hari Jumaat — cuti hujung minggu panjang 3 hari (11–13 Dis) di Selangor!'
+      },
+      {
+        date: '2026-12-25',
+        states: ['ALL'],
+        isLongWeekend: true,
+        zh: '圣诞节 (Christmas Day)',
+        en: 'Christmas Day',
+        ms: 'Hari Krismas',
+        scopeZh: '全马联邦公假', scopeEn: 'National Holiday', scopeMs: 'Cuti Kebangsaan',
+        tipZh: '周五公假，全马自动连休 3 天（12月25日–27日），长堤与大道预计车多！',
+        tipEn: 'Friday national holiday — 3-day long weekend (Dec 25–27) across Malaysia!',
+        tipMs: 'Cuti umum hari Jumaat — cuti hujung minggu panjang 3 hari (25–27 Dis)!'
+      },
+      // 2027 重点公共假期与拼假攻略
+      {
+        date: '2027-01-01',
+        states: ['KUL', 'PNG', 'SGR', 'PRK', 'MLK', 'SBH', 'SWK'],
+        isLongWeekend: true,
+        zh: '2027 元旦新年 (New Year\'s Day)',
+        en: 'New Year\'s Day 2027',
+        ms: 'Tahun Baharu 2027',
+        scopeZh: '吉隆坡/槟城/雪兰莪/霹雳/马六甲/东马等', scopeEn: 'KL, Penang, Selangor, Perak, Melaka, Sabah & Sarawak', scopeMs: 'KL, Penang, Selangor, Perak, Melaka, Sabah & Sarawak',
+        tipZh: '周五公假，跨年自动连休 3 天（1月1日–3日）！',
+        tipEn: 'Friday holiday — 3-day New Year long weekend (Jan 1–3)!',
+        tipMs: 'Cuti Jumaat — cuti hujung minggu panjang Tahun Baharu 3 hari (1–3 Jan)!'
+      },
+      {
+        date: '2027-01-21',
+        states: ['ALL'],
+        isLongWeekend: true,
+        zh: '大宝森节 (Thaipusam)',
+        en: 'Thaipusam',
+        ms: 'Hari Thaipusam',
+        scopeZh: '槟城/吉隆坡/雪兰莪/柔佛/霹雳等主要州属', scopeEn: 'Penang, KL, Selangor, Johor, Perak & major states', scopeMs: 'Penang, KL, Selangor, Johor, Perak & negeri utama',
+        tipZh: '周四公假，周五（1月22日）请 1 天假即可连休 4 天（1月21日–24日）！',
+        tipEn: 'Thursday holiday — take 1 day leave on Fri Jan 22 for a 4-day break!',
+        tipMs: 'Cuti Khamis — ambil cuti 1 hari pada Jumaat 22 Jan untuk cuti 4 hari!'
+      },
+      {
+        date: '2027-02-01',
+        states: ['KUL'],
+        isLongWeekend: true,
+        zh: '联邦直辖区日 (Federal Territory Day)',
+        en: 'Federal Territory Day',
+        ms: 'Hari Wilayah Persekutuan',
+        scopeZh: '吉隆坡 / 布城 / 纳闽', scopeEn: 'KL, Putrajaya & Labuan', scopeMs: 'KL, Putrajaya & Labuan',
+        tipZh: '周一公假，KL 与布城连休 3 天（1月30日–2月1日）。',
+        tipEn: 'Monday holiday — 3-day weekend (Jan 30–Feb 1) for KL & Putrajaya.',
+        tipMs: 'Cuti Isnin — cuti panjang 3 hari (30 Jan–1 Feb) di KL & Putrajaya.'
+      },
+      {
+        date: '2027-02-06',
+        states: ['ALL'],
+        isLongWeekend: true,
+        zh: '2027 农历新年（年初一 & 年初二）',
+        en: 'Chinese New Year 2027 (Day 1 & Day 2)',
+        ms: 'Tahun Baru Cina 2027 (Hari Pertama & Kedua)',
+        scopeZh: '全马联邦公假（2月6日–7日，周一补假）', scopeEn: 'National Holiday (Feb 6–7, Mon replacement)', scopeMs: 'Cuti Kebangsaan (6–7 Feb, cuti ganti Isnin)',
+        tipZh: '全马回乡与出游高峰，建议提前预订酒店与检查大道/关卡路况！',
+        tipEn: 'Peak festive travel window nationwide — book hotels & check traffic early!',
+        tipMs: 'Musim puncak balik kampung & bercuti — tempah hotel awal!'
+      },
+      {
+        date: '2027-03-10',
+        states: ['ALL'],
+        isLongWeekend: true,
+        zh: '开斋节 (Hari Raya Aidilfitri)',
+        en: 'Hari Raya Aidilfitri (2 Days)',
+        ms: 'Hari Raya Aidilfitri (2 Hari)',
+        scopeZh: '全马联邦公假（3月10日–11日）', scopeEn: 'National Holiday (Mar 10–11)', scopeMs: 'Cuti Kebangsaan (10–11 Mac)',
+        tipZh: '周三、周四公假，周五（3月12日）请 1 天假直接连休 5 天（3月10日–14日）！',
+        tipEn: 'Wed & Thu holiday — take Fri Mar 12 off for a 5-day mega break!',
+        tipMs: 'Cuti Rabu & Khamis — ambil cuti Jumaat 12 Mac untuk cuti 5 hari!'
+      },
+      {
+        date: '2027-05-01',
+        states: ['ALL'],
+        isLongWeekend: true,
+        zh: '劳动节 (Labour Day)',
+        en: 'Labour Day',
+        ms: 'Hari Pekerja',
+        scopeZh: '全马联邦公假', scopeEn: 'National Holiday', scopeMs: 'Cuti Kebangsaan',
+        tipZh: '全马法定假日，商场与网购平台通常有大型 Payday / 劳动节促销。',
+        tipEn: 'National public holiday with major retail & online shopping promos.',
+        tipMs: 'Cuti umum kebangsaan dengan pelbagai promosi jualan.'
+      },
+      {
+        date: '2027-05-20',
+        states: ['ALL'],
+        isLongWeekend: true,
+        zh: '卫塞节 (Wesak Day)',
+        en: 'Wesak Day',
+        ms: 'Hari Wesak',
+        scopeZh: '全马联邦公假', scopeEn: 'National Holiday', scopeMs: 'Cuti Kebangsaan',
+        tipZh: '周四公假，周五请 1 天假即可享受 4 天小长假（5月20日–23日）。',
+        tipEn: 'Thursday holiday — take Friday off for a 4-day long weekend.',
+        tipMs: 'Cuti Khamis — ambil cuti Jumaat untuk cuti panjang 4 hari.'
+      },
+      {
+        date: '2027-06-07',
+        states: ['ALL'],
+        isLongWeekend: true,
+        zh: '国家最高元首诞辰 (Agong\'s Birthday)',
+        en: 'Agong\'s Birthday',
+        ms: 'Hari Keputeraan YDP Agong',
+        scopeZh: '全马联邦公假', scopeEn: 'National Holiday', scopeMs: 'Cuti Kebangsaan',
+        tipZh: '周一公假，全马自动连休 3 天（6月5日–7日）！',
+        tipEn: 'Monday holiday — automatic 3-day long weekend (Jun 5–7)!',
+        tipMs: 'Cuti Isnin — cuti hujung minggu panjang 3 hari (5–7 Jun)!'
+      },
+      {
+        date: '2027-07-07',
+        states: ['PNG'],
+        isLongWeekend: false,
+        zh: '乔治市入遗纪念日 (George Town Heritage Day)',
+        en: 'George Town World Heritage City Day',
+        ms: 'Hari Bandar Warisan Dunia George Town',
+        scopeZh: '仅槟城 Penang', scopeEn: 'Penang Only', scopeMs: 'Pulau Pinang Sahaja',
+        tipZh: '槟城专属州公假，槟岛与威省银行及政府部门休息。',
+        tipEn: 'Penang state holiday — banks & government offices closed in Penang.',
+        tipMs: 'Cuti negeri Pulau Pinang — bank & pejabat kerajaan ditutup.'
+      },
+      {
+        date: '2027-08-31',
+        states: ['ALL'],
+        isLongWeekend: false,
+        zh: '马来西亚国庆日 (Merdeka Day)',
+        en: 'National Day (Merdeka)',
+        ms: 'Hari Kebangsaan',
+        scopeZh: '全马联邦公假', scopeEn: 'National Holiday', scopeMs: 'Cuti Kebangsaan',
+        tipZh: '周二公假，周一（8月30日）请 1 天假可连休 4 天（8月28日–31日）！',
+        tipEn: 'Tuesday holiday — take Mon Aug 30 off for a 4-day Merdeka break!',
+        tipMs: 'Cuti Selasa — ambil cuti Isnin 30 Ogos untuk cuti 4 hari!'
+      },
+      {
+        date: '2027-09-16',
+        states: ['ALL'],
+        isLongWeekend: true,
+        zh: '马来西亚日 (Malaysia Day)',
+        en: 'Malaysia Day',
+        ms: 'Hari Malaysia',
+        scopeZh: '全马联邦公假', scopeEn: 'National Holiday', scopeMs: 'Cuti Kebangsaan',
+        tipZh: '周四公假，周五请 1 天假连休 4 天（9月16日–19日），适合短途旅行。',
+        tipEn: 'Thursday holiday — take Friday off for a 4-day Malaysia Day getaway!',
+        tipMs: 'Cuti Khamis — ambil cuti Jumaat untuk percutian 4 hari!'
+      }
+    ];
+
+    const HL_I18N = {
+      zh: {
+        pageTitle: '大马吉通 · 公共假期与拼假',
+        pageSub: '全马联邦及各州假期 · 连假倒计时 · 出游订房指南',
+        nextLabel: '⏳ 距离下一个公共假期',
+        daysUnit: '天后', todayTag: '就是今天',
+        yearAll: '近期全部', yearLong: '🔥 连假推荐',
+        promoHint: '✈️ 趁连假去槟城/合艾/云顶/新加坡？',
+        promoLink: '领酒店/外卖券 ›',
+        longTag: '🔥 连假/拼假',
+        bookHotelBtn: '🏨 查酒店优惠',
+        checkTrafficBtn: '🚦 查关卡路况',
+        navHome: '返回首页', navPromo: '省钱券码', navCctv: '关卡路况',
+        weekdays: ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+      },
+      en: {
+        pageTitle: 'DamaJitong · Public Holidays',
+        pageSub: 'National & State Holidays · Countdown · Long Weekends',
+        nextLabel: '⏳ Next Public Holiday',
+        daysUnit: 'DAYS', todayTag: 'TODAY',
+        yearAll: 'All Upcoming', yearLong: '🔥 Long Weekends',
+        promoHint: '✈️ Planning a Penang, Genting or Hat Yai trip?',
+        promoLink: 'Claim Hotel Deals ›',
+        longTag: '🔥 Long Weekend',
+        bookHotelBtn: '🏨 Hotel Deals',
+        checkTrafficBtn: '🚦 Live Traffic',
+        navHome: 'Home', navPromo: 'Vouchers', navCctv: 'Traffic',
+        weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+      },
+      ms: {
+        pageTitle: 'DamaJitong · Cuti Umum MY',
+        pageSub: 'Cuti Kebangsaan & Negeri · Kira Detik · Cuti Panjang',
+        nextLabel: '⏳ Cuti Umum Seterusnya',
+        daysUnit: 'HARI', todayTag: 'HARI INI',
+        yearAll: 'Semua Cuti', yearLong: '🔥 Cuti Panjang',
+        promoHint: '✈️ Merancang percutian hujung minggu panjang?',
+        promoLink: 'Tebus Baucar Hotel ›',
+        longTag: '🔥 Cuti Panjang',
+        bookHotelBtn: '🏨 Promosi Hotel',
+        checkTrafficBtn: '🚦 Trafik Semasa',
+        navHome: 'Utama', navPromo: 'Baucar', navCctv: 'Trafik',
+        weekdays: ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu']
+      }
+    };
+
+    let currentLang = localStorage.getItem('dama_lang') || 'zh';
+    let filterMode = 'all';
+
+    function getMytTodayMidnight() {
+      const now = new Date();
+      const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+      const myt = new Date(utc + 8 * 3600000);
+      return new Date(myt.getFullYear(), myt.getMonth(), myt.getDate());
+    }
+
+    function parseLocalYmd(ymd) {
+      const [y, m, d] = ymd.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function setHolidayLang(lang) {
+      currentLang = HL_I18N[lang] ? lang : 'zh';
+      localStorage.setItem('dama_lang', currentLang);
+      const t = HL_I18N[currentLang];
+
+      ['zh', 'en', 'ms'].forEach(l => {
+        const b = document.getElementById(`hLang-${l}`);
+        if (b) b.className = l === currentLang ? 'px-2 py-0.5 rounded-full bg-white text-emerald-800 transition' : 'px-2 py-0.5 rounded-full text-white/90 transition';
+      });
+
+      document.getElementById('hlPageTitle').textContent = t.pageTitle;
+      document.getElementById('hlPageSub').textContent = t.pageSub;
+      document.getElementById('nextHolLabel').textContent = t.nextLabel;
+      document.getElementById('hYear-all').textContent = t.yearAll;
+      document.getElementById('hYear-long').textContent = t.yearLong;
+      document.getElementById('hlPromoHint').textContent = t.promoHint;
+      document.getElementById('hlPromoLink').textContent = t.promoLink;
+      document.getElementById('hNavHome').textContent = t.navHome;
+      document.getElementById('hNavPromo').textContent = t.navPromo;
+      document.getElementById('hNavCctv').textContent = t.navCctv;
+
+      renderHolidays();
+    }
+
+    function selectHolYear(mode) {
+      filterMode = mode;
+      ['all', 'long'].forEach(m => {
+        const b = document.getElementById(`hYear-${m}`);
+        if (!b) return;
+        b.className = m === mode
+          ? 'py-1 rounded-lg bg-emerald-600 text-white transition'
+          : 'py-1 rounded-lg text-gray-600 transition';
+      });
+      renderHolidays();
+    }
+
+    function renderHolidays() {
+      const t = HL_I18N[currentLang];
+      const stateVal = document.getElementById('hlStateFilter')?.value || 'ALL';
+      const today = getMytTodayMidnight();
+
+      const filtered = HOLIDAYS_DATA.filter(h => {
+        const dt = parseLocalYmd(h.date);
+        if (dt < today) return false;
+        if (stateVal !== 'ALL' && !h.states.includes('ALL') && !h.states.includes(stateVal)) return false;
+        if (filterMode === 'long' && !h.isLongWeekend) return false;
+        return true;
+      });
+
+      // 更新顶部最近一个假期倒计时
+      const nextHol = filtered[0] || HOLIDAYS_DATA[0];
+      if (nextHol) {
+        const dt = parseLocalYmd(nextHol.date);
+        const diffDays = Math.max(0, Math.round((dt - today) / 86400000));
+        const wd = t.weekdays[dt.getDay()];
+        document.getElementById('nextHolName').textContent = nextHol[currentLang] || nextHol.zh;
+        document.getElementById('nextHolDate').textContent = `${nextHol.date} (${wd}) · ${currentLang === 'en' ? nextHol.scopeEn : (currentLang === 'ms' ? nextHol.scopeMs : nextHol.scopeZh)}`;
+        document.getElementById('nextHolDays').textContent = diffDays === 0 ? '🎉' : String(diffDays);
+        document.getElementById('nextHolUnit').textContent = diffDays === 0 ? t.todayTag : t.daysUnit;
+      }
+
+      const box = document.getElementById('holidayList');
+      box.innerHTML = filtered.map(h => {
+        const dt = parseLocalYmd(h.date);
+        const diffDays = Math.max(0, Math.round((dt - today) / 86400000));
+        const wd = t.weekdays[dt.getDay()];
+        const name = h[currentLang] || h.zh;
+        const scope = currentLang === 'en' ? h.scopeEn : (currentLang === 'ms' ? h.scopeMs : h.scopeZh);
+        const tip = currentLang === 'en' ? h.tipEn : (currentLang === 'ms' ? h.tipMs : h.tipZh);
+
+        return `
+          <article class="hol-card bg-white rounded-2xl p-3.5 shadow-xs border ${h.isLongWeekend ? 'border-amber-300' : 'border-gray-100'} space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-mono text-xs font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">${h.date} · ${wd}</span>
+                  ${h.isLongWeekend ? `<span class="text-[10px] font-black bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">${t.longTag}</span>` : ''}
+                </div>
+                <h2 class="font-black text-gray-900 text-sm mt-1.5 leading-snug">${name}</h2>
+                <div class="text-[11px] text-gray-500 mt-0.5">📍 ${scope}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xs font-black text-red-600">${diffDays === 0 ? t.todayTag : `${diffDays} ${t.daysUnit}`}</div>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-600 bg-slate-50 rounded-xl px-2.5 py-2 leading-relaxed">${tip}</p>
+            <div class="grid grid-cols-2 gap-2 pt-0.5 text-center text-[11px] font-bold">
+              <a href="/promos.html" class="py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition">${t.bookHotelBtn}</a>
+              <a href="/traffic.html" class="py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition">${t.checkTrafficBtn}</a>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    setHolidayLang(currentLang);
+  </script>
+</body>
+</html>
