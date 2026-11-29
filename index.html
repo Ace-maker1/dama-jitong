@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" translate="no" class="notranslate">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="google" content="notranslate">
   <title>大马吉通 MY - DamaJitong Malaysia Classifieds</title>
   <link rel="manifest" href="/manifest.json">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -228,11 +229,11 @@
         </div>
         <div class="bg-gray-50/90 rounded-xl py-1.5 px-1 border border-gray-100">
           <div id="rateCnyLabel" class="text-[9px] text-gray-400">马币兑人民币</div>
-          <div id="rateCnyDisplay" class="font-extrabold text-amber-600">1 MYR ≈ 1.62</div>
+          <div id="rateCnyDisplay" class="font-extrabold text-amber-600">1 MYR ≈ 1.62 CNY</div>
         </div>
         <div class="bg-gray-50/90 rounded-xl py-1.5 px-1 border border-gray-100">
           <div id="rateSgdLabel" class="text-[9px] text-gray-400">新币兑马币</div>
-          <div id="rateSgdDisplay" class="font-extrabold text-blue-600">1 SGD ≈ 3.19</div>
+          <div id="rateSgdDisplay" class="font-extrabold text-blue-600">1 SGD ≈ 3.19 MYR</div>
         </div>
       </div>
     </section>
@@ -2846,7 +2847,7 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
         brandTitle: 'DamaJitong',
         autoLocBtn: '📍GPS', calibrateBtn: '🎯Pin', locUnset: '⚠️ Location unset · Tap to calibrate', hotRankLabel: 'Rank', hotPtsUnit: 'pts',
         hotNearbyAll: '✨ Nearby Picks', hotNearbyAllQ: 'nearby', hotFood: '🍜 Food Nearby', hotFoodQ: 'food',
-        hotMart: '🛒 Mart/myNEWS', hotMartQ: 'convenience store', hotClinic: '🏥 Clinic/Pharmacy', hotClinicQ: 'clinic pharmacy', hotSchool: '🎓 School', hotSchoolQ: 'school',
+        hotMart: '🛒 Mart / myNEWS', hotMartQ: 'convenience store', hotClinic: '🏥 Clinic & Pharmacy', hotClinicQ: 'clinic pharmacy', hotSchool: '🎓 Schools', hotSchoolQ: 'school',
         heroHeadline: 'Malaysia Local Life · Rentals, Jobs & Merchants',
         heroSub: '0% Commission · Direct Navigation · Instant WhatsApp',
         searchPlaceholder: 'Search rentals, jobs, preloved, merchants...',
@@ -3043,7 +3044,7 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
         brandTitle: 'DamaJitong',
         autoLocBtn: '📍GPS', calibrateBtn: '🎯Pin', locUnset: '⚠️ Lokasi belum ditetapkan · Tekan untuk laras', hotRankLabel: 'Carta', hotPtsUnit: 'mata',
         hotNearbyAll: '✨ Berdekatan', hotNearbyAllQ: 'nearby', hotFood: '🍜 Makan Berdekatan', hotFoodQ: 'food',
-        hotMart: '🛒 Pasar Mini/myNEWS', hotMartQ: 'convenience store', hotClinic: '🏥 Klinik/Farmasi', hotClinicQ: 'clinic pharmacy', hotSchool: '🎓 Sekolah', hotSchoolQ: 'school',
+        hotMart: '🛒 Pasar Mini / myNEWS', hotMartQ: 'convenience store', hotClinic: '🏥 Klinik & Farmasi', hotClinicQ: 'clinic pharmacy', hotSchool: '🎓 Sekolah', hotSchoolQ: 'school',
         heroHeadline: 'Komuniti Tempatan MY · Sewa, Kerja & Peniaga',
         heroSub: '0% Komisen · Navigasi Terus · WhatsApp Pantas',
         searchPlaceholder: 'Cari rumah sewa, kerja, terpakai, kedai...',
@@ -3390,8 +3391,8 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
         if (json && json.rates && json.rates.CNY && json.rates.SGD) {
           const myrToCny = json.rates.CNY.toFixed(2);
           const sgdToMyr = (1 / json.rates.SGD).toFixed(2);
-          document.getElementById('rateCnyDisplay').innerText = `1 MYR ≈ ${myrToCny}`;
-          document.getElementById('rateSgdDisplay').innerText = `1 SGD ≈ ${sgdToMyr}`;
+          document.getElementById('rateCnyDisplay').innerText = `1 MYR ≈ ${myrToCny} CNY`;
+          document.getElementById('rateSgdDisplay').innerText = `1 SGD ≈ ${sgdToMyr} MYR`;
           return;
         }
       } catch (e) {}
@@ -3400,8 +3401,8 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
         const res2 = await fetch('https://open.er-api.com/v6/latest/MYR');
         const json2 = await res2.json();
         if (json2 && json2.rates) {
-          document.getElementById('rateCnyDisplay').innerText = `1 MYR ≈ ${json2.rates.CNY.toFixed(2)}`;
-          document.getElementById('rateSgdDisplay').innerText = `1 SGD ≈ ${(1 / json2.rates.SGD).toFixed(2)}`;
+          document.getElementById('rateCnyDisplay').innerText = `1 MYR ≈ ${json2.rates.CNY.toFixed(2)} CNY`;
+          document.getElementById('rateSgdDisplay').innerText = `1 SGD ≈ ${(1 / json2.rates.SGD).toFixed(2)} MYR`;
         }
       } catch (e2) {}
     }
@@ -3666,52 +3667,86 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
       });
     }
 
+    let totalCloudPostCount = 0;
+    const POSTS_CACHE_KEY = 'dama_posts_fast_cache_v1';
+
     async function fetchPosts() {
-      const PAGE_SIZE = 1000;
-      let from = 0;
-      let merged = [];
-      const seenIds = new Set();
       const syncBadge = document.getElementById('syncIndicatorBadge');
-      if (syncBadge) syncBadge.classList.remove('hidden');
+      if (syncBadge) syncBadge.classList.add('hidden');
 
-      while (true) {
-        const { data, error } = await supabaseClient
-          .from('posts')
-          .select('*')
-          .order('is_pinned', { ascending: false })
-          .order('id', { ascending: false })
-          .range(from, from + PAGE_SIZE - 1);
-
-        if (error) {
-          console.error('Supabase Error:', error);
-          if (merged.length === 0) {
-            document.getElementById('postList').innerHTML = `
-              <div class="bg-white rounded-2xl p-6 text-center shadow-sm">
-                <p class="text-red-500 font-bold text-sm mb-1">Load Failed</p>
-                <p class="text-xs text-gray-400">${error.message}</p>
-              </div>`;
-          }
-          break;
+      // 1. 优先读取本地秒开缓存，零等待立即渲染首屏
+      try {
+        const cached = JSON.parse(sessionStorage.getItem(POSTS_CACHE_KEY) || 'null');
+        if (cached && Array.isArray(cached.rows) && cached.rows.length > 0 && (Date.now() - cached.ts < 180000)) {
+          allPosts = cached.rows;
+          totalCloudPostCount = cached.total || cached.rows.length;
+          renderPosts();
+          return;
         }
+      } catch (_) {}
 
-        const rows = data || [];
-        for (const row of rows) {
-          if (!seenIds.has(row.id)) {
-            seenIds.add(row.id);
-            merged.push(row);
-          }
-        }
+      // 2. 首屏先极速拉取最新 200 条 + 精准总条数（< 300ms 立即出图，无需等待全库同步）
+      const { data: firstBatch, count: exactCount, error: firstErr } = await supabaseClient
+        .from('posts')
+        .select('*', { count: 'exact' })
+        .order('is_pinned', { ascending: false })
+        .order('id', { ascending: false })
+        .range(0, 199);
 
-        allPosts = merged;
-        renderPosts();
-
-        if (rows.length < PAGE_SIZE || merged.length >= 50000) {
-          break;
-        }
-        from += PAGE_SIZE;
+      if (firstErr) {
+        console.error('Supabase Error:', firstErr);
+        document.getElementById('postList').innerHTML = `
+          <div class="bg-white rounded-2xl p-6 text-center shadow-sm">
+            <p class="text-red-500 font-bold text-sm mb-1">Load Failed</p>
+            <p class="text-xs text-gray-400">${firstErr.message}</p>
+          </div>`;
+        return;
       }
 
-      if (syncBadge) syncBadge.classList.add('hidden');
+      const seenIds = new Set();
+      const merged = [];
+      (firstBatch || []).forEach(row => {
+        if (!seenIds.has(row.id)) {
+          seenIds.add(row.id);
+          merged.push(row);
+        }
+      });
+
+      totalCloudPostCount = typeof exactCount === 'number' ? exactCount : merged.length;
+      allPosts = merged;
+      renderPosts();
+
+      // 3. 后台静默分批补齐其余历史数据（不弹提示条、不阻塞用户滑动和搜索）
+      if ((firstBatch || []).length >= 200 && totalCloudPostCount > merged.length) {
+        (async () => {
+          const PAGE_SIZE = 1000;
+          let from = 200;
+          while (from < 50000) {
+            const { data, error } = await supabaseClient
+              .from('posts')
+              .select('*')
+              .order('is_pinned', { ascending: false })
+              .order('id', { ascending: false })
+              .range(from, from + PAGE_SIZE - 1);
+
+            if (error || !data || data.length === 0) break;
+            for (const row of data) {
+              if (!seenIds.has(row.id)) {
+                seenIds.add(row.id);
+                merged.push(row);
+              }
+            }
+            allPosts = merged;
+            if (data.length < PAGE_SIZE) break;
+            from += PAGE_SIZE;
+          }
+          totalCloudPostCount = Math.max(totalCloudPostCount, merged.length);
+          renderPosts();
+          try {
+            sessionStorage.setItem(POSTS_CACHE_KEY, JSON.stringify({ ts: Date.now(), total: totalCloudPostCount, rows: merged.slice(0, 2500) }));
+          } catch (_) {}
+        })();
+      }
     }
 
     function getCategoryVisual(cat, post = {}) {
@@ -4276,7 +4311,8 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
       });
 
       lastFilteredList = filtered;
-      document.getElementById('postCountBadge').innerText = `${filtered.length} ${t.countUnit}`;
+      const displayCount = (!hasFilter && totalCloudPostCount > filtered.length) ? totalCloudPostCount : filtered.length;
+      document.getElementById('postCountBadge').innerText = `${displayCount} ${t.countUnit}`;
 
       const nearLocalCount = filtered.filter(x => typeof x._distKm === 'number' && x._distKm <= 3.0).length;
 
