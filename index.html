@@ -3705,7 +3705,7 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
         allPosts = merged;
         renderPosts();
 
-        if (rows.length < PAGE_SIZE || merged.length >= 15000) {
+        if (rows.length < PAGE_SIZE || merged.length >= 50000) {
           break;
         }
         from += PAGE_SIZE;
