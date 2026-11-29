@@ -185,9 +185,9 @@
       </div>
     </section>
 
-    <!-- 快捷工具条：大马吹水站 + 关卡 CCTV + 出行导航 + 实时汇率油价速览 -->
+    <!-- 快捷工具条：大马吹水站 + 关卡 CCTV + 出行导航 + 公共假期 + 预留每日神券 -->
     <section class="mx-3 mt-2.5 bg-white rounded-2xl p-3 shadow-xs border border-gray-100 space-y-2.5">
-      <div class="grid grid-cols-3 gap-1.5">
+      <div class="grid grid-cols-2 gap-1.5">
         <a href="/forum.html" class="bg-gradient-to-r from-indigo-50 to-blue-50/70 hover:from-indigo-100/80 border border-indigo-100 rounded-xl px-2.5 py-2 flex items-center justify-between transition min-w-0">
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="text-sm shrink-0">💬</span>
@@ -220,7 +220,32 @@
           </div>
           <span class="text-emerald-500 font-bold text-xs shrink-0">›</span>
         </a>
+
+        <a href="/holidays.html" class="bg-gradient-to-r from-rose-50 to-pink-50/80 hover:from-rose-100/80 border border-rose-200/80 rounded-xl px-2.5 py-2 flex items-center justify-between transition min-w-0">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-sm shrink-0">📅</span>
+            <div class="min-w-0">
+              <div id="idxHolidayTitle" class="font-black text-[11px] text-rose-950 truncate">公共假期</div>
+              <div id="idxHolidaySub" class="text-[9px] text-rose-600 truncate">大马连假日历</div>
+            </div>
+          </div>
+          <span class="text-rose-400 font-bold text-xs shrink-0">›</span>
+        </a>
       </div>
+
+      <!-- 等优惠券折扣码正式上架后，删掉上下两行注释符号即可放开「每日神券」入口 -->
+      <!--
+      <a href="/promos.html" class="bg-gradient-to-r from-orange-50 to-amber-50 hover:from-orange-100/80 border border-orange-200/80 rounded-xl px-2.5 py-2 flex items-center justify-between transition min-w-0">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="text-sm shrink-0">🎟️</span>
+          <div class="min-w-0">
+            <div id="idxPromoTitle" class="font-black text-[11px] text-orange-950 truncate">每日神券</div>
+            <div id="idxPromoSub" class="text-[9px] text-orange-700 truncate">全平台一键领券</div>
+          </div>
+        </div>
+        <span class="text-orange-500 font-bold text-xs shrink-0">›</span>
+      </a>
+      -->
 
       <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
         <div class="bg-gray-50/90 rounded-xl py-1.5 px-1 border border-gray-100">
@@ -2672,6 +2697,10 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
         idxCctvSub: '兀兰·大士路况',
         idxMapTitle: '出行导航',
         idxMapSub: '搜店路线规划',
+        idxHolidayTitle: '公共假期',
+        idxHolidaySub: '大马连假日历',
+        idxPromoTitle: '每日神券',
+        idxPromoSub: '全平台一键领券',
         rateCnyLabel: '马币兑人民币',
         rateSgdLabel: '新币兑马币',
         filterPanelTitle: '🎛️ 精准筛选条件',
@@ -2869,6 +2898,10 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
         idxCctvSub: 'Woodlands & Tuas',
         idxMapTitle: 'Navigation',
         idxMapSub: 'Places & routes',
+        idxHolidayTitle: 'Public Holidays',
+        idxHolidaySub: 'MY Holiday Calendar',
+        idxPromoTitle: 'Daily Promos',
+        idxPromoSub: 'One-tap Vouchers',
         rateCnyLabel: 'MYR to CNY',
         rateSgdLabel: 'SGD to MYR',
         filterPanelTitle: '🎛️ Smart Filters',
@@ -3066,6 +3099,10 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
         idxCctvSub: 'Woodlands & Tuas',
         idxMapTitle: 'Navigasi',
         idxMapSub: 'Kedai & laluan',
+        idxHolidayTitle: 'Cuti Umum',
+        idxHolidaySub: 'Kalendar Cuti MY',
+        idxPromoTitle: 'Baucar Harian',
+        idxPromoSub: 'Salin & Guna Terus',
         rateCnyLabel: 'MYR ke CNY',
         rateSgdLabel: 'SGD ke MYR',
         filterPanelTitle: '🎛️ Penapis Tepat',
@@ -3495,6 +3532,10 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
       if (document.getElementById('idxCctvSub')) document.getElementById('idxCctvSub').innerText = t.idxCctvSub;
       if (document.getElementById('idxMapTitle')) document.getElementById('idxMapTitle').innerText = t.idxMapTitle;
       if (document.getElementById('idxMapSub')) document.getElementById('idxMapSub').innerText = t.idxMapSub;
+      if (document.getElementById('idxHolidayTitle')) document.getElementById('idxHolidayTitle').innerText = t.idxHolidayTitle;
+      if (document.getElementById('idxHolidaySub')) document.getElementById('idxHolidaySub').innerText = t.idxHolidaySub;
+      if (document.getElementById('idxPromoTitle')) document.getElementById('idxPromoTitle').innerText = t.idxPromoTitle;
+      if (document.getElementById('idxPromoSub')) document.getElementById('idxPromoSub').innerText = t.idxPromoSub;
       document.getElementById('rateCnyLabel').innerText = t.rateCnyLabel;
       document.getElementById('rateSgdLabel').innerText = t.rateSgdLabel;
       document.getElementById('topFreePostBtn').innerText = t.freePostBtn;
