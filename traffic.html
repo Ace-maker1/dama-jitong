@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>大马吉通 · 关卡监控与全马路况 (Causeway & Second Link Live CCTV)</title>
+  <title>大马吉通 · 关卡监控与全马路况 (Causeway, Second Link & PLUS Highway Live CCTV)</title>
   <link rel="icon" type="image/png" sizes="1024x1024" href="/icon.png?v=4" />
   <link rel="apple-touch-icon" sizes="1024x1024" href="/icon.png?v=4" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -62,7 +62,7 @@
     <div class="relative z-10 flex items-center justify-between gap-2">
       <div>
         <div id="tfHeroHeadline" class="font-extrabold text-sm text-white">新柔长堤 · 第二通道 · 全马大道实时路况</div>
-        <div id="tfHeroSub" class="text-[11px] text-amber-200/90 mt-0.5">实时官方抓拍流 · 预计通关耗时 · 一键导航出发</div>
+        <div id="tfHeroSub" class="text-[11px] text-amber-200/90 mt-0.5">云端无盗链直连 · 预计堵车时长 · 一键导航出发</div>
       </div>
       <button type="button" onclick="refreshAllCameras(true)" id="tfRefreshAllBtn" class="bg-gradient-to-r from-amber-400 to-orange-500 hover:opacity-95 text-slate-950 font-black text-xs px-3.5 py-2 rounded-full shadow-md shrink-0">
         🔄 刷新全部
@@ -87,14 +87,14 @@
         <div class="bg-white/90 rounded-lg px-2.5 py-1.5 border border-amber-200/60">
           <div class="flex items-center justify-between">
             <span id="estWoodlandsLabel" class="text-[10px] font-extrabold text-gray-700">🌉 兀兰长堤</span>
-            <span id="estWoodlandsTag" class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-rose-100 text-rose-700">较堵</span>
+            <span id="estWoodlandsTag" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">较堵</span>
           </div>
           <div id="estWoodlandsTime" class="text-xs font-black text-gray-900 mt-0.5">预计 45–75 分钟</div>
         </div>
         <div class="bg-white/90 rounded-lg px-2.5 py-1.5 border border-amber-200/60">
           <div class="flex items-center justify-between">
             <span id="estTuasLabel" class="text-[10px] font-extrabold text-gray-700">🛣️ 大士第二通道</span>
-            <span id="estTuasTag" class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-700">推荐</span>
+            <span id="estTuasTag" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">推荐</span>
           </div>
           <div id="estTuasTime" class="text-xs font-black text-gray-900 mt-0.5">预计 20–35 分钟</div>
         </div>
@@ -154,89 +154,156 @@
   </div>
 
   <script>
-    // 新加坡 data.gov.sg 官方实时交通图像动态 URL 映射表（由公开 API 实时更新，不再写死过期 2026/01/01 路径）
+    const CCTV_PROXY_URL = '/api/cctv-proxy';
     let liveLtaImageMap = {};
-    let ltaApiTimestamp = '';
 
     const CAMERAS = [
+      // === 兀兰长堤 Woodlands Causeway ===
       {
-        id: '2701', zone: 'woodlands',
+        id: '2701', proxyCam: '2701', zone: 'woodlands', isLta: true,
         zh: '新柔长堤 · 兀兰关卡出境 (Woodlands Causeway)',
         en: 'Woodlands Causeway (Towards Johor Bahru)',
         ms: 'Tambak Johor · Woodlands (Arah JB)',
         subZh: '新加坡往新山方向 · 实时路况抓拍',
         subEn: 'SG to JB direction · Live snapshot',
         subMs: 'Arah SG ke JB · Paparan langsung',
-        fallbackLive: 'https://www.jalanow.com/images/cams/woodlands-causeway.jpg',
-        backupLlm: 'https://cctv.llm.gov.my/cctv/PLUS_NSE_01.jpg',
         lat: 1.4461, lng: 103.7689,
         extUrl: 'https://onemotoring.lta.gov.sg/content/onemotoring/home/driving/traffic_information/traffic-cameras/woodlands.html'
       },
       {
-        id: '2702', zone: 'woodlands',
+        id: '2702', proxyCam: '2702', zone: 'woodlands', isLta: true,
         zh: '新柔长堤 · 兀兰关卡入境方向 (BKE 往关卡)',
         en: 'Woodlands Checkpoint (BKE Towards Checkpoint)',
         ms: 'Kompleks Woodlands (Dari BKE)',
         subZh: 'BKE 高速往新山关卡排队实况',
         subEn: 'BKE queue approaching checkpoint',
         subMs: 'Barisan kenderaan di BKE menuju CIQ',
-        fallbackLive: 'https://www.jalanow.com/images/cams/woodlands-checkpoint.jpg',
-        backupLlm: 'https://cctv.llm.gov.my/cctv/PLUS_NSE_02.jpg',
         lat: 1.4385, lng: 103.7705,
         extUrl: 'https://onemotoring.lta.gov.sg/content/onemotoring/home/driving/traffic_information/traffic-cameras/woodlands.html'
       },
+
+      // === 大士第二通道 Tuas Second Link ===
       {
-        id: '4703', zone: 'tuas',
+        id: '4703', proxyCam: '4703', zone: 'tuas', isLta: true,
         zh: '马新第二通道 · 大士关卡 (Tuas Second Link)',
         en: 'Tuas Second Link (Towards Johor / Gelang Patah)',
         ms: 'Laluan Kedua Tuas (Arah Gelang Patah)',
         subZh: '振林山 / 依斯干达公主城往返通道',
         subEn: 'Iskandar Puteri / Gelang Patah link',
         subMs: 'Laluan Iskandar Puteri / Gelang Patah',
-        fallbackLive: 'https://www.jalanow.com/images/cams/tuas-second-link.jpg',
-        backupLlm: 'https://cctv.llm.gov.my/cctv/LINKEDUA_01.jpg',
         lat: 1.3490, lng: 103.6361,
         extUrl: 'https://onemotoring.lta.gov.sg/content/onemotoring/home/driving/traffic_information/traffic-cameras/tuas.html'
       },
       {
-        id: '4713', zone: 'tuas',
+        id: '4713', proxyCam: '4713', zone: 'tuas', isLta: true,
         zh: '大士关卡 · AYE 高速往第二通道大桥',
         en: 'Tuas Checkpoint (AYE Towards Second Link Bridge)',
         ms: 'Kompleks Tuas (AYE Menuju Jambatan)',
         subZh: '大桥桥面车流密度监控',
         subEn: 'Second Link bridge deck traffic density',
         subMs: 'Kepadatan trafik di atas jambatan',
-        fallbackLive: 'https://www.jalanow.com/images/cams/tuas-checkpoint.jpg',
-        backupLlm: 'https://cctv.llm.gov.my/cctv/LINKEDUA_02.jpg',
         lat: 1.3432, lng: 103.6420,
         extUrl: 'https://onemotoring.lta.gov.sg/content/onemotoring/home/driving/traffic_information/traffic-cameras/tuas.html'
       },
       {
-        id: 'penang-bridge', zone: 'highway',
+        id: 'LINKEDUA_02', proxyCam: 'LINKEDUA_02', zone: 'tuas', isLta: false,
+        zh: '马新第二通道 · 丹绒古邦关卡 (Tanjung Kupang CIQ)',
+        en: 'Second Link · Tanjung Kupang Malaysia Checkpoint',
+        ms: 'Laluan Kedua · Kompleks CIQ Tanjung Kupang',
+        subZh: '大马端出入境收费站实时监控',
+        subEn: 'Malaysia side checkpoint plaza live cam',
+        subMs: 'Kamera langsung plaza tol & CIQ Malaysia',
+        lat: 1.3755, lng: 103.6068,
+        extUrl: 'https://www.llm.gov.my/'
+      },
+
+      // === 全马大道 (槟城大桥 + 南北大道北中南段) ===
+      {
+        id: 'JPP_01', proxyCam: 'JPP_01', zone: 'highway', isLta: false,
         zh: '槟城第一大桥 · 北海往槟岛方向 (Penang Bridge)',
         en: 'Penang First Bridge (Perai to Island)',
         ms: 'Jambatan Pulau Pinang Pertama (Perai ke Pulau)',
-        subZh: '南北大道 E1 槟威跨海大桥主干道',
-        subEn: 'PLUS E1 Penang Bridge main carriageway',
-        subMs: 'Lebuhraya PLUS E1 Jambatan Pulau Pinang',
-        url: 'https://cctv.llm.gov.my/cctv/JPP_01.jpg',
-        fallbackLive: 'https://cctv.llm.gov.my/cctv/PLUS_N1_01.jpg',
-        backupLlm: 'https://www.jalanow.com/images/cams/penang-bridge.jpg',
+        subZh: '槟威跨海大桥主干道实时抓拍',
+        subEn: 'Penang Bridge main carriageway live cam',
+        subMs: 'Kamera utama Jambatan Pulau Pinang',
         lat: 5.3547, lng: 100.3461,
         extUrl: 'https://www.llm.gov.my/'
       },
       {
-        id: 'kl-plus', zone: 'highway',
+        id: 'JPP_02', proxyCam: 'JPP_02', zone: 'highway', isLta: false,
+        zh: '槟城第一大桥 · 槟岛往北海方向 (Island to Perai)',
+        en: 'Penang First Bridge (Island to Perai)',
+        ms: 'Jambatan Pulau Pinang Pertama (Pulau ke Perai)',
+        subZh: '槟岛出桥往北赖 / 诗布朗再也方向',
+        subEn: 'Leaving Penang Island towards Perai',
+        subMs: 'Keluar Pulau Pinang menghala ke Perai',
+        lat: 5.3532, lng: 100.3245,
+        extUrl: 'https://www.llm.gov.my/'
+      },
+      {
+        id: 'JSAHMS_01', proxyCam: 'JSAHMS_01', zone: 'highway', isLta: false,
+        zh: '槟城第二大桥 · 峇都交湾往峇六拜 (Second Bridge)',
+        en: 'Penang Second Bridge (Batu Kawan to Batu Maung)',
+        ms: 'Jambatan Sultan Abdul Halim Muadzam Shah',
+        subZh: '苏丹阿都哈林跨海大桥实时路况',
+        subEn: 'Penang 2nd Bridge cross-channel live view',
+        subMs: 'Paparan langsung Jambatan Kedua Pulau Pinang',
+        lat: 5.2528, lng: 100.3489,
+        extUrl: 'https://www.llm.gov.my/'
+      },
+      {
+        id: 'PLUS_N1_01', proxyCam: 'PLUS_N1_01', zone: 'highway', isLta: false,
+        zh: '威省北马 · 双溪赖收费站大道 (Sungai Dua Toll)',
+        en: 'Penang Mainland · Sungai Dua PLUS Toll Plaza',
+        ms: 'Seberang Perai · Plaza Tol Sungai Dua',
+        subZh: '南北大道北段槟城主出入口实况',
+        subEn: 'Northern PLUS highway main Penang gateway',
+        subMs: 'Laluan utama utara Lebuhraya PLUS',
+        lat: 5.4436, lng: 100.4312,
+        extUrl: 'https://www.llm.gov.my/'
+      },
+      {
+        id: 'PLUS_N2_01', proxyCam: 'PLUS_N2_01', zone: 'highway', isLta: false,
+        zh: '霹雳怡保 · 九洞美诺拉隧道 (Menora Tunnel Ipoh)',
+        en: 'Perak Ipoh · Menora Tunnel PLUS Highway',
+        ms: 'Perak Ipoh · Terowong Menora PLUS',
+        subZh: '北上南下必经山区隧道车流监控',
+        subEn: 'North-South Expressway Menora Tunnel live cam',
+        subMs: 'Aliran trafik Terowong Menora Utara-Selatan',
+        lat: 4.6881, lng: 101.0315,
+        extUrl: 'https://www.llm.gov.my/'
+      },
+      {
+        id: 'PLUS_N4_01', proxyCam: 'PLUS_N4_01', zone: 'highway', isLta: false,
+        zh: '吉隆坡 · 大使路收费站大道 (Jalan Duta Toll)',
+        en: 'Kuala Lumpur · Jalan Duta Highway Toll Plaza',
+        ms: 'Kuala Lumpur · Plaza Tol Jalan Duta',
+        subZh: '南北大道北段进出吉隆坡市中心枢纽',
+        subEn: 'Northern gateway into Kuala Lumpur city',
+        subMs: 'Pintu masuk utara ke pusat bandar KL',
+        lat: 3.1754, lng: 101.6621,
+        extUrl: 'https://www.llm.gov.my/'
+      },
+      {
+        id: 'PLUS_S1_01', proxyCam: 'PLUS_S1_01', zone: 'highway', isLta: false,
         zh: '吉隆坡 · 新街场收费站大道 (Sungai Besi Toll)',
         en: 'Kuala Lumpur · Sungai Besi Highway Toll Plaza',
         ms: 'Kuala Lumpur · Plaza Tol Sungai Besi',
         subZh: '南北大道南段进出吉隆坡主枢纽',
         subEn: 'Southern gateway into Kuala Lumpur',
         subMs: 'Laluan utama selatan masuk ke KL',
-        url: 'https://cctv.llm.gov.my/cctv/PLUS_S1_01.jpg',
-        fallbackLive: 'https://cctv.llm.gov.my/cctv/PLUS_S1_02.jpg',
-        backupLlm: 'https://www.jalanow.com/images/cams/sungai-besi.jpg',
         lat: 3.0478, lng: 101.7061,
+        extUrl: 'https://www.llm.gov.my/'
+      },
+      {
+        id: 'PLUS_S4_01', proxyCam: 'PLUS_S4_01', zone: 'highway', isLta: false,
+        zh: '柔佛新山 · 士姑来收费站大道 (Skudai Toll JB)',
+        en: 'Johor Bahru · Skudai PLUS Toll Plaza',
+        ms: 'Johor Bahru · Plaza Tol Skudai PLUS',
+        subZh: '南北大道南端进出新山市区主干道',
+        subEn: 'Southern PLUS gateway into Johor Bahru',
+        subMs: 'Laluan utama PLUS masuk ke Johor Bahru',
+        lat: 1.5642, lng: 103.6589,
         extUrl: 'https://www.llm.gov.my/'
       }
     ];
@@ -246,7 +313,7 @@
         pageTitle: '大马吉通 · 关卡监控',
         lastUpdate: (t) => `最后刷新：${t}`,
         heroHeadline: '新柔长堤 · 第二通道 · 全马大道实时路况',
-        heroSub: '实时官方抓拍流 · 预计通关耗时 · 一键导航出发',
+        heroSub: '云端无盗链直连 · 预计堵车时长 · 一键导航出发',
         refreshAll: '🔄 刷新全部',
         forecastTitle: '🚦 当前通关态势与预计堵车时长（MYT）',
         estWoodlandsLabel: '🌉 兀兰长堤',
@@ -257,7 +324,7 @@
         navHome: '返回首页', navRefresh: '立即刷新', navMap: '查路线',
         btnRetry: '🔄 重刷此路', btnZoom: '🔍 放大', btnExt: '🌐 官方源', btnNav: '🧭 导航',
         zoomReload: '🔄 刷新此镜头', zoomNav: '🧭 导航至此路段',
-        fallbackNotice: '官方源接口繁忙，已为您匹配实时路况估算；可点下方「官方源」查看原站直播流或点「重刷此路」。',
+        fallbackNotice: '该探头当前正在切换信号，可点「重刷此路」或查看上方实时预计耗时。',
         peakHeavy: '拥堵高峰', peakModerate: '车流偏多', peakSmooth: '整体顺畅',
         tagCongested: '较堵', tagModerate: '缓慢', tagSmooth: '顺畅', tagRec: '推荐',
         estMinFmt: (a, b) => `预计 ${a}–${b} 分钟`,
@@ -270,7 +337,7 @@
         pageTitle: 'DamaJitong · Live CCTV',
         lastUpdate: (t) => `Last updated: ${t}`,
         heroHeadline: 'Causeway · Second Link · Malaysia Highway CCTV',
-        heroSub: 'Live Official Snapshot Feed · Est. Delay · 1-Tap Navigation',
+        heroSub: 'Cloud Direct Relay · Est. Delay · 1-Tap Navigation',
         refreshAll: '🔄 Refresh All',
         forecastTitle: '🚦 Checkpoint Traffic & Est. Wait Time (MYT)',
         estWoodlandsLabel: '🌉 Woodlands',
@@ -281,7 +348,7 @@
         navHome: 'Home', navRefresh: 'Refresh', navMap: 'Routes',
         btnRetry: '🔄 Reload', btnZoom: '🔍 Zoom', btnExt: '🌐 Official', btnNav: '🧭 Route',
         zoomReload: '🔄 Reload Camera', zoomNav: '🧭 Navigate Here',
-        fallbackNotice: 'Snapshot feed busy. Check estimated wait time above or tap "Official" for the source stream.',
+        fallbackNotice: 'Camera feed refreshing. Tap "Reload" or check estimated wait time above.',
         peakHeavy: 'Heavy Traffic', peakModerate: 'Moderate Flow', peakSmooth: 'Smooth Flow',
         tagCongested: 'Heavy', tagModerate: 'Moderate', tagSmooth: 'Smooth', tagRec: 'Faster',
         estMinFmt: (a, b) => `Est. ${a}–${b} mins`,
@@ -294,7 +361,7 @@
         pageTitle: 'DamaJitong · CCTV Trafik',
         lastUpdate: (t) => `Kemas kini terakhir: ${t}`,
         heroHeadline: 'Tambak Johor · Laluan Kedua · CCTV Lebuhraya',
-        heroSub: 'Suapan Rasmi Langsung · Anggaran Masa Sesak · Navigasi Terus',
+        heroSub: 'Suapan Langsung Awan · Anggaran Masa Sesak · Navigasi Terus',
         refreshAll: '🔄 Segar Semua',
         forecastTitle: '🚦 Ramalan Trafik & Anggaran Masa Tunggu (MYT)',
         estWoodlandsLabel: '🌉 Tambak Johor',
@@ -305,7 +372,7 @@
         navHome: 'Utama', navRefresh: 'Segar', navMap: 'Laluan',
         btnRetry: '🔄 Muat Semula', btnZoom: '🔍 Besarkan', btnExt: '🌐 Rasmi', btnNav: '🧭 Navigasi',
         zoomReload: '🔄 Muat Semula Kamera', zoomNav: '🧭 Navigasi Ke Sini',
-        fallbackNotice: 'Suapan gambar sibuk. Rujuk anggaran masa di atas atau tekan "Rasmi".',
+        fallbackNotice: 'Suapan kamera sedang disegarkan. Tekan "Muat Semula" atau rujuk anggaran masa di atas.',
         peakHeavy: 'Sesak Teruk', peakModerate: 'Trafik Sederhana', peakSmooth: 'Lancar',
         tagCongested: 'Sesak', tagModerate: 'Sederhana', tagSmooth: 'Lancar', tagRec: 'Pantas',
         estMinFmt: (a, b) => `Anggaran ${a}–${b} min`,
@@ -339,39 +406,15 @@
       const isMod = !isRush && (hr >= 10 && hr <= 16);
 
       if (isSuperPeak) {
-        return {
-          level: 'heavy',
-          timeStr,
-          woodlands: [55, 90],
-          tuas: [25, 45],
-          highway: [15, 25]
-        };
+        return { level: 'heavy', timeStr, woodlands: [55, 90], tuas: [25, 45], highway: [15, 25] };
       }
       if (isRush) {
-        return {
-          level: 'heavy',
-          timeStr,
-          woodlands: [40, 65],
-          tuas: [20, 35],
-          highway: [10, 20]
-        };
+        return { level: 'heavy', timeStr, woodlands: [40, 65], tuas: [20, 35], highway: [10, 20] };
       }
       if (isMod) {
-        return {
-          level: 'moderate',
-          timeStr,
-          woodlands: [25, 40],
-          tuas: [15, 25],
-          highway: [8, 15]
-        };
+        return { level: 'moderate', timeStr, woodlands: [25, 40], tuas: [15, 25], highway: [8, 15] };
       }
-      return {
-        level: 'smooth',
-        timeStr,
-        woodlands: [10, 20],
-        tuas: [8, 15],
-        highway: [5, 10]
-      };
+      return { level: 'smooth', timeStr, woodlands: [10, 20], tuas: [8, 15], highway: [5, 10] };
     }
 
     function getCamWaitRange(cam, est) {
@@ -402,7 +445,6 @@
         badge.className = 'text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-200 px-2.5 py-1 rounded-full shrink-0';
         badge.textContent = `${t.peakHeavy} (${est.timeStr})`;
         desc.textContent = t.peakHeavyDesc;
-
         wTag.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700';
         wTag.textContent = t.tagCongested;
         tTag.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700';
@@ -411,7 +453,6 @@
         badge.className = 'text-[10px] font-black bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-full shrink-0';
         badge.textContent = `${t.peakModerate} (${est.timeStr})`;
         desc.textContent = t.peakModerateDesc;
-
         wTag.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800';
         wTag.textContent = t.tagModerate;
         tTag.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700';
@@ -420,7 +461,6 @@
         badge.className = 'text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full shrink-0';
         badge.textContent = `${t.peakSmooth} (${est.timeStr})`;
         desc.textContent = t.peakSmoothDesc;
-
         wTag.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700';
         wTag.textContent = t.tagSmooth;
         tTag.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700';
@@ -428,34 +468,47 @@
       }
     }
 
-    // 核心修复：从新加坡 data.gov.sg 公共实时交通 API 拉取当前最新动态签名图片 URL
+    // 拉取新加坡 LTA 官方实时交通抓拍链接（优先走同域 Vercel 代理，直连保底）
     async function fetchLiveLtaCameras() {
-      try {
-        const res = await fetch('https://api.data.gov.sg/v1/transport/traffic-images', { cache: 'no-store' });
-        if (!res.ok) return false;
-        const data = await res.json();
-        const items = data && Array.isArray(data.items) && data.items[0] ? data.items[0] : null;
-        if (!items || !Array.isArray(items.cameras)) return false;
+      const endpoints = [
+        `${CCTV_PROXY_URL}?action=lta_list&t=${Date.now()}`,
+        'https://api.data.gov.sg/v1/transport/traffic-images'
+      ];
+      for (const ep of endpoints) {
+        try {
+          const res = await fetch(ep, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const data = await res.json();
+          const items = data && Array.isArray(data.items) && data.items[0] ? data.items[0] : null;
+          if (!items || !Array.isArray(items.cameras)) continue;
 
-        ltaApiTimestamp = items.timestamp || '';
-        const map = {};
-        items.cameras.forEach(cam => {
-          if (cam && cam.camera_id && cam.image) {
-            map[String(cam.camera_id)] = cam.image;
+          const map = {};
+          items.cameras.forEach(cam => {
+            if (cam && cam.camera_id && cam.image) {
+              map[String(cam.camera_id)] = cam.image;
+            }
+          });
+          if (Object.keys(map).length > 0) {
+            liveLtaImageMap = map;
+            return true;
           }
-        });
-        liveLtaImageMap = map;
-        return true;
-      } catch (_) {
-        return false;
+        } catch (_) {}
       }
+      return false;
     }
 
-    function resolveCamPrimaryUrl(cam) {
-      if (liveLtaImageMap[cam.id]) {
-        return liveLtaImageMap[cam.id];
+    function resolveCamUrls(cam) {
+      const proxyUrl = `${CCTV_PROXY_URL}?cam=${encodeURIComponent(cam.proxyCam)}`;
+      if (cam.isLta && liveLtaImageMap[cam.id]) {
+        return {
+          primary: liveLtaImageMap[cam.id],
+          fallback: proxyUrl
+        };
       }
-      return cam.url || cam.fallbackLive || '';
+      return {
+        primary: proxyUrl,
+        fallback: ''
+      };
     }
 
     function setTrafficLang(lang) {
@@ -516,7 +569,7 @@
         const title = cam[currentLang] || cam.zh;
         const sub = currentLang === 'en' ? cam.subEn : (currentLang === 'ms' ? cam.subMs : cam.subZh);
         const navUrl = `/map.html?dest=${encodeURIComponent(title)}&lat=${cam.lat}&lng=${cam.lng}`;
-        const primaryUrl = resolveCamPrimaryUrl(cam);
+        const urls = resolveCamUrls(cam);
         const waitRange = getCamWaitRange(cam, est);
         const waitBadgeText = t.camDelayFmt(waitRange[0], waitRange[1]);
 
@@ -528,11 +581,10 @@
           <article class="cam-card bg-white rounded-2xl overflow-hidden shadow-xs border border-gray-100">
             <div class="relative aspect-[16/9] w-full bg-slate-900 overflow-hidden">
               <img id="camImg-${cam.id}"
-                   src="${primaryUrl ? `${primaryUrl}${primaryUrl.includes('?') ? '&' : '?'}t=${ts}` : ''}"
+                   src="${urls.primary}${urls.primary.includes('?') ? '&' : '?'}t=${ts}"
                    referrerpolicy="no-referrer"
-                   data-primary="${primaryUrl}"
-                   data-fallback="${cam.fallbackLive || ''}"
-                   data-backup="${cam.backupLlm || ''}"
+                   data-primary="${urls.primary}"
+                   data-fallback="${urls.fallback}"
                    data-step="0"
                    onerror="handleCamImgError(this, '${cam.id}')"
                    onclick="openCamZoom('${cam.id}')"
@@ -548,12 +600,8 @@
               <button type="button" onclick="openCamZoom('${cam.id}')" class="absolute bottom-2.5 right-2.5 bg-black/70 hover:bg-black/85 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">${t.btnZoom}</button>
             </div>
             <div class="p-3.5">
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <h2 class="font-black text-gray-900 text-sm leading-snug">${title}</h2>
-                  <p class="text-[11px] text-gray-500 mt-0.5">${sub}</p>
-                </div>
-              </div>
+              <h2 class="font-black text-gray-900 text-sm leading-snug">${title}</h2>
+              <p class="text-[11px] text-gray-500 mt-0.5">${sub}</p>
               <div class="grid grid-cols-3 gap-1.5 mt-3 pt-2.5 border-t border-gray-100 text-center text-[11px] font-bold">
                 <button type="button" onclick="reloadSingleCam('${cam.id}')" class="py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition">${t.btnRetry}</button>
                 <a href="${cam.extUrl}" target="_blank" rel="noopener noreferrer" class="py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 transition">${t.btnExt}</a>
@@ -576,29 +624,27 @@
         imgEl.src = `${fb}${fb.includes('?') ? '&' : '?'}t=${Date.now()}`;
         return;
       }
-      if (step === 1 && imgEl.dataset.backup) {
-        imgEl.dataset.step = '2';
-        const bk = imgEl.dataset.backup;
-        imgEl.src = `${bk}${bk.includes('?') ? '&' : '?'}t=${Date.now()}`;
-        return;
-      }
       imgEl.classList.add('hidden');
       const box = document.getElementById(`camFallbackBox-${camId}`);
       if (box) box.classList.remove('hidden');
     }
 
     async function reloadSingleCam(camId) {
-      await fetchLiveLtaCameras();
       const cam = CAMERAS.find(c => c.id === camId);
+      if (!cam) return;
+      if (cam.isLta) {
+        await fetchLiveLtaCameras();
+      }
       const img = document.getElementById(`camImg-${camId}`);
       const box = document.getElementById(`camFallbackBox-${camId}`);
-      if (!img || !cam) return;
+      if (!img) return;
       if (box) box.classList.add('hidden');
       img.classList.remove('hidden');
       img.dataset.step = '0';
-      const primaryUrl = resolveCamPrimaryUrl(cam);
-      img.dataset.primary = primaryUrl;
-      img.src = `${primaryUrl}${primaryUrl.includes('?') ? '&' : '?'}t=${Date.now()}`;
+      const urls = resolveCamUrls(cam);
+      img.dataset.primary = urls.primary;
+      img.dataset.fallback = urls.fallback;
+      img.src = `${urls.primary}${urls.primary.includes('?') ? '&' : '?'}t=${Date.now()}`;
       const { timeStr } = getMalaysiaTimeInfo();
       document.getElementById('tfLastUpdate').textContent = TF_I18N[currentLang].lastUpdate(timeStr);
     }
@@ -623,17 +669,17 @@
       const est = computeTrafficEstimates();
       const waitRange = getCamWaitRange(cam, est);
       const title = cam[currentLang] || cam.zh;
-      const primaryUrl = resolveCamPrimaryUrl(cam);
+      const urls = resolveCamUrls(cam);
 
       document.getElementById('camZoomTitle').textContent = title;
       document.getElementById('camZoomWait').textContent = t.camDelayFmt(waitRange[0], waitRange[1]);
       const zoomImg = document.getElementById('camZoomImg');
       zoomImg.onerror = function() {
-        if (cam.fallbackLive && zoomImg.src !== cam.fallbackLive) {
-          zoomImg.src = `${cam.fallbackLive}?t=${Date.now()}`;
+        if (urls.fallback && !zoomImg.src.includes(urls.fallback)) {
+          zoomImg.src = `${urls.fallback}${urls.fallback.includes('?') ? '&' : '?'}t=${Date.now()}`;
         }
       };
-      zoomImg.src = `${primaryUrl}${primaryUrl.includes('?') ? '&' : '?'}t=${Date.now()}`;
+      zoomImg.src = `${urls.primary}${urls.primary.includes('?') ? '&' : '?'}t=${Date.now()}`;
       document.getElementById('camZoomNavBtn').href = `/map.html?dest=${encodeURIComponent(title)}&lat=${cam.lat}&lng=${cam.lng}`;
       document.getElementById('camZoomModal').classList.remove('hidden');
     }
@@ -648,8 +694,8 @@
       await reloadSingleCam(zoomedCamId);
       const cam = CAMERAS.find(c => c.id === zoomedCamId);
       if (cam) {
-        const primaryUrl = resolveCamPrimaryUrl(cam);
-        document.getElementById('camZoomImg').src = `${primaryUrl}${primaryUrl.includes('?') ? '&' : '?'}t=${Date.now()}`;
+        const urls = resolveCamUrls(cam);
+        document.getElementById('camZoomImg').src = `${urls.primary}${urls.primary.includes('?') ? '&' : '?'}t=${Date.now()}`;
       }
     }
 
