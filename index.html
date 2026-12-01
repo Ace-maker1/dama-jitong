@@ -126,17 +126,18 @@
           </svg>
         </button>
 
-        <button type="button" onclick="selectPortalTile('找工作', '', 'job')"
+        <button type="button" onclick="openCarTradeFilter()"
                 class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-rose-50 via-orange-50 to-amber-100/90 border border-orange-200/70 p-3.5 text-left hover:shadow-sm active:scale-[0.99] transition">
           <div class="relative z-10 pr-8">
-            <div id="bigCardJobTitle" class="font-black text-[15px] text-slate-900">招聘信息</div>
-            <div id="bigCardJobSub" class="text-[11px] text-slate-500 mt-0.5 leading-tight">优质职位 岗位多多</div>
+            <div id="bigCardJobTitle" class="font-black text-[15px] text-slate-900">二手买卖车</div>
+            <div id="bigCardJobSub" class="text-[11px] text-slate-500 mt-0.5 leading-tight">精选好车 买卖放心</div>
           </div>
           <svg class="absolute right-2 bottom-1.5 w-12 h-12 opacity-95" viewBox="0 0 48 48" fill="none">
-            <rect x="17" y="9" width="14" height="6" rx="2" stroke="#EA580C" stroke-width="3"/>
-            <rect x="6" y="14" width="36" height="26" rx="6" fill="#F97316"/>
-            <path d="M6 23H42" stroke="#FFEDD5" stroke-width="2.5"/>
-            <rect x="21" y="20" width="6" height="6" rx="1.5" fill="white"/>
+            <path d="M9 26L13 15C13.6 13.4 15.1 12.3 16.8 12.3H31.2C32.9 12.3 34.4 13.4 35 15L39 26V35C39 36.1 38.1 37 37 37H34C32.9 37 32 36.1 32 35V33H16V35C16 36.1 15.1 37 14 37H11C9.9 37 9 36.1 9 35V26Z" fill="#F97316"/>
+            <path d="M15.5 16H32.5L35 23H13L15.5 16Z" fill="#FFEDD5"/>
+            <circle cx="15.5" cy="28" r="2.5" fill="white"/>
+            <circle cx="32.5" cy="28" r="2.5" fill="white"/>
+            <rect x="20" y="27" width="8" height="2" rx="1" fill="#FED7AA"/>
           </svg>
         </button>
       </div>
@@ -1136,6 +1137,29 @@
       renderPosts(false);
       const anchor = document.getElementById('feedAnchor');
       if (anchor && key !== 'all') {
+        anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function openCarTradeFilter() {
+      activePortalKey = 'all';
+      activeSubIndustry = '';
+      currentCategory = '二手闲置';
+      renderDisplayLimit = 80;
+      const searchEl = document.getElementById('searchInput');
+      if (searchEl) {
+        searchEl.value = '';
+        document.getElementById('clearSearchBtn')?.classList.add('hidden');
+      }
+      renderPortalIconGrid();
+      syncSubFilterVisibility('二手闲置');
+      const prelovedSel = document.getElementById('prelovedCatFilter');
+      if (prelovedSel) prelovedSel.value = 'Car';
+      const panel = document.getElementById('smartFilterPanel');
+      if (panel) panel.classList.remove('hidden');
+      renderPosts(false);
+      const anchor = document.getElementById('feedAnchor');
+      if (anchor) {
         anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
@@ -2596,8 +2620,8 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
         quickMyPosts: '我的帖子',
         bigHouseTitle: '房屋出租',
         bigHouseSub: '好房直租 价格优惠',
-        bigJobTitle: '招聘信息',
-        bigJobSub: '优质职位 岗位多多',
+        bigJobTitle: '二手买卖车',
+        bigJobSub: '精选好车 买卖放心',
         hotCityLabel: '热门：',
         quickCities: { all: '全马', penang: '槟城·威省', ipoh: '怡保 Ipoh', kl: '吉隆坡 KL', selangor: '雪兰莪', jb: '新山 JB' },
         resetBtn: '重置',
@@ -2797,8 +2821,8 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
         quickMyPosts: 'My Posts',
         bigHouseTitle: 'Rentals',
         bigHouseSub: 'Direct owner & great deals',
-        bigJobTitle: 'Jobs',
-        bigJobSub: 'Quality roles & fast hiring',
+        bigJobTitle: 'Used Cars',
+        bigJobSub: 'Buy & sell quality cars',
         hotCityLabel: 'Hot:',
         quickCities: { all: 'All MY', penang: 'Penang', ipoh: 'Ipoh', kl: 'KL', selangor: 'Selangor', jb: 'Johor Bahru' },
         resetBtn: 'Reset',
@@ -2998,8 +3022,8 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
         quickMyPosts: 'Iklan Saya',
         bigHouseTitle: 'Rumah Sewa',
         bigHouseSub: 'Terus pemilik & harga berpatutan',
-        bigJobTitle: 'Kerja Kosong',
-        bigJobSub: 'Jawatan menarik & terus mohon',
+        bigJobTitle: 'Jual Beli Kereta',
+        bigJobSub: 'Kereta terpakai & berbaloi',
         hotCityLabel: 'Hot:',
         quickCities: { all: 'Semua MY', penang: 'Penang', ipoh: 'Ipoh', kl: 'KL', selangor: 'Selangor', jb: 'Johor Bahru' },
         resetBtn: 'Reset',
