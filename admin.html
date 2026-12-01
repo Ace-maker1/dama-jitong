@@ -389,30 +389,36 @@
 
       <input type="hidden" id="editPostId" />
 
-      <!-- 图片更换 / 清空区 -->
+      <!-- 多图九宫格管理区（最多 6 张，首张为封面，自动同步 [[IMGS:[...]]]） -->
       <div class="bg-gray-50 border border-gray-200 rounded-2xl p-3 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold text-gray-700">🖼️ 封面与实拍图片管理</span>
+        <div class="flex items-center justify-between flex-wrap gap-1.5">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold text-gray-700">🖼️ 封面与实拍图片管理（最多 6 张）</span>
+            <span id="editPhotoCountBadge" class="text-[11px] font-black text-red-600 bg-red-50 border border-red-200 px-2 py-0.5 rounded-full">0 / 6</span>
+          </div>
           <div class="flex items-center gap-1.5">
             <label class="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl transition">
-              📤 上传新图片
-              <input type="file" id="editNewImageFile" accept="image/*" onchange="handleEditImageUpload(event)" class="hidden" />
+              📤 批量上传图片
+              <input type="file" id="editNewImageFile" accept="image/*" multiple onchange="handleEditImageUpload(event)" class="hidden" />
             </label>
             <button type="button" onclick="clearEditImageUrl()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition">
-              🗑️ 清空图片
+              🗑️ 清空全部
             </button>
           </div>
         </div>
 
-        <div class="flex items-center gap-3">
-          <img id="editImgPreview" src="" alt="预览" class="hidden w-20 h-20 rounded-xl object-cover border border-gray-300 shrink-0 bg-white" />
-          <div id="editImgEmptyBox" class="w-20 h-20 rounded-xl bg-gray-200/70 text-gray-400 flex items-center justify-center text-[11px] font-bold shrink-0">无图片</div>
-          <div class="flex-1 min-w-0 space-y-1">
-            <label class="block text-[10px] font-bold text-gray-500">图片链接 URL（可直接粘贴或由上方上传自动填入）：</label>
-            <input type="text" id="editImageUrl" oninput="syncEditImgPreview()" placeholder="https://..."
-                   class="w-full bg-white border border-gray-200 rounded-xl px-2.5 py-1.5 text-xs font-mono text-gray-700 focus:outline-none focus:border-blue-500" />
-            <div id="editUploadStatus" class="hidden text-[11px] font-bold text-blue-600"></div>
+        <div id="editGalleryGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+
+        <div class="space-y-1">
+          <label class="block text-[10px] font-bold text-gray-500">首张封面图链接 URL（也可直接粘贴补充）：</label>
+          <div class="flex gap-1.5">
+            <input type="text" id="editImageUrl" oninput="syncEditPrimaryUrlInput()" placeholder="https://..."
+                   class="flex-1 bg-white border border-gray-200 rounded-xl px-2.5 py-1.5 text-xs font-mono text-gray-700 focus:outline-none focus:border-blue-500" />
+            <button type="button" onclick="appendManualUrlToGallery()" class="bg-gray-800 hover:bg-gray-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl shrink-0">
+              + 追加URL
+            </button>
           </div>
+          <div id="editUploadStatus" class="hidden text-[11px] font-bold text-blue-600"></div>
         </div>
       </div>
 
@@ -627,24 +633,106 @@
         }
       };
 
-      window.syncEditImgPreview = function() {
-        const url = (document.getElementById('editImageUrl')?.value || '').trim();
-        const img = document.getElementById('editImgPreview');
-        const empty = document.getElementById('editImgEmptyBox');
-        if (url) {
-          img.src = url;
-          img.classList.remove('hidden');
-          empty.classList.add('hidden');
-        } else {
-          img.src = '';
-          img.classList.add('hidden');
-          empty.classList.remove('hidden');
+      const MAX_ADMIN_PHOTOS = 6;
+      let editPhotoUrls = [];
+
+      function extractAdminPostImages(post) {
+        const urls = [];
+        const pushUrl = (u) => {
+          if (typeof u === 'string' && u.trim() && !urls.includes(u.trim())) {
+            urls.push(u.trim());
+          }
+        };
+        pushUrl(post?.image_url);
+        if (Array.isArray(post?.images)) post.images.forEach(pushUrl);
+        const blob = `${post?.description || ''} ${post?.desc_zh || ''}`;
+        const m = blob.match(/\[\[IMGS:(\[[\s\S]*?\])\]\]/);
+        if (m) {
+          try {
+            const arr = JSON.parse(m[1]);
+            if (Array.isArray(arr)) arr.forEach(pushUrl);
+          } catch (_) {}
         }
+        return urls.slice(0, MAX_ADMIN_PHOTOS);
+      }
+
+      function stripImgsTag(descText = '') {
+        return String(descText || '').replace(/\n?\[\[IMGS:[\s\S]*?\]\]/g, '').trim();
+      }
+
+      window.renderEditGalleryGrid = function() {
+        const grid = document.getElementById('editGalleryGrid');
+        const badge = document.getElementById('editPhotoCountBadge');
+        const coverInput = document.getElementById('editImageUrl');
+        if (badge) badge.textContent = `${editPhotoUrls.length} / ${MAX_ADMIN_PHOTOS}`;
+        if (coverInput) coverInput.value = editPhotoUrls[0] || '';
+        if (!grid) return;
+
+        const cards = editPhotoUrls.map((u, idx) => `
+          <div class="relative aspect-square rounded-xl overflow-hidden border ${idx === 0 ? 'border-2 border-red-500' : 'border-gray-300'} bg-white">
+            <img src="${u}" class="w-full h-full object-cover" />
+            ${idx === 0
+              ? '<span class="absolute top-1 left-1 bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded">封面</span>'
+              : `<button type="button" onclick="setAdminCoverPhoto(${idx})" title="设为封面" class="absolute bottom-1 left-1 bg-black/70 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">设封面</button>`}
+            <button type="button" onclick="removeAdminPhoto(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/75 text-white text-[10px] font-bold flex items-center justify-center">✕</button>
+          </div>
+        `).join('');
+
+        const addSlot = editPhotoUrls.length < MAX_ADMIN_PHOTOS ? `
+          <label class="aspect-square rounded-xl border-2 border-dashed border-gray-300 bg-white hover:bg-gray-100 flex flex-col items-center justify-center cursor-pointer text-gray-400 transition">
+            <span class="text-lg">+</span>
+            <span class="text-[10px] font-bold">添加照片</span>
+            <input type="file" accept="image/*" multiple onchange="handleEditImageUpload(event)" class="hidden" />
+          </label>
+        ` : '';
+
+        grid.innerHTML = cards + addSlot;
+      };
+
+      window.removeAdminPhoto = function(idx) {
+        editPhotoUrls.splice(idx, 1);
+        renderEditGalleryGrid();
+      };
+
+      window.setAdminCoverPhoto = function(idx) {
+        if (idx <= 0 || idx >= editPhotoUrls.length) return;
+        const [picked] = editPhotoUrls.splice(idx, 1);
+        editPhotoUrls.unshift(picked);
+        renderEditGalleryGrid();
+      };
+
+      window.syncEditPrimaryUrlInput = function() {
+        const val = (document.getElementById('editImageUrl')?.value || '').trim();
+        if (!val) {
+          if (editPhotoUrls.length > 0) {
+            editPhotoUrls.shift();
+            renderEditGalleryGrid();
+          }
+          return;
+        }
+        if (editPhotoUrls.length === 0) {
+          editPhotoUrls = [val];
+        } else {
+          editPhotoUrls[0] = val;
+        }
+        renderEditGalleryGrid();
+      };
+
+      window.appendManualUrlToGallery = function() {
+        const inp = document.getElementById('editImageUrl');
+        const val = (inp?.value || '').trim();
+        if (!val) return;
+        if (!editPhotoUrls.includes(val) && editPhotoUrls.length < MAX_ADMIN_PHOTOS) {
+          editPhotoUrls.push(val);
+        }
+        renderEditGalleryGrid();
       };
 
       window.clearEditImageUrl = function() {
-        document.getElementById('editImageUrl').value = '';
-        syncEditImgPreview();
+        editPhotoUrls = [];
+        const inp = document.getElementById('editImageUrl');
+        if (inp) inp.value = '';
+        renderEditGalleryGrid();
       };
 
       function compressAdminImage(file, maxW = 1080, q = 0.82) {
@@ -671,23 +759,31 @@
       }
 
       window.handleEditImageUpload = async function(ev) {
-        const file = ev.target.files && ev.target.files[0];
+        const files = Array.from(ev.target.files || []);
         ev.target.value = '';
-        if (!file) return;
+        if (!files.length) return;
+        const remain = MAX_ADMIN_PHOTOS - editPhotoUrls.length;
+        if (remain <= 0) {
+          alert(`最多只能上传 ${MAX_ADMIN_PHOTOS} 张照片！`);
+          return;
+        }
+        const batch = files.slice(0, remain);
         const st = document.getElementById('editUploadStatus');
-        st.textContent = '⏳ 正在压缩并上传到云端存储...';
+        st.textContent = `⏳ 正在压缩并上传 ${batch.length} 张图片到云端...`;
         st.classList.remove('hidden');
         try {
-          const blob = await compressAdminImage(file);
-          const fname = `admin_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.jpg`;
-          const { error } = await supabaseClient.storage.from('images').upload(fname, blob, { contentType: 'image/jpeg' });
-          if (error) throw error;
-          const { data } = supabaseClient.storage.from('images').getPublicUrl(fname);
-          if (data?.publicUrl) {
-            document.getElementById('editImageUrl').value = data.publicUrl;
-            syncEditImgPreview();
-            st.textContent = '✅ 新图片上传成功，点击下方「保存修改」即可生效！';
+          for (const file of batch) {
+            const blob = await compressAdminImage(file);
+            const fname = `admin_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.jpg`;
+            const { error } = await supabaseClient.storage.from('images').upload(fname, blob, { contentType: 'image/jpeg' });
+            if (error) throw error;
+            const { data } = supabaseClient.storage.from('images').getPublicUrl(fname);
+            if (data?.publicUrl && !editPhotoUrls.includes(data.publicUrl)) {
+              editPhotoUrls.push(data.publicUrl);
+            }
           }
+          renderEditGalleryGrid();
+          st.textContent = `✅ 已成功上传（当前共 ${editPhotoUrls.length} / ${MAX_ADMIN_PHOTOS} 张），点击底部「保存修改」即可生效！`;
         } catch (err) {
           st.textContent = '❌ 上传失败：' + (err.message || err);
         }
@@ -731,8 +827,8 @@
         document.getElementById('editPostId').value = p.id;
         document.getElementById('editModalHeading').textContent = `✏️ 编辑帖子 #${p.id}`;
         document.getElementById('editUploadStatus').classList.add('hidden');
-        document.getElementById('editImageUrl').value = p.image_url || '';
-        syncEditImgPreview();
+        editPhotoUrls = extractAdminPostImages(p);
+        renderEditGalleryGrid();
         document.getElementById('editCategory').value = p.category || '本地优惠';
         document.getElementById('editCity').value = p.city || '槟城';
         document.getElementById('editPinned').value = p.is_pinned ? 'true' : 'false';
@@ -741,7 +837,7 @@
         document.getElementById('editTitleMs').value = p.title_ms || '';
         document.getElementById('editPrice').value = p.price || '';
         document.getElementById('editWhatsapp').value = p.whatsapp || '';
-        document.getElementById('editDescription').value = p.description || '';
+        document.getElementById('editDescription').value = stripImgsTag(p.description || '');
         document.getElementById('adminEditModal').classList.remove('hidden');
       };
 
@@ -749,8 +845,8 @@
         document.getElementById('editPostId').value = '';
         document.getElementById('editModalHeading').textContent = '➕ 后台代发新帖 / 录入商户';
         document.getElementById('editUploadStatus').classList.add('hidden');
-        document.getElementById('editImageUrl').value = '';
-        syncEditImgPreview();
+        editPhotoUrls = [];
+        renderEditGalleryGrid();
         document.getElementById('editCategory').value = '本地优惠';
         document.getElementById('editCity').value = '槟城';
         document.getElementById('editPinned').value = 'false';
@@ -790,8 +886,11 @@
         }
 
         const price = document.getElementById('editPrice').value.trim() || '面议';
-        const desc = document.getElementById('editDescription').value.trim();
-        const imgUrl = document.getElementById('editImageUrl').value.trim() || null;
+        const baseDesc = stripImgsTag(document.getElementById('editDescription').value.trim());
+        const desc = editPhotoUrls.length > 1
+          ? `${baseDesc ? baseDesc + '\n' : ''}[[IMGS:${JSON.stringify(editPhotoUrls)}]]`
+          : baseDesc;
+        const imgUrl = editPhotoUrls[0] || null;
 
         const payload = {
           category: document.getElementById('editCategory').value,
