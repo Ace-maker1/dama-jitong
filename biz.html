@@ -57,19 +57,8 @@
   <!-- 悬浮搜索与州属筛选卡片 -->
   <section class="relative z-20 -mt-5 mx-3 bg-white rounded-2xl shadow-[0_6px_20px_rgba(15,23,42,0.06)] border border-gray-100 p-3 space-y-2.5">
     <div class="flex items-center gap-1.5">
-      <select id="bizStateSelect" onchange="onFilterChange()" class="bg-gray-100 text-gray-800 text-xs font-bold rounded-xl px-2.5 py-2.5 focus:outline-none max-w-[118px] truncate">
-        <option value="全马">📍 全马 All MY</option>
-        <option value="槟城">槟城 Penang</option>
-        <option value="吉隆坡">吉隆坡 KL</option>
-        <option value="雪兰莪">雪兰莪 Selangor</option>
-        <option value="柔佛">柔佛 Johor</option>
-        <option value="霹雳">霹雳 Perak</option>
-        <option value="马六甲">马六甲 Melaka</option>
-        <option value="森美兰">森美兰 N9</option>
-        <option value="吉打">吉打 Kedah</option>
-        <option value="彭亨">彭亨 Pahang</option>
-        <option value="沙巴">沙巴 Sabah</option>
-        <option value="砂拉越">砂拉越 Sarawak</option>
+      <select id="bizStateSelect" onchange="onFilterChange()" class="bg-gray-100 text-gray-800 text-xs font-bold rounded-xl px-2.5 py-2.5 focus:outline-none max-w-[128px] truncate">
+        <option value="全马">全马地区</option>
       </select>
 
       <div class="relative flex-1">
@@ -417,6 +406,7 @@
       document.getElementById('navMap').textContent = ui.navMap;
       document.getElementById('navForum').textContent = ui.navForum;
 
+      renderStateOptions();
       renderChannelBar();
       renderSubChips();
       renderAreaChips();
@@ -551,18 +541,128 @@
       );
     }
 
+    const STATES_LIST = [
+      { value: '全马', zh: '📍 全马地区', en: '📍 All Malaysia', ms: '📍 Seluruh Malaysia' },
+      { value: '槟城', zh: '槟城·威省', en: 'Penang', ms: 'Pulau Pinang' },
+      { value: '吉隆坡', zh: '吉隆坡', en: 'Kuala Lumpur', ms: 'Kuala Lumpur' },
+      { value: '雪兰莪', zh: '雪兰莪', en: 'Selangor', ms: 'Selangor' },
+      { value: '柔佛', zh: '柔佛', en: 'Johor', ms: 'Johor' },
+      { value: '霹雳', zh: '霹雳', en: 'Perak', ms: 'Perak' },
+      { value: '马六甲', zh: '马六甲', en: 'Melaka', ms: 'Melaka' },
+      { value: '森美兰', zh: '森美兰', en: 'Negeri Sembilan', ms: 'Negeri Sembilan' },
+      { value: '吉打', zh: '吉打', en: 'Kedah', ms: 'Kedah' },
+      { value: '彭亨', zh: '彭亨', en: 'Pahang', ms: 'Pahang' },
+      { value: '玻璃市', zh: '玻璃市', en: 'Perlis', ms: 'Perlis' },
+      { value: '登嘉楼', zh: '登嘉楼', en: 'Terengganu', ms: 'Terengganu' },
+      { value: '吉兰丹', zh: '吉兰丹', en: 'Kelantan', ms: 'Kelantan' },
+      { value: '布城', zh: '布城', en: 'Putrajaya', ms: 'Putrajaya' },
+      { value: '纳闽', zh: '纳闽', en: 'Labuan', ms: 'Labuan' },
+      { value: '沙巴', zh: '沙巴', en: 'Sabah', ms: 'Sabah' },
+      { value: '砂拉越', zh: '砂拉越', en: 'Sarawak', ms: 'Sarawak' }
+    ];
+
+    const LEGACY_STATE_ALIASES = {
+      '吉隆坡/雪兰莪': ['吉隆坡', '雪兰莪'],
+      '新山': ['柔佛'],
+      '威省': ['槟城'],
+      '北海': ['槟城'],
+      '大山脚': ['槟城'],
+      '威南': ['槟城']
+    };
+
+    function getLocalizedStateName(val, lang = currentLang) {
+      if (val === '吉隆坡/雪兰莪') return lang === 'zh' ? '吉隆坡/雪兰莪' : 'KL / Selangor';
+      if (val === '新山') return lang === 'zh' ? '新山' : 'Johor Bahru';
+      const found = STATES_LIST.find(s => s.value === val);
+      if (!found) return val || (lang === 'zh' ? '全马' : 'Malaysia');
+      return (found[lang] || found.zh).replace(/^📍\s*/, '');
+    }
+
+    function renderStateOptions() {
+      const sel = document.getElementById('bizStateSelect');
+      if (!sel) return;
+      const prev = sel.value || '全马';
+      sel.innerHTML = STATES_LIST.map(s => `<option value="${s.value}">${s[currentLang] || s.zh}</option>`).join('');
+      sel.value = STATES_LIST.some(s => s.value === prev) ? prev : '全马';
+    }
+
+    let totalCloudCount = 0;
+    let isSyncingAllPages = false;
+    const BIZ_CACHE_KEY = 'dama_biz_full_cache_v1';
+
     async function fetchChannelData() {
-      const { data, error } = await supabaseClient
+      const ui = BIZ_UI[currentLang];
+      const badge = document.getElementById('bizCountBadge');
+
+      try {
+        const cached = JSON.parse(sessionStorage.getItem(BIZ_CACHE_KEY) || 'null');
+        if (cached && Array.isArray(cached.rows) && cached.rows.length > 0 && (Date.now() - cached.ts < 300000)) {
+          allRows = cached.rows;
+          totalCloudCount = cached.total || cached.rows.length;
+          renderBizList();
+          return;
+        }
+      } catch (_) {}
+
+      const { data: firstBatch, count: exactCount, error: firstErr } = await supabaseClient
         .from('posts')
-        .select('*')
+        .select('*', { count: 'exact' })
         .order('is_pinned', { ascending: false })
         .order('id', { ascending: false })
-        .range(0, 1499);
+        .range(0, 999);
 
-      if (!error && Array.isArray(data)) {
-        allRows = data;
+      if (firstErr) {
+        renderBizList();
+        return;
       }
+
+      const seen = new Set();
+      const merged = [];
+      (firstBatch || []).forEach(r => {
+        if (!seen.has(r.id)) {
+          seen.add(r.id);
+          merged.push(r);
+        }
+      });
+
+      totalCloudCount = typeof exactCount === 'number' ? exactCount : merged.length;
+      allRows = merged;
       renderBizList();
+
+      if ((firstBatch || []).length >= 1000 && totalCloudCount > merged.length && !isSyncingAllPages) {
+        isSyncingAllPages = true;
+        const PAGE_SIZE = 1000;
+        let from = 1000;
+        while (from < 30000) {
+          if (badge) {
+            badge.textContent = `${merged.length} / ${totalCloudCount} ${ui.countUnit}...`;
+          }
+          const { data, error } = await supabaseClient
+            .from('posts')
+            .select('*')
+            .order('is_pinned', { ascending: false })
+            .order('id', { ascending: false })
+            .range(from, from + PAGE_SIZE - 1);
+
+          if (error || !data || data.length === 0) break;
+          for (const row of data) {
+            if (!seen.has(row.id)) {
+              seen.add(row.id);
+              merged.push(row);
+            }
+          }
+          allRows = merged;
+          renderBizList();
+          if (data.length < PAGE_SIZE) break;
+          from += PAGE_SIZE;
+        }
+        isSyncingAllPages = false;
+        totalCloudCount = Math.max(totalCloudCount, merged.length);
+        renderBizList();
+        try {
+          sessionStorage.setItem(BIZ_CACHE_KEY, JSON.stringify({ ts: Date.now(), total: totalCloudCount, rows: merged }));
+        } catch (_) {}
+      }
     }
 
     function renderBizList() {
@@ -581,7 +681,8 @@
         const mType = classifyType(blob);
 
         if (currentType !== 'all' && mType !== currentType) return false;
-        if (stVal !== '全马' && p.city && p.city !== '全马' && p.city !== stVal) return false;
+        const aliases = LEGACY_STATE_ALIASES[p.city] || [];
+        if (stVal !== '全马' && p.city && p.city !== '全马' && p.city !== stVal && !aliases.includes(stVal)) return false;
         if (subObj && subObj.rx && !subObj.rx.test(blob)) return false;
         if (areaObj && areaObj.rx && !areaObj.rx.test(blob)) return false;
 
@@ -630,7 +731,11 @@
         const imgs = extractImages(p);
         const title = (currentLang === 'en' ? p.title_en : (currentLang === 'ms' ? p.title_ms : p.title_zh)) || p.title || '';
         const price = (currentLang === 'en' ? p.price_en : (currentLang === 'ms' ? p.price_ms : p.price_zh)) || p.price || '';
-        const descClean = String(p.description || '').replace(/\[\[IMGS:[\s\S]*?\]\]/g, '').replace(/\[\[MAP:[^\]]+\]\]/g, '').replace(/\[\[HALAL:[^\]]+\]\]/gi, '').trim();
+        const rawDesc = (currentLang === 'en' ? p.desc_en : (currentLang === 'ms' ? p.desc_ms : p.desc_zh)) || p.description || '';
+        let descClean = String(rawDesc).replace(/\[\[IMGS:[\s\S]*?\]\]/g, '').replace(/\[\[MAP:[^\]]+\]\]/g, '').replace(/\[\[HALAL:[^\]]+\]\]/gi, '').trim();
+        if (currentLang === 'en') descClean = descClean.replace(/📍\s*地址[：:]\s*/g, '📍 Address: ');
+        if (currentLang === 'ms') descClean = descClean.replace(/📍\s*地址[：:]\s*/g, '📍 Alamat: ');
+        const cityLabel = getLocalizedStateName(p.city || '全马', currentLang);
 
         const rawWa = String(p.whatsapp || '').trim();
         const digits = rawWa === 'NO_PHONE' ? '' : normPhone(rawWa);
@@ -649,7 +754,7 @@
               <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap mb-1">
                   ${p.is_pinned ? '<span class="bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded">TOP</span>' : ''}
-                  <span class="text-[11px] text-gray-500">📍 ${p.city || '全马'}</span>
+                  <span class="text-[11px] text-gray-500">📍 ${cityLabel}</span>
                   ${typeof p._dist === 'number' ? `<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">${fmtDist(p._dist)}</span>` : ''}
                   ${imgs.length > 1 ? `<span class="text-[10px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded">📷 ${imgs.length}</span>` : ''}
                 </div>
