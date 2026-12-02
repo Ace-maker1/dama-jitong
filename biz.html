@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-CN" translate="no" class="notranslate">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="google" content="notranslate" />
+  <title>大马吉通 · 本地黄页与分类频道 - DamaJitong Malaysia</title>
+  <link rel="icon" type="image/png" sizes="1024x1024" href="/icon.png?v=4" />
+  <link rel="apple-touch-icon" sizes="1024x1024" href="/icon.png?v=4" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #eef0f4;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .glass-pill { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .card-elevated { transition: transform 0.16s ease, box-shadow 0.16s ease; }
+    .card-elevated:active { transform: scale(0.992); }
+  </style>
+  <script>
+    (function() {
+      var l = localStorage.getItem('dama_lang') || 'zh';
+      document.documentElement.setAttribute('lang', l === 'ms' ? 'ms' : (l === 'en' ? 'en' : 'zh-CN'));
+    })();
+  </script>
+</head>
+<body class="max-w-md mx-auto bg-[#f5f6f8] min-h-screen flex flex-col relative shadow-[0_0_40px_rgba(15,23,42,0.12)]">
+
+  <!-- 顶部频道渐变栏 -->
+  <header id="bizHeader" class="relative bg-gradient-to-br from-red-600 via-rose-600 to-orange-500 text-white pt-3 pb-7 px-4 shadow-sm rounded-b-[22px]">
+    <div class="flex items-center justify-between gap-2 mb-2.5">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="/" id="backHomeBtn" class="bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-xl text-xs font-bold shrink-0 transition">← 首页</a>
+        <img src="/icon.png?v=4" alt="大马吉通" onerror="this.style.display='none'" class="w-8 h-8 rounded-xl object-cover bg-[#F8F6F0] border border-white/60 shrink-0" />
+        <div class="min-w-0">
+          <h1 id="channelTitle" class="font-black text-[15px] tracking-tight truncate">全马本地黄页与分类</h1>
+          <p id="channelSub" class="text-[11px] text-white/90 truncate">实景实价 · 附近优先 · 一键导航与 WhatsApp</p>
+        </div>
+      </div>
+
+      <!-- 三语切换 -->
+      <div class="flex items-center bg-black/20 glass-pill rounded-full p-0.5 text-[11px] font-bold shrink-0 border border-white/15">
+        <button type="button" onclick="setBizLang('zh')" id="bLang-zh" class="px-2 py-0.5 rounded-full bg-white text-red-600 transition">CN</button>
+        <button type="button" onclick="setBizLang('en')" id="bLang-en" class="px-2 py-0.5 rounded-full text-white/90 hover:text-white transition">EN</button>
+        <button type="button" onclick="setBizLang('ms')" id="bLang-ms" class="px-2 py-0.5 rounded-full text-white/90 hover:text-white transition">BM</button>
+      </div>
+    </div>
+
+    <!-- 频道快速切换胶囊条 -->
+    <div id="channelSwitchBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 text-[11px]"></div>
+  </header>
+
+  <!-- 悬浮搜索与州属筛选卡片 -->
+  <section class="relative z-20 -mt-5 mx-3 bg-white rounded-2xl shadow-[0_6px_20px_rgba(15,23,42,0.06)] border border-gray-100 p-3 space-y-2.5">
+    <div class="flex items-center gap-1.5">
+      <select id="bizStateSelect" onchange="onFilterChange()" class="bg-gray-100 text-gray-800 text-xs font-bold rounded-xl px-2.5 py-2.5 focus:outline-none max-w-[118px] truncate">
+        <option value="全马">📍 全马 All MY</option>
+        <option value="槟城">槟城 Penang</option>
+        <option value="吉隆坡">吉隆坡 KL</option>
+        <option value="雪兰莪">雪兰莪 Selangor</option>
+        <option value="柔佛">柔佛 Johor</option>
+        <option value="霹雳">霹雳 Perak</option>
+        <option value="马六甲">马六甲 Melaka</option>
+        <option value="森美兰">森美兰 N9</option>
+        <option value="吉打">吉打 Kedah</option>
+        <option value="彭亨">彭亨 Pahang</option>
+        <option value="沙巴">沙巴 Sabah</option>
+        <option value="砂拉越">砂拉越 Sarawak</option>
+      </select>
+
+      <div class="relative flex-1">
+        <input type="search" id="bizSearchInput" oninput="renderBizList()" placeholder="搜店名、菜系、修车、路名..."
+               class="w-full bg-gray-100/90 text-gray-800 text-xs rounded-xl pl-8 pr-7 py-2.5 focus:bg-white focus:ring-2 focus:ring-red-500/30 focus:outline-none font-medium" />
+        <span class="absolute left-2.5 top-2.5 text-gray-400 text-xs">🔍</span>
+        <button type="button" id="clearBizSearchBtn" onclick="clearBizSearch()" class="hidden absolute right-2 top-2 text-gray-400 hover:text-gray-700 text-xs font-bold px-1">✕</button>
+      </div>
+
+      <button type="button" onclick="locateNearby()" id="locateBtn"
+              class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2.5 rounded-xl shrink-0 shadow-2xs transition">
+        📍 附近
+      </button>
+    </div>
+
+    <!-- 二级细分业态胶囊 -->
+    <div id="subChipsRow" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]"></div>
+
+    <!-- 槟城片区快捷胶囊 -->
+    <div id="districtChipsRow" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[10px] pt-1 border-t border-gray-100"></div>
+
+    <!-- 餐饮清真快捷筛选 -->
+    <div id="halalFilterRow" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[10px] pt-1 border-t border-gray-100">
+      <button type="button" onclick="setHalal('')" id="hBtn-" class="px-2 py-0.5 rounded-full bg-slate-800 text-white font-bold shrink-0">全部</button>
+      <button type="button" onclick="setHalal('halal')" id="hBtn-halal" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold shrink-0">🟢 Halal</button>
+      <button type="button" onclick="setHalal('friendly')" id="hBtn-friendly" class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold shrink-0">🟡 Muslim-Friendly</button>
+      <button type="button" onclick="setHalal('non-halal')" id="hBtn-non-halal" class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold shrink-0">🔴 Non-Halal</button>
+    </div>
+  </section>
+
+  <!-- 主体列表 -->
+  <main class="flex-1 px-3 pt-3 pb-24 space-y-2.5">
+    <!-- 频道赞助与免费入驻横幅 -->
+    <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/90 rounded-2xl p-3 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div id="sponsorBannerTitle" class="text-xs font-black text-amber-950 truncate">📣 想要让你的门店排在最前面？</div>
+        <div id="sponsorBannerSub" class="text-[10px] text-amber-800 truncate">支持免费收录与黄金置顶曝光，点击查看入驻权益</div>
+      </div>
+      <a href="/merchant.html" id="sponsorBannerBtn" class="bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-black px-3 py-1.5 rounded-xl shrink-0 shadow-2xs transition">
+        商家入驻
+      </a>
+    </div>
+
+    <!-- 计数与重置栏 -->
+    <div class="flex items-center justify-between px-1">
+      <div class="flex items-center gap-1.5">
+        <span class="w-1.5 h-4 bg-red-600 rounded-full"></span>
+        <span id="listSummaryLabel" class="font-black text-xs text-gray-800">频道收录列表</span>
+        <span id="bizCountBadge" class="text-[11px] font-bold text-red-600 bg-red-50 border border-red-100 px-2 py-0.5 rounded-full">加载中...</span>
+      </div>
+      <button type="button" onclick="resetBizFilters()" id="resetBizBtn" class="text-[11px] text-blue-600 font-bold hover:underline">重置筛选</button>
+    </div>
+
+    <div id="bizListContainer" class="space-y-2.5">
+      <div class="bg-white rounded-2xl p-8 text-center text-xs text-gray-400">正在加载频道数据...</div>
+    </div>
+
+    <div id="bizLoadMoreWrap" class="hidden pt-1">
+      <button type="button" id="bizLoadMoreBtn" onclick="loadMoreBiz()"
+              class="w-full py-2.5 rounded-xl bg-white hover:bg-gray-50 border border-gray-200 text-xs font-bold text-gray-700 shadow-2xs transition">
+        加载更多
+      </button>
+    </div>
+  </main>
+
+  <!-- 底部5键导航 -->
+  <nav class="fixed bottom-0 max-w-md w-full bg-white/95 glass-pill border-t border-gray-200/80 grid grid-cols-5 items-center py-1.5 z-30 shadow-[0_-4px_16px_rgba(15,23,42,0.05)]">
+    <a href="/" class="flex flex-col items-center text-gray-400 hover:text-red-600">
+      <span class="text-lg">🏠</span>
+      <span id="navHome" class="text-[10px] font-medium mt-0.5">首页</span>
+    </a>
+    <a href="/news.html" class="flex flex-col items-center text-gray-400 hover:text-red-600">
+      <span class="text-lg">📰</span>
+      <span id="navNews" class="text-[10px] font-medium mt-0.5">实时新闻</span>
+    </a>
+    <a href="/merchant.html" class="flex flex-col items-center -mt-6">
+      <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-red-600 to-orange-500 text-white flex items-center justify-center text-2xl shadow-lg border-4 border-white">+</div>
+      <span id="navPost" class="text-[10px] font-bold text-gray-700 mt-0.5">入驻</span>
+    </a>
+    <a href="/map.html" class="flex flex-col items-center text-gray-400 hover:text-emerald-600">
+      <span class="text-lg">🧭</span>
+      <span id="navMap" class="text-[10px] font-medium mt-0.5">查路线</span>
+    </a>
+    <a href="/forum.html" class="flex flex-col items-center text-gray-400 hover:text-indigo-600">
+      <span class="text-lg">💬</span>
+      <span id="navForum" class="text-[10px] font-medium mt-0.5">吹水站</span>
+    </a>
+  </nav>
+
+  <script>
+    const SUPABASE_URL = 'https://uhgukdqggvyaepkvlugg.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_mJ6eEsaqtRcuikGbQiUEPQ_-tLIRrHU';
+    const OFFICIAL_WA = '601125534643';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const CHANNELS = [
+      { key: 'all', zh: '全部信息', en: 'All Listings', ms: 'Semua', subZh: '全马本地商户与分类信息总库', subEn: 'Full Malaysia local business & classifieds directory', subMs: 'Direktori penuh perniagaan & iklan seluruh Malaysia' },
+      { key: 'food', zh: '美食餐饮', en: 'Food & Dining', ms: 'Makanan', subZh: '茶室、小贩中心、中餐海鲜、咖啡甜品', subEn: 'Kopitiam, hawker, Chinese seafood, cafes & desserts', subMs: 'Kopitiam, medan selera, makanan laut, kafe & pencuci mulut' },
+      { key: 'auto', zh: '汽车出行', en: 'Auto Care', ms: 'Bengkel Kereta', subZh: '修车厂、汽车冷气、轮胎定位、洗车镀膜', subEn: 'Workshops, car aircond, tyres, alignment & car wash', subMs: 'Bengkel, aircond kereta, tayar, penjajaran & cuci kereta' },
+      { key: 'clinic', zh: '医疗健康', en: 'Clinic & Health', ms: 'Klinik & Kesihatan', subZh: '全科诊所、牙科、药房、中医推拿与医院', subEn: 'Clinics, dental, pharmacies, TCM & hospitals', subMs: 'Klinik, pergigian, farmasi, perubatan tradisional & hospital' },
+      { key: 'home_fix', zh: '居家维修', en: 'Home Repair', ms: 'Baik Pulih', subZh: '家用冷气、水电维修、开锁、搬家保洁', subEn: 'Home aircond, plumbing, electrical, locksmith & moving', subMs: 'Aircond rumah, paip, elektrik, kunci & pindah rumah' },
+      { key: 'reno', zh: '装修建材', en: 'Renovation', ms: 'Ubah Suai', subZh: '室内设计、全屋装修、铁花铝业、家具灯饰', subEn: 'Interior design, renovation, grilles, furniture & lighting', subMs: 'Reka bentuk dalaman, ubah suai, gril, perabot & lampu' },
+      { key: 'beauty', zh: '丽人美业', en: 'Beauty & Spa', ms: 'Kecantikan', subZh: '造型发廊、美容护肤、美甲美睫、按摩', subEn: 'Hair salons, facials, nails, lashes & massage', subMs: 'Salun rambut, rawatan wajah, kuku, bulu mata & urutan' },
+      { key: 'mart', zh: '购物商超', en: 'Retail & Mart', ms: 'Pasar & Kedai', subZh: '超市便利店、金店珠宝、数码手机、宠物花店', subEn: 'Supermarkets, marts, gold, gadgets & pet shops', subMs: 'Pasar raya, kedai runcit, emas, gajet & haiwan peliharaan' },
+      { key: 'biz_pro', zh: '专业商务', en: 'Business & Legal', ms: 'Profesional', subZh: '律师会计、公司注册、保险房产、印刷招牌', subEn: 'Legal, accounting, company secretary, insurance & printing', subMs: 'Guaman, akaun, setiausaha syarikat, insurans & cetakan' },
+      { key: 'education', zh: '教育培训', en: 'Education', ms: 'Pendidikan', subZh: '幼儿园、补习学院、才艺艺术与体育培训', subEn: 'Kindergartens, tuition centres, music, art & sports', subMs: 'Tadika, pusat tuisyen, muzik, seni & sukan' }
+    ];
+
+    const SUB_CHIPS = {
+      food: [
+        { k: '', zh: '全部餐饮', en: 'All Food', ms: 'Semua', rx: null },
+        { k: 'kopitiam', zh: '茶室咖啡店', en: 'Kopitiam', ms: 'Kopitiam', rx: /茶室|咖啡店|kopitiam/i },
+        { k: 'hawker', zh: '小贩大排档', en: 'Hawker', ms: 'Medan Selera', rx: /小贩|大排档|美食中心|hawker|food\s*court/i },
+        { k: 'chinese', zh: '中餐海鲜', en: 'Chinese & Seafood', ms: 'Cina & Laut', rx: /酒楼|海鲜|煮炒|点心|chinese|seafood|dim\s*sum/i },
+        { k: 'mamak', zh: '扁担饭嘛嘛', en: 'Nasi Kandar', ms: 'Nasi Kandar', rx: /扁担饭|嘛嘛|nasi\s*kandar|mamak|warung/i },
+        { k: 'cafe', zh: '咖啡甜品', en: 'Cafe & Dessert', ms: 'Kafe & Kek', rx: /西餐|咖啡馆|奶茶|甜品|蛋糕|bakery|cake|dessert|cafe/i },
+        { k: 'veg', zh: '素食馆', en: 'Vegetarian', ms: 'Vegetarian', rx: /素食|vegetarian|vegan/i }
+      ],
+      auto: [
+        { k: '', zh: '全部汽车', en: 'All Auto', ms: 'Semua', rx: null },
+        { k: 'workshop', zh: '综合修车', en: 'Workshop', ms: 'Bengkel', rx: /修车|维修|保养|黑油|workshop|repair|bengkel/i },
+        { k: 'aircond', zh: '汽车冷气', en: 'Car Aircond', ms: 'Aircond', rx: /汽车冷气|冷气|加雪种|aircond/i },
+        { k: 'tyre', zh: '轮胎定位', en: 'Tyre & Align', ms: 'Tayar', rx: /轮胎|定位|电箱|tyre|tire|alignment|battery/i },
+        { k: 'wash', zh: '洗车镀膜', en: 'Wash & Tint', ms: 'Cuci & Tinted', rx: /洗车|镀膜|隔热膜|喷漆|wash|coating|tinting|spray/i }
+      ],
+      clinic: [
+        { k: '', zh: '全部医疗', en: 'All Health', ms: 'Semua', rx: null },
+        { k: 'clinic', zh: '诊所/医院', en: 'Clinic/Hospital', ms: 'Klinik/Hospital', rx: /医院|诊所|klinik|clinic|hospital/i },
+        { k: 'dental', zh: '牙科', en: 'Dental', ms: 'Pergigian', rx: /牙科|dental|pergigian/i },
+        { k: 'pharmacy', zh: '药房', en: 'Pharmacy', ms: 'Farmasi', rx: /药房|药剂|pharmacy|farmasi/i },
+        { k: 'tcm', zh: '中医推拿', en: 'TCM & Rehab', ms: 'TCM & Urut', rx: /中医|针灸|推拿|理疗|tcm|physio/i }
+      ],
+      home_fix: [
+        { k: '', zh: '全部维修', en: 'All Fix', ms: 'Semua', rx: null },
+        { k: 'aircond', zh: '空调清洗', en: 'Aircond', ms: 'Aircond', rx: /空调|冷气|aircond/i },
+        { k: 'plumb_elec', zh: '水电开锁', en: 'Plumber/Elec', ms: 'Paip/Elektrik', rx: /水电|电工|水管|通渠|开锁|plumber|electrician|locksmith/i },
+        { k: 'clean_move', zh: '搬家保洁', en: 'Move & Clean', ms: 'Pindah & Cuci', rx: /搬家|罗里|除虫|保洁|清洁|mover|lorry|cleaning/i }
+      ],
+      reno: [
+        { k: '', zh: '全部装修', en: 'All Reno', ms: 'Semua', rx: null },
+        { k: 'interior', zh: '室内装修', en: 'Renovation', ms: 'Ubah Suai', rx: /装修|设计|renovation|interior|contractor/i },
+        { k: 'grill', zh: '铁花铝业', en: 'Grill & Glass', ms: 'Gril & Kaca', rx: /铁花|铝业|玻璃|自动门|grill|aluminium|glass|autogate/i },
+        { k: 'furn', zh: '家具灯饰', en: 'Furniture/Light', ms: 'Perabot/Lampu', rx: /家具|床褥|灯饰|卫浴|furniture|lighting/i }
+      ],
+      beauty: [
+        { k: '', zh: '全部美业', en: 'All Beauty', ms: 'Semua', rx: null },
+        { k: 'hair', zh: '理发发廊', en: 'Hair & Barber', ms: 'Salun Rambut', rx: /理发|发廊|剪发|hair|salon|barber/i },
+        { k: 'facial', zh: '美容美甲', en: 'Facial & Nail', ms: 'Kecantikan', rx: /美容|医美|美甲|美睫|facial|nail|eyelash/i },
+        { k: 'massage', zh: '按摩足疗', en: 'Massage & Spa', ms: 'Urut & Spa', rx: /按摩|足疗|spa/i }
+      ],
+      mart: [
+        { k: '', zh: '全部商超', en: 'All Retail', ms: 'Semua', rx: null },
+        { k: 'mart', zh: '超市便利店', en: 'Mart & Grocery', ms: 'Pasar Mini', rx: /超市|便利店|杂货|迷你市场|supermarket|mart|grocery|speedmart|99|kk|7-eleven|mynews/i },
+        { k: 'fashion_gold', zh: '服饰金店', en: 'Fashion & Gold', ms: 'Fesyen & Emas', rx: /服装|鞋|包|金店|珠宝|boutique|gold|jewellery/i },
+        { k: 'tech_pet', zh: '数码宠物', en: 'Tech & Pet', ms: 'Gajet & Haiwan', rx: /手机|电脑|宠物|花店|phone|laptop|computer|pet|florist/i }
+      ],
+      biz_pro: [
+        { k: '', zh: '全部商务', en: 'All Biz', ms: 'Semua', rx: null },
+        { k: 'legal_acc', zh: '律师会计', en: 'Legal & Tax', ms: 'Guaman & Cukai', rx: /律师|会计|税务|秘书|law|account|tax/i },
+        { k: 'ins_prop', zh: '保险房产', en: 'Insurance/Prop', ms: 'Insurans/Hartanah', rx: /保险|房产|中介|insurance|property/i },
+        { k: 'print', zh: '印刷招牌', en: 'Print & Sign', ms: 'Cetak & Papan', rx: /招牌|印刷|广告|快递|printing|signboard|courier/i }
+      ],
+      education: [
+        { k: '', zh: '全部教育', en: 'All Edu', ms: 'Semua', rx: null },
+        { k: 'kindy_tuition', zh: '幼教补习', en: 'Kindy & Tuition', ms: 'Tadika & Tuisyen', rx: /幼儿园|托儿|补习|tadika|kindergarten|tuition/i },
+        { k: 'arts', zh: '才艺体育', en: 'Arts & Sports', ms: 'Seni & Sukan', rx: /钢琴|舞蹈|绘画|游泳|羽毛球|music|art|dance|swim|badminton/i }
+      ]
+    };
+
+    const PENANG_AREAS = [
+      { k: '', zh: '全槟城', en: 'All Penang', ms: 'Semua Penang', rx: null },
+      { k: 'gt', zh: '乔治市', en: 'George Town', ms: 'George Town', rx: /乔治市|george\s*town/i },
+      { k: 'gurney', zh: '葛尼/浮罗池滑', en: 'Gurney/P.Tikus', ms: 'Gurney/P.Tikus', rx: /葛尼|浮罗池滑|gurney|pulau\s*tikus/i },
+      { k: 'tokong', zh: '丹绒道光/武雅', en: 'Tanjung Tokong', ms: 'Tanjung Tokong', rx: /丹绒道光|丹绒武雅|tanjung\s*tokong|tanjung\s*bungah/i },
+      { k: 'bayan', zh: '峇央峇鲁/峇六拜', en: 'Bayan Baru/Lepas', ms: 'Bayan Baru/Lepas', rx: /峇央峇鲁|峇六拜|bayan\s*baru|bayan\s*lepas/i },
+      { k: 'bw', zh: '北海/Raja Uda', en: 'Butterworth', ms: 'Butterworth', rx: /北海|拉惹乌达|butterworth|raja\s*uda/i },
+      { k: 'bm', zh: '大山脚/Alma', en: 'Bukit Mertajam', ms: 'Bukit Mertajam', rx: /大山脚|alma|bukit\s*mertajam/i },
+      { k: 'south', zh: '威南/高渊/峇都交湾', en: 'Seberang Selatan', ms: 'Seberang Selatan', rx: /高渊|双溪峇甲|峇都交湾|新邦安拔|nibong\s*tebal|sungai\s*bakap|batu\s*kawan|simpang\s*ampat/i }
+    ];
+
+    const BIZ_UI = {
+      zh: {
+        back: '← 首页',
+        searchPh: '搜店名、菜系、修车、路名...',
+        nearbyBtn: '📍 附近',
+        locatedBtn: '✅ 附近',
+        bannerTitle: '📣 想要让你的门店排在最前面？',
+        bannerSub: '支持免费收录与黄金置顶曝光，点击查看入驻权益',
+        bannerBtn: '商家入驻',
+        listLabel: '频道收录列表',
+        resetBtn: '重置筛选',
+        loadMore: (n) => `加载更多（还有 ${n} 条）`,
+        empty: '当前筛选条件下暂无对应信息，试试切换州属、片区或重置筛选。',
+        navDetail: '📍 导航与详情',
+        waConsult: '💬 WhatsApp',
+        claimConsult: '🏷️ 认领/咨询',
+        navHome: '首页', navNews: '实时新闻', navPost: '入驻', navMap: '查路线', navForum: '吹水站',
+        countUnit: '条'
+      },
+      en: {
+        back: '← Home',
+        searchPh: 'Search shop, food, workshop, road...',
+        nearbyBtn: '📍 Nearby',
+        locatedBtn: '✅ Active',
+        bannerTitle: '📣 Want your store at the top of this channel?',
+        bannerSub: 'Free listing & prime featured pin available for local merchants',
+        bannerBtn: 'Join Now',
+        listLabel: 'Channel Listings',
+        resetBtn: 'Reset',
+        loadMore: (n) => `Load More (${n} remaining)`,
+        empty: 'No matching listings found. Try another state, area, or reset filters.',
+        navDetail: '📍 Map & Info',
+        waConsult: '💬 WhatsApp',
+        claimConsult: '🏷️ Claim / Ask',
+        navHome: 'Home', navNews: 'News', navPost: 'Join', navMap: 'Map', navForum: 'Forum',
+        countUnit: 'items'
+      },
+      ms: {
+        back: '← Utama',
+        searchPh: 'Cari kedai, makanan, bengkel, jalan...',
+        nearbyBtn: '📍 Dekat',
+        locatedBtn: '✅ Aktif',
+        bannerTitle: '📣 Mahu kedai anda di kedudukan teratas?',
+        bannerSub: 'Penyenaraian percuma & pin utama untuk peniaga tempatan',
+        bannerBtn: 'Daftar',
+        listLabel: 'Senarai Saluran',
+        resetBtn: 'Reset',
+        loadMore: (n) => `Muat Lagi (${n} lagi)`,
+        empty: 'Tiada hasil sepadan. Cuba negeri lain atau tekan Reset.',
+        navDetail: '📍 Peta & Info',
+        waConsult: '💬 WhatsApp',
+        claimConsult: '🏷️ Tuntut / Tanya',
+        navHome: 'Utama', navNews: 'Berita', navPost: 'Daftar', navMap: 'Peta', navForum: 'Forum',
+        countUnit: 'iklan'
+      }
+    };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    let currentLang = localStorage.getItem('dama_lang') || 'zh';
+    let currentType = urlParams.get('type') || 'all';
+    if (!CHANNELS.some(c => c.key === currentType)) currentType = 'all';
+
+    let activeSub = '';
+    let activeArea = '';
+    let activeHalal = '';
+    let bizLimit = 60;
+    let allRows = [];
+    let filteredRows = [];
+    let userCoords = null;
+
+    try {
+      const saved = JSON.parse(localStorage.getItem('dama_last_live_loc_v1') || 'null');
+      if (saved && typeof saved.lat === 'number' && typeof saved.lng === 'number') {
+        userCoords = { lat: saved.lat, lng: saved.lng };
+      }
+    } catch (_) {}
+
+    function classifyType(text) {
+      const s = String(text || '').toLowerCase();
+      if (/(klinik|poliklinik|clinic|dental|pergigian|pharmacy|farmasi|hospital|诊所|牙科|药房|医院|中医)/.test(s)) return 'clinic';
+      if (/(car\s*aircond|automotive|car\s*wash|car\s*care|car\s*repair|workshop|bengkel|tyre|tire|alignment|battery\s*car|喷漆|钣金|修车|汽车|汽修|洗车|轮胎|汽车冷气|保养)/.test(s)) return 'auto';
+      if (/(cleaning\s*service|house\s*cleaning|office\s*cleaning|carpet\s*cleaning|清洁|保洁|洗地毯|洗沙发|钟点)/.test(s)) return 'home_fix';
+      if (/(interior\s*design|renovation|contractor|grill|aluminium|glass|autogate|furniture|mattress|lighting|装修|设计|铁花|铝业|玻璃|自动门|家具|灯饰)/.test(s)) return 'reno';
+      if (/(aircond|air-cond|plumber|plumbing|wiring|electrical|electrician|locksmith|mover|lori\s*sewa|冷气|空调|水电|电工|水管|通渠|搬家|罗里|开锁|五金)/.test(s)) return 'home_fix';
+      if (/(salon|saloon|hair|barber|beauty|spa|facial|nail|eyelash|massage|理发|美发|剪发|美容|美甲|美睫|按摩)/.test(s)) return 'beauty';
+      if (/(school|sekolah|sjk|smk|tadika|taska|kindergarten|tuition|college|university|学校|小学|中学|独中|幼儿园|补习|学院|大学)/.test(s)) return 'education';
+      if (/(mynews|7-eleven|7\s*eleven|kk\s*super\s*mart|99\s*speedmart|speedmart|supermarket|convenience|grocery|pasar\s*mini|kedai\s*runcit|超市|便利店|杂货|金店|珠宝|花店|宠物)/.test(s)) return 'mart';
+      if (/(law\s*firm|lawyer|accounting|tax|secretary|insurance|property|printing|signboard|courier|律师|会计|税务|保险|房产|中介|招牌|印刷|快递)/.test(s)) return 'biz_pro';
+      if (/(kitchen|laksa|cafe|kopitiam|restaurant|restoran|seafood|food|makan|nasi|mee|dim\s*sum|bakery|bistro|steamboat|bbq|kafe|warung|mamak|茶室|美食|餐厅|饭店|海鲜|酒楼|火锅|烧烤|咖啡|奶茶|烧腊|鸡饭|板面|点心|素食)/.test(s)) return 'food';
+      return 'other';
+    }
+
+    function extractImages(p) {
+      const arr = [];
+      if (p?.image_url && typeof p.image_url === 'string' && p.image_url.trim()) arr.push(p.image_url.trim());
+      const m = `${p?.description || ''} ${p?.desc_zh || ''}`.match(/\[\[IMGS:(\[[\s\S]*?\])\]\]/);
+      if (m) {
+        try {
+          const parsed = JSON.parse(m[1]);
+          if (Array.isArray(parsed)) parsed.forEach(u => { if (u && !arr.includes(u)) arr.push(u); });
+        } catch (_) {}
+      }
+      return arr;
+    }
+
+    function extractCoords(p) {
+      const m = `${p?.description || ''} ${p?.desc_zh || ''}`.match(/\[\[MAP:([^,\]]*),([^\]]*)\|/);
+      if (m) {
+        const lat = parseFloat(m[1]), lng = parseFloat(m[2]);
+        if (!Number.isNaN(lat) && !Number.isNaN(lng) && !(lat === 0 && lng === 0)) return { lat, lng };
+      }
+      return null;
+    }
+
+    function distKm(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const dLat = ((lat2 - lat1) * Math.PI) / 180;
+      const dLng = ((lng2 - lng1) * Math.PI) / 180;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function fmtDist(km) {
+      if (typeof km !== 'number' || Number.isNaN(km)) return '';
+      return km < 1 ? `${Math.max(Math.round(km * 1000), 10)} m` : `${km.toFixed(1)} km`;
+    }
+
+    function normPhone(raw) {
+      let d = String(raw || '').replace(/[^0-9]/g, '');
+      if (d.startsWith('01')) d = '60' + d.slice(1);
+      if (d.startsWith('1') && d.length >= 9 && d.length <= 10) d = '60' + d;
+      return d;
+    }
+
+    function setBizLang(lang) {
+      currentLang = lang;
+      localStorage.setItem('dama_lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'ms' ? 'ms' : (lang === 'en' ? 'en' : 'zh-CN'));
+
+      ['zh', 'en', 'ms'].forEach(l => {
+        const b = document.getElementById(`bLang-${l}`);
+        if (!b) return;
+        b.className = l === lang
+          ? 'px-2 py-0.5 rounded-full bg-white text-red-600 transition'
+          : 'px-2 py-0.5 rounded-full text-white/90 hover:text-white transition';
+      });
+
+      const ui = BIZ_UI[lang];
+      const ch = CHANNELS.find(c => c.key === currentType) || CHANNELS[0];
+      document.getElementById('backHomeBtn').textContent = ui.back;
+      document.getElementById('channelTitle').textContent = ch[lang] || ch.zh;
+      document.getElementById('channelSub').textContent = lang === 'en' ? ch.subEn : (lang === 'ms' ? ch.subMs : ch.subZh);
+      document.title = `${ch[lang] || ch.zh} · DamaJitong`;
+
+      document.getElementById('bizSearchInput').placeholder = ui.searchPh;
+      document.getElementById('locateBtn').textContent = userCoords ? ui.locatedBtn : ui.nearbyBtn;
+      document.getElementById('sponsorBannerTitle').textContent = ui.bannerTitle;
+      document.getElementById('sponsorBannerSub').textContent = ui.bannerSub;
+      document.getElementById('sponsorBannerBtn').textContent = ui.bannerBtn;
+      document.getElementById('listSummaryLabel').textContent = ui.listLabel;
+      document.getElementById('resetBizBtn').textContent = ui.resetBtn;
+      document.getElementById('navHome').textContent = ui.navHome;
+      document.getElementById('navNews').textContent = ui.navNews;
+      document.getElementById('navPost').textContent = ui.navPost;
+      document.getElementById('navMap').textContent = ui.navMap;
+      document.getElementById('navForum').textContent = ui.navForum;
+
+      renderChannelBar();
+      renderSubChips();
+      renderAreaChips();
+      renderBizList();
+    }
+
+    function switchChannel(typeKey) {
+      currentType = typeKey;
+      activeSub = '';
+      bizLimit = 60;
+      const nextUrl = typeKey === 'all' ? '/biz.html' : `/biz.html?type=${encodeURIComponent(typeKey)}`;
+      window.history.replaceState({}, '', nextUrl);
+      setBizLang(currentLang);
+    }
+
+    function renderChannelBar() {
+      const bar = document.getElementById('channelSwitchBar');
+      if (!bar) return;
+      bar.innerHTML = CHANNELS.map(c => {
+        const active = c.key === currentType;
+        return `<button type="button" onclick="switchChannel('${c.key}')"
+          class="px-3 py-1 rounded-full font-bold shrink-0 transition ${active ? 'bg-white text-red-600 shadow-2xs' : 'bg-black/20 text-white/90 hover:bg-black/30'}">${c[currentLang] || c.zh}</button>`;
+      }).join('');
+    }
+
+    function renderSubChips() {
+      const row = document.getElementById('subChipsRow');
+      if (!row) return;
+      const list = SUB_CHIPS[currentType] || [];
+      if (!list.length) {
+        row.classList.add('hidden');
+        return;
+      }
+      row.classList.remove('hidden');
+      row.innerHTML = list.map(s => {
+        const active = activeSub === s.k;
+        return `<button type="button" onclick="pickSub('${s.k}')"
+          class="px-2.5 py-1 rounded-full font-bold shrink-0 transition ${active ? 'bg-red-600 text-white' : 'bg-rose-50 text-rose-700 border border-rose-200/70'}">${s[currentLang] || s.zh}</button>`;
+      }).join('');
+    }
+
+    function pickSub(k) {
+      activeSub = k || '';
+      bizLimit = 60;
+      renderSubChips();
+      renderBizList();
+    }
+
+    function renderAreaChips() {
+      const row = document.getElementById('districtChipsRow');
+      const halalRow = document.getElementById('halalFilterRow');
+      const st = document.getElementById('bizStateSelect')?.value || '全马';
+      if (row) {
+        if (st === '槟城') {
+          row.classList.remove('hidden');
+          row.innerHTML = PENANG_AREAS.map(a => {
+            const active = activeArea === a.k;
+            return `<button type="button" onclick="pickArea('${a.k}')"
+              class="px-2 py-0.5 rounded-full font-semibold shrink-0 transition ${active ? 'bg-slate-800 text-white' : 'bg-gray-100 text-gray-600'}">${a[currentLang] || a.zh}</button>`;
+          }).join('');
+        } else {
+          row.classList.add('hidden');
+        }
+      }
+      if (halalRow) {
+        halalRow.classList.toggle('hidden', currentType !== 'food');
+      }
+    }
+
+    function pickArea(k) {
+      activeArea = k || '';
+      bizLimit = 60;
+      renderAreaChips();
+      renderBizList();
+    }
+
+    function setHalal(val) {
+      activeHalal = val || '';
+      ['', 'halal', 'friendly', 'non-halal'].forEach(k => {
+        const btn = document.getElementById(`hBtn-${k}`);
+        if (!btn) return;
+        btn.classList.toggle('ring-2', k === activeHalal);
+        btn.classList.toggle('ring-red-500', k === activeHalal);
+      });
+      renderBizList();
+    }
+
+    function onFilterChange() {
+      activeArea = '';
+      bizLimit = 60;
+      renderAreaChips();
+      renderBizList();
+    }
+
+    function clearBizSearch() {
+      const inp = document.getElementById('bizSearchInput');
+      if (inp) inp.value = '';
+      document.getElementById('clearBizSearchBtn')?.classList.add('hidden');
+      renderBizList();
+    }
+
+    function resetBizFilters() {
+      activeSub = '';
+      activeArea = '';
+      activeHalal = '';
+      bizLimit = 60;
+      if (document.getElementById('bizStateSelect')) document.getElementById('bizStateSelect').value = '全马';
+      clearBizSearch();
+      setHalal('');
+      renderSubChips();
+      renderAreaChips();
+      renderBizList();
+    }
+
+    function locateNearby() {
+      if (!navigator.geolocation) return;
+      const btn = document.getElementById('locateBtn');
+      if (btn) btn.textContent = '⏳...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          try {
+            localStorage.setItem('dama_last_live_loc_v1', JSON.stringify({ lat: userCoords.lat, lng: userCoords.lng, ts: Date.now() }));
+          } catch (_) {}
+          if (btn) btn.textContent = BIZ_UI[currentLang].locatedBtn;
+          renderBizList();
+        },
+        () => {
+          if (btn) btn.textContent = BIZ_UI[currentLang].nearbyBtn;
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    async function fetchChannelData() {
+      const { data, error } = await supabaseClient
+        .from('posts')
+        .select('*')
+        .order('is_pinned', { ascending: false })
+        .order('id', { ascending: false })
+        .range(0, 1499);
+
+      if (!error && Array.isArray(data)) {
+        allRows = data;
+      }
+      renderBizList();
+    }
+
+    function renderBizList() {
+      const ui = BIZ_UI[currentLang];
+      const box = document.getElementById('bizListContainer');
+      const badge = document.getElementById('bizCountBadge');
+      const stVal = document.getElementById('bizStateSelect')?.value || '全马';
+      const kw = (document.getElementById('bizSearchInput')?.value || '').trim().toLowerCase();
+      document.getElementById('clearBizSearchBtn')?.classList.toggle('hidden', !kw);
+
+      const subObj = (SUB_CHIPS[currentType] || []).find(s => s.k === activeSub);
+      const areaObj = PENANG_AREAS.find(a => a.k === activeArea);
+
+      let list = allRows.filter(p => {
+        const blob = `${p.title || ''} ${p.title_en || ''} ${p.title_ms || ''} ${p.description || ''} ${p.desc_en || ''} ${p.desc_ms || ''} ${p.city || ''}`.toLowerCase();
+        const mType = classifyType(blob);
+
+        if (currentType !== 'all' && mType !== currentType) return false;
+        if (stVal !== '全马' && p.city && p.city !== '全马' && p.city !== stVal) return false;
+        if (subObj && subObj.rx && !subObj.rx.test(blob)) return false;
+        if (areaObj && areaObj.rx && !areaObj.rx.test(blob)) return false;
+
+        if (activeHalal === 'non-halal' && !/烧腊|猪肉|肉骨茶|pork|babi|non-halal|非清真/i.test(blob)) return false;
+        if (activeHalal === 'halal' && !/jakim|halal/i.test(blob)) return false;
+        if (activeHalal === 'friendly' && !/muslim|pork-free|无猪肉|穆斯林友好|halal/i.test(blob)) return false;
+
+        if (kw && !blob.includes(kw)) return false;
+
+        const c = extractCoords(p);
+        p._dist = (userCoords && c) ? distKm(userCoords.lat, userCoords.lng, c.lat, c.lng) : null;
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (userCoords) {
+          const da = typeof a._dist === 'number' ? a._dist : 9999;
+          const db = typeof b._dist === 'number' ? b._dist : 9999;
+          if (Math.abs(da - db) > 0.5) return da - db;
+        }
+        const pinA = a.is_pinned ? 1 : 0, pinB = b.is_pinned ? 1 : 0;
+        if (pinB !== pinA) return pinB - pinA;
+        return Number(b.id || 0) - Number(a.id || 0);
+      });
+
+      filteredRows = list;
+      if (badge) badge.textContent = `${list.length} ${ui.countUnit}`;
+
+      if (list.length === 0) {
+        document.getElementById('bizLoadMoreWrap')?.classList.add('hidden');
+        box.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs text-gray-400 border border-gray-100">${ui.empty}</div>`;
+        return;
+      }
+
+      paintBizSlice();
+    }
+
+    function paintBizSlice() {
+      const ui = BIZ_UI[currentLang];
+      const box = document.getElementById('bizListContainer');
+      const moreWrap = document.getElementById('bizLoadMoreWrap');
+      const moreBtn = document.getElementById('bizLoadMoreBtn');
+      const slice = filteredRows.slice(0, bizLimit);
+
+      box.innerHTML = slice.map(p => {
+        const imgs = extractImages(p);
+        const title = (currentLang === 'en' ? p.title_en : (currentLang === 'ms' ? p.title_ms : p.title_zh)) || p.title || '';
+        const price = (currentLang === 'en' ? p.price_en : (currentLang === 'ms' ? p.price_ms : p.price_zh)) || p.price || '';
+        const descClean = String(p.description || '').replace(/\[\[IMGS:[\s\S]*?\]\]/g, '').replace(/\[\[MAP:[^\]]+\]\]/g, '').replace(/\[\[HALAL:[^\]]+\]\]/gi, '').trim();
+
+        const rawWa = String(p.whatsapp || '').trim();
+        const digits = rawWa === 'NO_PHONE' ? '' : normPhone(rawWa);
+        const hasMobile = digits.startsWith('601') && digits.length >= 10;
+        const waUrl = hasMobile
+          ? `https://wa.me/${digits}?text=${encodeURIComponent(title)}`
+          : `https://wa.me/${OFFICIAL_WA}?text=${encodeURIComponent(title)}`;
+
+        return `
+          <div class="card-elevated bg-white rounded-2xl p-3.5 shadow-xs border ${p.is_pinned ? 'border-amber-300 bg-amber-50/15' : 'border-gray-100'} space-y-2.5">
+            <div class="flex gap-3">
+              ${imgs[0]
+                ? `<img src="${imgs[0]}" loading="lazy" class="w-20 h-20 rounded-xl object-cover shrink-0 border border-gray-100" />`
+                : `<div class="w-20 h-20 rounded-xl bg-gradient-to-br from-rose-500 to-orange-500 text-white flex items-center justify-center text-2xl shrink-0">🏪</div>`
+              }
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                  ${p.is_pinned ? '<span class="bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded">TOP</span>' : ''}
+                  <span class="text-[11px] text-gray-500">📍 ${p.city || '全马'}</span>
+                  ${typeof p._dist === 'number' ? `<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">${fmtDist(p._dist)}</span>` : ''}
+                  ${imgs.length > 1 ? `<span class="text-[10px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded">📷 ${imgs.length}</span>` : ''}
+                </div>
+                <h3 class="font-bold text-gray-900 text-sm leading-snug line-clamp-2">${title}</h3>
+                <p class="text-[11px] text-gray-500 line-clamp-1 mt-0.5">${descClean}</p>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-gray-50">
+              <span class="text-red-600 font-extrabold text-xs truncate">${price}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <a href="/detail.html?id=${p.id}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold transition">${ui.navDetail}</a>
+                <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">${hasMobile ? ui.waConsult : ui.claimConsult}</a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (filteredRows.length > bizLimit && moreWrap && moreBtn) {
+        moreWrap.classList.remove('hidden');
+        moreBtn.textContent = ui.loadMore(filteredRows.length - bizLimit);
+      } else if (moreWrap) {
+        moreWrap.classList.add('hidden');
+      }
+    }
+
+    function loadMoreBiz() {
+      bizLimit += 60;
+      paintBizSlice();
+    }
+
+    setBizLang(currentLang);
+    fetchChannelData();
+  </script>
+</body>
+</html>
