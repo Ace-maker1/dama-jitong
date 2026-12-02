@@ -63,16 +63,16 @@
   <section class="relative z-20 -mt-4 mx-3 bg-white rounded-2xl shadow-sm border border-gray-100 p-3 space-y-2.5">
     <div class="grid grid-cols-2 gap-2">
       <select id="hlStateFilter" onchange="renderHolidays()" class="bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-2 text-xs font-bold text-gray-800">
-        <option value="ALL">🇲🇾 全马通用 / 所有州属</option>
-        <option value="PNG">🏝️ 槟城 Penang</option>
-        <option value="KUL">🏙️ 吉隆坡 / 布城 KL</option>
-        <option value="SGR">🏢 雪兰莪 Selangor</option>
-        <option value="JHR">🌉 柔佛 Johor</option>
-        <option value="PRK">⛰️ 霹雳 Perak</option>
-        <option value="MLK">🏛️ 马六甲 Melaka</option>
-        <option value="KDH">🌾 吉打 Kedah</option>
-        <option value="SBH">🌋 沙巴 Sabah</option>
-        <option value="SWK">🏞️ 砂拉越 Sarawak</option>
+        <option value="ALL">全马通用 / 所有州属</option>
+        <option value="PNG">槟城</option>
+        <option value="KUL">吉隆坡 / 布城</option>
+        <option value="SGR">雪兰莪</option>
+        <option value="JHR">柔佛</option>
+        <option value="PRK">霹雳</option>
+        <option value="MLK">马六甲</option>
+        <option value="KDH">吉打</option>
+        <option value="SBH">沙巴</option>
+        <option value="SWK">砂拉越</option>
       </select>
 
       <div class="grid grid-cols-2 gap-1 bg-gray-100 p-1 rounded-xl text-xs font-extrabold">
@@ -348,6 +348,52 @@
       document.getElementById('hNavHome').textContent = t.navHome;
       document.getElementById('hNavPromo').textContent = t.navPromo;
       document.getElementById('hNavCctv').textContent = t.navCctv;
+
+      const stateLabels = {
+        zh: {
+          ALL: '全马通用 / 所有州属',
+          PNG: '槟城',
+          KUL: '吉隆坡 / 布城',
+          SGR: '雪兰莪',
+          JHR: '柔佛',
+          PRK: '霹雳',
+          MLK: '马六甲',
+          KDH: '吉打',
+          SBH: '沙巴',
+          SWK: '砂拉越'
+        },
+        en: {
+          ALL: 'All Malaysia / All States',
+          PNG: 'Penang',
+          KUL: 'KL / Putrajaya',
+          SGR: 'Selangor',
+          JHR: 'Johor',
+          PRK: 'Perak',
+          MLK: 'Melaka',
+          KDH: 'Kedah',
+          SBH: 'Sabah',
+          SWK: 'Sarawak'
+        },
+        ms: {
+          ALL: 'Seluruh Malaysia / Semua Negeri',
+          PNG: 'Pulau Pinang',
+          KUL: 'KL / Putrajaya',
+          SGR: 'Selangor',
+          JHR: 'Johor',
+          PRK: 'Perak',
+          MLK: 'Melaka',
+          KDH: 'Kedah',
+          SBH: 'Sabah',
+          SWK: 'Sarawak'
+        }
+      };
+      const stSel = document.getElementById('hlStateFilter');
+      const labelsForLang = stateLabels[currentLang] || stateLabels.zh;
+      if (stSel) {
+        Array.from(stSel.options).forEach(opt => {
+          if (labelsForLang[opt.value]) opt.textContent = labelsForLang[opt.value];
+        });
+      }
 
       renderHolidays();
     }
