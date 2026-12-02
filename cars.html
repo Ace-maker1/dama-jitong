@@ -1028,6 +1028,7 @@
       }
 
       renderCars();
+      hydrateVisibleCarTranslations();
     }
 
     function toggleQuickTag(key) {
@@ -1070,17 +1071,144 @@
       return r ? (r[currentLang] || r.zh).replace(/^📍\s*/, '') : val;
     }
 
+
+    const AUTO_DICT_EN = {
+      '车主直卖': 'Direct Owner',
+      '一手车主': '1st Owner',
+      '一手女车主': '1 Lady Owner',
+      '无大撞': 'Accident Free',
+      '无泡水': 'Flood Free',
+      '无重大事故': 'No Major Accident',
+      '全车原漆': 'Original Paint',
+      '可贷款': 'Loan Available',
+      '支持全额贷款': 'Full Loan Available',
+      '可议价': 'Negotiable',
+      '省油': 'Fuel Saving',
+      '七人车': '7-Seater MPV',
+      '皮卡': 'Pickup',
+      '屋主直租': 'Direct Owner Rent',
+      '屋主直售': 'Direct Owner Sale',
+      '全套家具': 'Fully Furnished',
+      '部分家具': 'Partially Furnished',
+      '空屋': 'Unfurnished',
+      '独立卫浴': 'En-Suite Bath',
+      '包水电': 'Utilities Included',
+      '拎包入住': 'Move-In Ready',
+      '看车地点': 'Viewing Point',
+      '看房地址': 'Viewing Address'
+    };
+
+    const AUTO_DICT_MS = {
+      '车主直卖': 'Terus Pemilik',
+      '一手车主': 'Pemilik Pertama',
+      '一手女车主': '1 Pemilik Wanita',
+      '无大撞': 'Bebas Kemalangan Besar',
+      '无泡水': 'Bebas Banjir',
+      '无重大事故': 'Tiada Kemalangan Serius',
+      '全车原漆': 'Cat Asal',
+      '可贷款': 'Boleh Loan',
+      '支持全额贷款': 'Pinjaman Penuh',
+      '可议价': 'Boleh Runding',
+      '省油': 'Jimat Minyak',
+      '七人车': 'MPV 7 Tempat Duduk',
+      '皮卡': 'Pikap',
+      '屋主直租': 'Sewa Terus Pemilik',
+      '屋主直售': 'Jual Terus Pemilik',
+      '全套家具': 'Lengkap Perabot',
+      '部分家具': 'Separuh Perabot',
+      '空屋': 'Kosong',
+      '独立卫浴': 'Bilik Air Sendiri',
+      '包水电': 'Termasuk Bil Utiliti',
+      '拎包入住': 'Sedia Masuk',
+      '看车地点': 'Lokasi Lihat Kereta',
+      '看房地址': 'Alamat Lihat Rumah'
+    };
+
+    const _runtimeTransCache = {};
+
+    function applyDictionaryTrans(text, lang) {
+      let out = String(text || '');
+      if (!out || lang === 'zh') return out;
+      const dict = lang === 'en' ? AUTO_DICT_EN : AUTO_DICT_MS;
+      Object.keys(dict).forEach(k => {
+        out = out.split(k).join(dict[k]);
+      });
+      return out;
+    }
+
+    async function translateRemoteIfNeeded(text, targetLang) {
+      const clean = String(text || '').trim();
+      if (!clean || targetLang === 'zh') return clean;
+      if (!/[\u4e00-\u9fff]/.test(clean)) return clean;
+      const cacheKey = `${targetLang}::${clean}`;
+      if (_runtimeTransCache[cacheKey]) return _runtimeTransCache[cacheKey];
+      try {
+        const sl = 'zh-CN';
+        const tl = targetLang === 'en' ? 'en' : 'ms';
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(clean)}`;
+        const resp = await fetch(url);
+        if (!resp.ok) return clean;
+        const data = await resp.json();
+        const translated = Array.isArray(data?.[0]) ? data[0].map(seg => seg?.[0] || '').join('') : clean;
+        if (translated) {
+          _runtimeTransCache[cacheKey] = translated;
+          return translated;
+        }
+      } catch (_) {}
+      return clean;
+    }
+
     function getLocalizedCarTitle(p) {
-      if (currentLang === 'en') return p.title_en || p.title || '';
-      if (currentLang === 'ms') return p.title_ms || p.title || '';
+      if (currentLang === 'en') {
+        if (p.title_en && p.title_en !== p.title) return p.title_en;
+        return applyDictionaryTrans(p.title || '', 'en');
+      }
+      if (currentLang === 'ms') {
+        if (p.title_ms && p.title_ms !== p.title) return p.title_ms;
+        return applyDictionaryTrans(p.title || '', 'ms');
+      }
       return p.title_zh || p.title || '';
     }
 
     function getLocalizedCarDesc(p) {
       const c = p._car || {};
-      if (currentLang === 'en') return c.cleanDesc_en || p.desc_en || c.cleanDesc || '';
-      if (currentLang === 'ms') return c.cleanDesc_ms || p.desc_ms || c.cleanDesc || '';
+      if (currentLang === 'en') {
+        if (c.cleanDesc_en) return c.cleanDesc_en;
+        if (p.desc_en && p.desc_en !== p.description) return p.desc_en.replace(/\[\[CAR:[\s\S]*?\]\]/g, '').replace(/\[\[IMGS:[\s\S]*?\]\]/g, '').replace(/\[\[MAP:[^\]]+\]\]/g, '').trim();
+        return applyDictionaryTrans(c.cleanDesc || '', 'en');
+      }
+      if (currentLang === 'ms') {
+        if (c.cleanDesc_ms) return c.cleanDesc_ms;
+        if (p.desc_ms && p.desc_ms !== p.description) return p.desc_ms.replace(/\[\[CAR:[\s\S]*?\]\]/g, '').replace(/\[\[IMGS:[\s\S]*?\]\]/g, '').replace(/\[\[MAP:[^\]]+\]\]/g, '').trim();
+        return applyDictionaryTrans(c.cleanDesc || '', 'ms');
+      }
       return c.cleanDesc_zh || p.desc_zh || c.cleanDesc || '';
+    }
+
+    async function hydrateVisibleCarTranslations() {
+      if (currentLang === 'zh') return;
+      let changed = false;
+      for (const p of allCarPosts.slice(0, 20)) {
+        const rawT = p.title || '';
+        const rawD = p._car?.cleanDesc || '';
+        if (currentLang === 'en' && (!p.title_en || p.title_en === rawT) && /[\u4e00-\u9fff]/.test(rawT)) {
+          const tr = await translateRemoteIfNeeded(rawT, 'en');
+          if (tr && tr !== rawT) { p.title_en = tr; changed = true; }
+        }
+        if (currentLang === 'ms' && (!p.title_ms || p.title_ms === rawT) && /[\u4e00-\u9fff]/.test(rawT)) {
+          const tr = await translateRemoteIfNeeded(rawT, 'ms');
+          if (tr && tr !== rawT) { p.title_ms = tr; changed = true; }
+        }
+        if (currentLang === 'en' && !p._car?.cleanDesc_en && /[\u4e00-\u9fff]/.test(rawD)) {
+          const trD = await translateRemoteIfNeeded(rawD, 'en');
+          if (trD && trD !== rawD && p._car) { p._car.cleanDesc_en = trD; changed = true; }
+        }
+        if (currentLang === 'ms' && !p._car?.cleanDesc_ms && /[\u4e00-\u9fff]/.test(rawD)) {
+          const trD = await translateRemoteIfNeeded(rawD, 'ms');
+          if (trD && trD !== rawD && p._car) { p._car.cleanDesc_ms = trD; changed = true; }
+        }
+      }
+      if (changed) renderCars();
     }
 
     function renderCars() {
