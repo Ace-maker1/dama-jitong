@@ -835,6 +835,149 @@
       return /(二手车|新车|买车|卖车|车主直卖|used car|direct owner|perodua|proton|myvi|axia|bezza|alza|ativa|aruz|saga|persona|iriz|x50|x70|x90|vios|yaris|altis|camry|hilux|fortuner|vellfire|alphard|honda city|civic|accord|hr-v|cr-v|jazz|mazda|cx-5|navara|triton|ranger|kereta terpakai|jual kereta)/i.test(blob);
     }
 
+    const STARTER_CARS = [
+      {
+        id: -901,
+        category: '二手闲置',
+        city: '槟城',
+        title: '2022 Perodua Myvi 1.5 AV (Full Spec) 车主直卖',
+        price: 'RM 46,800',
+        whatsapp: '601125534643',
+        description: '📍 Viewing Point: Tanjung Tokong, Penang\n一手车主自用，全车原漆无大撞无泡水，内饰干净，冷气极冷。',
+        created_at: new Date(Date.now() - 3600000).toISOString(),
+        is_pinned: true,
+        _isStarter: true,
+        _car: {
+          sellerType: 'owner',
+          brand: 'Perodua',
+          bodyType: 'Hatchback',
+          year: 2022,
+          mileage: 38000,
+          trans: 'Auto',
+          price: 46800,
+          noAccident: true,
+          puspakom: true,
+          fullLoan: true,
+          serviceRec: true,
+          coords: { lat: 5.4586, lng: 100.3080 },
+          imgs: [],
+          cleanDesc: '📍 Viewing Point: Tanjung Tokong, Penang\n一手车主自用，全车原漆无大撞无泡水，内饰干净，冷气极冷。'
+        }
+      },
+      {
+        id: -902,
+        category: '二手闲置',
+        city: '吉隆坡',
+        title: '2021 Proton X50 1.5 TGDI Flagship 精选车源',
+        price: 'RM 74,500',
+        whatsapp: '601125534643',
+        description: '📍 Viewing Point: Bukit Bintang, Kuala Lumpur\n顶配全景天窗与360环影，车况良好，支持银行贷款与 Puspakom 验车。',
+        created_at: new Date(Date.now() - 7200000).toISOString(),
+        is_pinned: false,
+        _isStarter: true,
+        _car: {
+          sellerType: 'dealer',
+          brand: 'Proton',
+          bodyType: 'SUV',
+          year: 2021,
+          mileage: 52000,
+          trans: 'Auto',
+          price: 74500,
+          noAccident: true,
+          puspakom: true,
+          fullLoan: true,
+          serviceRec: true,
+          coords: { lat: 3.1466, lng: 101.7113 },
+          imgs: [],
+          cleanDesc: '📍 Viewing Point: Bukit Bintang, Kuala Lumpur\n顶配全景天窗与360环影，车况良好，支持银行贷款与 Puspakom 验车。'
+        }
+      },
+      {
+        id: -903,
+        category: '二手闲置',
+        city: '雪兰莪',
+        title: '2020 Honda City 1.5 V 省油家用轿车',
+        price: 'RM 58,800',
+        whatsapp: '601125534643',
+        description: '📍 Viewing Point: Petaling Jaya, Selangor\n日常代步省油耐开，引擎波箱顺畅，附保养记录。',
+        created_at: new Date(Date.now() - 10800000).toISOString(),
+        is_pinned: false,
+        _isStarter: true,
+        _car: {
+          sellerType: 'owner',
+          brand: 'Honda',
+          bodyType: 'Sedan',
+          year: 2020,
+          mileage: 64000,
+          trans: 'Auto',
+          price: 58800,
+          noAccident: true,
+          puspakom: true,
+          fullLoan: true,
+          serviceRec: true,
+          coords: { lat: 3.1073, lng: 101.6067 },
+          imgs: [],
+          cleanDesc: '📍 Viewing Point: Petaling Jaya, Selangor\n日常代步省油耐开，引擎波箱顺畅，附保养记录。'
+        }
+      },
+      {
+        id: -904,
+        category: '二手闲置',
+        city: '柔佛',
+        title: '2019 Toyota Hilux 2.4G (4x4) 皮卡实车',
+        price: 'RM 86,000',
+        whatsapp: '601125534643',
+        description: '📍 Viewing Point: Mount Austin, Johor Bahru\n底盘扎实用料足，适合老板跑工地或长途载货，随时可约看车。',
+        created_at: new Date(Date.now() - 14400000).toISOString(),
+        is_pinned: false,
+        _isStarter: true,
+        _car: {
+          sellerType: 'dealer',
+          brand: 'Toyota',
+          bodyType: 'Pickup',
+          year: 2019,
+          mileage: 88000,
+          trans: 'Auto',
+          price: 86000,
+          noAccident: true,
+          puspakom: true,
+          fullLoan: true,
+          serviceRec: false,
+          coords: { lat: 1.5597, lng: 103.7810 },
+          imgs: [],
+          cleanDesc: '📍 Viewing Point: Mount Austin, Johor Bahru\n底盘扎实用料足，适合老板跑工地或长途载货，随时可约看车。'
+        }
+      },
+      {
+        id: -905,
+        category: '二手闲置',
+        city: '槟城',
+        title: '2018 Perodua Alza 1.5 SE 七人家庭车',
+        price: 'RM 32,900',
+        whatsapp: '601125534643',
+        description: '📍 Viewing Point: Bukit Mertajam, Penang\n三排七座空间宽敞，适合一家大小出游，全车实价无隐藏费用。',
+        created_at: new Date(Date.now() - 18000000).toISOString(),
+        is_pinned: false,
+        _isStarter: true,
+        _car: {
+          sellerType: 'owner',
+          brand: 'Perodua',
+          bodyType: 'MPV',
+          year: 2018,
+          mileage: 95000,
+          trans: 'Auto',
+          price: 32900,
+          noAccident: true,
+          puspakom: true,
+          fullLoan: false,
+          serviceRec: true,
+          coords: { lat: 5.3630, lng: 100.4667 },
+          imgs: [],
+          cleanDesc: '📍 Viewing Point: Bukit Mertajam, Penang\n三排七座空间宽敞，适合一家大小出游，全车实价无隐藏费用。'
+        }
+      }
+    ];
+
     async function loadCarPosts() {
       const { data, error } = await supabaseClient
         .from('posts')
@@ -843,15 +986,21 @@
         .order('id', { ascending: false })
         .limit(1000);
 
-      if (error) {
-        document.getElementById('carListContainer').innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-red-500 text-xs">${error.message}</div>`;
-        return;
-      }
+      const cloudCars = (!error && Array.isArray(data))
+        ? data.filter(isVehiclePost).map(p => ({
+            ...p,
+            _car: parseCarStructuredMeta(p)
+          }))
+        : [];
 
-      allCarPosts = (data || []).filter(isVehiclePost).map(p => ({
-        ...p,
-        _car: parseCarStructuredMeta(p)
-      }));
+      // 若云端车源不足 5 辆，自动补齐破冰示例车源，避免冷启动页面显示 0 辆
+      if (cloudCars.length < 5) {
+        const existingTitles = new Set(cloudCars.map(x => String(x.title || '').toLowerCase()));
+        const extras = STARTER_CARS.filter(s => !existingTitles.has(String(s.title || '').toLowerCase()));
+        allCarPosts = [...cloudCars, ...extras];
+      } else {
+        allCarPosts = cloudCars;
+      }
 
       renderCars();
     }
@@ -1027,7 +1176,7 @@
 
     function openCarDetail(id) {
       const t = CAR_I18N[currentLang];
-      const p = allCarPosts.find(x => x.id === id);
+      const p = allCarPosts.find(x => Number(x.id) === Number(id));
       if (!p) return;
       const c = p._car;
       const estMonthly = c.price > 0 ? Math.round((c.price * 0.9 * (1 + 0.032 * 7)) / 84) : null;
