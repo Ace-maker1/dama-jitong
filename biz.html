@@ -62,7 +62,7 @@
       </select>
 
       <div class="relative flex-1">
-        <input type="search" id="bizSearchInput" oninput="renderBizList()" placeholder="搜店名、菜系、修车、路名..."
+        <input type="search" id="bizSearchInput" oninput="debouncedRenderBizList()" placeholder="搜店名、菜系、修车、路名..."
                class="w-full bg-gray-100/90 text-gray-800 text-xs rounded-xl pl-8 pr-7 py-2.5 focus:bg-white focus:ring-2 focus:ring-red-500/30 focus:outline-none font-medium" />
         <span class="absolute left-2.5 top-2.5 text-gray-400 text-xs">🔍</span>
         <button type="button" id="clearBizSearchBtn" onclick="clearBizSearch()" class="hidden absolute right-2 top-2 text-gray-400 hover:text-gray-700 text-xs font-bold px-1">✕</button>
@@ -80,12 +80,15 @@
     <!-- 槟城片区快捷胶囊 -->
     <div id="districtChipsRow" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[10px] pt-1 border-t border-gray-100"></div>
 
-    <!-- 餐饮清真快捷筛选 -->
-    <div id="halalFilterRow" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[10px] pt-1 border-t border-gray-100">
-      <button type="button" onclick="setHalal('')" id="hBtn-" class="px-2 py-0.5 rounded-full bg-slate-800 text-white font-bold shrink-0">全部</button>
-      <button type="button" onclick="setHalal('halal')" id="hBtn-halal" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold shrink-0">🟢 Halal</button>
-      <button type="button" onclick="setHalal('friendly')" id="hBtn-friendly" class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold shrink-0">🟡 Muslim-Friendly</button>
-      <button type="button" onclick="setHalal('non-halal')" id="hBtn-non-halal" class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold shrink-0">🔴 Non-Halal</button>
+    <!-- 营业状态与餐饮清真快捷筛选 -->
+    <div id="statusFilterRow" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[10px] pt-1 border-t border-gray-100">
+      <button type="button" onclick="toggleOpenNow()" id="openNowBtn" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-extrabold shrink-0 transition">🕒 仅看营业中</button>
+      <span id="halalSubGroup" class="hidden inline-flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="setHalal('')" id="hBtn-" class="px-2 py-0.5 rounded-full bg-slate-800 text-white font-bold shrink-0">全部</button>
+        <button type="button" onclick="setHalal('halal')" id="hBtn-halal" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold shrink-0">🟢 Halal</button>
+        <button type="button" onclick="setHalal('friendly')" id="hBtn-friendly" class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold shrink-0">🟡 Muslim-Friendly</button>
+        <button type="button" onclick="setHalal('non-halal')" id="hBtn-non-halal" class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold shrink-0">🔴 Non-Halal</button>
+      </span>
     </div>
   </section>
 
@@ -113,7 +116,22 @@
     </div>
 
     <div id="bizListContainer" class="space-y-2.5">
-      <div class="bg-white rounded-2xl p-8 text-center text-xs text-gray-400">正在加载频道数据...</div>
+      <div class="bg-white rounded-2xl p-3.5 border border-gray-100 animate-pulse flex gap-3">
+        <div class="w-20 h-20 rounded-xl bg-gray-200 shrink-0"></div>
+        <div class="flex-1 space-y-2 py-1">
+          <div class="h-3 bg-gray-200 rounded w-1/3"></div>
+          <div class="h-4 bg-gray-200 rounded w-4/5"></div>
+          <div class="h-3 bg-gray-100 rounded w-2/3"></div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl p-3.5 border border-gray-100 animate-pulse flex gap-3">
+        <div class="w-20 h-20 rounded-xl bg-gray-200 shrink-0"></div>
+        <div class="flex-1 space-y-2 py-1">
+          <div class="h-3 bg-gray-200 rounded w-1/4"></div>
+          <div class="h-4 bg-gray-200 rounded w-3/4"></div>
+          <div class="h-3 bg-gray-100 rounded w-1/2"></div>
+        </div>
+      </div>
     </div>
 
     <div id="bizLoadMoreWrap" class="hidden pt-1">
@@ -255,6 +273,13 @@
         navDetail: '📍 导航与详情',
         waConsult: '💬 WhatsApp',
         claimConsult: '🏷️ 认领/咨询',
+        openNowFilter: '🕒 仅看营业中',
+        statusOpen: '营业中',
+        statusClosed: '已打烊',
+        status24h: '24小时营业',
+        statusRestDay: '今日休息',
+        untilTxt: (t) => `至 ${t}`,
+        opensAtTxt: (t) => `${t} 营业`,
         navHome: '首页', navNews: '实时新闻', navPost: '入驻', navMap: '查路线', navForum: '吹水站',
         countUnit: '条'
       },
@@ -273,6 +298,13 @@
         navDetail: '📍 Map & Info',
         waConsult: '💬 WhatsApp',
         claimConsult: '🏷️ Claim / Ask',
+        openNowFilter: '🕒 Open Now',
+        statusOpen: 'Open',
+        statusClosed: 'Closed',
+        status24h: 'Open 24 Hours',
+        statusRestDay: 'Closed Today',
+        untilTxt: (t) => `until ${t}`,
+        opensAtTxt: (t) => `Opens ${t}`,
         navHome: 'Home', navNews: 'News', navPost: 'Join', navMap: 'Map', navForum: 'Forum',
         countUnit: 'items'
       },
@@ -291,6 +323,13 @@
         navDetail: '📍 Peta & Info',
         waConsult: '💬 WhatsApp',
         claimConsult: '🏷️ Tuntut / Tanya',
+        openNowFilter: '🕒 Buka Sekarang',
+        statusOpen: 'Buka',
+        statusClosed: 'Tutup',
+        status24h: 'Buka 24 Jam',
+        statusRestDay: 'Tutup Hari Ini',
+        untilTxt: (t) => `hingga ${t}`,
+        opensAtTxt: (t) => `Buka ${t}`,
         navHome: 'Utama', navNews: 'Berita', navPost: 'Daftar', navMap: 'Peta', navForum: 'Forum',
         countUnit: 'iklan'
       }
@@ -304,10 +343,12 @@
     let activeSub = '';
     let activeArea = '';
     let activeHalal = '';
+    let activeOpenNow = false;
     let bizLimit = 60;
     let allRows = [];
     let filteredRows = [];
     let userCoords = null;
+    let searchDebounceTimer = null;
 
     try {
       const saved = JSON.parse(localStorage.getItem('dama_last_live_loc_v1') || 'null');
@@ -396,14 +437,148 @@
       return 'other';
     }
 
+    function debouncedRenderBizList() {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => renderBizList(), 140);
+    }
+
+    function toggleOpenNow() {
+      activeOpenNow = !activeOpenNow;
+      const btn = document.getElementById('openNowBtn');
+      if (btn) {
+        btn.className = activeOpenNow
+          ? 'px-2.5 py-0.5 rounded-full bg-emerald-600 text-white border border-emerald-600 font-extrabold shrink-0 transition shadow-2xs'
+          : 'px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-extrabold shrink-0 transition';
+      }
+      renderBizList();
+    }
+
+    function getMalaysiaNowInfo() {
+      try {
+        const now = new Date();
+        const myStr = now.toLocaleString('en-US', { timeZone: 'Asia/Kuala_Lumpur', hour12: false, weekday: 'short', hour: '2-digit', minute: '2-digit' });
+        // Format e.g. "Thu, 06:03"
+        const parts = myStr.split(',');
+        const dayStr = (parts[0] || '').trim();
+        const timePart = (parts[1] || '').trim();
+        const [hh, mm] = timePart.split(':').map(Number);
+        const dayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+        return {
+          day: dayMap[dayStr] !== undefined ? dayMap[dayStr] : now.getDay(),
+          mins: ((hh % 24) * 60) + (mm || 0)
+        };
+      } catch (_) {
+        const d = new Date();
+        return { day: d.getDay(), mins: d.getHours() * 60 + d.getMinutes() };
+      }
+    }
+
+    function parseTimeTokenToMins(token) {
+      const s = String(token || '').trim().toLowerCase().replace(/\s+/g, '');
+      const m = s.match(/^(\d{1,2})(?::(\d{2}))?(am|pm)?$/);
+      if (!m) return null;
+      let h = parseInt(m[1], 10);
+      const min = m[2] ? parseInt(m[2], 10) : 0;
+      const ap = m[3];
+      if (min > 59 || h > 24) return null;
+      if (ap === 'pm' && h < 12) h += 12;
+      if (ap === 'am' && h === 12) h = 0;
+      if (!ap && h === 24) h = 24;
+      return h * 60 + min;
+    }
+
+    function formatMinsLabel(totalMins) {
+      const wrapped = ((totalMins % 1440) + 1440) % 1440;
+      const h = String(Math.floor(wrapped / 60)).padStart(2, '0');
+      const m = String(wrapped % 60).padStart(2, '0');
+      return `${h}:${m}`;
+    }
+
+    function evaluateBusinessHours(rawText) {
+      const txt = String(rawText || '');
+      if (!txt) return null;
+
+      // Structured tag [[HOURS:08:00-22:00|OFF:Mon]] or plain text
+      const structM = txt.match(/\[\[HOURS:([^\]]+)\]\]/i);
+      const source = structM ? structM[1] : txt;
+
+      if (/(24\s*hours|24\s*hrs|24小时|24小时营业|24\s*jam)/i.test(source)) {
+        return { state: '24h', labelKey: 'status24h', detail: '' };
+      }
+
+      const myNow = getMalaysiaNowInfo();
+      const dayKeywords = [
+        { d: 0, rx: /(周日|星期日|星期天|礼拜天|sun(?:day)?|ahad)/i },
+        { d: 1, rx: /(周一|星期一|mon(?:day)?|isnin)/i },
+        { d: 2, rx: /(周二|星期二|tue(?:sday)?|selasa)/i },
+        { d: 3, rx: /(周三|星期三|wed(?:nesday)?|rabu)/i },
+        { d: 4, rx: /(周四|星期四|thu(?:rsday)?|khamis)/i },
+        { d: 5, rx: /(周五|星期五|fri(?:day)?|jumaat)/i },
+        { d: 6, rx: /(周六|星期六|sat(?:urday)?|sabtu)/i }
+      ];
+
+      // Check weekly rest day e.g. "周三休息" / "Closed on Mon" / "OFF:Tue"
+      const offSegmentM = source.match(/(?:休息|店休|公休|off|closed\s*on|tutup)[：:\s]*([^\n\]|;。]+)/i);
+      if (offSegmentM) {
+        const offSeg = offSegmentM[1];
+        for (const item of dayKeywords) {
+          if (item.rx.test(offSeg) && item.d === myNow.day) {
+            return { state: 'closed', labelKey: 'statusRestDay', detail: '' };
+          }
+        }
+      }
+
+      // Extract time ranges like "7am - 2pm", "08:00-22:00", "11:30am – 10:30pm"
+      const rangeRegex = /(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)\s*(?:-|–|—|~|至|to)\s*(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)/gi;
+      const intervals = [];
+      let m;
+      while ((m = rangeRegex.exec(source)) !== null) {
+        // Skip date ranges like 2025-2026 or phone numbers
+        if (m[1].length >= 4 && !m[1].includes(':') && !/am|pm/i.test(m[1])) continue;
+        const start = parseTimeTokenToMins(m[1]);
+        const end = parseTimeTokenToMins(m[2]);
+        if (start !== null && end !== null && start !== end) {
+          intervals.push({ start, end });
+        }
+      }
+
+      if (intervals.length === 0) return null;
+
+      for (const iv of intervals) {
+        if (iv.end > iv.start) {
+          if (myNow.mins >= iv.start && myNow.mins < iv.end) {
+            return { state: 'open', labelKey: 'statusOpen', detail: formatMinsLabel(iv.end) };
+          }
+        } else {
+          // Overnight e.g. 18:00 - 02:00
+          if (myNow.mins >= iv.start || myNow.mins < iv.end) {
+            return { state: 'open', labelKey: 'statusOpen', detail: formatMinsLabel(iv.end) };
+          }
+        }
+      }
+
+      // Not currently in any open interval -> find next opening time today
+      const upcoming = intervals
+        .map(iv => iv.start)
+        .filter(st => st > myNow.mins)
+        .sort((a, b) => a - b);
+      const nextOpen = upcoming.length > 0 ? upcoming[0] : intervals[0].start;
+      return { state: 'closed', labelKey: 'statusClosed', detail: formatMinsLabel(nextOpen) };
+    }
+
     function autoNormalizeRowCategory(row) {
       if (!row || typeof row !== 'object') return row;
-      const blob = `${row.title || ''} ${row.title_zh || ''} ${row.description || ''} ${row.desc_zh || ''}`;
-      const detected = classifyType(blob);
+      const rawBlob = `${row.title || ''} ${row.title_zh || ''} ${row.description || ''} ${row.desc_zh || ''}`;
+      const detected = classifyType(rawBlob);
       const cnTag = STRICT_CHANNEL_TAG_CN[detected];
       if (cnTag && row.title && !/^【[^】]+】/.test(row.title)) {
         row.title = `【${cnTag}】${row.title}`;
       }
+      row._type = detected;
+      row._blob = `${row.title || ''} ${row.title_en || ''} ${row.title_ms || ''} ${row.description || ''} ${row.desc_en || ''} ${row.desc_ms || ''} ${row.city || ''}`.toLowerCase();
+      row._coords = extractCoords(row);
+      row._imgs = extractImages(row);
+      row._hours = evaluateBusinessHours(`${row.description || ''} ${row.desc_zh || ''} ${row.desc_en || ''}`);
       return row;
     }
 
@@ -476,6 +651,8 @@
       document.getElementById('sponsorBannerBtn').textContent = ui.bannerBtn;
       document.getElementById('listSummaryLabel').textContent = ui.listLabel;
       document.getElementById('resetBizBtn').textContent = ui.resetBtn;
+      const openBtn = document.getElementById('openNowBtn');
+      if (openBtn) openBtn.textContent = ui.openNowFilter;
       document.getElementById('navHome').textContent = ui.navHome;
       document.getElementById('navNews').textContent = ui.navNews;
       document.getElementById('navPost').textContent = ui.navPost;
@@ -547,8 +724,9 @@
           row.classList.add('hidden');
         }
       }
-      if (halalRow) {
-        halalRow.classList.toggle('hidden', currentType !== 'food');
+      const halalSub = document.getElementById('halalSubGroup');
+      if (halalSub) {
+        halalSub.classList.toggle('hidden', currentType !== 'food');
       }
     }
 
@@ -588,7 +766,12 @@
       activeSub = '';
       activeArea = '';
       activeHalal = '';
+      activeOpenNow = false;
       bizLimit = 60;
+      const openBtn = document.getElementById('openNowBtn');
+      if (openBtn) {
+        openBtn.className = 'px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-extrabold shrink-0 transition';
+      }
       if (document.getElementById('bizStateSelect')) document.getElementById('bizStateSelect').value = '全马';
       clearBizSearch();
       setHalal('');
@@ -673,7 +856,7 @@
       try {
         const cached = JSON.parse(sessionStorage.getItem(BIZ_CACHE_KEY) || 'null');
         if (cached && Array.isArray(cached.rows) && cached.rows.length > 0 && (Date.now() - cached.ts < 300000)) {
-          allRows = cached.rows;
+          allRows = cached.rows.map(autoNormalizeRowCategory);
           totalCloudCount = cached.total || cached.rows.length;
           renderBizList();
           return;
@@ -697,12 +880,13 @@
       (firstBatch || []).forEach(r => {
         if (!seen.has(r.id)) {
           seen.add(r.id);
-          merged.push(r);
+          merged.push(autoNormalizeRowCategory(r));
         }
       });
 
       totalCloudCount = typeof exactCount === 'number' ? exactCount : merged.length;
-      allRows = merged.map(autoNormalizeRowCategory);
+      allRows = merged;
+      // 首次拿到前 1000 条立刻渲染首屏，后续后台静默拉取，不再反复重刷整个列表导致一闪一闪
       renderBizList();
 
       if ((firstBatch || []).length >= 1000 && totalCloudCount > merged.length && !isSyncingAllPages) {
@@ -710,9 +894,6 @@
         const PAGE_SIZE = 1000;
         let from = 1000;
         while (from < 30000) {
-          if (badge) {
-            badge.textContent = `${merged.length} / ${totalCloudCount} ${ui.countUnit}...`;
-          }
           const { data, error } = await supabaseClient
             .from('posts')
             .select('*')
@@ -724,14 +905,17 @@
           for (const row of data) {
             if (!seen.has(row.id)) {
               seen.add(row.id);
-              merged.push(row);
+              merged.push(autoNormalizeRowCategory(row));
             }
           }
-          allRows = merged.map(autoNormalizeRowCategory);
-          renderBizList();
+          // 仅更新顶部计数徽章，不重绘下方卡片列表，彻底消除闪烁与卡顿
+          if (badge) {
+            badge.textContent = `${filteredRows.length} ${ui.countUnit}`;
+          }
           if (data.length < PAGE_SIZE) break;
           from += PAGE_SIZE;
         }
+        allRows = merged;
         isSyncingAllPages = false;
         totalCloudCount = Math.max(totalCloudCount, merged.length);
         renderBizList();
@@ -753,8 +937,8 @@
       const areaObj = PENANG_AREAS.find(a => a.k === activeArea);
 
       let list = allRows.filter(p => {
-        const blob = `${p.title || ''} ${p.title_en || ''} ${p.title_ms || ''} ${p.description || ''} ${p.desc_en || ''} ${p.desc_ms || ''} ${p.city || ''}`.toLowerCase();
-        const mType = classifyType(blob);
+        const blob = p._blob || `${p.title || ''} ${p.description || ''} ${p.city || ''}`.toLowerCase();
+        const mType = p._type || classifyType(blob);
 
         if (currentType !== 'all' && mType !== currentType) return false;
         const aliases = LEGACY_STATE_ALIASES[p.city] || [];
@@ -762,13 +946,17 @@
         if (subObj && subObj.rx && !subObj.rx.test(blob)) return false;
         if (areaObj && areaObj.rx && !areaObj.rx.test(blob)) return false;
 
+        if (activeOpenNow) {
+          if (!p._hours || (p._hours.state !== 'open' && p._hours.state !== '24h')) return false;
+        }
+
         if (activeHalal === 'non-halal' && !/烧腊|猪肉|肉骨茶|pork|babi|non-halal|非清真/i.test(blob)) return false;
         if (activeHalal === 'halal' && !/jakim|halal/i.test(blob)) return false;
         if (activeHalal === 'friendly' && !/muslim|pork-free|无猪肉|穆斯林友好|halal/i.test(blob)) return false;
 
         if (kw && !blob.includes(kw)) return false;
 
-        const c = extractCoords(p);
+        const c = p._coords !== undefined ? p._coords : extractCoords(p);
         p._dist = (userCoords && c) ? distKm(userCoords.lat, userCoords.lng, c.lat, c.lng) : null;
         return true;
       });
@@ -804,14 +992,26 @@
       const slice = filteredRows.slice(0, bizLimit);
 
       box.innerHTML = slice.map(p => {
-        const imgs = extractImages(p);
+        const imgs = p._imgs || extractImages(p);
         const title = (currentLang === 'en' ? p.title_en : (currentLang === 'ms' ? p.title_ms : p.title_zh)) || p.title || '';
         const price = (currentLang === 'en' ? p.price_en : (currentLang === 'ms' ? p.price_ms : p.price_zh)) || p.price || '';
         const rawDesc = (currentLang === 'en' ? p.desc_en : (currentLang === 'ms' ? p.desc_ms : p.desc_zh)) || p.description || '';
-        let descClean = String(rawDesc).replace(/\[\[IMGS:[\s\S]*?\]\]/g, '').replace(/\[\[MAP:[^\]]+\]\]/g, '').replace(/\[\[HALAL:[^\]]+\]\]/gi, '').trim();
+        let descClean = String(rawDesc).replace(/\[\[IMGS:[\s\S]*?\]\]/g, '').replace(/\[\[MAP:[^\]]+\]\]/g, '').replace(/\[\[HALAL:[^\]]+\]\]/gi, '').replace(/\[\[HOURS:[^\]]+\]\]/gi, '').trim();
         if (currentLang === 'en') descClean = descClean.replace(/📍\s*地址[：:]\s*/g, '📍 Address: ');
         if (currentLang === 'ms') descClean = descClean.replace(/📍\s*地址[：:]\s*/g, '📍 Alamat: ');
         const cityLabel = getLocalizedStateName(p.city || '全马', currentLang);
+
+        let hoursBadge = '';
+        if (p._hours) {
+          if (p._hours.state === '24h') {
+            hoursBadge = `<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">🟢 ${ui.status24h}</span>`;
+          } else if (p._hours.state === 'open') {
+            hoursBadge = `<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">🟢 ${ui.statusOpen}${p._hours.detail ? ' · ' + ui.untilTxt(p._hours.detail) : ''}</span>`;
+          } else {
+            const cLabel = ui[p._hours.labelKey] || ui.statusClosed;
+            hoursBadge = `<span class="text-[10px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded">🔴 ${cLabel}${p._hours.detail ? ' · ' + ui.opensAtTxt(p._hours.detail) : ''}</span>`;
+          }
+        }
 
         const rawWa = String(p.whatsapp || '').trim();
         const digits = rawWa === 'NO_PHONE' ? '' : normPhone(rawWa);
@@ -830,6 +1030,7 @@
               <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap mb-1">
                   ${p.is_pinned ? '<span class="bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded">TOP</span>' : ''}
+                  ${hoursBadge}
                   <span class="text-[11px] text-gray-500">📍 ${cityLabel}</span>
                   ${typeof p._dist === 'number' ? `<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">${fmtDist(p._dist)}</span>` : ''}
                   ${imgs.length > 1 ? `<span class="text-[10px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded">📷 ${imgs.length}</span>` : ''}
