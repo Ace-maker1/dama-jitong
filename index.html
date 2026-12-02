@@ -1638,10 +1638,49 @@
       setManualAnchorCoords(it.lat, it.lng, it.name, st);
     }
 
+    const MY_AREA_ZONES = [
+      { lat: 5.4586, lng: 100.3080, radiusKm: 2.2, zh: '丹绒道光 Tanjung Tokong', en: 'Tanjung Tokong', ms: 'Tanjung Tokong', state: '槟城' },
+      { lat: 5.4685, lng: 100.2815, radiusKm: 2.2, zh: '丹绒武雅 Tanjung Bungah', en: 'Tanjung Bungah', ms: 'Tanjung Bungah', state: '槟城' },
+      { lat: 5.4375, lng: 100.3095, radiusKm: 1.8, zh: '葛尼 Gurney', en: 'Gurney Drive', ms: 'Gurney Drive', state: '槟城' },
+      { lat: 5.4310, lng: 100.3010, radiusKm: 1.8, zh: '浮罗池滑 Pulau Tikus', en: 'Pulau Tikus', ms: 'Pulau Tikus', state: '槟城' },
+      { lat: 5.4141, lng: 100.3288, radiusKm: 2.0, zh: '乔治市 George Town', en: 'George Town', ms: 'George Town', state: '槟城' },
+      { lat: 5.4050, lng: 100.2760, radiusKm: 2.2, zh: '亚依淡 / 发林 Air Itam', en: 'Air Itam / Farlim', ms: 'Air Itam / Farlim', state: '槟城' },
+      { lat: 5.3890, lng: 100.3150, radiusKm: 2.0, zh: '日落洞 Jelutong', en: 'Jelutong', ms: 'Jelutong', state: '槟城' },
+      { lat: 5.3530, lng: 100.3015, radiusKm: 2.2, zh: '牛汝莪 Gelugor', en: 'Gelugor', ms: 'Gelugor', state: '槟城' },
+      { lat: 5.3250, lng: 100.2860, radiusKm: 2.2, zh: '峇央峇鲁 Bayan Baru', en: 'Bayan Baru', ms: 'Bayan Baru', state: '槟城' },
+      { lat: 5.3296, lng: 100.2819, radiusKm: 2.5, zh: '峇六拜 Bayan Lepas', en: 'Bayan Lepas', ms: 'Bayan Lepas', state: '槟城' },
+      { lat: 5.3990, lng: 100.3638, radiusKm: 2.5, zh: '北海 Butterworth', en: 'Butterworth', ms: 'Butterworth', state: '槟城' },
+      { lat: 5.3630, lng: 100.4667, radiusKm: 3.0, zh: '大山脚 Bukit Mertajam', en: 'Bukit Mertajam', ms: 'Bukit Mertajam', state: '槟城' },
+      { lat: 5.2225, lng: 100.4962, radiusKm: 3.0, zh: '双溪峇甲 Sungai Bakap', en: 'Sungai Bakap', ms: 'Sungai Bakap', state: '槟城' },
+      { lat: 3.1466, lng: 101.7113, radiusKm: 2.5, zh: '武吉免登 Bukit Bintang', en: 'Bukit Bintang', ms: 'Bukit Bintang', state: '吉隆坡' },
+      { lat: 3.1579, lng: 101.7116, radiusKm: 2.2, zh: '城中城 KLCC', en: 'KLCC', ms: 'KLCC', state: '吉隆坡' },
+      { lat: 3.0738, lng: 101.5183, radiusKm: 3.0, zh: '莎阿南 Shah Alam', en: 'Shah Alam', ms: 'Shah Alam', state: '雪兰莪' },
+      { lat: 3.1073, lng: 101.6067, radiusKm: 2.5, zh: '八打灵再也 Petaling Jaya', en: 'Petaling Jaya', ms: 'Petaling Jaya', state: '雪兰莪' },
+      { lat: 1.5597, lng: 103.7810, radiusKm: 2.8, zh: '茂奥斯汀 Mount Austin', en: 'Mount Austin', ms: 'Mount Austin', state: '柔佛' }
+    ];
+
+    function matchKnownAreaZone(lat, lng, lang = currentLang) {
+      let best = null;
+      let minD = Infinity;
+      for (const z of MY_AREA_ZONES) {
+        const d = calcDistanceKm(lat, lng, z.lat, z.lng);
+        if (typeof d === 'number' && d <= z.radiusKm && d < minD) {
+          minD = d;
+          best = z;
+        }
+      }
+      return best ? (best[lang] || best.zh) : '';
+    }
+
     async function reverseGeocodeCoords(lat, lng) {
-      const key = `${lat.toFixed(3)},${lng.toFixed(3)}`;
+      const key = `${lat.toFixed(3)},${lng.toFixed(3)}_${currentLang}`;
       if (key === lastReverseGeoKey && liveAreaLabel) return liveAreaLabel;
       lastReverseGeoKey = key;
+
+      // 优先用马来西亚本地高频片区坐标兜底/主显（如 Tanjung Tokong 在 5.4586, 100.3080 附近）
+      const knownZone = matchKnownAreaZone(lat, lng, currentLang);
+      const fallbackStateObj = inferStateFromCoords(lat, lng);
+      const fallbackStateName = fallbackStateObj ? getRegionDisplayName(fallbackStateObj.value, currentLang) : '';
 
       try {
         const resG = await fetch(GEO_PROXY_URL, {
@@ -1660,10 +1699,10 @@
           if (first && Array.isArray(first.address_components)) {
             const comps = first.address_components;
             const findComp = (types) => comps.find(c => types.some(tp => c.types.includes(tp)))?.long_name || '';
-            const subArea = findComp(['sublocality_level_1', 'sublocality', 'neighborhood', 'locality', 'route']);
+            const subArea = knownZone || findComp(['sublocality_level_1', 'sublocality', 'neighborhood', 'locality']) || findComp(['route']);
             const stateText = findComp(['administrative_area_level_1']);
-            const detectedState = inferStateFromText(`${stateText} ${subArea} ${first.formatted_address || ''}`);
-            const stateDisplay = detectedState ? getRegionDisplayName(detectedState, currentLang) : stateText;
+            const detectedState = inferStateFromText(`${stateText} ${subArea} ${first.formatted_address || ''}`) || fallbackStateObj?.value || '';
+            const stateDisplay = detectedState ? getRegionDisplayName(detectedState, currentLang) : (stateText || fallbackStateName);
             const parts = [];
             if (subArea) parts.push(subArea);
             if (stateDisplay && (!subArea || !subArea.toLowerCase().includes(stateDisplay.toLowerCase()))) {
@@ -1691,37 +1730,42 @@
       try {
         const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&zoom=16&addressdetails=1`;
         const res = await fetch(url, { headers: { 'Accept-Language': currentLang === 'ms' ? 'ms,en' : (currentLang === 'en' ? 'en,ms' : 'zh-CN,en') } });
-        if (!res.ok) return liveAreaLabel;
-        const data = await res.json();
-        const addr = data?.address || {};
-        const subArea = addr.suburb || addr.neighbourhood || addr.residential || addr.city_district || addr.town || addr.city || addr.road || '';
-        const stateText = addr.state || '';
-        const detectedState = inferStateFromText(`${stateText} ${subArea}`);
-        const stateDisplay = detectedState ? getRegionDisplayName(detectedState, currentLang) : stateText;
+        if (res.ok) {
+          const data = await res.json();
+          const addr = data?.address || {};
+          const subArea = knownZone || addr.suburb || addr.neighbourhood || addr.residential || addr.city_district || addr.town || addr.city || addr.road || '';
+          const stateText = addr.state || '';
+          const detectedState = inferStateFromText(`${stateText} ${subArea}`) || fallbackStateObj?.value || '';
+          const stateDisplay = detectedState ? getRegionDisplayName(detectedState, currentLang) : (stateText || fallbackStateName);
 
-        const parts = [];
-        if (subArea) parts.push(subArea);
-        if (stateDisplay && (!subArea || !subArea.toLowerCase().includes(stateDisplay.toLowerCase()))) {
-          parts.push(stateDisplay);
+          const parts = [];
+          if (subArea) parts.push(subArea);
+          if (stateDisplay && (!subArea || !subArea.toLowerCase().includes(stateDisplay.toLowerCase()))) {
+            parts.push(stateDisplay);
+          }
+          liveAreaLabel = parts.slice(0, 2).join(' · ') || stateDisplay || '';
+
+          try {
+            localStorage.setItem(LAST_LIVE_LOC_KEY, JSON.stringify({
+              lat,
+              lng,
+              area: liveAreaLabel,
+              state: detectedState || '',
+              manual: isManualPinnedLocation,
+              ts: Date.now()
+            }));
+          } catch (_) {}
+
+          updateLiveLocationBadgeUI();
+          return liveAreaLabel;
         }
-        liveAreaLabel = parts.slice(0, 2).join(' · ') || stateDisplay || '';
+      } catch (_) {}
 
-        try {
-          localStorage.setItem(LAST_LIVE_LOC_KEY, JSON.stringify({
-            lat,
-            lng,
-            area: liveAreaLabel,
-            state: detectedState || '',
-            manual: isManualPinnedLocation,
-            ts: Date.now()
-          }));
-        } catch (_) {}
-
+      if (knownZone || fallbackStateName) {
+        liveAreaLabel = [knownZone, fallbackStateName].filter(Boolean).join(' · ');
         updateLiveLocationBadgeUI();
-        return liveAreaLabel;
-      } catch (_) {
-        return liveAreaLabel;
       }
+      return liveAreaLabel;
     }
 
     function applyDetectedPosition(pos, syncDropdownIfAll = false, forceOverrideManual = false) {
