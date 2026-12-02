@@ -748,6 +748,189 @@
       return post.category === '找房子' || /(condo|apartment|rumah sewa|bilik sewa|租房|出租|买房|出售|排屋|公寓)/i.test(blob);
     }
 
+    const STARTER_PROPERTIES = [
+      {
+        id: -801,
+        category: '找房子',
+        city: '槟城',
+        title: 'Tanjung Tokong 海景公寓 3房2卫 全套家具出租',
+        title_zh: 'Tanjung Tokong 海景公寓 3房2卫 全套家具出租',
+        title_en: 'Tanjung Tokong Seaview Condo 3R2B Fully Furnished For Rent',
+        title_ms: 'Kondominium Pemandangan Laut Tanjung Tokong 3 Bilik Lengkap Perabot Disewa',
+        price: 'RM 2,400/月',
+        price_zh: 'RM 2,400/月',
+        price_en: 'RM 2,400/mo',
+        price_ms: 'RM 2,400/bln',
+        whatsapp: '601125534643',
+        description: '📍 Address: Tanjung Tokong, Penang\n屋主直租，1,050 sqft，配冷气、热水器、冰箱洗衣机与停车位，可拎包入住。',
+        created_at: new Date(Date.now() - 3600000).toISOString(),
+        is_pinned: true,
+        _isStarter: true,
+        _prop: {
+          dealKind: 'rent',
+          sellerKind: 'owner',
+          pType: 'Condo',
+          rooms: 3,
+          sqft: 1050,
+          furnish: 'Fully Furnished',
+          price: 2400,
+          nearTransit: true,
+          lowDeposit: true,
+          aircond: true,
+          carpark: true,
+          coords: { lat: 5.4586, lng: 100.3080 },
+          imgs: [],
+          cleanDesc_zh: '📍 看房地址：Tanjung Tokong, Penang\n屋主直租，1,050 sqft，配冷气、热水器、冰箱洗衣机与停车位，可拎包入住。',
+          cleanDesc_en: '📍 Viewing Address: Tanjung Tokong, Penang\nDirect owner rental, 1,050 sqft, includes aircond, water heater, appliances & carpark. Move-in ready.',
+          cleanDesc_ms: '📍 Alamat Lihat Rumah: Tanjung Tokong, Pulau Pinang\nSewa terus pemilik, 1,050 sqft, lengkap aircond, pemanas air, peralatan & parkir. Sedia masuk.'
+        }
+      },
+      {
+        id: -802,
+        category: '找房子',
+        city: '吉隆坡',
+        title: 'Bukit Bintang 商圈精装公寓 2房2卫 出租',
+        title_zh: 'Bukit Bintang 商圈精装公寓 2房2卫 出租',
+        title_en: 'Bukit Bintang Prime Condo 2R2B Furnished For Rent',
+        title_ms: 'Kondominium Bukit Bintang 2 Bilik Berperabot Untuk Disewa',
+        price: 'RM 3,200/月',
+        price_zh: 'RM 3,200/月',
+        price_en: 'RM 3,200/mo',
+        price_ms: 'RM 3,200/bln',
+        whatsapp: '601125534643',
+        description: '📍 Address: Bukit Bintang, Kuala Lumpur\n近 MRT/轻快铁与购物商场，880 sqft，适合上班族或小家庭。',
+        created_at: new Date(Date.now() - 7200000).toISOString(),
+        is_pinned: false,
+        _isStarter: true,
+        _prop: {
+          dealKind: 'rent',
+          sellerKind: 'agent',
+          pType: 'Condo',
+          rooms: 2,
+          sqft: 880,
+          furnish: 'Fully Furnished',
+          price: 3200,
+          nearTransit: true,
+          lowDeposit: false,
+          aircond: true,
+          carpark: true,
+          coords: { lat: 3.1466, lng: 101.7113 },
+          imgs: [],
+          cleanDesc_zh: '📍 看房地址：Bukit Bintang, Kuala Lumpur\n近 MRT/轻快铁与购物商场，880 sqft，适合上班族或小家庭。',
+          cleanDesc_en: '📍 Viewing Address: Bukit Bintang, Kuala Lumpur\nNear MRT/transit & malls, 880 sqft, ideal for professionals or small families.',
+          cleanDesc_ms: '📍 Alamat Lihat Rumah: Bukit Bintang, Kuala Lumpur\nBerhampiran MRT & pusat beli-belah, 880 sqft, sesuai untuk eksekutif atau keluarga kecil.'
+        }
+      },
+      {
+        id: -803,
+        category: '找房子',
+        city: '雪兰莪',
+        title: 'Petaling Jaya 双层排屋 4房3卫 家庭出租',
+        title_zh: 'Petaling Jaya 双层排屋 4房3卫 家庭出租',
+        title_en: 'Petaling Jaya Double-Storey Terrace 4R3B For Rent',
+        title_ms: 'Rumah Teres 2 Tingkat Petaling Jaya 4 Bilik Untuk Disewa',
+        price: 'RM 2,850/月',
+        price_zh: 'RM 2,850/月',
+        price_en: 'RM 2,850/mo',
+        price_ms: 'RM 2,850/bln',
+        whatsapp: '601125534643',
+        description: '📍 Address: Petaling Jaya, Selangor\n1,650 sqft 宽敞双层排屋，大门可停两辆车，周边学校与餐饮齐全。',
+        created_at: new Date(Date.now() - 10800000).toISOString(),
+        is_pinned: false,
+        _isStarter: true,
+        _prop: {
+          dealKind: 'rent',
+          sellerKind: 'owner',
+          pType: 'Terrace',
+          rooms: 4,
+          sqft: 1650,
+          furnish: 'Partially Furnished',
+          price: 2850,
+          nearTransit: true,
+          lowDeposit: true,
+          aircond: true,
+          carpark: true,
+          coords: { lat: 3.1073, lng: 101.6067 },
+          imgs: [],
+          cleanDesc_zh: '📍 看房地址：Petaling Jaya, Selangor\n1,650 sqft 宽敞双层排屋，大门可停两辆车，周边学校与餐饮齐全。',
+          cleanDesc_en: '📍 Viewing Address: Petaling Jaya, Selangor\nSpacious 1,650 sqft double-storey terrace with 2-car porch, close to schools & eateries.',
+          cleanDesc_ms: '📍 Alamat Lihat Rumah: Petaling Jaya, Selangor\nTeres 2 tingkat 1,650 sqft dengan ruang parkir 2 kereta, dekat sekolah & kedai makan.'
+        }
+      },
+      {
+        id: -804,
+        category: '找房子',
+        city: '柔佛',
+        title: 'Mount Austin 公寓 3房2卫 实价出售',
+        title_zh: 'Mount Austin 公寓 3房2卫 实价出售',
+        title_en: 'Mount Austin Condo 3R2B For Sale',
+        title_ms: 'Kondominium Mount Austin 3 Bilik Untuk Dijual',
+        price: 'RM 430,000',
+        price_zh: 'RM 430,000',
+        price_en: 'RM 430,000',
+        price_ms: 'RM 430,000',
+        whatsapp: '601125534643',
+        description: '📍 Address: Mount Austin, Johor Bahru\n1,020 sqft 自住或投资皆宜，商圈成熟，欢迎预约实地看房。',
+        created_at: new Date(Date.now() - 14400000).toISOString(),
+        is_pinned: false,
+        _isStarter: true,
+        _prop: {
+          dealKind: 'sale',
+          sellerKind: 'owner',
+          pType: 'Condo',
+          rooms: 3,
+          sqft: 1020,
+          furnish: 'Partially Furnished',
+          price: 430000,
+          nearTransit: false,
+          lowDeposit: true,
+          aircond: true,
+          carpark: true,
+          coords: { lat: 1.5597, lng: 103.7810 },
+          imgs: [],
+          cleanDesc_zh: '📍 看房地址：Mount Austin, Johor Bahru\n1,020 sqft 自住或投资皆宜，商圈成熟，欢迎预约实地看房。',
+          cleanDesc_en: '📍 Viewing Address: Mount Austin, Johor Bahru\n1,020 sqft unit in established Mount Austin area, suitable for own stay or investment.',
+          cleanDesc_ms: '📍 Alamat Lihat Rumah: Mount Austin, Johor Bahru\nUnit 1,020 sqft di kawasan matang Mount Austin, sesuai untuk didiami atau pelaburan.'
+        }
+      },
+      {
+        id: -805,
+        category: '找房子',
+        city: '槟城',
+        title: 'Bukit Mertajam 独立卫浴套房出租',
+        title_zh: 'Bukit Mertajam 独立卫浴套房出租',
+        title_en: 'Bukit Mertajam En-Suite Room For Rent',
+        title_ms: 'Bilik Tidur Dengan Bilik Air Bukit Mertajam Untuk Disewa',
+        price: 'RM 750/月',
+        price_zh: 'RM 750/月',
+        price_en: 'RM 750/mo',
+        price_ms: 'RM 750/bln',
+        whatsapp: '601125534643',
+        description: '📍 Address: Bukit Mertajam, Penang\n单身/情侣友好，附冷气与热水器，环境安静安全。',
+        created_at: new Date(Date.now() - 18000000).toISOString(),
+        is_pinned: false,
+        _isStarter: true,
+        _prop: {
+          dealKind: 'rent',
+          sellerKind: 'owner',
+          pType: 'Room',
+          rooms: 1,
+          sqft: 280,
+          furnish: 'Fully Furnished',
+          price: 750,
+          nearTransit: false,
+          lowDeposit: true,
+          aircond: true,
+          carpark: false,
+          coords: { lat: 5.3630, lng: 100.4667 },
+          imgs: [],
+          cleanDesc_zh: '📍 看房地址：Bukit Mertajam, Penang\n单身/情侣友好，附冷气与热水器，环境安静安全。',
+          cleanDesc_en: '📍 Viewing Address: Bukit Mertajam, Penang\nPrivate room with attached bath, aircond & water heater in a quiet area.',
+          cleanDesc_ms: '📍 Alamat Lihat Rumah: Bukit Mertajam, Pulau Pinang\nBilik dengan bilik air sendiri, aircond & pemanas air di kawasan tenang.'
+        }
+      }
+    ];
+
     async function loadPropertyPosts() {
       const { data, error } = await supabaseClient
         .from('posts')
@@ -756,15 +939,20 @@
         .order('id', { ascending: false })
         .limit(1000);
 
-      if (error) {
-        document.getElementById('propListContainer').innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-gray-400 text-xs shadow-xs">${PROP_I18N[currentLang].emptyTitle}</div>`;
-        return;
-      }
+      const cloudProps = (!error && Array.isArray(data))
+        ? data.filter(isPropertyPost).map(p => ({
+            ...p,
+            _prop: parsePropMeta(p)
+          }))
+        : [];
 
-      allPropPosts = (data || []).filter(isPropertyPost).map(p => ({
-        ...p,
-        _prop: parsePropMeta(p)
-      }));
+      if (cloudProps.length < 5) {
+        const existingTitles = new Set(cloudProps.map(x => String(x.title || '').toLowerCase()));
+        const extras = STARTER_PROPERTIES.filter(s => !existingTitles.has(String(s.title || '').toLowerCase()));
+        allPropPosts = [...cloudProps, ...extras];
+      } else {
+        allPropPosts = cloudProps;
+      }
 
       renderProperties();
     }
@@ -807,6 +995,30 @@
     function getPropRegionLabel(val) {
       const r = PROP_REGIONS.find(x => x.value === val);
       return r ? (r[currentLang] || r.zh).replace(/^📍\s*/, '') : val;
+    }
+
+    function getLocalizedPropTitle(p) {
+      if (currentLang === 'en') return p.title_en || p.title || '';
+      if (currentLang === 'ms') return p.title_ms || p.title || '';
+      return p.title_zh || p.title || '';
+    }
+
+    function getLocalizedPropDesc(p) {
+      const pr = p._prop || {};
+      if (currentLang === 'en') return pr.cleanDesc_en || p.desc_en || pr.cleanDesc || '';
+      if (currentLang === 'ms') return pr.cleanDesc_ms || p.desc_ms || pr.cleanDesc || '';
+      return pr.cleanDesc_zh || p.desc_zh || pr.cleanDesc || '';
+    }
+
+    function getLocalizedPropPrice(p) {
+      const pr = p._prop || {};
+      if (pr.price > 0) {
+        const unit = pr.dealKind === 'rent' ? PROP_I18N[currentLang].perMonth : '';
+        return `RM ${pr.price.toLocaleString()}${unit}`;
+      }
+      if (currentLang === 'en') return p.price_en || p.price || '';
+      if (currentLang === 'ms') return p.price_ms || p.price || '';
+      return p.price_zh || p.price || '';
     }
 
     function renderProperties() {
@@ -900,9 +1112,7 @@
              </div>`
           : `<div class="px-3.5 pt-3 flex items-center gap-1.5 flex-wrap">${p.is_pinned ? `<span class="bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded">${t.badgePinned}</span>` : ''}${dealBadge}${sellerBadge}</div>`;
 
-        const priceFormatted = pr.price > 0
-          ? `RM ${pr.price.toLocaleString()}${pr.dealKind === 'rent' ? t.perMonth : ''}`
-          : p.price;
+        const priceFormatted = getLocalizedPropPrice(p);
 
         return `
           <div onclick="openPropDetail(${p.id})" class="card-elevated bg-white rounded-2xl overflow-hidden shadow-xs hover:shadow-md border ${p.is_pinned ? 'border-amber-300' : 'border-gray-100'} cursor-pointer">
@@ -916,7 +1126,7 @@
                 ${distBadge}
               </div>
 
-              <h3 class="font-black text-gray-900 text-[15px] leading-snug line-clamp-2">${p.title}</h3>
+              <h3 class="font-black text-gray-900 text-[15px] leading-snug line-clamp-2">${getLocalizedPropTitle(p)}</h3>
 
               <div class="flex items-center gap-1.5 flex-wrap text-[10px]">
                 ${pr.nearTransit ? `<span class="text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded font-semibold">${t.badgeTransit}</span>` : ''}
@@ -940,9 +1150,12 @@
 
     function openPropDetail(id) {
       const t = PROP_I18N[currentLang];
-      const p = allPropPosts.find(x => x.id === id);
+      const p = allPropPosts.find(x => Number(x.id) === Number(id));
       if (!p) return;
       const pr = p._prop;
+      const locTitle = getLocalizedPropTitle(p);
+      const locDesc = getLocalizedPropDesc(p);
+      const locPrice = getLocalizedPropPrice(p);
       const waDigits = String(p.whatsapp || '').replace(/[^0-9]/g, '');
       const cleanWa = waDigits.startsWith('01') ? ('60' + waDigits.slice(1)) : waDigits;
       const waMsg = currentLang === 'en'
@@ -968,8 +1181,8 @@
           <span class="text-[10px] font-extrabold ${pr.sellerKind === 'owner' ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800'} px-2 py-0.5 rounded">${pr.sellerKind === 'owner' ? t.badgeOwner : t.badgeAgent}</span>
           <span class="text-xs text-gray-500">📍 ${getPropRegionLabel(p.city || '全马')}</span>
         </div>
-        <h3 class="font-black text-gray-900 text-base leading-snug mb-2">${p.title}</h3>
-        <div class="text-emerald-700 font-black text-xl mb-3">${p.price}</div>
+        <h3 class="font-black text-gray-900 text-base leading-snug mb-2">${locTitle}</h3>
+        <div class="text-emerald-700 font-black text-xl mb-3">${locPrice}</div>
 
         <div class="grid grid-cols-4 gap-1.5 text-center bg-gray-50 rounded-2xl p-2.5 border border-gray-200/80 mb-3 text-[11px]">
           <div><div class="text-gray-400 text-[10px]">${t.detailRooms}</div><div class="font-extrabold text-gray-800">${pr.rooms || '--'}</div></div>
@@ -978,7 +1191,7 @@
           <div><div class="text-gray-400 text-[10px]">${t.detailKind}</div><div class="font-extrabold text-gray-800">${pr.dealKind === 'sale' ? t.badgeSale : t.badgeRent}</div></div>
         </div>
 
-        <div class="bg-gray-50 rounded-2xl p-3 text-xs text-gray-700 whitespace-pre-line leading-relaxed mb-3">${pr.cleanDesc || t.detailNoDesc}</div>
+        <div class="bg-gray-50 rounded-2xl p-3 text-xs text-gray-700 whitespace-pre-line leading-relaxed mb-3">${locDesc || t.detailNoDesc}</div>
 
         <div class="grid grid-cols-2 gap-2">
           <a href="${navUrl}" class="py-3 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 font-extrabold text-xs text-center">${t.detailNavBtn}</a>
