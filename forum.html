@@ -9,9 +9,7 @@
     <link rel="stylesheet" href="/style.css" />
   <script>
     (function() {
-      var l = localStorage.getItem('dama_lang') || 'zh';
-      document.documentElement.setAttribute('lang', l === 'ms' ? 'ms' : (l === 'en' ? 'en' : 'zh-CN'));
-    })();
+      var l = localStorage.getItem('dama_lang') || 'zh';\n      document.documentElement.setAttribute('lang', l === 'ms' ? 'ms' : (l === 'en' ? 'en' : 'zh-CN'));\n    })();
   </script>
 </head>
 <body class="bg-slate-100 text-slate-900">
@@ -212,206 +210,58 @@
   </div>
 
   <script>
-    window.addEventListener('DOMContentLoaded', function () {
-      var SUPABASE_URL = 'https://uhgukdqggvyaepkvlugg.supabase.co';
-      var SUPABASE_KEY = 'sb_publishable_mJ6eEsaqtRcuikGbQiUEPQ_-tLIRrHU';
-      var MAX_FORUM_PHOTOS = 6;
+    window.addEventListener('DOMContentLoaded', function () {\n      var SUPABASE_URL = 'https://uhgukdqggvyaepkvlugg.supabase.co';\n      var SUPABASE_KEY = 'sb_publishable_mJ6eEsaqtRcuikGbQiUEPQ_-tLIRrHU';\n      var MAX_FORUM_PHOTOS = 6;
       var sb = null;
       try {
-        if (window.supabase && typeof window.supabase.createClient === 'function') {
-          sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        if (window.supabase && typeof window.supabase.createClient === 'function') {\n          sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         }
       } catch (e) {}
 
       var SEED_POSTS = [
         {
           id: -1,
-          category: 'chat',
-          author_name: '大马吉通小助手',
-          title: '🎉 欢迎来到「大马吹水站」！大家都在哪个州属？',
-          content: '无论是槟城、吉隆坡、新山还是东马的街坊，欢迎在这里发帖吹水、分享美食探店或发布本地求助问答！点击右上角「✏️ 发帖」即可发布第一条话题。',
-          likes: 18,
+          category: 'chat',\n          author_name: '大马吉通小助手',\n          title: '🎉 欢迎来到「大马吹水站」！大家都在哪个州属？',\n          content: '无论是槟城、吉隆坡、新山还是东马的街坊，欢迎在这里发帖吹水、分享美食探店或发布本地求助问答！点击右上角「✏️ 发帖」即可发布第一条话题。',\n          likes: 18,
           reply_count: 1,
           created_at: new Date().toISOString(),
-          status: 'approved',
-          isSeed: true
+          status: 'approved',\n          isSeed: true
         },
         {
           id: -2,
-          category: 'food',
-          author_name: '槟城觅食君',
-          title: '🍜 大家心目中最正宗的福建面 / 炒粿条在哪一档？',
-          content: '最近想整理一份全马街坊私藏美食清单，欢迎大家留言推荐你常去的老字号茶室或夜市档口！',
-          likes: 12,
+          category: 'food',\n          author_name: '槟城觅食君',\n          title: '🍜 大家心目中最正宗的福建面 / 炒粿条在哪一档？',\n          content: '最近想整理一份全马街坊私藏美食清单，欢迎大家留言推荐你常去的老字号茶室或夜市档口！',\n          likes: 12,
           reply_count: 0,
           created_at: new Date(Date.now() - 3600000).toISOString(),
-          status: 'approved',
-          isSeed: true
+          status: 'approved',\n          isSeed: true
         },
         {
           id: -3,
-          category: 'invest',
-          author_name: '马股与球坛吹水佬',
-          title: '⚽ 今晚英超/欧冠 & 马币汇率走势，大家怎么看？',
-          content: '欢迎在评论区聊聊今晚重点赛事预测、心水球队，或者近期大马生活消费与理财心得。',
-          likes: 9,
+          category: 'invest',\n          author_name: '马股与球坛吹水佬',\n          title: '⚽ 今晚英超/欧冠 & 马币汇率走势，大家怎么看？',\n          content: '欢迎在评论区聊聊今晚重点赛事预测、心水球队，或者近期大马生活消费与理财心得。',\n          likes: 9,
           reply_count: 0,
           created_at: new Date(Date.now() - 7200000).toISOString(),
-          status: 'approved',
-          isSeed: true
+          status: 'approved',\n          isSeed: true
         }
       ];
 
-      var BLOCK_WORDS = ['博彩', '赌球', '网赌', '刷单', '兼职日赚', '免费领', '加v', '加微', 'telegram', 't.me/', 'whatsapp.com/', 'http://', 'https://'];
-
+      var BLOCK_WORDS = ['博彩', '赌球', '网赌', '刷单', '兼职日赚', '免费领', '加v', '加微', 'telegram', 't.me/', 'whatsapp.com/', 'http://', 'https://'];\n
       var FORUM_I18N = {
         zh: {
-          back: '← 首页',
-          title: '💬 大马吹水站 · 论坛',
-          sub: '本地吹水 · 美食探店 · 求助问答 · 商机交流',
-          searchPh: '搜索帖子标题或内容...',
-          topPost: '✏️ 发帖',
-          navHome: '首页', navNews: '实时新闻', navPost: '发新帖', navMap: '查路线', navBiz: '商家入驻',
-          modalNewTitle: '✏️ 发布新话题',
-          lblPickCat: '选择版块',
-          lblAuthorName: '你的昵称',
-          authorPh: '例如: 槟城阿明',
-          lblPostTitle: '帖子标题 *',
-          titlePh: '一句话概括你想聊的话题...',
-          lblPostContent: '详细内容 *',
-          contentPh: '分享你的见闻、提问或吹水内容（请文明交流）...',
-          lblForumPhotos: '📸 附带实拍图集（可选，最多 6 张）',
-          addPhotoText: '添加图片',
-          reviewHint: '🛡️ 为维护社区环境，新发布的帖子需经审核通过后公开展示。',
-          submitBtn: '🚀 提交帖子（待审核）',
-          pendingSubmitted: '✅ 已提交审核！审核通过后将在论坛公开展示。',
-          pendingBadge: '⏳ 审核中（仅自己可见）',
-          cooldownMsg: '发帖太频繁啦，请 20 秒后再试',
-          blockedMsg: '内容包含敏感词或外部链接，暂无法发布',
-          repliesHeader: function (n) { return '💬 全部回复 (' + n + ')'; },
-          noReplies: '还没有人回复，快来抢沙发吧！',
-          replyPh: '写下你的回复参与盖楼...',
-          sendReply: '回复',
-          emptyPosts: '该版块暂时还没有已通过审核的帖子，点击右上角「发帖」抢先开个话题吧！',
-          alertMissing: '请填写帖子标题和内容',
-          defaultAuthor: '匿名街坊',
-          viewThread: '查看讨论 →',
-          translateBtn: '🌐 翻译',
-          showOrigBtn: '↩️ 原文',
-          translatingText: '正在翻译中...',
-          translateFail: '翻译服务暂时繁忙，请稍后再试',
-          targetCode: 'zh-CN',
-          categories: [
-            { id: 'all', label: '🌐 全部话题' },
-            { id: 'chat', label: '🔥 大马吹水站' },
-            { id: 'food', label: '🍜 美食探店' },
-            { id: 'biz', label: '💼 求职创业' },
-            { id: 'invest', label: '⚽ 体坛 & 理财' },
-            { id: 'help', label: '❓ 求助问答' }
-          ]
+          back: '← 首页',\n          title: '💬 大马吹水站 · 论坛',\n          sub: '本地吹水 · 美食探店 · 求助问答 · 商机交流',\n          searchPh: '搜索帖子标题或内容...',\n          topPost: '✏️ 发帖',\n          navHome: '首页', navNews: '实时新闻', navPost: '发新帖', navMap: '查路线', navBiz: '商家入驻',\n          modalNewTitle: '✏️ 发布新话题',\n          lblPickCat: '选择版块',\n          lblAuthorName: '你的昵称',\n          authorPh: '例如: 槟城阿明',\n          lblPostTitle: '帖子标题 *',\n          titlePh: '一句话概括你想聊的话题...',\n          lblPostContent: '详细内容 *',\n          contentPh: '分享你的见闻、提问或吹水内容（请文明交流）...',\n          lblForumPhotos: '📸 附带实拍图集（可选，最多 6 张）',\n          addPhotoText: '添加图片',\n          reviewHint: '🛡️ 为维护社区环境，新发布的帖子需经审核通过后公开展示。',\n          submitBtn: '🚀 提交帖子（待审核）',\n          pendingSubmitted: '✅ 已提交审核！审核通过后将在论坛公开展示。',\n          pendingBadge: '⏳ 审核中（仅自己可见）',\n          cooldownMsg: '发帖太频繁啦，请 20 秒后再试',\n          blockedMsg: '内容包含敏感词或外部链接，暂无法发布',\n          repliesHeader: function (n) { return '💬 全部回复 (' + n + ')'; },\n          noReplies: '还没有人回复，快来抢沙发吧！',\n          replyPh: '写下你的回复参与盖楼...',\n          sendReply: '回复',\n          emptyPosts: '该版块暂时还没有已通过审核的帖子，点击右上角「发帖」抢先开个话题吧！',\n          alertMissing: '请填写帖子标题和内容',\n          defaultAuthor: '匿名街坊',\n          viewThread: '查看讨论 →',\n          translateBtn: '🌐 翻译',\n          showOrigBtn: '↩️ 原文',\n          translatingText: '正在翻译中...',\n          translateFail: '翻译服务暂时繁忙，请稍后再试',\n          targetCode: 'zh-CN',\n          categories: [
+            { id: 'all', label: '🌐 全部话题' },\n            { id: 'chat', label: '🔥 大马吹水站' },\n            { id: 'food', label: '🍜 美食探店' },\n            { id: 'biz', label: '💼 求职创业' },\n            { id: 'invest', label: '⚽ 体坛 & 理财' },\n            { id: 'help', label: '❓ 求助问答' }\n          ]
         },
         en: {
-          back: '← Home',
-          title: '💬 Malaysia Community Forum',
-          sub: 'Kopitiam Chat · Food Hunt · Q&A · Business',
-          searchPh: 'Search topics or keywords...',
-          topPost: '✏️ Post',
-          navHome: 'Home', navNews: 'News', navPost: 'New Post', navMap: 'Routes', navBiz: 'Merchants',
-          modalNewTitle: '✏️ Start a New Topic',
-          lblPickCat: 'Category',
-          lblAuthorName: 'Your Nickname',
-          authorPh: 'e.g. Penang Alex',
-          lblPostTitle: 'Topic Title *',
-          titlePh: 'Summarize your topic...',
-          lblPostContent: 'Details *',
-          contentPh: 'Share your thoughts, questions, or local tips...',
-          lblForumPhotos: '📸 Attach Photos (Optional, up to 6)',
-          addPhotoText: 'Add Photo',
-          reviewHint: '🛡️ New posts are reviewed before going public to keep the community clean.',
-          submitBtn: '🚀 Submit for Review',
-          pendingSubmitted: '✅ Submitted for review! It will appear publicly once approved.',
-          pendingBadge: '⏳ Pending Review (Only visible to you)',
-          cooldownMsg: 'Please wait 20 seconds before posting again.',
-          blockedMsg: 'Content contains restricted words or links and cannot be submitted.',
-          repliesHeader: function (n) { return '💬 Replies (' + n + ')'; },
-          noReplies: 'No replies yet. Be the first to comment!',
-          replyPh: 'Write a reply...',
-          sendReply: 'Send',
-          emptyPosts: 'No approved posts in this category yet. Tap "Post" to start one!',
-          alertMissing: 'Please enter both title and content',
-          defaultAuthor: 'Local Member',
-          viewThread: 'Open →',
-          translateBtn: '🌐 Translate',
-          showOrigBtn: '↩️ Original',
-          translatingText: 'Translating...',
-          translateFail: 'Translation temporarily unavailable. Please try again.',
-          targetCode: 'en',
-          categories: [
-            { id: 'all', label: '🌐 All Topics' },
-            { id: 'chat', label: '🔥 Kopitiam Chat' },
-            { id: 'food', label: '🍜 Food Hunt' },
-            { id: 'biz', label: '💼 Jobs & Biz' },
-            { id: 'invest', label: '⚽ Sports & Finance' },
-            { id: 'help', label: '❓ Help & Q&A' }
-          ]
+          back: '← Home',\n          title: '💬 Malaysia Community Forum',\n          sub: 'Kopitiam Chat · Food Hunt · Q&A · Business',\n          searchPh: 'Search topics or keywords...',\n          topPost: '✏️ Post',\n          navHome: 'Home', navNews: 'News', navPost: 'New Post', navMap: 'Routes', navBiz: 'Merchants',\n          modalNewTitle: '✏️ Start a New Topic',\n          lblPickCat: 'Category',\n          lblAuthorName: 'Your Nickname',\n          authorPh: 'e.g. Penang Alex',\n          lblPostTitle: 'Topic Title *',\n          titlePh: 'Summarize your topic...',\n          lblPostContent: 'Details *',\n          contentPh: 'Share your thoughts, questions, or local tips...',\n          lblForumPhotos: '📸 Attach Photos (Optional, up to 6)',\n          addPhotoText: 'Add Photo',\n          reviewHint: '🛡️ New posts are reviewed before going public to keep the community clean.',\n          submitBtn: '🚀 Submit for Review',\n          pendingSubmitted: '✅ Submitted for review! It will appear publicly once approved.',\n          pendingBadge: '⏳ Pending Review (Only visible to you)',\n          cooldownMsg: 'Please wait 20 seconds before posting again.',\n          blockedMsg: 'Content contains restricted words or links and cannot be submitted.',\n          repliesHeader: function (n) { return '💬 Replies (' + n + ')'; },\n          noReplies: 'No replies yet. Be the first to comment!',\n          replyPh: 'Write a reply...',\n          sendReply: 'Send',\n          emptyPosts: 'No approved posts in this category yet. Tap "Post" to start one!',\n          alertMissing: 'Please enter both title and content',\n          defaultAuthor: 'Local Member',\n          viewThread: 'Open →',\n          translateBtn: '🌐 Translate',\n          showOrigBtn: '↩️ Original',\n          translatingText: 'Translating...',\n          translateFail: 'Translation temporarily unavailable. Please try again.',\n          targetCode: 'en',\n          categories: [
+            { id: 'all', label: '🌐 All Topics' },\n            { id: 'chat', label: '🔥 Kopitiam Chat' },\n            { id: 'food', label: '🍜 Food Hunt' },\n            { id: 'biz', label: '💼 Jobs & Biz' },\n            { id: 'invest', label: '⚽ Sports & Finance' },\n            { id: 'help', label: '❓ Help & Q&A' }\n          ]
         },
         ms: {
-          back: '← Utama',
-          title: '💬 Forum Komuniti Malaysia',
-          sub: 'Sembang Santai · Cari Makan · Soal Jawab · Niaga',
-          searchPh: 'Cari tajuk atau kandungan...',
-          topPost: '✏️ Tulis',
-          navHome: 'Utama', navNews: 'Berita', navPost: 'Topik Baru', navMap: 'Laluan', navBiz: 'Peniaga',
-          modalNewTitle: '✏️ Cipta Topik Baharu',
-          lblPickCat: 'Kategori',
-          lblAuthorName: 'Nama Samaran',
-          authorPh: 'cth: Ali Penang',
-          lblPostTitle: 'Tajuk Topik *',
-          titlePh: 'Ringkaskan topik perbincangan...',
-          lblPostContent: 'Kandungan *',
-          contentPh: 'Kongsi cerita, soalan atau info tempatan...',
-          lblForumPhotos: '📸 Lampirkan Gambar (Pilihan, maks. 6)',
-          addPhotoText: 'Tambah',
-          reviewHint: '🛡️ Siaran baharu akan disemak terlebih dahulu sebelum dipaparkan secara umum.',
-          submitBtn: '🚀 Hantar (Semakan)',
-          pendingSubmitted: '✅ Dihantar untuk semakan! Akan dipaparkan selepas diluluskan.',
-          pendingBadge: '⏳ Dalam Semakan (Anda sahaja)',
-          cooldownMsg: 'Sila tunggu 20 saat sebelum menghantar siaran lagi.',
-          blockedMsg: 'Kandungan mengandungi kata kunci atau pautan terhad.',
-          repliesHeader: function (n) { return '💬 Semua Balasan (' + n + ')'; },
-          noReplies: 'Belum ada balasan. Jadilah yang pertama!',
-          replyPh: 'Tulis balasan anda...',
-          sendReply: 'Hantar',
-          emptyPosts: 'Tiada siaran yang diluluskan dalam kategori ini lagi.',
-          alertMissing: 'Sila isi tajuk dan kandungan',
-          defaultAuthor: 'Ahli Komuniti',
-          viewThread: 'Lihat →',
-          translateBtn: '🌐 Terjemah',
-          showOrigBtn: '↩️ Asal',
-          translatingText: 'Sedang menterjemah...',
-          translateFail: 'Terjemahan tidak tersedia buat sementara waktu.',
-          targetCode: 'ms',
-          categories: [
-            { id: 'all', label: '🌐 Semua Topik' },
-            { id: 'chat', label: '🔥 Sembang Santai' },
-            { id: 'food', label: '🍜 Cari Makan' },
-            { id: 'biz', label: '💼 Kerja & Niaga' },
-            { id: 'invest', label: '⚽ Sukan & Kewangan' },
-            { id: 'help', label: '❓ Soal Jawab' }
-          ]
+          back: '← Utama',\n          title: '💬 Forum Komuniti Malaysia',\n          sub: 'Sembang Santai · Cari Makan · Soal Jawab · Niaga',\n          searchPh: 'Cari tajuk atau kandungan...',\n          topPost: '✏️ Tulis',\n          navHome: 'Utama', navNews: 'Berita', navPost: 'Topik Baru', navMap: 'Laluan', navBiz: 'Peniaga',\n          modalNewTitle: '✏️ Cipta Topik Baharu',\n          lblPickCat: 'Kategori',\n          lblAuthorName: 'Nama Samaran',\n          authorPh: 'cth: Ali Penang',\n          lblPostTitle: 'Tajuk Topik *',\n          titlePh: 'Ringkaskan topik perbincangan...',\n          lblPostContent: 'Kandungan *',\n          contentPh: 'Kongsi cerita, soalan atau info tempatan...',\n          lblForumPhotos: '📸 Lampirkan Gambar (Pilihan, maks. 6)',\n          addPhotoText: 'Tambah',\n          reviewHint: '🛡️ Siaran baharu akan disemak terlebih dahulu sebelum dipaparkan secara umum.',\n          submitBtn: '🚀 Hantar (Semakan)',\n          pendingSubmitted: '✅ Dihantar untuk semakan! Akan dipaparkan selepas diluluskan.',\n          pendingBadge: '⏳ Dalam Semakan (Anda sahaja)',\n          cooldownMsg: 'Sila tunggu 20 saat sebelum menghantar siaran lagi.',\n          blockedMsg: 'Kandungan mengandungi kata kunci atau pautan terhad.',\n          repliesHeader: function (n) { return '💬 Semua Balasan (' + n + ')'; },\n          noReplies: 'Belum ada balasan. Jadilah yang pertama!',\n          replyPh: 'Tulis balasan anda...',\n          sendReply: 'Hantar',\n          emptyPosts: 'Tiada siaran yang diluluskan dalam kategori ini lagi.',\n          alertMissing: 'Sila isi tajuk dan kandungan',\n          defaultAuthor: 'Ahli Komuniti',\n          viewThread: 'Lihat →',\n          translateBtn: '🌐 Terjemah',\n          showOrigBtn: '↩️ Asal',\n          translatingText: 'Sedang menterjemah...',\n          translateFail: 'Terjemahan tidak tersedia buat sementara waktu.',\n          targetCode: 'ms',\n          categories: [
+            { id: 'all', label: '🌐 Semua Topik' },\n            { id: 'chat', label: '🔥 Sembang Santai' },\n            { id: 'food', label: '🍜 Cari Makan' },\n            { id: 'biz', label: '💼 Kerja & Niaga' },\n            { id: 'invest', label: '⚽ Sukan & Kewangan' },\n            { id: 'help', label: '❓ Soal Jawab' }\n          ]
         }
       };
 
-      var CACHE_KEY = 'dmjt_forum_approved_v2';
-      var MY_PENDING_KEY = 'dmjt_forum_my_pending_v1';
-      var currentLang = 'zh';
-      try {
-        var saved = localStorage.getItem('dama_lang');
-        if (saved && FORUM_I18N[saved]) currentLang = saved;
+      var CACHE_KEY = 'dmjt_forum_approved_v2';\n      var MY_PENDING_KEY = 'dmjt_forum_my_pending_v1';\n      var currentLang = 'zh';\n      try {
+        var saved = localStorage.getItem('dama_lang');\n        if (saved && FORUM_I18N[saved]) currentLang = saved;
       } catch (e) {}
 
-      var currentCat = 'all';
-      var approvedPosts = [];
+      var currentCat = 'all';\n      var approvedPosts = [];
       var myPendingPosts = [];
       var activePost = null;
       var searchTimer = null;
@@ -425,21 +275,18 @@
       var activeDetailPhotoIdx = 0;
 
       try {
-        var storedPending = JSON.parse(localStorage.getItem(MY_PENDING_KEY) || '[]');
-        if (Array.isArray(storedPending)) myPendingPosts = storedPending;
+        var storedPending = JSON.parse(localStorage.getItem(MY_PENDING_KEY) || '[]');\n        if (Array.isArray(storedPending)) myPendingPosts = storedPending;
       } catch (e) {}
 
       function extractForumPhotos(post) {
         var list = [];
         var add = function (u) {
-          if (typeof u === 'string' && u.trim() && list.indexOf(u.trim()) === -1) list.push(u.trim());
-        };
+          if (typeof u === 'string' && u.trim() && list.indexOf(u.trim()) === -1) list.push(u.trim());\n        };
         add(post && post.image_url);
         if (post && Array.isArray(post.images)) {
           for (var i = 0; i < post.images.length; i++) add(post.images[i]);
         }
-        var raw = (post && post.content) ? post.content : '';
-        var m = raw.match(/\[\[IMGS:(\[[\s\S]*?\])\]\]/);
+        var raw = (post && post.content) ? post.content : '';\n        var m = raw.match(/\[\[IMGS:(\[[\s\S]*?\])\]\]/);
         if (m) {
           try {
             var arr = JSON.parse(m[1]);
@@ -452,9 +299,7 @@
       }
 
       function cleanForumContent(raw) {
-        return String(raw || '').replace(/
-?\[\[IMGS:[\s\S]*?\]\]/g, '').trim();
-      }
+        return String(raw || '').replace(/\n?\[\[IMGS:[\s\S]*?\]\]/g, '').trim();\n      }
 
       function readFileUrl(file) {
         return new Promise(function (resolve, reject) {
@@ -480,45 +325,26 @@
                 h = Math.round((h * maxW) / w);
                 w = maxW;
               }
-              var c = document.createElement('canvas');
-              c.width = w;
+              var c = document.createElement('canvas');\n              c.width = w;
               c.height = h;
-              c.getContext('2d').drawImage(img, 0, 0, w, h);
-              c.toBlob(function (blob) { resolve(blob || file); }, 'image/jpeg', 0.8);
-            };
+              c.getContext('2d').drawImage(img, 0, 0, w, h);\n              c.toBlob(function (blob) { resolve(blob || file); }, 'image/jpeg', 0.8);\n            };
           };
         });
       }
 
       function renderForumPhotoGrid() {
         var t = FORUM_I18N[currentLang] || FORUM_I18N.zh;
-        var grid = document.getElementById('forumPhotoGrid');
-        var cnt = document.getElementById('forumPhotoCount');
-        if (!grid) return;
-        if (cnt) cnt.innerText = forumDraftPhotos.length + ' / ' + MAX_FORUM_PHOTOS;
-
-        var html = '';
-        for (var i = 0; i < forumDraftPhotos.length; i++) {
-          html += '<div class="relative aspect-square rounded-2xl overflow-hidden border border-slate-200 bg-slate-100">' +
-            '<img src="' + forumDraftPhotos[i].dataUrl + '" class="w-full h-full object-cover" />' +
-            '<button type="button" data-pidx="' + i + '" class="rm-forum-photo absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/70 text-white text-xs font-bold flex items-center justify-center cursor-pointer">✕</button>' +
-            '</div>';
-        }
+        var grid = document.getElementById('forumPhotoGrid');\n        var cnt = document.getElementById('forumPhotoCount');\n        if (!grid) return;
+        if (cnt) cnt.innerText = forumDraftPhotos.length + ' / ' + MAX_FORUM_PHOTOS;\n
+        var html = '';\n        for (var i = 0; i < forumDraftPhotos.length; i++) {
+          html += '<div class="relative aspect-square rounded-2xl overflow-hidden border border-slate-200 bg-slate-100">' +\n            '<img src="' + forumDraftPhotos[i].dataUrl + '" class="w-full h-full object-cover" />' +\n            '<button type="button" data-pidx="' + i + '" class="rm-forum-photo absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/70 text-white text-xs font-bold flex items-center justify-center cursor-pointer">✕</button>' +\n            '</div>';\n        }
         if (forumDraftPhotos.length < MAX_FORUM_PHOTOS) {
-          html += '<label class="flex flex-col items-center justify-center aspect-square border-2 border-dashed border-indigo-200 rounded-2xl bg-indigo-50/40 hover:bg-indigo-50 transition cursor-pointer">' +
-            '<span class="text-xl mb-0.5">📷</span>' +
-            '<span class="text-[10px] font-bold text-indigo-700">' + escapeHtml(t.addPhotoText) + '</span>' +
-            '<input type="file" id="forumPhotoInput" accept="image/*" multiple class="hidden" />' +
-            '</label>';
-        }
+          html += '<label class="flex flex-col items-center justify-center aspect-square border-2 border-dashed border-indigo-200 rounded-2xl bg-indigo-50/40 hover:bg-indigo-50 transition cursor-pointer">' +\n            '<span class="text-xl mb-0.5">📷</span>' +\n            '<span class="text-[10px] font-bold text-indigo-700">' + escapeHtml(t.addPhotoText) + '</span>' +\n            '<input type="file" id="forumPhotoInput" accept="image/*" multiple class="hidden" />' +\n            '</label>';\n        }
         grid.innerHTML = html;
 
-        var newInput = document.getElementById('forumPhotoInput');
-        if (newInput) {
-          newInput.addEventListener('change', function () {
-            var files = Array.prototype.slice.call(this.files || []);
-            this.value = '';
-            var remain = MAX_FORUM_PHOTOS - forumDraftPhotos.length;
+        var newInput = document.getElementById('forumPhotoInput');\n        if (newInput) {
+          newInput.addEventListener('change', function () {\n            var files = Array.prototype.slice.call(this.files || []);
+            this.value = '';\n            var remain = MAX_FORUM_PHOTOS - forumDraftPhotos.length;
             if (remain <= 0 || files.length === 0) return;
             var picked = files.slice(0, remain);
             Promise.all(picked.map(function (f) {
@@ -530,63 +356,36 @@
           });
         }
 
-        var rmBtns = grid.querySelectorAll('.rm-forum-photo');
-        for (var j = 0; j < rmBtns.length; j++) {
-          rmBtns[j].addEventListener('click', function () {
-            var idx = Number(this.getAttribute('data-pidx'));
-            forumDraftPhotos.splice(idx, 1);
+        var rmBtns = grid.querySelectorAll('.rm-forum-photo');\n        for (var j = 0; j < rmBtns.length; j++) {
+          rmBtns[j].addEventListener('click', function () {\n            var idx = Number(this.getAttribute('data-pidx'));\n            forumDraftPhotos.splice(idx, 1);
             renderForumPhotoGrid();
           });
         }
       }
 
       function renderForumDetailGallery(photos, startIdx) {
-        var box = document.getElementById('forumDetailGallery');
-        var imgEl = document.getElementById('forumDetailMainImg');
-        var ctrEl = document.getElementById('forumDetailImgCounter');
-        var prevBtn = document.getElementById('forumPrevImgBtn');
-        var nextBtn = document.getElementById('forumNextImgBtn');
-        var thumbBox = document.getElementById('forumDetailThumbs');
-        if (!box || !imgEl) return;
+        var box = document.getElementById('forumDetailGallery');\n        var imgEl = document.getElementById('forumDetailMainImg');\n        var ctrEl = document.getElementById('forumDetailImgCounter');\n        var prevBtn = document.getElementById('forumPrevImgBtn');\n        var nextBtn = document.getElementById('forumNextImgBtn');\n        var thumbBox = document.getElementById('forumDetailThumbs');\n        if (!box || !imgEl) return;
 
         if (!photos || photos.length === 0) {
-          box.classList.add('hidden');
-          activeDetailPhotos = [];
+          box.classList.add('hidden');\n          activeDetailPhotos = [];
           return;
         }
 
         activeDetailPhotos = photos;
         activeDetailPhotoIdx = ((startIdx || 0) % photos.length + photos.length) % photos.length;
-        box.classList.remove('hidden');
-        imgEl.src = activeDetailPhotos[activeDetailPhotoIdx];
+        box.classList.remove('hidden');\n        imgEl.src = activeDetailPhotos[activeDetailPhotoIdx];
 
         if (photos.length > 1) {
-          if (ctrEl) ctrEl.innerText = (activeDetailPhotoIdx + 1) + ' / ' + photos.length;
-          if (prevBtn) prevBtn.classList.remove('hidden');
-          if (nextBtn) nextBtn.classList.remove('hidden');
-          if (thumbBox) {
-            thumbBox.classList.remove('hidden');
-            var tHtml = '';
-            for (var i = 0; i < photos.length; i++) {
-              tHtml += '<button type="button" data-tidx="' + i + '" class="forum-thumb-btn w-12 h-12 rounded-xl overflow-hidden shrink-0 border-2 cursor-pointer transition ' +
-                (i === activeDetailPhotoIdx ? 'border-indigo-600' : 'border-transparent opacity-65') + '">' +
-                '<img src="' + photos[i] + '" class="w-full h-full object-cover" />' +
-                '</button>';
-            }
+          if (ctrEl) ctrEl.innerText = (activeDetailPhotoIdx + 1) + ' / ' + photos.length;\n          if (prevBtn) prevBtn.classList.remove('hidden');\n          if (nextBtn) nextBtn.classList.remove('hidden');\n          if (thumbBox) {
+            thumbBox.classList.remove('hidden');\n            var tHtml = '';\n            for (var i = 0; i < photos.length; i++) {
+              tHtml += '<button type="button" data-tidx="' + i + '" class="forum-thumb-btn w-12 h-12 rounded-xl overflow-hidden shrink-0 border-2 cursor-pointer transition ' +\n                (i === activeDetailPhotoIdx ? 'border-indigo-600' : 'border-transparent opacity-65') + '">' +\n                '<img src="' + photos[i] + '" class="w-full h-full object-cover" />' +\n                '</button>';\n            }
             thumbBox.innerHTML = tHtml;
-            var tBtns = thumbBox.querySelectorAll('.forum-thumb-btn');
-            for (var k = 0; k < tBtns.length; k++) {
-              tBtns[k].addEventListener('click', function () {
-                renderForumDetailGallery(activeDetailPhotos, Number(this.getAttribute('data-tidx')));
-              });
+            var tBtns = thumbBox.querySelectorAll('.forum-thumb-btn');\n            for (var k = 0; k < tBtns.length; k++) {
+              tBtns[k].addEventListener('click', function () {\n                renderForumDetailGallery(activeDetailPhotos, Number(this.getAttribute('data-tidx')));\n              });
             }
           }
         } else {
-          if (ctrEl) ctrEl.innerText = '1 / 1';
-          if (prevBtn) prevBtn.classList.add('hidden');
-          if (nextBtn) nextBtn.classList.add('hidden');
-          if (thumbBox) thumbBox.classList.add('hidden');
-        }
+          if (ctrEl) ctrEl.innerText = '1 / 1';\n          if (prevBtn) prevBtn.classList.add('hidden');\n          if (nextBtn) nextBtn.classList.add('hidden');\n          if (thumbBox) thumbBox.classList.add('hidden');\n        }
       }
 
       function setText(id, val) {
@@ -600,33 +399,22 @@
       }
 
       function showStatus(msg) {
-        var bar = document.getElementById('forumStatusBar');
-        if (!bar) return;
+        var bar = document.getElementById('forumStatusBar');\n        if (!bar) return;
         if (!msg) {
-          bar.classList.add('hidden');
-          bar.innerText = '';
-        } else {
-          bar.classList.remove('hidden');
-          bar.innerText = msg;
+          bar.classList.add('hidden');\n          bar.innerText = '';\n        } else {
+          bar.classList.remove('hidden');\n          bar.innerText = msg;
         }
       }
 
-      var escDiv = document.createElement('div');
-      function escapeHtml(str) {
-        escDiv.textContent = str == null ? '' : String(str);
-        return escDiv.innerHTML;
+      var escDiv = document.createElement('div');\n      function escapeHtml(str) {
+        escDiv.textContent = str == null ? '' : String(str);\n        return escDiv.innerHTML;
       }
 
       function timeAgo(isoStr) {
-        if (!isoStr) return '';
-        var d = new Date(isoStr);
-        if (isNaN(d.getTime())) return '';
-        var mins = Math.max(1, Math.floor((Date.now() - d.getTime()) / 60000));
-        if (mins < 60) return currentLang === 'zh' ? (mins + '分钟前') : (mins + 'm ago');
-        var hrs = Math.floor(mins / 60);
-        if (hrs < 24) return currentLang === 'zh' ? (hrs + '小时前') : (hrs + 'h ago');
-        return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-      }
+        if (!isoStr) return '';\n        var d = new Date(isoStr);
+        if (isNaN(d.getTime())) return '';\n        var mins = Math.max(1, Math.floor((Date.now() - d.getTime()) / 60000));
+        if (mins < 60) return currentLang === 'zh' ? (mins + '分钟前') : (mins + 'm ago');\n        var hrs = Math.floor(mins / 60);
+        if (hrs < 24) return currentLang === 'zh' ? (hrs + '小时前') : (hrs + 'h ago');\n        return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });\n      }
 
       function getCatLabel(catId) {
         var t = FORUM_I18N[currentLang] || FORUM_I18N.zh;
@@ -637,58 +425,40 @@
       }
 
       function translateSingleText(text, targetLangCode) {
-        var clean = String(text || '').trim();
-        if (!clean) return Promise.resolve('');
-        var cacheKey = targetLangCode + '::' + clean;
-        if (translationCache[cacheKey]) {
+        var clean = String(text || '').trim();\n        if (!clean) return Promise.resolve('');\n        var cacheKey = targetLangCode + '::' + clean;\n        if (translationCache[cacheKey]) {
           return Promise.resolve(translationCache[cacheKey]);
         }
 
-        var mmTarget = targetLangCode === 'zh-CN' ? 'zh-CN' : (targetLangCode === 'ms' ? 'ms-MY' : 'en-GB');
-        var lingvaTarget = targetLangCode === 'zh-CN' ? 'zh' : targetLangCode;
-
+        var mmTarget = targetLangCode === 'zh-CN' ? 'zh-CN' : (targetLangCode === 'ms' ? 'ms-MY' : 'en-GB');\n        var lingvaTarget = targetLangCode === 'zh-CN' ? 'zh' : targetLangCode;\n
         function tryMyMemory(q) {
-          var url = 'https://api.mymemory.translated.net/get?q=' +
-            encodeURIComponent(q) + '&langpair=Autodetect|' + encodeURIComponent(mmTarget);
-          return fetch(url)
+          var url = 'https://api.mymemory.translated.net/get?q=' +\n            encodeURIComponent(q) + '&langpair=Autodetect|' + encodeURIComponent(mmTarget);\n          return fetch(url)
             .then(function (r) {
-              if (!r.ok) throw new Error('MM HTTP ' + r.status);
-              return r.json();
+              if (!r.ok) throw new Error('MM HTTP ' + r.status);\n              return r.json();
             })
             .then(function (d) {
-              var out = d && d.responseData ? d.responseData.translatedText : '';
-              if (!out || /MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(out)) {
-                throw new Error('MM limit/empty');
-              }
+              var out = d && d.responseData ? d.responseData.translatedText : '';\n              if (!out || /MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(out)) {
+                throw new Error('MM limit/empty');\n              }
               return out;
             });
         }
 
         function tryLingva(q) {
-          var url = 'https://lingva.ml/api/v1/auto/' + encodeURIComponent(lingvaTarget) + '/' + encodeURIComponent(q);
-          return fetch(url)
+          var url = 'https://lingva.ml/api/v1/auto/' + encodeURIComponent(lingvaTarget) + '/' + encodeURIComponent(q);\n          return fetch(url)
             .then(function (r) {
-              if (!r.ok) throw new Error('Lingva HTTP ' + r.status);
-              return r.json();
+              if (!r.ok) throw new Error('Lingva HTTP ' + r.status);\n              return r.json();
             })
             .then(function (d) {
-              if (!d || !d.translation) throw new Error('Lingva empty');
-              return d.translation;
+              if (!d || !d.translation) throw new Error('Lingva empty');\n              return d.translation;
             });
         }
 
         function tryGtx(q) {
-          var url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=' +
-            encodeURIComponent(targetLangCode) + '&dt=t&q=' + encodeURIComponent(q);
-          return fetch(url)
+          var url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=' +\n            encodeURIComponent(targetLangCode) + '&dt=t&q=' + encodeURIComponent(q);\n          return fetch(url)
             .then(function (r) {
-              if (!r.ok) throw new Error('GTX HTTP ' + r.status);
-              return r.json();
+              if (!r.ok) throw new Error('GTX HTTP ' + r.status);\n              return r.json();
             })
             .then(function (data) {
-              if (!Array.isArray(data) || !Array.isArray(data[0])) throw new Error('GTX bad');
-              return data[0].map(function (seg) { return seg && seg[0] ? seg[0] : ''; }).join('');
-            });
+              if (!Array.isArray(data) || !Array.isArray(data[0])) throw new Error('GTX bad');\n              return data[0].map(function (seg) { return seg && seg[0] ? seg[0] : ''; }).join('');\n            });
         }
 
         var chunks = [];
@@ -702,8 +472,7 @@
             .catch(function () { return tryLingva(chunk); })
             .catch(function () { return tryGtx(chunk); });
         })).then(function (parts) {
-          var merged = parts.join('');
-          translationCache[cacheKey] = merged;
+          var merged = parts.join('');\n          translationCache[cacheKey] = merged;
           return merged;
         });
       }
@@ -711,18 +480,15 @@
       function checkPostRisk(title, content) {
         var t = FORUM_I18N[currentLang] || FORUM_I18N.zh;
         var lastTs = 0;
-        try { lastTs = Number(localStorage.getItem('dmjt_last_post_ts') || '0'); } catch (e) {}
-        if (Date.now() - lastTs < 20000) {
+        try { lastTs = Number(localStorage.getItem('dmjt_last_post_ts') || '0'); } catch (e) {}\n        if (Date.now() - lastTs < 20000) {
           return t.cooldownMsg;
         }
-        var blob = (title + ' ' + content).toLowerCase();
-        for (var i = 0; i < BLOCK_WORDS.length; i++) {
+        var blob = (title + ' ' + content).toLowerCase();\n        for (var i = 0; i < BLOCK_WORDS.length; i++) {
           if (blob.indexOf(BLOCK_WORDS[i]) !== -1) {
             return t.blockedMsg;
           }
         }
-        return '';
-      }
+        return '';\n      }
 
       function getMergedPosts() {
         var approvedIds = {};
@@ -744,35 +510,22 @@
 
       function renderCategoryTabs() {
         var t = FORUM_I18N[currentLang] || FORUM_I18N.zh;
-        var tabsEl = document.getElementById('categoryTabs');
-        if (tabsEl) {
-          tabsEl.innerHTML = '';
-          for (var i = 0; i < t.categories.length; i++) {
+        var tabsEl = document.getElementById('categoryTabs');\n        if (tabsEl) {
+          tabsEl.innerHTML = '';\n          for (var i = 0; i < t.categories.length; i++) {
             var c = t.categories[i];
             var active = c.id === currentCat;
-            var btn = document.createElement('button');
-            btn.type = 'button';
-            btn.setAttribute('data-cat', c.id);
-            btn.className = 'px-3 py-1 rounded-full text-xs font-bold shrink-0 cursor-pointer transition ' +
-              (active ? 'bg-white text-indigo-800 shadow-xs' : 'bg-black/20 text-white/90 hover:bg-black/30');
-            btn.textContent = c.label;
-            btn.addEventListener('click', function () {
-              currentCat = this.getAttribute('data-cat') || 'all';
-              renderCategoryTabs();
+            var btn = document.createElement('button');\n            btn.type = 'button';\n            btn.setAttribute('data-cat', c.id);\n            btn.className = 'px-3 py-1 rounded-full text-xs font-bold shrink-0 cursor-pointer transition ' +\n              (active ? 'bg-white text-indigo-800 shadow-xs' : 'bg-black/20 text-white/90 hover:bg-black/30');\n            btn.textContent = c.label;
+            btn.addEventListener('click', function () {\n              currentCat = this.getAttribute('data-cat') || 'all';\n              renderCategoryTabs();
               renderPostsList();
             });
             tabsEl.appendChild(btn);
           }
         }
 
-        var sel = document.getElementById('postCategoryInput');
-        if (sel) {
+        var sel = document.getElementById('postCategoryInput');\n        if (sel) {
           var prevVal = sel.value;
-          sel.innerHTML = '';
-          for (var k = 0; k < t.categories.length; k++) {
-            if (t.categories[k].id !== 'all') {
-              var opt = document.createElement('option');
-              opt.value = t.categories[k].id;
+          sel.innerHTML = '';\n          for (var k = 0; k < t.categories.length; k++) {
+            if (t.categories[k].id !== 'all') {\n              var opt = document.createElement('option');\n              opt.value = t.categories[k].id;
               opt.textContent = t.categories[k].label;
               sel.appendChild(opt);
             }
@@ -782,62 +535,27 @@
       }
 
       function switchForumLang(lang) {
-        if (!FORUM_I18N[lang]) lang = 'zh';
-        currentLang = lang;
-        try { localStorage.setItem('dama_lang', lang); } catch (e) {}
-
-        var langs = ['zh', 'en', 'ms'];
-        for (var i = 0; i < langs.length; i++) {
+        if (!FORUM_I18N[lang]) lang = 'zh';\n        currentLang = lang;
+        try { localStorage.setItem('dama_lang', lang); } catch (e) {}\n
+        var langs = ['zh', 'en', 'ms'];\n        for (var i = 0; i < langs.length; i++) {
           var l = langs[i];
-          var btn = document.getElementById('fLang-' + l);
-          if (btn) {
+          var btn = document.getElementById('fLang-' + l);\n          if (btn) {
             btn.className = l === lang
-              ? 'px-2 py-0.5 rounded-full bg-white text-indigo-700 cursor-pointer transition'
-              : 'px-2 py-0.5 rounded-full text-white/90 cursor-pointer transition';
-          }
+              ? 'px-2 py-0.5 rounded-full bg-white text-indigo-700 cursor-pointer transition'\n              : 'px-2 py-0.5 rounded-full text-white/90 cursor-pointer transition';\n          }
         }
 
         var t = FORUM_I18N[lang];
-        setText('backHomeBtn', t.back);
-        setText('pageTitle', t.title);
-        setText('pageSub', t.sub);
-        setPlaceholder('forumSearchInput', t.searchPh);
-        setText('topNewPostBtn', t.topPost);
-        setText('navHome', t.navHome);
-        setText('navNews', t.navNews);
-        setText('navPost', t.navPost);
-        setText('navMap', t.navMap);
-        setText('navBiz', t.navBiz);
-
-        setText('modalNewTitle', t.modalNewTitle);
-        setText('lblPickCat', t.lblPickCat);
-        setText('lblAuthorName', t.lblAuthorName);
-        setPlaceholder('postAuthorInput', t.authorPh);
-        setText('lblPostTitle', t.lblPostTitle);
-        setPlaceholder('postTitleInput', t.titlePh);
-        setText('lblPostContent', t.lblPostContent);
-        setPlaceholder('postContentInput', t.contentPh);
-        setText('lblForumPhotos', t.lblForumPhotos);
-        setText('reviewNoticeHint', t.reviewHint);
-        setText('submitPostBtn', t.submitBtn);
-        setPlaceholder('replyContentInput', t.replyPh);
-        setText('sendReplyBtn', t.sendReply);
-
+        setText('backHomeBtn', t.back);\n        setText('pageTitle', t.title);\n        setText('pageSub', t.sub);\n        setPlaceholder('forumSearchInput', t.searchPh);\n        setText('topNewPostBtn', t.topPost);\n        setText('navHome', t.navHome);\n        setText('navNews', t.navNews);\n        setText('navPost', t.navPost);\n        setText('navMap', t.navMap);\n        setText('navBiz', t.navBiz);\n
+        setText('modalNewTitle', t.modalNewTitle);\n        setText('lblPickCat', t.lblPickCat);\n        setText('lblAuthorName', t.lblAuthorName);\n        setPlaceholder('postAuthorInput', t.authorPh);\n        setText('lblPostTitle', t.lblPostTitle);\n        setPlaceholder('postTitleInput', t.titlePh);\n        setText('lblPostContent', t.lblPostContent);\n        setPlaceholder('postContentInput', t.contentPh);\n        setText('lblForumPhotos', t.lblForumPhotos);\n        setText('reviewNoticeHint', t.reviewHint);\n        setText('submitPostBtn', t.submitBtn);\n        setPlaceholder('replyContentInput', t.replyPh);\n        setText('sendReplyBtn', t.sendReply);\n
         detailTranslatedOpen = false;
-        var dTransBox = document.getElementById('detailTranslatedBox');
-        if (dTransBox) {
-          dTransBox.classList.add('hidden');
-          dTransBox.innerText = '';
-        }
-        setText('detailTranslateBtn', t.translateBtn);
-
+        var dTransBox = document.getElementById('detailTranslatedBox');\n        if (dTransBox) {
+          dTransBox.classList.add('hidden');\n          dTransBox.innerText = '';\n        }
+        setText('detailTranslateBtn', t.translateBtn);\n
         renderForumPhotoGrid();
         renderCategoryTabs();
         renderPostsList();
         if (activePost) {
-          setText('repliesHeader', t.repliesHeader(currentReplies.length));
-          var listEl = document.getElementById('repliesList');
-          if (listEl) listEl.innerHTML = renderRepliesHtml(currentReplies, t);
+          setText('repliesHeader', t.repliesHeader(currentReplies.length));\n          var listEl = document.getElementById('repliesList');\n          if (listEl) listEl.innerHTML = renderRepliesHtml(currentReplies, t);
         }
       }
 
@@ -850,18 +568,14 @@
         }
         if (!post) return;
 
-        var key = String(postId) + '_' + currentLang;
-        if (expandedPostIds[key]) {
+        var key = String(postId) + '_' + currentLang;\n        if (expandedPostIds[key]) {
           delete expandedPostIds[key];
           renderPostsList();
           return;
         }
 
-        var box = document.getElementById('cardTrans-' + postId);
-        var btn = document.querySelector('.card-trans-btn[data-post-id="' + postId + '"]');
-        if (box) {
-          box.classList.remove('hidden');
-          box.innerText = t.translatingText;
+        var box = document.getElementById('cardTrans-' + postId);\n        var btn = document.querySelector('.card-trans-btn[data-post-id="' + postId + '"]');\n        if (box) {
+          box.classList.remove('hidden');\n          box.innerText = t.translatingText;
         }
         if (btn) btn.innerText = t.translatingText;
 
@@ -873,8 +587,7 @@
           renderPostsList();
         }).catch(function () {
           if (box) {
-            box.classList.remove('hidden');
-            box.innerText = t.translateFail;
+            box.classList.remove('hidden');\n            box.innerText = t.translateFail;
           }
           if (btn) btn.innerText = t.translateBtn;
         });
@@ -882,128 +595,64 @@
 
       function renderPostsList() {
         var t = FORUM_I18N[currentLang] || FORUM_I18N.zh;
-        var box = document.getElementById('postsContainer');
-        if (!box) return;
+        var box = document.getElementById('postsContainer');\n        if (!box) return;
 
         var merged = getMergedPosts();
-        var searchEl = document.getElementById('forumSearchInput');
-        var kw = (searchEl && searchEl.value ? searchEl.value : '').trim().toLowerCase();
-
+        var searchEl = document.getElementById('forumSearchInput');\n        var kw = (searchEl && searchEl.value ? searchEl.value : '').trim().toLowerCase();\n
         var filtered = [];
         for (var i = 0; i < merged.length; i++) {
           var p = merged[i];
-          var matchCat = currentCat === 'all' || p.category === currentCat;
-          var cleanBody = cleanForumContent(p.content);
-          var textBlob = ((p.title || '') + ' ' + cleanBody).toLowerCase();
-          var matchKw = !kw || textBlob.indexOf(kw) !== -1;
+          var matchCat = currentCat === 'all' || p.category === currentCat;\n          var cleanBody = cleanForumContent(p.content);
+          var textBlob = ((p.title || '') + ' ' + cleanBody).toLowerCase();\n          var matchKw = !kw || textBlob.indexOf(kw) !== -1;
           if (matchCat && matchKw) filtered.push(p);
         }
 
         if (filtered.length === 0) {
-          box.innerHTML = '<div class="bg-white rounded-2xl p-8 text-center space-y-3 border border-gray-100">' +
-            '<div class="text-3xl">💬</div>' +
-            '<p class="text-xs text-gray-500 font-medium">' + escapeHtml(t.emptyPosts) + '</p>' +
-            '<button type="button" id="emptyNewPostBtn" class="bg-indigo-600 text-white text-xs font-bold px-4 py-2 rounded-full cursor-pointer">' + escapeHtml(t.topPost) + '</button>' +
-            '</div>';
-          var emptyBtn = document.getElementById('emptyNewPostBtn');
-          if (emptyBtn) emptyBtn.addEventListener('click', openNewPostModal);
-          return;
+          box.innerHTML = '<div class="bg-white rounded-2xl p-8 text-center space-y-3 border border-gray-100">' +\n            '<div class="text-3xl">💬</div>' +\n            '<p class="text-xs text-gray-500 font-medium">' + escapeHtml(t.emptyPosts) + '</p>' +\n            '<button type="button" id="emptyNewPostBtn" class="bg-indigo-600 text-white text-xs font-bold px-4 py-2 rounded-full cursor-pointer">' + escapeHtml(t.topPost) + '</button>' +\n            '</div>';\n          var emptyBtn = document.getElementById('emptyNewPostBtn');\n          if (emptyBtn) emptyBtn.addEventListener('click', openNewPostModal);\n          return;
         }
 
-        var listHtml = '';
-        for (var j = 0; j < filtered.length; j++) {
+        var listHtml = '';\n        for (var j = 0; j < filtered.length; j++) {
           var item = filtered[j];
           var cleanBody = cleanForumContent(item.content);
           var photos = extractForumPhotos(item);
-          var isPending = item.status === 'pending';
-          var badgeHtml = isPending
-            ? '<span class="bg-amber-100 text-amber-800 text-[10px] font-black px-2 py-0.5 rounded-full">' + escapeHtml(t.pendingBadge) + '</span>'
-            : '<span class="bg-indigo-50 text-indigo-700 text-[10px] font-black px-2 py-0.5 rounded-full">' + escapeHtml(getCatLabel(item.category)) + '</span>';
-
-          var transData = expandedPostIds[String(item.id) + '_' + currentLang];
-          var transBlockHtml = transData
-            ? '<div id="cardTrans-' + item.id + '" class="mt-2 p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-950 space-y-1">' +
-                '<div class="font-black text-[13px] leading-snug">' + escapeHtml(transData.title) + '</div>' +
-                '<p class="leading-relaxed whitespace-pre-wrap">' + escapeHtml(transData.content) + '</p>' +
-              '</div>'
-            : '<div id="cardTrans-' + item.id + '" class="hidden mt-2 p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-950"></div>';
-
+          var isPending = item.status === 'pending';\n          var badgeHtml = isPending
+            ? '<span class="bg-amber-100 text-amber-800 text-[10px] font-black px-2 py-0.5 rounded-full">' + escapeHtml(t.pendingBadge) + '</span>'\n            : '<span class="bg-indigo-50 text-indigo-700 text-[10px] font-black px-2 py-0.5 rounded-full">' + escapeHtml(getCatLabel(item.category)) + '</span>';\n
+          var transData = expandedPostIds[String(item.id) + '_' + currentLang];\n          var transBlockHtml = transData
+            ? '<div id="cardTrans-' + item.id + '" class="mt-2 p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-950 space-y-1">' +\n                '<div class="font-black text-[13px] leading-snug">' + escapeHtml(transData.title) + '</div>' +\n                '<p class="leading-relaxed whitespace-pre-wrap">' + escapeHtml(transData.content) + '</p>' +\n              '</div>'\n            : '<div id="cardTrans-' + item.id + '" class="hidden mt-2 p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-950"></div>';\n
           var thumbHtml = photos.length > 0
-            ? '<div class="relative w-20 h-20 rounded-xl overflow-hidden shrink-0 border border-slate-100 bg-slate-100">' +
-                '<img src="' + photos[0] + '" loading="lazy" class="w-full h-full object-cover" />' +
-                (photos.length > 1 ? '<span class="absolute bottom-1 right-1 bg-black/70 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-md">📷 ' + photos.length + '</span>' : '') +
-              '</div>'
-            : '';
-
-          listHtml += '<div data-post-id="' + item.id + '" class="forum-post-card bg-white rounded-2xl p-3.5 shadow-2xs border ' +
-            (isPending ? 'border-amber-200 bg-amber-50/30' : 'border-gray-100 hover:border-indigo-200') +
-            ' transition cursor-pointer">' +
-            '<div class="flex items-center justify-between gap-2 mb-1.5">' +
-            badgeHtml +
-            '<span class="text-[11px] text-gray-400">' + escapeHtml(item.author_name) + ' · ' + escapeHtml(timeAgo(item.created_at)) + '</span>' +
-            '</div>' +
-            '<div class="flex items-start justify-between gap-2.5">' +
-              '<div class="min-w-0 flex-1">' +
-                '<h2 class="font-bold text-gray-900 text-[15px] leading-snug mb-1">' + escapeHtml(item.title) + '</h2>' +
-                '<p class="text-xs text-gray-500 line-clamp-2 leading-relaxed">' + escapeHtml(cleanBody) + '</p>' +
-              '</div>' +
-              thumbHtml +
-            '</div>' +
-            transBlockHtml +
-            '<div class="flex items-center justify-between text-[11px] text-gray-400 pt-2 mt-2.5 border-t border-gray-50">' +
-            '<div class="flex items-center gap-3">' +
-              '<span>❤️ ' + (item.likes || 0) + '</span>' +
-              '<span>💬 ' + (item.reply_count || 0) + '</span>' +
-              '<button type="button" data-post-id="' + item.id + '" class="card-trans-btn text-sky-600 hover:text-sky-700 font-bold bg-sky-50 px-2 py-0.5 rounded-full cursor-pointer">' +
-                escapeHtml(transData ? t.showOrigBtn : t.translateBtn) +
-              '</button>' +
-            '</div>' +
-            '<span class="text-indigo-600 font-bold">' + escapeHtml(t.viewThread) + '</span>' +
-            '</div>' +
-            '</div>';
-        }
+            ? '<div class="relative w-20 h-20 rounded-xl overflow-hidden shrink-0 border border-slate-100 bg-slate-100">' +\n                '<img src="' + photos[0] + '" loading="lazy" class="w-full h-full object-cover" />' +\n                (photos.length > 1 ? '<span class="absolute bottom-1 right-1 bg-black/70 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-md">📷 ' + photos.length + '</span>' : '') +\n              '</div>'\n            : '';\n
+          listHtml += '<div data-post-id="' + item.id + '" class="forum-post-card bg-white rounded-2xl p-3.5 shadow-2xs border ' +\n            (isPending ? 'border-amber-200 bg-amber-50/30' : 'border-gray-100 hover:border-indigo-200') +\n            ' transition cursor-pointer">' +\n            '<div class="flex items-center justify-between gap-2 mb-1.5">' +\n            badgeHtml +
+            '<span class="text-[11px] text-gray-400">' + escapeHtml(item.author_name) + ' · ' + escapeHtml(timeAgo(item.created_at)) + '</span>' +\n            '</div>' +\n            '<div class="flex items-start justify-between gap-2.5">' +\n              '<div class="min-w-0 flex-1">' +\n                '<h2 class="font-bold text-gray-900 text-[15px] leading-snug mb-1">' + escapeHtml(item.title) + '</h2>' +\n                '<p class="text-xs text-gray-500 line-clamp-2 leading-relaxed">' + escapeHtml(cleanBody) + '</p>' +\n              '</div>' +\n              thumbHtml +
+            '</div>' +\n            transBlockHtml +
+            '<div class="flex items-center justify-between text-[11px] text-gray-400 pt-2 mt-2.5 border-t border-gray-50">' +\n            '<div class="flex items-center gap-3">' +\n              '<span>❤️ ' + (item.likes || 0) + '</span>' +\n              '<span>💬 ' + (item.reply_count || 0) + '</span>' +\n              '<button type="button" data-post-id="' + item.id + '" class="card-trans-btn text-sky-600 hover:text-sky-700 font-bold bg-sky-50 px-2 py-0.5 rounded-full cursor-pointer">' +\n                escapeHtml(transData ? t.showOrigBtn : t.translateBtn) +
+              '</button>' +\n            '</div>' +\n            '<span class="text-indigo-600 font-bold">' + escapeHtml(t.viewThread) + '</span>' +\n            '</div>' +\n            '</div>';\n        }
         box.innerHTML = listHtml;
 
-        var transBtns = box.querySelectorAll('.card-trans-btn');
-        for (var m = 0; m < transBtns.length; m++) {
-          transBtns[m].addEventListener('click', function (ev) {
-            ev.stopPropagation();
-            toggleCardTranslation(Number(this.getAttribute('data-post-id')));
-          });
+        var transBtns = box.querySelectorAll('.card-trans-btn');\n        for (var m = 0; m < transBtns.length; m++) {
+          transBtns[m].addEventListener('click', function (ev) {\n            ev.stopPropagation();
+            toggleCardTranslation(Number(this.getAttribute('data-post-id')));\n          });
         }
 
-        var cards = box.querySelectorAll('.forum-post-card');
-        for (var k = 0; k < cards.length; k++) {
-          cards[k].addEventListener('click', function () {
-            var pid = Number(this.getAttribute('data-post-id'));
-            openPostDetail(pid);
+        var cards = box.querySelectorAll('.forum-post-card');\n        for (var k = 0; k < cards.length; k++) {
+          cards[k].addEventListener('click', function () {\n            var pid = Number(this.getAttribute('data-post-id'));\n            openPostDetail(pid);
           });
         }
       }
 
       function loadPosts() {
         try {
-          var cached = JSON.parse(localStorage.getItem(CACHE_KEY) || '[]');
-          approvedPosts = Array.isArray(cached) && cached.length > 0 ? cached : SEED_POSTS.slice();
+          var cached = JSON.parse(localStorage.getItem(CACHE_KEY) || '[]');\n          approvedPosts = Array.isArray(cached) && cached.length > 0 ? cached : SEED_POSTS.slice();
         } catch (e) {
           approvedPosts = SEED_POSTS.slice();
         }
         renderPostsList();
 
         if (!sb) return;
-        var syncTag = document.getElementById('syncTag');
-        if (syncTag) syncTag.classList.remove('hidden');
-
-        sb.from('forum_posts')
-          .select('id,category,author_name,title,content,likes,reply_count,created_at,status')
-          .eq('status', 'approved')
-          .order('created_at', { ascending: false })
-          .limit(60)
+        var syncTag = document.getElementById('syncTag');\n        if (syncTag) syncTag.classList.remove('hidden');\n
+        sb.from('forum_posts')\n          .select('id,category,author_name,title,content,likes,reply_count,created_at,status')\n          .eq('status', 'approved')\n          .order('created_at', { ascending: false })\n          .limit(60)
           .then(function (res) {
-            if (syncTag) syncTag.classList.add('hidden');
-            if (res && res.error) {
-              showStatus('Notice: ' + res.error.message);
-              return;
+            if (syncTag) syncTag.classList.add('hidden');\n            if (res && res.error) {
+              showStatus('Notice: ' + res.error.message);\n              return;
             }
             if (res && Array.isArray(res.data)) {
               approvedPosts = res.data.length > 0 ? res.data : SEED_POSTS.slice();
@@ -1012,41 +661,24 @@
             }
           })
           .catch(function () {
-            if (syncTag) syncTag.classList.add('hidden');
-          });
+            if (syncTag) syncTag.classList.add('hidden');\n          });
       }
 
       function openNewPostModal() {
-        var authorEl = document.getElementById('postAuthorInput');
-        if (authorEl) {
-          try { authorEl.value = localStorage.getItem('dmjt_forum_nick') || ''; } catch (e) {}
-        }
-        var catEl = document.getElementById('postCategoryInput');
-        if (catEl && currentCat !== 'all') catEl.value = currentCat;
-        renderForumPhotoGrid();
-        var modal = document.getElementById('newPostModal');
-        if (modal) modal.classList.remove('hidden');
-      }
+        var authorEl = document.getElementById('postAuthorInput');\n        if (authorEl) {
+          try { authorEl.value = localStorage.getItem('dmjt_forum_nick') || ''; } catch (e) {}\n        }
+        var catEl = document.getElementById('postCategoryInput');\n        if (catEl && currentCat !== 'all') catEl.value = currentCat;\n        renderForumPhotoGrid();
+        var modal = document.getElementById('newPostModal');\n        if (modal) modal.classList.remove('hidden');\n      }
 
       function closeNewPostModal() {
-        var modal = document.getElementById('newPostModal');
-        if (modal) modal.classList.add('hidden');
-        forumDraftPhotos = [];
+        var modal = document.getElementById('newPostModal');\n        if (modal) modal.classList.add('hidden');\n        forumDraftPhotos = [];
         renderForumPhotoGrid();
       }
 
       function submitNewPost() {
         var t = FORUM_I18N[currentLang] || FORUM_I18N.zh;
-        var catEl = document.getElementById('postCategoryInput');
-        var authorEl = document.getElementById('postAuthorInput');
-        var titleEl = document.getElementById('postTitleInput');
-        var contentEl = document.getElementById('postContentInput');
-
-        var category = catEl && catEl.value ? catEl.value : 'chat';
-        var authorRaw = authorEl && authorEl.value ? authorEl.value.trim() : '';
-        var title = titleEl && titleEl.value ? titleEl.value.trim() : '';
-        var rawContent = contentEl && contentEl.value ? contentEl.value.trim() : '';
-
+        var catEl = document.getElementById('postCategoryInput');\n        var authorEl = document.getElementById('postAuthorInput');\n        var titleEl = document.getElementById('postTitleInput');\n        var contentEl = document.getElementById('postContentInput');\n
+        var category = catEl && catEl.value ? catEl.value : 'chat';\n        var authorRaw = authorEl && authorEl.value ? authorEl.value.trim() : '';\n        var title = titleEl && titleEl.value ? titleEl.value.trim() : '';\n        var rawContent = contentEl && contentEl.value ? contentEl.value.trim() : '';\n
         if (!title || !rawContent) {
           alert(t.alertMissing);
           return;
@@ -1060,15 +692,12 @@
 
         var authorName = authorRaw || t.defaultAuthor;
         try {
-          if (authorRaw) localStorage.setItem('dmjt_forum_nick', authorRaw);
-          localStorage.setItem('dmjt_last_post_ts', String(Date.now()));
-        } catch (e) {}
+          if (authorRaw) localStorage.setItem('dmjt_forum_nick', authorRaw);\n          localStorage.setItem('dmjt_last_post_ts', String(Date.now()));\n        } catch (e) {}
 
         var finishInsert = function (uploadedUrls) {
           var finalContent = uploadedUrls && uploadedUrls.length > 0
             ? (rawContent + '
-[[IMGS:' + JSON.stringify(uploadedUrls) + ']]')
-            : rawContent;
+[[IMGS:' + JSON.stringify(uploadedUrls) + ']]')\n            : rawContent;
 
           var tempPost = {
             id: Date.now(),
@@ -1078,28 +707,22 @@
             content: finalContent,
             likes: 0,
             reply_count: 0,
-            status: 'pending',
-            created_at: new Date().toISOString()
+            status: 'pending',\n            created_at: new Date().toISOString()
           };
 
           myPendingPosts.unshift(tempPost);
           try { localStorage.setItem(MY_PENDING_KEY, JSON.stringify(myPendingPosts)); } catch (e) {}
 
-          if (titleEl) titleEl.value = '';
-          if (contentEl) contentEl.value = '';
-          closeNewPostModal();
+          if (titleEl) titleEl.value = '';\n          if (contentEl) contentEl.value = '';\n          closeNewPostModal();
           showStatus(t.pendingSubmitted);
           renderPostsList();
 
           if (sb) {
-            sb.from('forum_posts')
-              .insert([{ category: category, author_name: authorName, title: title, content: finalContent, status: 'pending' }])
-              .select()
+            sb.from('forum_posts')\n              .insert([{ category: category, author_name: authorName, title: title, content: finalContent, status: 'pending' }])\n              .select()
               .single()
               .then(function (res) {
                 if (res && res.error) {
-                  showStatus('Error: ' + res.error.message);
-                  return;
+                  showStatus('Error: ' + res.error.message);\n                  return;
                 }
                 if (res && res.data) {
                   for (var j = 0; j < myPendingPosts.length; j++) {
@@ -1115,11 +738,8 @@
         if (sb && forumDraftPhotos.length > 0) {
           var uploadTasks = forumDraftPhotos.map(function (item, idx) {
             return compressForumPhoto(item.file).then(function (blob) {
-              var fname = 'forum_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).substring(2, 7) + '.jpg';
-              return sb.storage.from('images').upload(fname, blob, { contentType: 'image/jpeg' }).then(function (upRes) {
-                if (upRes && upRes.error) return null;
-                var urlObj = sb.storage.from('images').getPublicUrl(fname);
-                return urlObj && urlObj.data ? urlObj.data.publicUrl : null;
+              var fname = 'forum_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).substring(2, 7) + '.jpg';\n              return sb.storage.from('images').upload(fname, blob, { contentType: 'image/jpeg' }).then(function (upRes) {\n                if (upRes && upRes.error) return null;
+                var urlObj = sb.storage.from('images').getPublicUrl(fname);\n                return urlObj && urlObj.data ? urlObj.data.publicUrl : null;
               });
             });
           });
@@ -1137,42 +757,22 @@
 
       function renderRepliesHtml(replies, t) {
         if (!replies || replies.length === 0) {
-          return '<p class="text-xs text-gray-400 text-center py-4">' + escapeHtml(t.noReplies) + '</p>';
-        }
-        var html = '';
-        for (var i = 0; i < replies.length; i++) {
+          return '<p class="text-xs text-gray-400 text-center py-4">' + escapeHtml(t.noReplies) + '</p>';\n        }
+        var html = '';\n        for (var i = 0; i < replies.length; i++) {
           var r = replies[i];
-          var rKey = (activePost ? activePost.id : 'x') + '_' + i + '_' + currentLang;
-          var rTrans = expandedReplyIdx[rKey];
-          html += '<div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">' +
-            '<div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">' +
-            '<span class="font-bold text-slate-700">#' + (i + 1) + ' ' + escapeHtml(r.author_name) + '</span>' +
-            '<div class="flex items-center gap-2">' +
-              '<button type="button" data-ridx="' + i + '" class="reply-trans-btn text-sky-600 font-bold cursor-pointer">' +
-                escapeHtml(rTrans ? t.showOrigBtn : t.translateBtn) +
-              '</button>' +
-              '<span>' + escapeHtml(timeAgo(r.created_at)) + '</span>' +
-            '</div>' +
-            '</div>' +
-            '<p class="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">' + escapeHtml(r.content) + '</p>' +
-            (rTrans ? '<p class="mt-1.5 pt-1.5 border-t border-sky-100 text-xs text-sky-900 leading-relaxed whitespace-pre-wrap">' + escapeHtml(rTrans) + '</p>' : '') +
-            '</div>';
-        }
+          var rKey = (activePost ? activePost.id : 'x') + '_' + i + '_' + currentLang;\n          var rTrans = expandedReplyIdx[rKey];
+          html += '<div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">' +\n            '<div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">' +\n            '<span class="font-bold text-slate-700">#' + (i + 1) + ' ' + escapeHtml(r.author_name) + '</span>' +\n            '<div class="flex items-center gap-2">' +\n              '<button type="button" data-ridx="' + i + '" class="reply-trans-btn text-sky-600 font-bold cursor-pointer">' +\n                escapeHtml(rTrans ? t.showOrigBtn : t.translateBtn) +
+              '</button>' +\n              '<span>' + escapeHtml(timeAgo(r.created_at)) + '</span>' +\n            '</div>' +\n            '</div>' +\n            '<p class="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">' + escapeHtml(r.content) + '</p>' +\n            (rTrans ? '<p class="mt-1.5 pt-1.5 border-t border-sky-100 text-xs text-sky-900 leading-relaxed whitespace-pre-wrap">' + escapeHtml(rTrans) + '</p>' : '') +\n            '</div>';\n        }
         return html;
       }
 
       function bindReplyTranslateEvents() {
-        var listEl = document.getElementById('repliesList');
-        if (!listEl) return;
-        var btns = listEl.querySelectorAll('.reply-trans-btn');
-        for (var i = 0; i < btns.length; i++) {
-          btns[i].addEventListener('click', function () {
-            var idx = Number(this.getAttribute('data-ridx'));
-            var row = currentReplies[idx];
+        var listEl = document.getElementById('repliesList');\n        if (!listEl) return;
+        var btns = listEl.querySelectorAll('.reply-trans-btn');\n        for (var i = 0; i < btns.length; i++) {
+          btns[i].addEventListener('click', function () {\n            var idx = Number(this.getAttribute('data-ridx'));\n            var row = currentReplies[idx];
             if (!row) return;
             var t = FORUM_I18N[currentLang] || FORUM_I18N.zh;
-            var rKey = (activePost ? activePost.id : 'x') + '_' + idx + '_' + currentLang;
-            if (expandedReplyIdx[rKey]) {
+            var rKey = (activePost ? activePost.id : 'x') + '_' + idx + '_' + currentLang;\n            if (expandedReplyIdx[rKey]) {
               delete expandedReplyIdx[rKey];
               listEl.innerHTML = renderRepliesHtml(currentReplies, t);
               bindReplyTranslateEvents();
@@ -1195,27 +795,19 @@
 
       function loadReplies(postId) {
         var t = FORUM_I18N[currentLang] || FORUM_I18N.zh;
-        var listEl = document.getElementById('repliesList');
-        if (!listEl) return;
+        var listEl = document.getElementById('repliesList');\n        if (!listEl) return;
 
         if (!sb || postId < 0) {
           currentReplies = postId === -1
-            ? [{ author_name: '吉隆坡阿杰', content: '报道！支持大马本地吹水站越做越好 👍', created_at: new Date().toISOString() }]
-            : [];
-          setText('repliesHeader', t.repliesHeader(currentReplies.length));
-          listEl.innerHTML = renderRepliesHtml(currentReplies, t);
+            ? [{ author_name: '吉隆坡阿杰', content: '报道！支持大马本地吹水站越做越好 👍', created_at: new Date().toISOString() }]\n            : [];
+          setText('repliesHeader', t.repliesHeader(currentReplies.length));\n          listEl.innerHTML = renderRepliesHtml(currentReplies, t);
           bindReplyTranslateEvents();
           return;
         }
 
-        sb.from('forum_replies')
-          .select('id,author_name,content,created_at')
-          .eq('post_id', postId)
-          .order('created_at', { ascending: true })
-          .then(function (res) {
+        sb.from('forum_replies')\n          .select('id,author_name,content,created_at')\n          .eq('post_id', postId)\n          .order('created_at', { ascending: true })\n          .then(function (res) {
             currentReplies = res && Array.isArray(res.data) ? res.data : [];
-            setText('repliesHeader', t.repliesHeader(currentReplies.length));
-            listEl.innerHTML = renderRepliesHtml(currentReplies, t);
+            setText('repliesHeader', t.repliesHeader(currentReplies.length));\n            listEl.innerHTML = renderRepliesHtml(currentReplies, t);
             bindReplyTranslateEvents();
           });
       }
@@ -1223,20 +815,15 @@
       function toggleDetailTranslation() {
         if (!activePost) return;
         var t = FORUM_I18N[currentLang] || FORUM_I18N.zh;
-        var box = document.getElementById('detailTranslatedBox');
-        var btn = document.getElementById('detailTranslateBtn');
-        if (!box || !btn) return;
+        var box = document.getElementById('detailTranslatedBox');\n        var btn = document.getElementById('detailTranslateBtn');\n        if (!box || !btn) return;
 
         if (detailTranslatedOpen) {
           detailTranslatedOpen = false;
-          box.classList.add('hidden');
-          btn.innerText = t.translateBtn;
+          box.classList.add('hidden');\n          btn.innerText = t.translateBtn;
           return;
         }
 
-        var cacheKey = 'detail_' + activePost.id + '_' + currentLang;
-        box.classList.remove('hidden');
-        if (translationCache[cacheKey]) {
+        var cacheKey = 'detail_' + activePost.id + '_' + currentLang;\n        box.classList.remove('hidden');\n        if (translationCache[cacheKey]) {
           detailTranslatedOpen = true;
           box.innerText = translationCache[cacheKey];
           btn.innerText = t.showOrigBtn;
@@ -1252,8 +839,7 @@
         ]).then(function (pair) {
           var combined = pair[0] + '
 
-' + pair[1];
-          translationCache[cacheKey] = combined;
+' + pair[1];\n          translationCache[cacheKey] = combined;
           detailTranslatedOpen = true;
           box.innerText = combined;
           btn.innerText = t.showOrigBtn;
@@ -1275,76 +861,48 @@
         expandedReplyIdx = {};
         detailTranslatedOpen = false;
 
-        var dTransBox = document.getElementById('detailTranslatedBox');
-        if (dTransBox) {
-          dTransBox.classList.add('hidden');
-          dTransBox.innerText = '';
-        }
-        setText('detailTranslateBtn', t.translateBtn);
+        var dTransBox = document.getElementById('detailTranslatedBox');\n        if (dTransBox) {
+          dTransBox.classList.add('hidden');\n          dTransBox.innerText = '';\n        }
+        setText('detailTranslateBtn', t.translateBtn);\n
+        var replyAuthorEl = document.getElementById('replyAuthorInput');\n        if (replyAuthorEl) {
+          try { replyAuthorEl.value = localStorage.getItem('dmjt_forum_nick') || ''; } catch (e) {}\n        }
 
-        var replyAuthorEl = document.getElementById('replyAuthorInput');
-        if (replyAuthorEl) {
-          try { replyAuthorEl.value = localStorage.getItem('dmjt_forum_nick') || ''; } catch (e) {}
-        }
+        setText('detailCatBadge', getCatLabel(post.category));\n        setText('detailTitle', post.title);\n        setText('detailMeta', post.author_name + ' · ' + timeAgo(post.created_at));\n        setText('detailLikeBtn', '❤️ ' + (post.likes || 0));\n        setText('detailContent', cleanForumContent(post.content));\n        renderForumDetailGallery(extractForumPhotos(post), 0);
 
-        setText('detailCatBadge', getCatLabel(post.category));
-        setText('detailTitle', post.title);
-        setText('detailMeta', post.author_name + ' · ' + timeAgo(post.created_at));
-        setText('detailLikeBtn', '❤️ ' + (post.likes || 0));
-        setText('detailContent', cleanForumContent(post.content));
-        renderForumDetailGallery(extractForumPhotos(post), 0);
-
-        var modal = document.getElementById('detailModal');
-        if (modal) modal.classList.remove('hidden');
-        loadReplies(post.id);
+        var modal = document.getElementById('detailModal');\n        if (modal) modal.classList.remove('hidden');\n        loadReplies(post.id);
       }
 
       function closeDetailModal() {
-        var modal = document.getElementById('detailModal');
-        if (modal) modal.classList.add('hidden');
-        activePost = null;
+        var modal = document.getElementById('detailModal');\n        if (modal) modal.classList.add('hidden');\n        activePost = null;
         currentReplies = [];
       }
 
       function submitReply() {
         if (!activePost) return;
         var t = FORUM_I18N[currentLang] || FORUM_I18N.zh;
-        var authorEl = document.getElementById('replyAuthorInput');
-        var contentEl = document.getElementById('replyContentInput');
-        var authorRaw = authorEl && authorEl.value ? authorEl.value.trim() : '';
-        var content = contentEl && contentEl.value ? contentEl.value.trim() : '';
-        if (!content) return;
+        var authorEl = document.getElementById('replyAuthorInput');\n        var contentEl = document.getElementById('replyContentInput');\n        var authorRaw = authorEl && authorEl.value ? authorEl.value.trim() : '';\n        var content = contentEl && contentEl.value ? contentEl.value.trim() : '';\n        if (!content) return;
 
-        var riskErr = checkPostRisk('', content);
-        if (riskErr) {
+        var riskErr = checkPostRisk('', content);\n        if (riskErr) {
           alert(riskErr);
           return;
         }
 
         var authorName = authorRaw || t.defaultAuthor;
         try {
-          if (authorRaw) localStorage.setItem('dmjt_forum_nick', authorRaw);
-          localStorage.setItem('dmjt_last_post_ts', String(Date.now()));
-        } catch (e) {}
-        if (contentEl) contentEl.value = '';
-
-        if (activePost.isSeed || activePost.status === 'pending' || !sb) {
-          alert('该帖子正在审核中或为演示话题，待审核通过公开后即可盖楼回复！');
-          return;
+          if (authorRaw) localStorage.setItem('dmjt_forum_nick', authorRaw);\n          localStorage.setItem('dmjt_last_post_ts', String(Date.now()));\n        } catch (e) {}
+        if (contentEl) contentEl.value = '';\n
+        if (activePost.isSeed || activePost.status === 'pending' || !sb) {\n          alert('该帖子正在审核中或为演示话题，待审核通过公开后即可盖楼回复！');\n          return;
         }
 
         var targetPost = activePost;
-        sb.from('forum_replies')
-          .insert([{ post_id: targetPost.id, author_name: authorName, content: content }])
+        sb.from('forum_replies')\n          .insert([{ post_id: targetPost.id, author_name: authorName, content: content }])
           .then(function (res) {
             if (res && res.error) {
-              alert('Error: ' + res.error.message);
-              return;
+              alert('Error: ' + res.error.message);\n              return;
             }
             var nextCount = (targetPost.reply_count || 0) + 1;
             targetPost.reply_count = nextCount;
-            sb.from('forum_posts').update({ reply_count: nextCount }).eq('id', targetPost.id).then(function () {});
-            loadReplies(targetPost.id);
+            sb.from('forum_posts').update({ reply_count: nextCount }).eq('id', targetPost.id).then(function () {});\n            loadReplies(targetPost.id);
             renderPostsList();
           });
       }
@@ -1353,78 +911,34 @@
         if (!activePost) return;
         var nextLikes = (activePost.likes || 0) + 1;
         activePost.likes = nextLikes;
-        setText('detailLikeBtn', '❤️ ' + nextLikes);
-        renderPostsList();
+        setText('detailLikeBtn', '❤️ ' + nextLikes);\n        renderPostsList();
 
-        if (!activePost.isSeed && activePost.status === 'approved' && sb) {
-          sb.from('forum_posts').update({ likes: nextLikes }).eq('id', activePost.id).then(function () {});
-        }
+        if (!activePost.isSeed && activePost.status === 'approved' && sb) {\n          sb.from('forum_posts').update({ likes: nextLikes }).eq('id', activePost.id).then(function () {});\n        }
       }
 
-      var bZh = document.getElementById('fLang-zh');
-      var bEn = document.getElementById('fLang-en');
-      var bMs = document.getElementById('fLang-ms');
-      if (bZh) bZh.addEventListener('click', function () { switchForumLang('zh'); });
-      if (bEn) bEn.addEventListener('click', function () { switchForumLang('en'); });
-      if (bMs) bMs.addEventListener('click', function () { switchForumLang('ms'); });
-
-      var searchInput = document.getElementById('forumSearchInput');
-      if (searchInput) {
-        searchInput.addEventListener('input', function () {
-          clearTimeout(searchTimer);
+      var bZh = document.getElementById('fLang-zh');\n      var bEn = document.getElementById('fLang-en');\n      var bMs = document.getElementById('fLang-ms');\n      if (bZh) bZh.addEventListener('click', function () { switchForumLang('zh'); });\n      if (bEn) bEn.addEventListener('click', function () { switchForumLang('en'); });\n      if (bMs) bMs.addEventListener('click', function () { switchForumLang('ms'); });\n
+      var searchInput = document.getElementById('forumSearchInput');\n      if (searchInput) {
+        searchInput.addEventListener('input', function () {\n          clearTimeout(searchTimer);
           searchTimer = setTimeout(renderPostsList, 120);
         });
       }
 
-      var topPostBtn = document.getElementById('topNewPostBtn');
-      var botPostBtn = document.getElementById('bottomNewPostBtn');
-      var closePostBtn = document.getElementById('closeNewPostBtn');
-      var submitPostBtn = document.getElementById('submitPostBtn');
-      var detailTransBtn = document.getElementById('detailTranslateBtn');
-      var closeDetailBtn = document.getElementById('closeDetailBtn');
-      var likeBtn = document.getElementById('detailLikeBtn');
-      var sendReplyBtn = document.getElementById('sendReplyBtn');
-      var fPrevBtn = document.getElementById('forumPrevImgBtn');
-      var fNextBtn = document.getElementById('forumNextImgBtn');
-      var fMainImg = document.getElementById('forumDetailMainImg');
-      var fLb = document.getElementById('forumLightbox');
-      var fLbImg = document.getElementById('forumLightboxImg');
-      var fLbClose = document.getElementById('closeForumLightboxBtn');
-
-      if (topPostBtn) topPostBtn.addEventListener('click', openNewPostModal);
-      if (botPostBtn) botPostBtn.addEventListener('click', openNewPostModal);
-      if (closePostBtn) closePostBtn.addEventListener('click', closeNewPostModal);
-      if (submitPostBtn) submitPostBtn.addEventListener('click', submitNewPost);
-      if (detailTransBtn) detailTransBtn.addEventListener('click', toggleDetailTranslation);
-      if (closeDetailBtn) closeDetailBtn.addEventListener('click', closeDetailModal);
-      if (likeBtn) likeBtn.addEventListener('click', likeCurrentPost);
-      if (sendReplyBtn) sendReplyBtn.addEventListener('click', submitReply);
-
-      if (fPrevBtn) fPrevBtn.addEventListener('click', function () {
-        if (activeDetailPhotos.length) renderForumDetailGallery(activeDetailPhotos, activeDetailPhotoIdx - 1);
+      var topPostBtn = document.getElementById('topNewPostBtn');\n      var botPostBtn = document.getElementById('bottomNewPostBtn');\n      var closePostBtn = document.getElementById('closeNewPostBtn');\n      var submitPostBtn = document.getElementById('submitPostBtn');\n      var detailTransBtn = document.getElementById('detailTranslateBtn');\n      var closeDetailBtn = document.getElementById('closeDetailBtn');\n      var likeBtn = document.getElementById('detailLikeBtn');\n      var sendReplyBtn = document.getElementById('sendReplyBtn');\n      var fPrevBtn = document.getElementById('forumPrevImgBtn');\n      var fNextBtn = document.getElementById('forumNextImgBtn');\n      var fMainImg = document.getElementById('forumDetailMainImg');\n      var fLb = document.getElementById('forumLightbox');\n      var fLbImg = document.getElementById('forumLightboxImg');\n      var fLbClose = document.getElementById('closeForumLightboxBtn');\n
+      if (topPostBtn) topPostBtn.addEventListener('click', openNewPostModal);\n      if (botPostBtn) botPostBtn.addEventListener('click', openNewPostModal);\n      if (closePostBtn) closePostBtn.addEventListener('click', closeNewPostModal);\n      if (submitPostBtn) submitPostBtn.addEventListener('click', submitNewPost);\n      if (detailTransBtn) detailTransBtn.addEventListener('click', toggleDetailTranslation);\n      if (closeDetailBtn) closeDetailBtn.addEventListener('click', closeDetailModal);\n      if (likeBtn) likeBtn.addEventListener('click', likeCurrentPost);\n      if (sendReplyBtn) sendReplyBtn.addEventListener('click', submitReply);\n
+      if (fPrevBtn) fPrevBtn.addEventListener('click', function () {\n        if (activeDetailPhotos.length) renderForumDetailGallery(activeDetailPhotos, activeDetailPhotoIdx - 1);
       });
-      if (fNextBtn) fNextBtn.addEventListener('click', function () {
-        if (activeDetailPhotos.length) renderForumDetailGallery(activeDetailPhotos, activeDetailPhotoIdx + 1);
+      if (fNextBtn) fNextBtn.addEventListener('click', function () {\n        if (activeDetailPhotos.length) renderForumDetailGallery(activeDetailPhotos, activeDetailPhotoIdx + 1);
       });
-      if (fMainImg) fMainImg.addEventListener('click', function () {
-        if (!activeDetailPhotos.length || !fLb || !fLbImg) return;
+      if (fMainImg) fMainImg.addEventListener('click', function () {\n        if (!activeDetailPhotos.length || !fLb || !fLbImg) return;
         fLbImg.src = activeDetailPhotos[activeDetailPhotoIdx];
-        setText('forumLightboxCounter', (activeDetailPhotoIdx + 1) + ' / ' + activeDetailPhotos.length);
-        fLb.classList.remove('hidden');
-      });
-      if (fLbImg) fLbImg.addEventListener('click', function (ev) {
-        ev.stopPropagation();
+        setText('forumLightboxCounter', (activeDetailPhotoIdx + 1) + ' / ' + activeDetailPhotos.length);\n        fLb.classList.remove('hidden');\n      });
+      if (fLbImg) fLbImg.addEventListener('click', function (ev) {\n        ev.stopPropagation();
         if (!activeDetailPhotos.length) return;
         renderForumDetailGallery(activeDetailPhotos, activeDetailPhotoIdx + 1);
         fLbImg.src = activeDetailPhotos[activeDetailPhotoIdx];
-        setText('forumLightboxCounter', (activeDetailPhotoIdx + 1) + ' / ' + activeDetailPhotos.length);
-      });
-      if (fLbClose) fLbClose.addEventListener('click', function () {
-        if (fLb) fLb.classList.add('hidden');
-      });
-      if (fLb) fLb.addEventListener('click', function () {
-        fLb.classList.add('hidden');
-      });
+        setText('forumLightboxCounter', (activeDetailPhotoIdx + 1) + ' / ' + activeDetailPhotos.length);\n      });
+      if (fLbClose) fLbClose.addEventListener('click', function () {\n        if (fLb) fLb.classList.add('hidden');\n      });
+      if (fLb) fLb.addEventListener('click', function () {\n        fLb.classList.add('hidden');\n      });
 
       switchForumLang(currentLang);
       loadPosts();
@@ -1440,16 +954,11 @@
        ===================================================================== -->
   <script>
     (function() {
-      var HIDDEN_FORUM_KEY = 'dmjt_forum_hidden_v1';
-      var REPORT_I18N = {
-        zh: { reportBtn: '🚨 举报', confirmReport: '确认举报并屏蔽此帖子？屏蔽后将不再显示。' },
-        en: { reportBtn: '🚨 Report', confirmReport: 'Report and hide this post? It will no longer appear in your feed.' },
-        ms: { reportBtn: '🚨 Lapor', confirmReport: 'Laporkan dan sembunyikan siaran ini?' }
-      };
+      var HIDDEN_FORUM_KEY = 'dmjt_forum_hidden_v1';\n      var REPORT_I18N = {
+        zh: { reportBtn: '🚨 举报', confirmReport: '确认举报并屏蔽此帖子？屏蔽后将不再显示。' },\n        en: { reportBtn: '🚨 Report', confirmReport: 'Report and hide this post? It will no longer appear in your feed.' },\n        ms: { reportBtn: '🚨 Lapor', confirmReport: 'Laporkan dan sembunyikan siaran ini?' }\n      };
 
       function getHiddenForumIds() {
-        try { return JSON.parse(localStorage.getItem(HIDDEN_FORUM_KEY) || '[]'); } catch (_) { return []; }
-      }
+        try { return JSON.parse(localStorage.getItem(HIDDEN_FORUM_KEY) || '[]'); } catch (_) { return []; }\n      }
 
       function hideForumPostId(pid) {
         var list = getHiddenForumIds();
@@ -1460,35 +969,21 @@
       }
 
       // Inject report buttons & filter hidden posts cleanly after render
-      var container = document.getElementById('postsContainer');
-      if (container && typeof MutationObserver !== 'undefined') {
-        var obs = new MutationObserver(function() {
-          var lang = localStorage.getItem('dama_lang') || 'zh';
-          var d = REPORT_I18N[lang] || REPORT_I18N.zh;
+      var container = document.getElementById('postsContainer');\n      if (container && typeof MutationObserver !== 'undefined') {\n        var obs = new MutationObserver(function() {
+          var lang = localStorage.getItem('dama_lang') || 'zh';\n          var d = REPORT_I18N[lang] || REPORT_I18N.zh;
           var hidden = getHiddenForumIds();
-          var cards = container.querySelectorAll('.forum-post-card');
-          cards.forEach(function(card) {
-            var pid = Number(card.getAttribute('data-post-id'));
-            if (hidden.indexOf(pid) !== -1) {
-              card.style.display = 'none';
-              return;
+          var cards = container.querySelectorAll('.forum-post-card');\n          cards.forEach(function(card) {
+            var pid = Number(card.getAttribute('data-post-id'));\n            if (hidden.indexOf(pid) !== -1) {
+              card.style.display = 'none';\n              return;
             }
             if (card.dataset.hasReportBtn) return;
-            card.dataset.hasReportBtn = '1';
-            var footerRow = card.querySelector('.border-t');
-            if (footerRow) {
-              var repBtn = document.createElement('button');
-              repBtn.type = 'button';
-              repBtn.className = 'text-[10px] text-gray-400 hover:text-rose-600 px-1.5 py-0.5 rounded bg-gray-50 hover:bg-rose-50 transition ml-2';
-              repBtn.textContent = d.reportBtn;
-              repBtn.addEventListener('click', function(ev) {
-                ev.stopPropagation();
-                var curL = localStorage.getItem('dama_lang') || 'zh';
-                var msg = (REPORT_I18N[curL] || REPORT_I18N.zh).confirmReport;
+            card.dataset.hasReportBtn = '1';\n            var footerRow = card.querySelector('.border-t');\n            if (footerRow) {
+              var repBtn = document.createElement('button');\n              repBtn.type = 'button';\n              repBtn.className = 'text-[10px] text-gray-400 hover:text-rose-600 px-1.5 py-0.5 rounded bg-gray-50 hover:bg-rose-50 transition ml-2';\n              repBtn.textContent = d.reportBtn;
+              repBtn.addEventListener('click', function(ev) {\n                ev.stopPropagation();
+                var curL = localStorage.getItem('dama_lang') || 'zh';\n                var msg = (REPORT_I18N[curL] || REPORT_I18N.zh).confirmReport;
                 if (confirm(msg)) {
                   hideForumPostId(pid);
-                  card.style.display = 'none';
-                }
+                  card.style.display = 'none';\n                }
               });
               footerRow.appendChild(repBtn);
             }
@@ -1498,24 +993,13 @@
       }
 
       // Sync <html lang="..."> on CN/EN/BM clicks
-      ['zh', 'en', 'ms'].forEach(function(code) {
-        var b = document.getElementById('fLang-' + code);
-        if (b) {
-          b.addEventListener('click', function() {
-            document.documentElement.setAttribute('lang', code === 'ms' ? 'ms' : (code === 'en' ? 'en' : 'zh-CN'));
-          });
+      ['zh', 'en', 'ms'].forEach(function(code) {\n        var b = document.getElementById('fLang-' + code);\n        if (b) {
+          b.addEventListener('click', function() {\n            document.documentElement.setAttribute('lang', code === 'ms' ? 'ms' : (code === 'en' ? 'en' : 'zh-CN'));\n          });
         }
       });
 
       // ESC key closes lightbox, detail modal, or new post modal
-      document.addEventListener('keydown', function(ev) {
-        if (ev.key === 'Escape') {
-          var lb = document.getElementById('forumLightbox');
-          if (lb && !lb.classList.contains('hidden')) { lb.classList.add('hidden'); return; }
-          var dm = document.getElementById('detailModal');
-          if (dm && !dm.classList.contains('hidden')) { dm.classList.add('hidden'); return; }
-          var nm = document.getElementById('newPostModal');
-          if (nm && !nm.classList.contains('hidden')) { nm.classList.add('hidden'); }
+      document.addEventListener('keydown', function(ev) {\n        if (ev.key === 'Escape') {\n          var lb = document.getElementById('forumLightbox');\n          if (lb && !lb.classList.contains('hidden')) { lb.classList.add('hidden'); return; }\n          var dm = document.getElementById('detailModal');\n          if (dm && !dm.classList.contains('hidden')) { dm.classList.add('hidden'); return; }\n          var nm = document.getElementById('newPostModal');\n          if (nm && !nm.classList.contains('hidden')) { nm.classList.add('hidden'); }
         }
       });
     })();
