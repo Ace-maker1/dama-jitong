@@ -581,6 +581,12 @@
       }
       row._type = detected;
       row._blob = `${row.title || ''} ${row.title_en || ''} ${row.title_ms || ''} ${row.description || ''} ${row.desc_en || ''} ${row.desc_ms || ''} ${row.city || ''}`.toLowerCase();
+      const inferredState = inferStateFromPostcode(rawBlob);
+      if (inferredState && (!row.city || row.city === '全马' || (row.city === '槟城' && inferredState !== '槟城'))) {
+        row._displayCity = inferredState;
+      } else {
+        row._displayCity = row.city || '全马';
+      }
       row._coords = extractCoords(row);
       row._imgs = extractImages(row);
       row._hours = evaluateBusinessHours(`${row.description || ''} ${row.desc_zh || ''} ${row.desc_en || ''}`);
@@ -600,11 +606,137 @@
       return arr;
     }
 
+    // 马来西亚邮编前缀 (前2位) 与主要城镇坐标兜底表，确保无精确坐标的旧商户也能算出真实距离
+    const MY_POSTCODE_PREFIX_COORDS = {
+      '01': { lat: 6.4414, lng: 100.1986 }, // Perlis
+      '02': { lat: 6.4414, lng: 100.1986 },
+      '05': { lat: 6.1184, lng: 100.3685 }, // Alor Setar
+      '06': { lat: 6.1184, lng: 100.3685 },
+      '07': { lat: 6.3500, lng: 99.8000 }, // Langkawi
+      '08': { lat: 5.6470, lng: 100.4877 }, // Sungai Petani
+      '09': { lat: 5.3650, lng: 100.5618 }, // Kulim
+      '10': { lat: 5.4141, lng: 100.3288 }, // George Town
+      '11': { lat: 5.3547, lng: 100.3015 }, // Gelugor / Bayan Lepas
+      '12': { lat: 5.3991, lng: 100.3638 }, // Butterworth
+      '13': { lat: 5.3833, lng: 100.4000 }, // Perai / Seberang Jaya
+      '14': { lat: 5.3630, lng: 100.4667 }, // Bukit Mertajam / Nibong Tebal / Sungai Bakap
+      '15': { lat: 6.1254, lng: 102.2381 }, // Kota Bharu
+      '20': { lat: 5.3117, lng: 103.1324 }, // Kuala Terengganu
+      '25': { lat: 3.8077, lng: 103.3260 }, // Kuantan
+      '30': { lat: 4.5975, lng: 101.0901 }, // Ipoh
+      '31': { lat: 4.5975, lng: 101.0901 },
+      '34': { lat: 4.8519, lng: 100.7416 }, // Taiping
+      '40': { lat: 3.0738, lng: 101.5183 }, // Shah Alam
+      '41': { lat: 3.0449, lng: 101.4456 }, // Klang
+      '43': { lat: 2.9935, lng: 101.7874 }, // Kajang / Bangi
+      '46': { lat: 3.1073, lng: 101.6067 }, // Petaling Jaya
+      '47': { lat: 3.0567, lng: 101.5851 }, // Subang / Puchong
+      '48': { lat: 3.3213, lng: 101.5767 }, // Rawang
+      '50': { lat: 3.1478, lng: 101.6953 }, // KL City Centre
+      '51': { lat: 3.1880, lng: 101.6780 }, // Sentul / Jln Ipoh
+      '52': { lat: 3.2140, lng: 101.6356 }, // Kepong
+      '53': { lat: 3.2080, lng: 101.7180 }, // Setapak / Wangsa Maju
+      '55': { lat: 3.1357, lng: 101.7135 }, // Cheras / Pudu
+      '56': { lat: 3.0820, lng: 101.7370 }, // Cheras South
+      '57': { lat: 3.0650, lng: 101.6880 }, // Sri Petaling / Bukit Jalil
+      '58': { lat: 3.0920, lng: 101.6720 }, // Old Klang Road
+      '59': { lat: 3.1180, lng: 101.6680 }, // Bangsar
+      '60': { lat: 3.1490, lng: 101.6220 }, // TTDI / Damansara
+      '62': { lat: 2.9264, lng: 101.6964 }, // Putrajaya
+      '63': { lat: 2.9213, lng: 101.6559 }, // Cyberjaya
+      '68': { lat: 3.2379, lng: 101.6840 }, // Batu Caves / Ampang
+      '70': { lat: 2.7258, lng: 101.9424 }, // Seremban
+      '75': { lat: 2.1896, lng: 102.2501 }, // Melaka
+      '79': { lat: 1.4250, lng: 103.6500 }, // Iskandar Puteri
+      '80': { lat: 1.4927, lng: 103.7414 }, // Johor Bahru
+      '81': { lat: 1.5597, lng: 103.7810 }, // Mount Austin / Skudai / Kulai
+      '83': { lat: 1.8548, lng: 102.9325 }, // Batu Pahat
+      '84': { lat: 2.0442, lng: 102.5689 }, // Muar
+      '86': { lat: 2.0301, lng: 103.3185 }, // Kluang
+      '88': { lat: 5.9804, lng: 116.0735 }, // Kota Kinabalu
+      '90': { lat: 5.8402, lng: 118.1179 }, // Sandakan
+      '91': { lat: 4.2447, lng: 117.8912 }, // Tawau
+      '93': { lat: 1.5533, lng: 110.3592 }, // Kuching
+      '96': { lat: 2.2873, lng: 111.8305 }, // Sibu
+      '98': { lat: 4.3995, lng: 113.9914 }  // Miri
+    };
+
+    const MY_TOWN_COORDS = [
+      { rx: /tanjung\s*tokong|丹绒道光/i, lat: 5.4586, lng: 100.3080 },
+      { rx: /tanjung\s*bungah|丹绒武雅/i, lat: 5.4650, lng: 100.2810 },
+      { rx: /gurney|pulau\s*tikus|葛尼|浮罗池滑/i, lat: 5.4368, lng: 100.3095 },
+      { rx: /george\s*town|乔治市|komtar|光大/i, lat: 5.4141, lng: 100.3288 },
+      { rx: /bayan\s*lepas|bayan\s*baru|峇六拜|峇央峇鲁/i, lat: 5.3130, lng: 100.2780 },
+      { rx: /butterworth|raja\s*uda|北海/i, lat: 5.4180, lng: 100.3820 },
+      { rx: /bukit\s*mertajam|alma|大山脚/i, lat: 5.3630, lng: 100.4667 },
+      { rx: /sungai\s*bakap|双溪峇甲/i, lat: 5.2225, lng: 100.4960 },
+      { rx: /nibong\s*tebal|高渊/i, lat: 5.1659, lng: 100.4779 },
+      { rx: /batu\s*kawan|峇都交湾/i, lat: 5.2760, lng: 100.4360 },
+      { rx: /simpang\s*ampat|新邦安拔/i, lat: 5.2800, lng: 100.4780 },
+      { rx: /bukit\s*bintang|武吉免登/i, lat: 3.1466, lng: 101.7113 },
+      { rx: /jln\s*ipoh|jalan\s*ipoh/i, lat: 3.1855, lng: 101.6820 },
+      { rx: /batu\s*caves|黑风洞/i, lat: 3.2379, lng: 101.6840 },
+      { rx: /kepong|甲洞/i, lat: 3.2140, lng: 101.6356 },
+      { rx: /cheras|蕉赖/i, lat: 3.1068, lng: 101.7259 },
+      { rx: /puchong|蒲种/i, lat: 3.0327, lng: 101.6188 },
+      { rx: /subang|梳邦/i, lat: 3.0730, lng: 101.5880 },
+      { rx: /petaling\s*jaya|八打灵/i, lat: 3.1073, lng: 101.6067 },
+      { rx: /mount\s*austin/i, lat: 1.5597, lng: 103.7810 },
+      { rx: /johor\s*bahru|新山/i, lat: 1.4927, lng: 103.7414 }
+    ];
+
+    function inferStateFromPostcode(blob) {
+      const pcM = String(blob || '').match(/(0[1-9]|[1-9]\d)\d{3}/);
+      if (!pcM) return null;
+      const p2 = pcM[1];
+      if (p2 === '01' || p2 === '02') return '玻璃市';
+      if (p2 >= '05' && p2 <= '09') return '吉打';
+      if (p2 >= '10' && p2 <= '14') return '槟城';
+      if (p2 >= '15' && p2 <= '18') return '吉兰丹';
+      if (p2 >= '20' && p2 <= '24') return '登嘉楼';
+      if (p2 >= '25' && p2 <= '28') return '彭亨';
+      if (p2 >= '30' && p2 <= '36') return '霹雳';
+      if (p2 >= '40' && p2 <= '48') return '雪兰莪';
+      if ((p2 >= '50' && p2 <= '60') || p2 === '68') return '吉隆坡';
+      if (p2 === '62') return '布城';
+      if (p2 >= '70' && p2 <= '73') return '森美兰';
+      if (p2 >= '75' && p2 <= '78') return '马六甲';
+      if (p2 >= '79' && p2 <= '86') return '柔佛';
+      if (p2 === '87') return '纳闽';
+      if (p2 >= '88' && p2 <= '91') return '沙巴';
+      if (p2 >= '93' && p2 <= '98') return '砂拉越';
+      return null;
+    }
+
     function extractCoords(p) {
-      const m = `${p?.description || ''} ${p?.desc_zh || ''}`.match(/\[\[MAP:([^,\]]*),([^\]]*)\|/);
+      const desc = `${p?.description || ''} ${p?.desc_zh || ''} ${p?.desc_en || ''}`;
+      // 1. 支持 [[MAP:lat,lng|name]] 以及无竖线 [[MAP:lat,lng]]
+      const m = desc.match(/\[\[MAP:\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/);
       if (m) {
         const lat = parseFloat(m[1]), lng = parseFloat(m[2]);
-        if (!Number.isNaN(lat) && !Number.isNaN(lng) && !(lat === 0 && lng === 0)) return { lat, lng };
+        if (!Number.isNaN(lat) && !Number.isNaN(lng) && !(lat === 0 && lng === 0)) {
+          return { lat, lng, exact: true };
+        }
+      }
+      // 2. 支持字段 lat/lng 或 Google Maps 链接坐标
+      if (typeof p?.lat === 'number' && typeof p?.lng === 'number' && p.lat !== 0) {
+        return { lat: p.lat, lng: p.lng, exact: true };
+      }
+      const gm = desc.match(/(?:@|q=)(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+      if (gm) {
+        const lat = parseFloat(gm[1]), lng = parseFloat(gm[2]);
+        if (!Number.isNaN(lat) && !Number.isNaN(lng)) return { lat, lng, exact: true };
+      }
+      // 3. 按马来西亚城镇关键词匹配近似坐标
+      const fullBlob = `${p?.title || ''} ${desc}`;
+      for (const t of MY_TOWN_COORDS) {
+        if (t.rx.test(fullBlob)) return { lat: t.lat, lng: t.lng, exact: false };
+      }
+      // 4. 按马来西亚 5 位邮编匹配区域中心坐标
+      const pcM = fullBlob.match(/(\d{2})\d{3}/);
+      if (pcM && MY_POSTCODE_PREFIX_COORDS[pcM[1]]) {
+        const c = MY_POSTCODE_PREFIX_COORDS[pcM[1]];
+        return { lat: c.lat, lng: c.lng, exact: false };
       }
       return null;
     }
@@ -614,12 +746,15 @@
       const dLat = ((lat2 - lat1) * Math.PI) / 180;
       const dLng = ((lng2 - lng1) * Math.PI) / 180;
       const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
-      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      const straightKm = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      // 马来西亚实际道路驾驶距离通常为直线距离的 ~1.25 倍，更贴近手机导航真实公里数
+      return straightKm * 1.25;
     }
 
-    function fmtDist(km) {
+    function fmtDist(km, exact = true) {
       if (typeof km !== 'number' || Number.isNaN(km)) return '';
-      return km < 1 ? `${Math.max(Math.round(km * 1000), 10)} m` : `${km.toFixed(1)} km`;
+      const prefix = exact ? '📍 ' : '📍 ~';
+      return km < 1 ? `${prefix}${Math.max(Math.round(km * 1000), 30)} m` : `${prefix}${km.toFixed(1)} km`;
     }
 
     function normPhone(raw) {
@@ -852,7 +987,7 @@
 
     let totalCloudCount = 0;
     let isSyncingAllPages = false;
-    const BIZ_CACHE_KEY = 'dama_biz_full_cache_v2';
+    const BIZ_CACHE_KEY = 'dama_biz_full_cache_v3';
 
     async function fetchChannelData() {
       const ui = BIZ_UI[currentLang];
@@ -945,8 +1080,9 @@
         const mType = p._type || classifyType(blob);
 
         if (currentType !== 'all' && mType !== currentType) return false;
-        const aliases = LEGACY_STATE_ALIASES[p.city] || [];
-        if (stVal !== '全马' && p.city && p.city !== '全马' && p.city !== stVal && !aliases.includes(stVal)) return false;
+        const effCity = p._displayCity || p.city || '全马';
+        const aliases = LEGACY_STATE_ALIASES[effCity] || [];
+        if (stVal !== '全马' && effCity !== '全马' && effCity !== stVal && !aliases.includes(stVal)) return false;
         if (subObj && subObj.rx && !subObj.rx.test(blob)) return false;
         if (areaObj && areaObj.rx && !areaObj.rx.test(blob)) return false;
 
@@ -962,6 +1098,7 @@
 
         const c = p._coords !== undefined ? p._coords : extractCoords(p);
         p._dist = (userCoords && c) ? distKm(userCoords.lat, userCoords.lng, c.lat, c.lng) : null;
+        p._distExact = c ? Boolean(c.exact) : false;
         return true;
       });
 
@@ -1003,7 +1140,7 @@
         let descClean = String(rawDesc).replace(/\[\[IMGS:[\s\S]*?\]\]/g, '').replace(/\[\[MAP:[^\]]+\]\]/g, '').replace(/\[\[HALAL:[^\]]+\]\]/gi, '').replace(/\[\[HOURS:[^\]]+\]\]/gi, '').trim();
         if (currentLang === 'en') descClean = descClean.replace(/📍\s*地址[：:]\s*/g, '📍 Address: ');
         if (currentLang === 'ms') descClean = descClean.replace(/📍\s*地址[：:]\s*/g, '📍 Alamat: ');
-        const cityLabel = getLocalizedStateName(p.city || '全马', currentLang);
+        const cityLabel = getLocalizedStateName(p._displayCity || p.city || '全马', currentLang);
 
         let hoursBadge = '';
         if (p._hours) {
@@ -1036,7 +1173,7 @@
                   ${p.is_pinned ? '<span class="bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded">TOP</span>' : ''}
                   ${hoursBadge}
                   <span class="text-[11px] text-gray-500">📍 ${cityLabel}</span>
-                  ${typeof p._dist === 'number' ? `<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">${fmtDist(p._dist)}</span>` : ''}
+                  ${typeof p._dist === 'number' ? `<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">${fmtDist(p._dist, p._distExact)}</span>` : ''}
                   ${imgs.length > 1 ? `<span class="text-[10px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded">📷 ${imgs.length}</span>` : ''}
                 </div>
                 <h3 class="font-bold text-gray-900 text-sm leading-snug line-clamp-2">${title}</h3>
@@ -1070,6 +1207,22 @@
 
     setBizLang(currentLang);
     fetchChannelData();
+    // 自动获取手机当前GPS定位（若已缓存则仍后台刷新最新位置，确保别人手机打开直接看到准确距离）
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          try {
+            localStorage.setItem('dama_last_live_loc_v1', JSON.stringify({ lat: userCoords.lat, lng: userCoords.lng, ts: Date.now() }));
+          } catch (_) {}
+          const btn = document.getElementById('locateBtn');
+          if (btn) btn.textContent = BIZ_UI[currentLang].locatedBtn;
+          if (allRows.length > 0) renderBizList();
+        },
+        () => {},
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      );
+    }
   </script>
 </body>
 </html>
