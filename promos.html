@@ -1,20 +1,23 @@
 <!DOCTYPE html>
-<html lang="zh-CN" translate="no" class="notranslate">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="google" content="notranslate" />
-  <title>大马吉通 · 全马每日优惠券与省钱码 (Malaysia Promos & Vouchers)</title>
+  <title>大马吉通 · 精选优惠与折扣中心 (DamaJitong Promos & Deals)</title>
   <link rel="icon" type="image/png" sizes="1024x1024" href="/icon.png?v=4" />
   <link rel="apple-touch-icon" sizes="1024x1024" href="/icon.png?v=4" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: #eef0f4; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #eef0f4;
+      -webkit-tap-highlight-color: transparent;
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .glass-pill { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-    .promo-card { transition: transform 0.16s ease, box-shadow 0.16s ease; }
-    .promo-card:active { transform: scale(0.992); }
+    .card-elevated { transition: transform 0.16s ease, box-shadow 0.16s ease; }
+    .card-elevated:active { transform: scale(0.992); }
   </style>
   <script>
     (function() {
@@ -25,212 +28,794 @@
 </head>
 <body class="max-w-md mx-auto bg-[#f5f6f8] min-h-screen flex flex-col relative shadow-[0_0_40px_rgba(15,23,42,0.12)]">
 
-  <!-- 顶部横幅 -->
-  <header class="relative bg-gradient-to-br from-rose-600 via-red-600 to-amber-500 text-white pt-3.5 pb-7 px-4 shadow-md overflow-hidden rounded-b-[26px]">
+  <!-- 顶部渐变横幅 -->
+  <header class="relative bg-gradient-to-br from-rose-600 via-orange-500 to-amber-500 text-white pt-3.5 pb-7 px-4 shadow-md rounded-b-[26px] overflow-hidden">
     <div class="relative z-10 flex items-center justify-between gap-2 mb-2.5">
       <div class="flex items-center gap-2 min-w-0">
-        <a href="/" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold shrink-0 transition">←</a>
-        <img src="/icon.png?v=4" alt="大马吉通" onerror="this.onerror=null;this.src='/icon.png';" class="w-9 h-9 rounded-xl object-cover border border-white/50 bg-[#F8F6F0] shrink-0">
+        <a href="/" id="backHomeLink" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white font-bold shrink-0 transition">←</a>
+        <img src="/icon.png?v=4" alt="大马吉通" onerror="this.onerror=null;this.src='/icon.png';" class="w-9 h-9 rounded-xl object-cover border border-white/60 bg-[#F8F6F0] shrink-0" />
         <div class="min-w-0">
-          <h1 id="prPageTitle" class="font-black text-[15px] tracking-tight truncate">大马吉通 · 每日省钱券码</h1>
-          <div id="prPageSub" class="text-[11px] text-amber-100/95 truncate">咖啡买一送一 · 外卖满减 · 超市大促直达</div>
+          <div class="flex items-center gap-1.5">
+            <h1 id="pageTitleTxt" class="font-black text-[16px] tracking-tight truncate">大马吉通 · 每日神券与折扣</h1>
+            <span class="text-[9px] bg-white text-rose-600 px-1.5 py-0.5 rounded font-black shrink-0">VERIFIED</span>
+          </div>
+          <p id="pageSubTxt" class="text-[11px] text-white/90 truncate">大马网购·美妆·美食·金融·出行官方优惠一键直达</p>
         </div>
       </div>
 
       <!-- 三语切换 -->
       <div class="flex items-center bg-black/25 glass-pill rounded-full p-0.5 text-[11px] font-bold shrink-0 border border-white/15">
-        <button onclick="setPromoLang('zh')" id="pLang-zh" class="px-2 py-0.5 rounded-full bg-white text-red-600 transition">CN</button>
-        <button onclick="setPromoLang('en')" id="pLang-en" class="px-2 py-0.5 rounded-full text-white/90 transition">EN</button>
-        <button onclick="setPromoLang('ms')" id="pLang-ms" class="px-2 py-0.5 rounded-full text-white/90 transition">BM</button>
+        <button type="button" onclick="setPromoLang('zh')" id="pLang-zh" class="px-2 py-0.5 rounded-full bg-white text-rose-600 transition">CN</button>
+        <button type="button" onclick="setPromoLang('en')" id="pLang-en" class="px-2 py-0.5 rounded-full text-white/90 transition">EN</button>
+        <button type="button" onclick="setPromoLang('ms')" id="pLang-ms" class="px-2 py-0.5 rounded-full text-white/90 transition">BM</button>
       </div>
     </div>
 
-    <div class="relative z-10 bg-black/15 glass-pill rounded-2xl p-2.5 border border-white/15 flex items-center justify-between gap-2">
-      <div class="text-xs font-bold leading-snug" id="prTipBanner">💡 点「复制券码」后直接跳转官方 App / 活动页下单立减</div>
-      <a href="/holidays.html" id="prGoHolidayBtn" class="bg-white text-red-600 font-black text-[11px] px-2.5 py-1.5 rounded-xl shrink-0 shadow-xs">📅 假期日历</a>
+    <div class="relative z-10 flex items-center justify-between gap-2 text-[11px]">
+      <div id="heroNoteTxt" class="text-white/95 font-medium truncate">点击优惠按钮即可直达官方活动页（如有券码自动复制）</div>
+      <span id="totalBadgeTxt" class="bg-black/20 px-2.5 py-1 rounded-full font-extrabold shrink-0">40 项优惠</span>
     </div>
   </header>
 
-  <!-- 分类胶囊筛选 -->
-  <section class="relative z-20 -mt-4 mx-3 bg-white rounded-2xl shadow-sm border border-gray-100 p-2.5">
-    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px] font-extrabold">
-      <button onclick="selectPromoCat('all')" id="pCat-all" class="px-3 py-1.5 rounded-full bg-red-600 text-white shrink-0 transition">🔥 全部优惠</button>
-      <button onclick="selectPromoCat('coffee')" id="pCat-coffee" class="px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 shrink-0 transition">☕ 咖啡奶茶</button>
-      <button onclick="selectPromoCat('food')" id="pCat-food" class="px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 shrink-0 transition">🍔 外卖快餐</button>
-      <button onclick="selectPromoCat('shop')" id="pCat-shop" class="px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 shrink-0 transition">🛒 网购超市</button>
-      <button onclick="selectPromoCat('travel')" id="pCat-travel" class="px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 shrink-0 transition">✈️ 酒店出行</button>
+  <!-- 悬浮分类与搜索卡片 -->
+  <section class="relative z-20 -mt-4 mx-3 bg-white rounded-2xl shadow-[0_6px_20px_rgba(15,23,42,0.07)] border border-gray-100 p-3 space-y-2.5">
+    <div class="relative">
+      <input type="search" id="promoSearchInput" oninput="renderPromos()" placeholder="搜品牌：如 Shopee, Lazada, Sephora, 淘宝, Shein, 小米, 信用卡..."
+             class="w-full bg-gray-100/90 text-gray-800 text-xs rounded-full pl-8 pr-7 py-2.5 focus:bg-white focus:ring-2 focus:ring-orange-500/30 focus:outline-none transition font-medium" />
+      <span class="absolute left-3 top-2.5 text-gray-400 text-xs pointer-events-none">🔍</span>
+      <button type="button" id="clearPromoSearchBtn" onclick="document.getElementById('promoSearchInput').value=''; renderPromos();" class="hidden absolute right-2.5 top-2 text-gray-400 text-xs font-bold">✕</button>
     </div>
+
+    <div id="promoCatsBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]"></div>
   </section>
 
-  <!-- 优惠券列表 -->
-  <main id="promoList" class="px-3 mt-3 pb-24 space-y-3 flex-1"></main>
+  <!-- 优惠列表主体 -->
+  <main class="flex-1 px-3 pt-3 pb-24 space-y-2.5">
+    <div id="promoListBox" class="space-y-2.5"></div>
+    <p id="disclosureNote" class="text-[10px] text-gray-400 text-center px-2 pt-2 leading-relaxed">
+      部分合作品牌链接含推广追踪参数，通过本页跳转下单不会增加用户支付金额。
+    </p>
+  </main>
 
-  <!-- 底部合规披露 -->
-  <div class="px-4 pb-20 text-center text-[10px] text-gray-400">
-    <span id="prAffiliateNote">* 部分链接含官方联盟推广追踪，您领券下单无任何额外费用。</span>
-  </div>
-
-  <!-- 底部导航 -->
-  <nav class="fixed bottom-0 max-w-md w-full bg-white/95 glass-pill border-t border-gray-200 grid grid-cols-3 items-center py-2 z-30 text-center">
-    <a href="/" class="flex flex-col items-center text-gray-500 hover:text-red-600">
+  <!-- 底部快捷导航 -->
+  <nav class="fixed bottom-0 max-w-md w-full bg-white/95 glass-pill border-t border-gray-200 grid grid-cols-4 items-center py-2 z-30 text-center">
+    <a href="/" class="flex flex-col items-center text-gray-500 hover:text-rose-600">
       <span class="text-base">🏠</span>
-      <span id="pNavHome" class="text-[10px] font-bold mt-0.5">返回首页</span>
+      <span id="navHomeTxt" class="text-[10px] font-bold mt-0.5">首页</span>
     </a>
-    <a href="/holidays.html" class="flex flex-col items-center text-gray-500 hover:text-amber-600">
-      <span class="text-base">📅</span>
-      <span id="pNavHol" class="text-[10px] font-bold mt-0.5">公共假期</span>
-    </a>
-    <a href="/merchant.html" class="flex flex-col items-center text-gray-500 hover:text-red-600">
+    <a href="/biz.html" class="flex flex-col items-center text-gray-500 hover:text-rose-600">
       <span class="text-base">🏪</span>
-      <span id="pNavBiz" class="text-[10px] font-bold mt-0.5">商家入驻</span>
+      <span id="navBizTxt" class="text-[10px] font-bold mt-0.5">本地商户</span>
+    </a>
+    <a href="/cars.html" class="flex flex-col items-center text-gray-500 hover:text-blue-600">
+      <span class="text-base">🚗</span>
+      <span id="navCarsTxt" class="text-[10px] font-bold mt-0.5">买卖车</span>
+    </a>
+    <a href="/property.html" class="flex flex-col items-center text-gray-500 hover:text-emerald-600">
+      <span class="text-base">🏠</span>
+      <span id="navPropTxt" class="text-[10px] font-bold mt-0.5">租房买房</span>
     </a>
   </nav>
 
-  <!-- Toast 提示 -->
+  <!-- 提示 Toast -->
   <div id="promoToast" class="fixed top-16 inset-x-0 z-50 flex justify-center pointer-events-none px-4">
-    <div id="promoToastMsg" class="hidden bg-slate-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl"></div>
+    <div id="promoToastInner" class="hidden bg-slate-900/95 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg"></div>
   </div>
 
   <script>
-    // =========================================================================
-    // 【赚钱配置区】等你 Involve Asia / Shopee 审核通过后，把专属短链替换到下面 url 即可！
-    // =========================================================================
+    const PROMO_CATEGORIES = [
+      { key: 'all', zh: '全部神券', en: 'All Deals', ms: 'Semua' },
+      { key: 'shopping', zh: '网购电商', en: 'Shopping', ms: 'Beli-Belah' },
+      { key: 'fashion_beauty', zh: '美妆服饰', en: 'Beauty & Fashion', ms: 'Kecantikan & Fesyen' },
+      { key: 'food_finance', zh: '美食与金融', en: 'Food & Finance', ms: 'Makanan & Kewangan' },
+      { key: 'tech_home', zh: '数码家电', en: 'Tech & Home', ms: 'Gajet & Rumah' },
+      { key: 'travel', zh: '出行旅游', en: 'Travel & Car', ms: 'Perjalanan' },
+      { key: 'ai_office', zh: 'AI与办公', en: 'AI & Office', ms: 'AI & Pejabat' },
+      { key: 'gaming_tv', zh: '游戏影音', en: 'Gaming & TV', ms: 'Permainan & TV' },
+      { key: 'edu_net', zh: '课程与网络', en: 'Courses & Net', ms: 'Kursus & Rangkaian' }
+    ];
+
+    // 全量 40 条联盟推广优惠项（已校准品牌与追踪短链对应关系，按大马高转化优先级排序）
     const PROMO_ITEMS = [
+      // === 1. 网购电商主力 ===
       {
-        id: 'shopee-payday',
-        cat: 'shop',
-        brand: 'Shopee Malaysia',
-        badgeZh: '免邮 + 满减券', badgeEn: 'Free Shipping + RM15 Off', badgeMs: 'Penghantaran Percuma + Diskaun',
-        titleZh: 'Shopee MY 每日免邮券 & 电子数码/日用满减专场',
-        titleEn: 'Shopee MY Daily Free Shipping & Electronics / Grocery Vouchers',
-        titleMs: 'Baucar Penghantaran Percuma Harian & Diskaun Barangan Shopee MY',
-        descZh: '下单前先点下方领券，支持全马西马/东马指定卖家免邮及银行卡立减。',
-        descEn: 'Claim daily vouchers before checkout for free shipping & bank card rebates.',
-        descMs: 'Tuntut baucar harian sebelum bayar untuk penghantaran percuma & rebat bank.',
-        code: 'NO_CODE_NEEDED',
-        // 审核通过后把下面换成你的 Involve Asia / Shopee 专属推广链接：
-        url: 'https://shopee.com.my/m/free-shipping-deals',
-        color: 'from-orange-500 to-red-600',
-        icon: '🛍️'
+        id: 'shopee-my',
+        cat: 'shopping',
+        icon: '🧡',
+        badgeZh: '大马首选网购',
+        badgeEn: 'MY Top Shopping',
+        badgeMs: 'Beli-Belah MY',
+        titleZh: 'Shopee MY 每日神券与免运专场',
+        titleEn: 'Shopee MY Daily Vouchers & Free Shipping',
+        titleMs: 'Baucar Harian & Penghantaran Percuma Shopee MY',
+        descZh: '大马全品类网购、每日限时闪购与免运回扣券官方直达',
+        descEn: 'Daily Shopee MY vouchers, flash deals & free shipping promos',
+        descMs: 'Baucar harian Shopee MY, jualan kilat & penghantaran percuma',
+        code: '',
+        url: 'https://invl.me/clobr2j'
       },
       {
-        id: 'zus-coffee',
-        cat: 'coffee',
-        brand: 'ZUS Coffee MY',
-        badgeZh: '新客/会员特惠', badgeEn: 'App Member Deal', badgeMs: 'Promosi Ahli App',
-        titleZh: 'ZUS Coffee 招牌椰云拿铁 / 美式咖啡优惠券码',
-        titleEn: 'ZUS Coffee Signature Spanish Latte / Americano Promo Code',
-        titleMs: 'Kod Promo ZUS Coffee Spanish Latte / Americano',
-        descZh: '打开 ZUS Coffee App 自取或外送，输入券码享首单买一送一或指定饮品折扣。',
-        descEn: 'Apply in ZUS Coffee App for Buy 1 Free 1 or selected handcrafted drinks deal.',
-        descMs: 'Gunakan dalam aplikasi ZUS Coffee untuk promosi Beli 1 Percuma 1 atau diskaun.',
-        code: 'ZUSNEWB1F1',
-        url: 'https://zuscoffee.com/',
-        color: 'from-blue-700 to-indigo-900',
-        icon: '☕'
+        id: 'lazada-b2b-my',
+        cat: 'shopping',
+        icon: '💙',
+        badgeZh: 'Lazada 专场',
+        badgeEn: 'Lazada MY Deals',
+        badgeMs: 'Promosi Lazada MY',
+        titleZh: 'Lazada MY 品牌商城与企业采购优惠',
+        titleEn: 'Lazada MY Brand & Business Deals',
+        titleMs: 'Promosi Jenama & Perniagaan Lazada MY',
+        descZh: '数码家电、日用百货与 LazMall 正品折扣专场',
+        descEn: 'Electronics, daily essentials & LazMall official discounts',
+        descMs: 'Elektronik, barangan harian & diskaun rasmi LazMall',
+        code: '',
+        url: 'https://invl.me/clobr2x'
       },
       {
-        id: 'foodpanda-my',
-        cat: 'food',
-        brand: 'foodpanda Malaysia',
-        badgeZh: '外卖立减 RM12', badgeEn: 'RM12 Off Delivery', badgeMs: 'Diskaun RM12 Penghantaran',
-        titleZh: 'foodpanda 全马午餐/晚餐外卖满 RM25 减 RM12 通用码',
-        titleEn: 'foodpanda Nationwide Lunch & Dinner RM12 Off (Min. Spend RM25)',
-        titleMs: 'foodpanda Diskaun RM12 Seluruh Malaysia (Belanja Min. RM25)',
-        descZh: '适用于指定合作餐厅与 pandamart 生鲜百货，每天限量先到先得。',
-        descEn: 'Valid on participating restaurants & pandamart orders while daily quota lasts.',
-        descMs: 'Sah untuk restoran terpilih & pesanan pandamart sementara kuota masih ada.',
-        code: 'PESTAPANDA',
-        // 审核通过后在 Involve Asia 生成 foodpanda 推广链接替换此处：
-        url: 'https://www.foodpanda.my/',
-        color: 'from-pink-600 to-rose-600',
-        icon: '🍔'
+        id: 'taobao-my',
+        cat: 'shopping',
+        icon: '🛍️',
+        badgeZh: '海淘直邮',
+        badgeEn: 'Taobao MY',
+        badgeMs: 'Taobao MY',
+        titleZh: '淘宝 Taobao 马来西亚跨境精选优惠',
+        titleEn: 'Taobao Malaysia Cross-Border Deals',
+        titleMs: 'Tawaran Rentas Sempadan Taobao Malaysia',
+        descZh: '服饰家居、生活好物与跨境包邮专场官方直达',
+        descEn: 'Fashion, homeware & cross-border shipping offers',
+        descMs: 'Fesyen, kelengkapan rumah & tawaran penghantaran',
+        code: '',
+        url: 'https://invl.me/clobr2t'
       },
       {
-        id: 'chagee-my',
-        cat: 'coffee',
-        brand: 'CHAGEE 霸王茶姬 MY',
-        badgeZh: '每周新品/周边', badgeEn: 'Weekly Tea Deal', badgeMs: 'Promosi Mingguan',
-        titleZh: '霸王茶姬 CHAGEE 伯牙绝弦 / 桂馥兰香小程序积分与礼券',
-        titleEn: 'CHAGEE Malaysia Mini-Program Member Vouchers & Tea Bundles',
-        titleMs: 'Baucar Ahli & Set Minuman CHAGEE Malaysia',
-        descZh: '全马门店通用，使用 CHAGEE MY App 提前下单免排队领第二杯半价券。',
-        descEn: 'Skip the queue via CHAGEE MY App and unlock member combo vouchers.',
-        descMs: 'Pesan awal melalui aplikasi CHAGEE MY untuk tebus baucar kombo ahli.',
-        code: 'CHAGEEMY',
-        url: 'https://www.chagee.com.my/',
-        color: 'from-red-700 to-rose-900',
-        icon: '🧋'
+        id: 'shein-global',
+        cat: 'shopping',
+        icon: '👗',
+        badgeZh: '爆款女装',
+        badgeEn: 'Fashion Deals',
+        badgeMs: 'Fesyen Terkini',
+        titleZh: 'SHEIN 潮流服饰与家居好物满减优惠',
+        titleEn: 'SHEIN Fashion & Homeware Promo Offers',
+        titleMs: 'Promosi Fesyen & Kelengkapan Rumah SHEIN',
+        descZh: '新款女装、男装童装与高性价比配饰限时折扣',
+        descEn: 'Trendy apparel, kids wear & accessories discounts',
+        descMs: 'Pakaian terkini, pakaian kanak-kanak & aksesori',
+        code: '',
+        url: 'https://miniurl.app/clobr0q'
+      },
+
+      // === 2. 美妆护肤与大马时尚大牌 ===
+      {
+        id: 'sephora-my',
+        cat: 'fashion_beauty',
+        icon: '💄',
+        badgeZh: '美妆大牌',
+        badgeEn: 'Beauty MY',
+        badgeMs: 'Kecantikan MY',
+        titleZh: 'Sephora MY 丝芙兰美妆护肤精选优惠',
+        titleEn: 'Sephora Malaysia Beauty & Skincare Deals',
+        titleMs: 'Tawaran Kecantikan & Penjagaan Kulit Sephora MY',
+        descZh: '国际专柜彩妆、香水与护肤礼盒官方特惠活动',
+        descEn: 'Prestige makeup, fragrance & skincare gift set offers',
+        descMs: 'Solekan berprestij, wangian & set penjagaan kulit',
+        code: '',
+        url: 'https://invl.me/clobr1m'
       },
       {
-        id: 'lazada-my',
-        cat: 'shop',
-        brand: 'Lazada Malaysia',
-        badgeZh: 'LazFlash 闪购', badgeEn: 'LazFlash & Bonus', badgeMs: 'LazFlash & Bonus',
-        titleZh: 'Lazada MY 每日百亿补贴 & 家电日用跨店满减券',
-        titleEn: 'Lazada Malaysia Daily Bonus Vouchers & Home Appliance Deals',
-        titleMs: 'Baucar Bonus Harian Lazada Malaysia & Diskaun Perkakas Rumah',
-        descZh: '领 Lazada Bonus 叠加店铺券，槟城/吉隆坡/新山最快次日达。',
-        descEn: 'Stack Lazada Bonus with store vouchers for fast nationwide delivery.',
-        descMs: 'Gabungkan Lazada Bonus dengan baucar kedai untuk penghantaran pantas.',
-        code: 'NO_CODE_NEEDED',
-        // 审核通过后在 Involve Asia 生成 Lazada 推广链接替换此处：
-        url: 'https://www.lazada.com.my/',
-        color: 'from-indigo-600 to-purple-700',
-        icon: '📦'
+        id: 'kiehls-my',
+        cat: 'fashion_beauty',
+        icon: '🧴',
+        badgeZh: '专柜护肤',
+        badgeEn: 'Skincare MY',
+        badgeMs: 'Penjagaan Kulit',
+        titleZh: "Kiehl's MY 科颜氏官方护肤礼遇",
+        titleEn: "Kiehl's Malaysia Official Skincare Offers",
+        titleMs: "Tawaran Rasmi Penjagaan Kulit Kiehl's MY",
+        descZh: '金盏花水、白泥面膜与明星保湿修护套装优惠',
+        descEn: 'Calendula toner, Rare Earth mask & hydration sets',
+        descMs: 'Toner Calendula, topeng tanah liat & set pelembap',
+        code: '',
+        url: 'https://invl.us/clobr1o'
       },
       {
-        id: 'agoda-trip',
+        id: 'foreo',
+        cat: 'fashion_beauty',
+        icon: '✨',
+        badgeZh: '美容仪',
+        badgeEn: 'Beauty Tech',
+        badgeMs: 'Teknologi Kecantikan',
+        titleZh: 'FOREO 瑞典洁面仪与美容黑科技优惠',
+        titleEn: 'FOREO Skincare Devices & Beauty Tech Deals',
+        titleMs: 'Tawaran Peranti Kecantikan FOREO',
+        descZh: 'LUNA 洁面仪与 UFO 面膜仪官方活动折扣',
+        descEn: 'Official deals on LUNA facial cleansing & UFO devices',
+        descMs: 'Diskaun rasmi peranti pembersih muka LUNA & UFO',
+        code: '',
+        url: 'https://invl.me/clobr1n'
+      },
+      {
+        id: 'jd-sports-my',
+        cat: 'fashion_beauty',
+        icon: '👟',
+        badgeZh: '潮鞋运动',
+        badgeEn: 'Sneakers MY',
+        badgeMs: 'Kasut Sukan MY',
+        titleZh: 'JD Sports MY 限量球鞋与运动服饰折扣',
+        titleEn: 'JD Sports Malaysia Sneakers & Sportswear Deals',
+        titleMs: 'Tawaran Kasut & Pakaian Sukan JD Sports MY',
+        descZh: 'Nike、Adidas、New Balance 等大马潮流运动正品专场',
+        descEn: 'Official Nike, Adidas, New Balance & streetwear drops',
+        descMs: 'Koleksi rasmi Nike, Adidas, New Balance & pakaian sukan',
+        code: '',
+        url: 'https://invl.me/clobr0u'
+      },
+      {
+        id: 'love-bonito-my',
+        cat: 'fashion_beauty',
+        icon: '👚',
+        badgeZh: '通勤女装',
+        badgeEn: 'Womenswear MY',
+        badgeMs: 'Fesyen Wanita MY',
+        titleZh: 'Love, Bonito MY 职场与日常女装特惠',
+        titleEn: 'Love, Bonito Malaysia Womenswear Deals',
+        titleMs: 'Tawaran Fesyen Wanita Love, Bonito MY',
+        descZh: '专为亚洲女性剪裁的连衣裙、套装与新款折扣',
+        descEn: 'Asian-fit dresses, workwear & seasonal promotions',
+        descMs: 'Gaun potongan Asia, pakaian kerja & promosi bermusim',
+        code: '',
+        url: 'https://invl.me/clobr0w'
+      },
+      {
+        id: 'tomaz-my',
+        cat: 'fashion_beauty',
+        icon: '👞',
+        badgeZh: '大马本土品牌',
+        badgeEn: 'MY Local Brand',
+        badgeMs: 'Jenama Tempatan MY',
+        titleZh: 'Tomaz MY 绅士皮鞋与人体工学电竞椅优惠',
+        titleEn: 'Tomaz Malaysia Shoes & Gaming Chairs Deals',
+        titleMs: 'Tawaran Kasut & Kerusi Gaming Tomaz MY',
+        descZh: '马来西亚知名男鞋、皮具与办公电竞椅官方促销',
+        descEn: 'Malaysian footwear, leather goods & ergonomic chairs',
+        descMs: 'Kasut lelaki, barangan kulit & kerusi ergonomik Malaysia',
+        code: '',
+        url: 'https://invl.me/clobr13'
+      },
+      {
+        id: 'focus-point',
+        cat: 'fashion_beauty',
+        icon: '👓',
+        badgeZh: '全马连锁眼镜',
+        badgeEn: 'Eyewear MY',
+        badgeMs: 'Cermin Mata MY',
+        titleZh: 'Focus Point 眼镜、太阳镜与隐形眼镜优惠',
+        titleEn: 'Focus Point Eyewear & Contact Lens Deals',
+        titleMs: 'Tawaran Cermin Mata & Kanta Lekap Focus Point',
+        descZh: '大马最大连锁眼镜集团线上配镜与大牌墨镜优惠',
+        descEn: 'Malaysia leading optical chain online eyewear & lens offers',
+        descMs: 'Tawaran cermin mata & kanta lekap rangkaian optik utama MY',
+        code: '',
+        url: 'https://invl.me/clobr1a'
+      },
+      {
+        id: 'poplook-my',
+        cat: 'fashion_beauty',
+        icon: '🧕',
+        badgeZh: '大马女装',
+        badgeEn: 'Modest Fashion',
+        badgeMs: 'Fesyen Muslimah',
+        titleZh: 'POPLOOK MY 马来西亚时尚女装与节庆系列',
+        titleEn: 'POPLOOK Malaysia Fashion & Festive Collection',
+        titleMs: 'Koleksi Fesyen & Perayaan POPLOOK MY',
+        descZh: '马来西亚本土人气女装与亲子装官方特惠',
+        descEn: 'Popular Malaysian womenswear & family matching outfits',
+        descMs: 'Fesyen wanita tempatan & pakaian sedondon keluarga',
+        code: '',
+        url: 'https://invl.me/clobr16'
+      },
+      {
+        id: 'juice-store',
+        cat: 'fashion_beauty',
+        icon: '🧢',
+        badgeZh: '潮流买手店',
+        badgeEn: 'Streetwear',
+        badgeMs: 'Fesyen Jalanan',
+        titleZh: 'JUICE Store 潮流服饰与限量联名专场',
+        titleEn: 'JUICE Store Streetwear & Exclusive Drops',
+        titleMs: 'Koleksi Fesyen Jalanan & Eksklusif JUICE Store',
+        descZh: 'CLOT 及全球街头潮牌服饰鞋履官方购买入口',
+        descEn: 'CLOT and global streetwear labels official store',
+        descMs: 'Kedai rasmi CLOT & jenama fesyen jalanan antarabangsa',
+        code: '',
+        url: 'https://invl.me/clobr0p'
+      },
+      {
+        id: 'bernardelli',
+        cat: 'fashion_beauty',
+        icon: '👜',
+        badgeZh: '轻奢精品',
+        badgeEn: 'Luxury Boutique',
+        badgeMs: 'Butik Mewah',
+        titleZh: 'Bernardelli Store 设计师品牌精品优惠',
+        titleEn: 'Bernardelli Store Designer Luxury Offers',
+        titleMs: 'Tawaran Butik Berjenama Bernardelli Store',
+        descZh: '精选国际设计师包袋、鞋履与时尚单品优惠',
+        descEn: 'Curated international designer bags, shoes & apparel',
+        descMs: 'Beg, kasut & pakaian pereka antarabangsa terpilih',
+        code: '',
+        url: 'https://invl.me/clobr11'
+      },
+
+      // === 3. 美食礼赠与大马金融 ===
+      {
+        id: 'eat-cake-today',
+        cat: 'food_finance',
+        icon: '🎂',
+        badgeZh: '大马蛋糕当天送',
+        badgeEn: 'Same-Day Cake MY',
+        badgeMs: 'Kek Hari Sama MY',
+        titleZh: 'Eat Cake Today MY 生日蛋糕全马当日配送',
+        titleEn: 'Eat Cake Today MY Same-Day Cake Delivery',
+        titleMs: 'Penghantaran Kek Hari Sama Eat Cake Today MY',
+        descZh: '槟城、雪隆、新山等全马热门手工蛋糕预订与节日折扣',
+        descEn: 'Artisanal birthday & celebration cakes delivered across MY',
+        descMs: 'Kek hari jadi & perayaan dihantar ke seluruh Malaysia',
+        code: '',
+        url: 'https://invl.me/clobr1j'
+      },
+      {
+        id: 'albert-wines',
+        cat: 'food_finance',
+        icon: '🍷',
+        badgeZh: '洋酒配送',
+        badgeEn: 'Wines & Spirits MY',
+        badgeMs: 'Wain & Minuman MY',
+        titleZh: 'Albert Wines & Spirits MY 洋酒红酒特惠',
+        titleEn: 'Albert Wines & Spirits Malaysia Deals',
+        titleMs: 'Tawaran Wain & Spirit Albert Wines MY',
+        descZh: '威士忌、葡萄酒与聚会酒水大马本地配送优惠（仅限21岁以上非穆斯林）',
+        descEn: 'Whisky, wine & party drinks delivery in MY (21+ Non-Muslim only)',
+        descMs: 'Penghantaran wiski & wain di MY (21+ Bukan Islam sahaja)',
+        code: '',
+        url: 'https://invl.me/clobr1k'
+      },
+      {
+        id: 'pai-wellness',
+        cat: 'food_finance',
+        icon: '🌿',
+        badgeZh: '健康养生',
+        badgeEn: 'Wellness',
+        badgeMs: 'Kesihatan',
+        titleZh: 'Pai Wellness 健康养生与营养调理优惠',
+        titleEn: 'Pai Wellness Health & Nutrition Offers',
+        titleMs: 'Tawaran Kesihatan & Pemakanan Pai Wellness',
+        descZh: '日常保健与天然健康产品官方活动入口',
+        descEn: 'Daily wellness & natural health product promotions',
+        descMs: 'Promosi produk kesihatan harian & semula jadi',
+        code: '',
+        url: 'https://invl.me/clobr1q'
+      },
+      {
+        id: 'ringgitplus-cc',
+        cat: 'food_finance',
+        icon: '💳',
+        badgeZh: '大马信用卡申领',
+        badgeEn: 'MY Credit Cards',
+        badgeMs: 'Kad Kredit MY',
+        titleZh: 'RinggitPlus 马来西亚信用卡申请礼遇',
+        titleEn: 'RinggitPlus Malaysia Credit Card Sign-Up Deals',
+        titleMs: 'Promosi Permohonan Kad Kredit RinggitPlus MY',
+        descZh: '对比 Maybank、CIMB、Public Bank、HSBC 等大马银行信用卡与开卡礼',
+        descEn: 'Compare Maybank, CIMB, Public Bank & HSBC cards with sign-up gifts',
+        descMs: 'Bandingkan kad Maybank, CIMB, Public Bank & HSBC dengan hadiah daftar',
+        code: '',
+        url: 'https://invl.me/clobr1d'
+      },
+      {
+        id: 'ringgitplus-loan',
+        cat: 'food_finance',
+        icon: '🏦',
+        badgeZh: '低息个人贷款',
+        badgeEn: 'Personal Loan MY',
+        badgeMs: 'Pinjaman Peribadi MY',
+        titleZh: 'RinggitPlus 马来西亚银行个人贷款比价',
+        titleEn: 'RinggitPlus Malaysia Personal Loan Comparison',
+        titleMs: 'Perbandingan Pinjaman Peribadi RinggitPlus MY',
+        descZh: '一键对比全马正规银行低息贷款方案与快速审批通道',
+        descEn: 'Compare licensed Malaysian bank personal loan rates & fast approval',
+        descMs: 'Bandingkan kadar pinjaman bank berlesen di Malaysia dengan kelulusan pantas',
+        code: '',
+        url: 'https://invl.me/clobr1g'
+      },
+
+      // === 4. 数码家电与家居 ===
+      {
+        id: 'xiaomi-my',
+        cat: 'tech_home',
+        icon: '📱',
+        badgeZh: '大马小米官方',
+        badgeEn: 'Xiaomi MY Official',
+        badgeMs: 'Xiaomi MY Rasmi',
+        titleZh: 'Xiaomi MY 小米马来西亚官方商城特惠',
+        titleEn: 'Xiaomi Malaysia Official Store Deals',
+        titleMs: 'Tawaran Kedai Rasmi Xiaomi Malaysia',
+        descZh: '小米手机、智能手表、扫地机器人与智能家居官方保修优惠',
+        descEn: 'Xiaomi phones, wearables, robot vacuums & smart home offers',
+        descMs: 'Telefon Xiaomi, jam pintar, vakum robot & rumah pintar rasmi',
+        code: '',
+        url: 'https://invl.me/clobr0f'
+      },
+      {
+        id: 'corvan-asia',
+        cat: 'tech_home',
+        icon: '🧹',
+        badgeZh: '大马家电口碑',
+        badgeEn: 'Home Appliances MY',
+        badgeMs: 'Peralatan Rumah MY',
+        titleZh: 'Corvan Asia 无线吸尘器与智能家居清洁优惠',
+        titleEn: 'Corvan Asia Cordless Vacuum & Home Care Deals',
+        titleMs: 'Tawaran Vakum Tanpa Wayar Corvan Asia',
+        descZh: '马来西亚人气无线吸尘器、洗地机与空气净化器官方促销',
+        descEn: 'Popular Malaysian cordless vacuums, floor washers & purifiers',
+        descMs: 'Vakum tanpa wayar, pencuci lantai & penapis udara popular MY',
+        code: '',
+        url: 'https://invol.co/clobr0i'
+      },
+      {
+        id: 'stryv-my',
+        cat: 'tech_home',
+        icon: '💇‍♀️',
+        badgeZh: '美发造型神器',
+        badgeEn: 'Hair Styling MY',
+        badgeMs: 'Penggayaan Rambut',
+        titleZh: 'Stryv MY 高速吹风机与无线直发梳特惠',
+        titleEn: 'Stryv Malaysia Hair Dryer & Styler Deals',
+        titleMs: 'Tawaran Pengering & Pelurus Rambut Stryv MY',
+        descZh: '新马热门高速负离子吹风机与便携造型电器礼盒优惠',
+        descEn: 'Trending high-speed hair dryers & cordless stylers in MY/SG',
+        descMs: 'Pengering rambut berkelajuan tinggi & penggaya tanpa wayar',
+        code: '',
+        url: 'https://invl.me/clobr0h'
+      },
+      {
+        id: 'xp-pen-my',
+        cat: 'tech_home',
+        icon: '🎨',
+        badgeZh: '数位手绘板',
+        badgeEn: 'Drawing Tablets',
+        badgeMs: 'Tablet Lukisan',
+        titleZh: 'XP-PEN MY 设计师手绘板与数位屏官方优惠',
+        titleEn: 'XP-PEN Malaysia Drawing Tablets & Displays',
+        titleMs: 'Tawaran Tablet Lukisan XP-PEN Malaysia',
+        descZh: '插画设计、网课教学与签名手写板马来西亚官方活动',
+        descEn: 'Official drawing tablets & pen displays for creators in MY',
+        descMs: 'Tablet lukisan & paparan pen rasmi untuk pereka di MY',
+        code: '',
+        url: 'https://invl.me/clobr0j'
+      },
+      {
+        id: 'homestyler',
+        cat: 'tech_home',
+        icon: '🏡',
+        badgeZh: '3D 装修设计',
+        badgeEn: '3D Home Design',
+        badgeMs: 'Reka Bentuk 3D',
+        titleZh: 'Homestyler 3D 室内装修效果图设计会员优惠',
+        titleEn: 'Homestyler 3D Interior Design Studio Deals',
+        titleMs: 'Tawaran Reka Bentuk Dalaman 3D Homestyler',
+        descZh: '买房装修前在线生成 3D 全屋户型渲染与软装搭配方案',
+        descEn: 'Create 3D floor plans & interior renders before renovating',
+        descMs: 'Hasilkan pelan lantai 3D & reka bentuk dalaman sebelum ubah suai',
+        code: '',
+        url: 'https://invl.me/clobr2i'
+      },
+
+      // === 5. 出行与旅游 ===
+      {
+        id: 'trevo-my',
         cat: 'travel',
-        brand: 'Agoda / Trip.com MY',
-        badgeZh: '连假订房特惠', badgeEn: 'Holiday Hotel Deal', badgeMs: 'Promosi Hotel Cuti',
-        titleZh: '马来西亚及周边（槟城/云顶/合艾/新加坡）酒店早鸟 85 折',
-        titleEn: 'Up to 15% Off Hotels in Penang, Genting, Hat Yai & Singapore',
-        titleMs: 'Diskaun Sehingga 15% Hotel di Penang, Genting, Hat Yai & Singapura',
-        descZh: '配合大马公共假期提前订房享额外折扣，支持免费取消房型。',
-        descEn: 'Book early for Malaysia long weekends with free-cancellation room options.',
-        descMs: 'Tempah awal sempena cuti umum Malaysia dengan pilihan pembatalan percuma.',
-        code: 'AGODAMY',
-        // 审核通过后在 Involve Asia 生成 Agoda / Trip.com 推广链接替换此处：
-        url: 'https://www.agoda.com/',
-        color: 'from-sky-600 to-teal-700',
-        icon: '🏨'
+        icon: '🚗',
+        badgeZh: '大马共享租车',
+        badgeEn: 'MY Car Sharing',
+        badgeMs: 'Kongsi Kereta MY',
+        titleZh: 'TREVO 马来西亚共享租车出行优惠',
+        titleEn: 'TREVO Malaysia Car Sharing Deals',
+        titleMs: 'Promosi Sewa Kereta TREVO Malaysia',
+        descZh: '槟城、吉隆坡、新山随时租车自驾与周末出游优惠入口',
+        descEn: 'Self-drive car rental across Penang, KL, JB & major MY cities',
+        descMs: 'Sewa kereta pandu sendiri di Pulau Pinang, KL, JB & bandar utama',
+        code: '',
+        url: 'https://invl.me/clobqzw'
+      },
+      {
+        id: 'ninja-wifi',
+        cat: 'travel',
+        icon: '📶',
+        badgeZh: '出国随身 WiFi',
+        badgeEn: 'Travel WiFi',
+        badgeMs: 'WiFi Perjalanan',
+        titleZh: 'Ninja Wifi 出国旅游随身 WiFi 租赁优惠',
+        titleEn: 'Ninja Wifi Pocket WiFi Rental Deals',
+        titleMs: 'Tawaran Sewa Ninja Wifi Perjalanan',
+        descZh: '日本、韩国、中国及全球出境游无限流量随身 WiFi 优惠',
+        descEn: 'Unlimited travel pocket WiFi for Japan, Korea, China & global trips',
+        descMs: 'WiFi poket tanpa had untuk perjalanan ke Jepun, Korea, China & global',
+        code: '',
+        url: 'https://invl.me/clobqzl'
+      },
+
+      // === 6. AI 与办公效率 ===
+      {
+        id: 'wps-office',
+        cat: 'ai_office',
+        icon: '📄',
+        badgeZh: '办公软件',
+        badgeEn: 'Office Suite',
+        badgeMs: 'Suite Pejabat',
+        titleZh: 'WPS Office 全球版全能办公与 PDF 会员优惠',
+        titleEn: 'WPS Software Global Office & PDF Pro Deals',
+        titleMs: 'Tawaran WPS Office & PDF Pro Global',
+        descZh: 'Word、Excel、PPT 兼容与 PDF 转换编辑工具官方优惠',
+        descEn: 'All-in-one Docs, Sheets, Slides & PDF editing suite offers',
+        descMs: 'Suite dokumen, hamparan, pembentangan & penyuntingan PDF',
+        code: '',
+        url: 'https://invl.app/clobqya'
+      },
+      {
+        id: 'wegic-ai',
+        cat: 'ai_office',
+        icon: '🤖',
+        badgeZh: 'AI 智能建站',
+        badgeEn: 'AI Web Builder',
+        badgeMs: 'Pembina Web AI',
+        titleZh: 'Wegic AI 对话式智能建站工具优惠',
+        titleEn: 'Wegic AI Conversational Website Builder Deals',
+        titleMs: 'Tawaran Pembina Laman Web Wegic AI',
+        descZh: '无需写代码，通过 AI 对话几分钟生成企业与商家官网',
+        descEn: 'Build and launch business websites in minutes with AI chat',
+        descMs: 'Bina dan lancarkan laman web perniagaan dalam beberapa minit dengan AI',
+        code: '',
+        url: 'https://invl.us/clobqxg'
+      },
+      {
+        id: 'imobie',
+        cat: 'ai_office',
+        icon: '📲',
+        badgeZh: '手机数据工具',
+        badgeEn: 'Device Utilities',
+        badgeMs: 'Utiliti Peranti',
+        titleZh: 'iMobie iPhone / Android 传输与修复工具优惠',
+        titleEn: 'iMobie Phone Transfer & Recovery Tools Deals',
+        titleMs: 'Tawaran Alat Pemindahan & Pemulihan iMobie',
+        descZh: 'AnyTrans 手机搬家、数据备份与系统修复软件官方特惠',
+        descEn: 'AnyTrans phone transfer, backup & system recovery deals',
+        descMs: 'Pemindahan telefon AnyTrans, sandaran & pemulihan sistem',
+        code: '',
+        url: 'https://invl.me/clobqyf'
+      },
+      {
+        id: 'appsumo',
+        cat: 'ai_office',
+        icon: '🧰',
+        badgeZh: 'SaaS 终身买断',
+        badgeEn: 'Software Deals',
+        badgeMs: 'Tawaran Perisian',
+        titleZh: 'AppSumo 创业者与 AI 效率软件特惠专场',
+        titleEn: 'AppSumo SaaS & AI Productivity Deals',
+        titleMs: 'Tawaran Perisian Produktiviti & AI AppSumo',
+        descZh: '海量 AI 工具、营销自动化与效率软件买断折扣',
+        descEn: 'Lifetime & discounted deals on AI tools and business SaaS',
+        descMs: 'Tawaran seumur hidup & diskaun untuk alat AI dan perisian',
+        code: '',
+        url: 'https://invl.us/clobqyj'
+      },
+      {
+        id: 'stacksocial',
+        cat: 'ai_office',
+        icon: '💻',
+        badgeZh: '软件大礼包',
+        badgeEn: 'Tech Bundles',
+        badgeMs: 'Pakej Teknologi',
+        titleZh: 'StackSocial 正版软件与数码硬件套装特惠',
+        titleEn: 'StackSocial Software & Tech Bundle Deals',
+        titleMs: 'Tawaran Pakej Perisian & Teknologi StackSocial',
+        descZh: '热门办公工具、云服务与在线课程超值组合优惠',
+        descEn: 'Discounted productivity apps, cloud services & learning bundles',
+        descMs: 'Aplikasi produktiviti, perkhidmatan awan & pakej pembelajaran',
+        code: '',
+        url: 'https://invl.us/clobqz0'
+      },
+
+      // === 7. 游戏充值与流媒体影音 ===
+      {
+        id: 'seagm-paypal',
+        cat: 'gaming_tv',
+        icon: '🎮',
+        badgeZh: 'PayPal 15% OFF',
+        badgeEn: '15% OFF w/ PayPal',
+        badgeMs: 'Diskaun 15% PayPal',
+        titleZh: 'SEAGM × PayPal 游戏充值 15% 优惠活动',
+        titleEn: 'SEAGM × PayPal 15% OFF Game Top-Up Promo',
+        titleMs: 'SEAGM × PayPal Diskaun 15% Tambah Nilai Permainan',
+        descZh: '大马老牌游戏充值平台 PayPal 结账专项折扣活动',
+        descEn: 'Special PayPal checkout discount on SEAGM game top-ups',
+        descMs: 'Diskaun khas bayaran PayPal untuk tambah nilai permainan SEAGM',
+        code: '',
+        url: 'https://invl.me/clobqxb'
+      },
+      {
+        id: 'seagm-general',
+        cat: 'gaming_tv',
+        icon: '🕹️',
+        badgeZh: '游戏点卡',
+        badgeEn: 'Game Credits',
+        badgeMs: 'Kredit Permainan',
+        titleZh: 'SEAGM 马来西亚游戏点卡与礼卡充值优惠',
+        titleEn: 'SEAGM Game Credits & Gift Cards Deals',
+        titleMs: 'Tawaran Kredit Permainan & Kad Hadiah SEAGM',
+        descZh: 'Mobile Legends、PUBG、Steam、PSN 等全平台即时充值优惠',
+        descEn: 'Instant top-ups for MLBB, PUBG, Steam, PSN & gift cards',
+        descMs: 'Tambah nilai segera untuk MLBB, PUBG, Steam, PSN & kad hadiah',
+        code: '',
+        url: 'https://invl.me/clobqy5'
+      },
+      {
+        id: 'binge-tv',
+        cat: 'gaming_tv',
+        icon: '🎬',
+        badgeZh: '流媒体影音',
+        badgeEn: 'Movies & TV',
+        badgeMs: 'Filem & TV',
+        titleZh: 'BINGE Movies & TV 热门剧集与电影订阅优惠',
+        titleEn: 'BINGE Movies & TV Streaming Subscription Deals',
+        titleMs: 'Tawaran Langganan Filem & TV BINGE',
+        descZh: '海量英美剧集、电影大片与综艺流媒体会员特惠',
+        descEn: 'Stream hit series, movies & entertainment subscriptions',
+        descMs: 'Strim siri popular, filem & langganan hiburan',
+        code: '',
+        url: 'https://invl.us/clobqzz'
+      },
+
+      // === 8. 在线课程与网络安全 ===
+      {
+        id: 'udemy-us',
+        cat: 'edu_net',
+        icon: '🎓',
+        badgeZh: '全球网课大促',
+        badgeEn: 'Online Courses',
+        badgeMs: 'Kursus Dalam Talian',
+        titleZh: 'Udemy 编程、AI、设计及商业技能课程特惠',
+        titleEn: 'Udemy Coding, AI, Design & Business Course Deals',
+        titleMs: 'Tawaran Kursus Pengaturcaraan, AI & Perniagaan Udemy',
+        descZh: '全球知名在线学习平台热门实战课程限时低价优惠',
+        descEn: 'Top-rated practical courses in coding, AI, design & marketing',
+        descMs: 'Kursus praktikal terbaik dalam pengaturcaraan, AI & pemasaran',
+        code: '',
+        url: 'https://invl.me/clobr0d'
+      },
+      {
+        id: 'ioa-course',
+        cat: 'edu_net',
+        icon: '📜',
+        badgeZh: '国际认证课程',
+        badgeEn: 'Accredited Courses',
+        badgeMs: 'Kursus Bertauliah',
+        titleZh: 'International Open Academy 职业与兴趣课程优惠',
+        titleEn: 'International Open Academy Career & Hobby Courses',
+        titleMs: 'Kursus Kerjaya & Hobi International Open Academy',
+        descZh: '灵活自学多领域认证课程与技能提升特惠入口',
+        descEn: 'Flexible self-paced accredited courses across multiple fields',
+        descMs: 'Kursus bertauliah fleksibel mengikut kadar kendiri',
+        code: '',
+        url: 'https://invl.app/clobqzd'
+      },
+      {
+        id: 'skillup',
+        cat: 'edu_net',
+        icon: '📚',
+        badgeZh: '职场进阶',
+        badgeEn: 'Career Upskilling',
+        badgeMs: 'Kemahiran Kerjaya',
+        titleZh: 'SkillUp 数字化与职场实战技能认证优惠',
+        titleEn: 'SkillUp Digital & Workplace Certification Deals',
+        titleMs: 'Tawaran Pensijilan Kemahiran Digital SkillUp',
+        descZh: '提升个人简历竞争力的在线培训课程优惠',
+        descEn: 'Online career training programs to boost your resume',
+        descMs: 'Program latihan kerjaya dalam talian untuk tingkatkan kemahiran',
+        code: '',
+        url: 'https://invl.app/clobqzo'
+      },
+      {
+        id: 'hideme-vpn',
+        cat: 'edu_net',
+        icon: '🛡️',
+        badgeZh: '网络隐私加密',
+        badgeEn: 'Privacy VPN',
+        badgeMs: 'VPN Privasi',
+        titleZh: 'HideMe VPN 高速加密与公共 WiFi 安全保护优惠',
+        titleEn: 'HideMe VPN High-Speed Privacy Protection Deals',
+        titleMs: 'Tawaran Perlindungan Privasi HideMe VPN',
+        descZh: '咖啡厅及酒店公共 WiFi 加密保护与多国节点特惠',
+        descEn: 'Encrypted public WiFi security & global server access deals',
+        descMs: 'Keselamatan WiFi awam disulitkan & akses pelayan global',
+        code: '',
+        url: 'https://invl.app/clobqyd'
+      },
+      {
+        id: 'proxy-cheap',
+        cat: 'edu_net',
+        icon: '🌐',
+        badgeZh: '多节点网络',
+        badgeEn: 'Proxy Network',
+        badgeMs: 'Rangkaian Proksi',
+        titleZh: 'Proxy-Cheap 全球静态与住宅代理网络服务优惠',
+        titleEn: 'Proxy-Cheap Residential & Static Proxy Deals',
+        titleMs: 'Tawaran Rangkaian Proksi Proxy-Cheap',
+        descZh: '跨境电商运营与多地区网络环境测试服务入口',
+        descEn: 'Multi-region network testing & proxy solutions',
+        descMs: 'Ujian rangkaian pelbagai wilayah & penyelesaian proksi',
+        code: '',
+        url: 'https://invl.us/clobqz5'
+      },
+      {
+        id: 'experian',
+        cat: 'edu_net',
+        icon: '📊',
+        badgeZh: '信用报告查询',
+        badgeEn: 'Credit Report',
+        badgeMs: 'Laporan Kredit',
+        titleZh: 'Experian 个人与商业信用报告评估服务',
+        titleEn: 'Experian Personal & Business Credit Report Services',
+        titleMs: 'Perkhidmatan Laporan Kredit Experian',
+        descZh: '贷款买房买车前自查信用记录与财务健康参考',
+        descEn: 'Check credit standing & financial health before loan applications',
+        descMs: 'Semak rekod kredit & kesihatan kewangan sebelum mohon pinjaman',
+        code: '',
+        url: 'https://invl.us/clobqxx'
       }
     ];
 
-    const PR_I18N = {
+    const PROMO_UI = {
       zh: {
-        pageTitle: '大马吉通 · 每日省钱券码',
-        pageSub: '咖啡买一送一 · 外卖满减 · 超市大促直达',
-        tipBanner: '💡 点「复制券码」后直接跳转官方 App / 活动页下单立减',
-        goHoliday: '📅 假期日历',
-        catAll: '🔥 全部优惠', catCoffee: '☕ 咖啡奶茶', catFood: '🍔 外卖快餐', catShop: '🛒 网购超市', catTravel: '✈️ 酒店出行',
-        copyBtn: '📋 复制券码', noCodeTag: '免输码 · 自动减', goUseBtn: '去领券下单 ›',
-        copiedToast: (c) => `✅ 已复制券码：${c}，去下单页面粘贴即可！`,
-        affiliateNote: '* 部分链接含官方联盟推广追踪，您领券下单无任何额外费用。',
-        navHome: '返回首页', navHol: '公共假期', navBiz: '商家入驻'
+        title: '大马吉通 · 每日神券与折扣',
+        sub: '大马网购·美妆·美食·金融·出行官方优惠一键直达',
+        heroNote: '点击优惠按钮即可直达官方活动页（如有券码自动复制）',
+        countFmt: (n) => `${n} 项优惠`,
+        searchPh: '搜品牌：如 Shopee, Lazada, Sephora, 淘宝, Shein, 小米, 信用卡...',
+        goBtn: '🔥 立即领取优惠',
+        copyGoBtn: '📋 复制券码并前往',
+        copiedToast: (c) => `已复制券码 ${c}，正在打开优惠页...`,
+        goToast: '正在打开官方优惠页...',
+        empty: '当前分类或关键词下暂无对应优惠，试试切换分类或清空搜索。',
+        disclosure: '部分合作品牌链接含推广追踪参数，通过本页跳转下单不会增加用户支付金额。',
+        navHome: '首页', navBiz: '本地商户', navCars: '买卖车', navProp: '租房买房'
       },
       en: {
-        pageTitle: 'DamaJitong · Daily Vouchers',
-        pageSub: 'Buy 1 Free 1 Coffee · Food Delivery · Shopping Deals',
-        tipBanner: '💡 Copy promo code and tap to redeem on the official app/page',
-        goHoliday: '📅 Holidays',
-        catAll: '🔥 All Deals', catCoffee: '☕ Coffee & Tea', catFood: '🍔 Food Delivery', catShop: '🛒 Shopping', catTravel: '✈️ Travel & Hotels',
-        copyBtn: '📋 Copy Code', noCodeTag: 'Auto-Applied', goUseBtn: 'Claim Deal ›',
-        copiedToast: (c) => `✅ Copied code: ${c}! Paste at checkout.`,
-        affiliateNote: '* Some links contain affiliate tracking at zero extra cost to you.',
-        navHome: 'Home', navHol: 'Holidays', navBiz: 'Merchants'
+        title: 'DamaJitong · Daily Vouchers & Deals',
+        sub: 'Shopee, Lazada, Sephora, Travel & MY Finance offers in 1 tap',
+        heroNote: 'Tap any deal to open the official offer (auto-copies code if available)',
+        countFmt: (n) => `${n} deals`,
+        searchPh: 'Search brand: Shopee, Lazada, Sephora, Taobao, Shein, Xiaomi...',
+        goBtn: '🔥 Claim Deal',
+        copyGoBtn: '📋 Copy Code & Go',
+        copiedToast: (c) => `Code ${c} copied — opening offer...`,
+        goToast: 'Opening official partner deal...',
+        empty: 'No deals match your filter. Try another category or clear search.',
+        disclosure: 'Some partner links include referral tracking at no extra cost to you.',
+        navHome: 'Home', navBiz: 'Local Biz', navCars: 'Cars', navProp: 'Property'
       },
       ms: {
-        pageTitle: 'DamaJitong · Baucar Harian',
-        pageSub: 'Kopi Beli 1 Percuma 1 · Penghantaran Makanan · Beli-belah',
-        tipBanner: '💡 Salin kod promo dan tekan untuk tebus di laman/aplikasi rasmi',
-        goHoliday: '📅 Cuti Umum',
-        catAll: '🔥 Semua', catCoffee: '☕ Kopi & Teh', catFood: '🍔 Makanan', catShop: '🛒 Beli-belah', catTravel: '✈️ Hotel & Cuti',
-        copyBtn: '📋 Salin Kod', noCodeTag: 'Auto Diskaun', goUseBtn: 'Tebus Sekarang ›',
-        copiedToast: (c) => `✅ Kod disalin: ${c}! Tampal semasa bayaran.`,
-        affiliateNote: '* Sesetengah pautan mengandungi penjejakan afiliasi tanpa caj tambahan.',
-        navHome: 'Utama', navHol: 'Cuti Umum', navBiz: 'Peniaga'
+        title: 'DamaJitong · Baucar & Diskaun Harian',
+        sub: 'Tawaran rasmi Shopee, Lazada, Sephora, Makanan & Kewangan MY',
+        heroNote: 'Tekan tawaran untuk buka pautan rasmi (kod disalin automatik jika ada)',
+        countFmt: (n) => `${n} tawaran`,
+        searchPh: 'Cari jenama: Shopee, Lazada, Sephora, Taobao, Shein, Xiaomi...',
+        goBtn: '🔥 Dapatkan Tawaran',
+        copyGoBtn: '📋 Salin Kod & Pergi',
+        copiedToast: (c) => `Kod ${c} disalin — membuka tawaran...`,
+        goToast: 'Membuka tawaran rakan kongsi...',
+        empty: 'Tiada tawaran sepadan. Cuba kategori lain atau kosongkan carian.',
+        disclosure: 'Beberapa pautan rakan kongsi menggunakan penjejakan rujukan tanpa kos tambahan.',
+        navHome: 'Utama', navBiz: 'Perniagaan', navCars: 'Kereta', navProp: 'Hartanah'
       }
     };
 
@@ -238,97 +823,124 @@
     let activeCat = 'all';
 
     function showToast(msg) {
-      const el = document.getElementById('promoToastMsg');
-      if (!el) return;
+      const el = document.getElementById('promoToastInner');
+      if (!el || !msg) return;
       el.textContent = msg;
       el.classList.remove('hidden');
-      clearTimeout(window._pToastT);
-      window._pToastT = setTimeout(() => el.classList.add('hidden'), 2400);
-    }
-
-    function copyPromoCode(code) {
-      if (!code || code === 'NO_CODE_NEEDED') return;
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(code).catch(() => {});
-      }
-      showToast(PR_I18N[currentLang].copiedToast(code));
+      clearTimeout(window._pToastTimer);
+      window._pToastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
     }
 
     function setPromoLang(lang) {
-      currentLang = PR_I18N[lang] ? lang : 'zh';
+      currentLang = PROMO_UI[lang] ? lang : 'zh';
       localStorage.setItem('dama_lang', currentLang);
-      const t = PR_I18N[currentLang];
+      document.documentElement.setAttribute('lang', currentLang === 'ms' ? 'ms' : (currentLang === 'en' ? 'en' : 'zh-CN'));
 
       ['zh', 'en', 'ms'].forEach(l => {
         const b = document.getElementById(`pLang-${l}`);
-        if (b) b.className = l === currentLang ? 'px-2 py-0.5 rounded-full bg-white text-red-600 transition' : 'px-2 py-0.5 rounded-full text-white/90 transition';
+        if (!b) return;
+        b.className = l === currentLang
+          ? 'px-2 py-0.5 rounded-full bg-white text-rose-600 transition'
+          : 'px-2 py-0.5 rounded-full text-white/90 transition';
       });
 
-      document.getElementById('prPageTitle').textContent = t.pageTitle;
-      document.getElementById('prPageSub').textContent = t.pageSub;
-      document.getElementById('prTipBanner').textContent = t.tipBanner;
-      document.getElementById('prGoHolidayBtn').textContent = t.goHoliday;
-      document.getElementById('pCat-all').textContent = t.catAll;
-      document.getElementById('pCat-coffee').textContent = t.catCoffee;
-      document.getElementById('pCat-food').textContent = t.catFood;
-      document.getElementById('pCat-shop').textContent = t.catShop;
-      document.getElementById('pCat-travel').textContent = t.catTravel;
-      document.getElementById('prAffiliateNote').textContent = t.affiliateNote;
-      document.getElementById('pNavHome').textContent = t.navHome;
-      document.getElementById('pNavHol').textContent = t.navHol;
-      document.getElementById('pNavBiz').textContent = t.navBiz;
+      const ui = PROMO_UI[currentLang];
+      document.title = `${ui.title} · DamaJitong`;
+      document.getElementById('pageTitleTxt').textContent = ui.title;
+      document.getElementById('pageSubTxt').textContent = ui.sub;
+      document.getElementById('heroNoteTxt').textContent = ui.heroNote;
+      document.getElementById('promoSearchInput').placeholder = ui.searchPh;
+      document.getElementById('disclosureNote').textContent = ui.disclosure;
+      document.getElementById('navHomeTxt').textContent = ui.navHome;
+      document.getElementById('navBizTxt').textContent = ui.navBiz;
+      document.getElementById('navCarsTxt').textContent = ui.navCars;
+      document.getElementById('navPropTxt').textContent = ui.navProp;
 
+      renderCatsBar();
       renderPromos();
     }
 
-    function selectPromoCat(cat) {
-      activeCat = cat;
-      ['all', 'coffee', 'food', 'shop', 'travel'].forEach(c => {
-        const b = document.getElementById(`pCat-${c}`);
-        if (!b) return;
-        b.className = c === cat
-          ? 'px-3 py-1.5 rounded-full bg-red-600 text-white shrink-0 transition'
-          : 'px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 shrink-0 transition';
-      });
+    function renderCatsBar() {
+      const bar = document.getElementById('promoCatsBar');
+      if (!bar) return;
+      bar.innerHTML = PROMO_CATEGORIES.map(c => {
+        const active = c.key === activeCat;
+        return `<button type="button" onclick="selectPromoCat('${c.key}')"
+          class="px-3 py-1 rounded-full font-bold shrink-0 transition ${active ? 'bg-rose-600 text-white shadow-2xs' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}">${c[currentLang] || c.zh}</button>`;
+      }).join('');
+    }
+
+    function selectPromoCat(key) {
+      activeCat = key || 'all';
+      renderCatsBar();
       renderPromos();
+    }
+
+    function triggerPromo(id) {
+      const item = PROMO_ITEMS.find(x => x.id === id);
+      if (!item || !item.url) return;
+      const ui = PROMO_UI[currentLang];
+      if (item.code) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(item.code).catch(() => {});
+        }
+        showToast(ui.copiedToast(item.code));
+      } else {
+        showToast(ui.goToast);
+      }
+      window.open(item.url, '_blank', 'noopener,noreferrer');
     }
 
     function renderPromos() {
-      const t = PR_I18N[currentLang];
-      const box = document.getElementById('promoList');
-      const list = activeCat === 'all' ? PROMO_ITEMS : PROMO_ITEMS.filter(x => x.cat === activeCat);
+      const ui = PROMO_UI[currentLang];
+      const box = document.getElementById('promoListBox');
+      const kw = (document.getElementById('promoSearchInput')?.value || '').trim().toLowerCase();
+      document.getElementById('clearPromoSearchBtn')?.classList.toggle('hidden', !kw);
 
-      box.innerHTML = list.map(item => {
-        const badge = currentLang === 'en' ? item.badgeEn : (currentLang === 'ms' ? item.badgeMs : item.badgeZh);
-        const title = currentLang === 'en' ? item.titleEn : (currentLang === 'ms' ? item.titleMs : item.titleZh);
-        const desc = currentLang === 'en' ? item.descEn : (currentLang === 'ms' ? item.descMs : item.descZh);
-        const hasCode = item.code && item.code !== 'NO_CODE_NEEDED';
+      const list = PROMO_ITEMS.filter(p => {
+        if (activeCat !== 'all' && p.cat !== activeCat) return false;
+        if (kw) {
+          const blob = `${p.titleZh} ${p.titleEn} ${p.titleMs} ${p.descZh} ${p.descEn} ${p.descMs} ${p.badgeZh} ${p.badgeEn}`.toLowerCase();
+          if (!blob.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('totalBadgeTxt').textContent = ui.countFmt(list.length);
+
+      if (list.length === 0) {
+        box.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs text-gray-400 border border-gray-100">${ui.empty}</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map(p => {
+        const title = currentLang === 'en' ? p.titleEn : (currentLang === 'ms' ? p.titleMs : p.titleZh);
+        const desc = currentLang === 'en' ? p.descEn : (currentLang === 'ms' ? p.descMs : p.descZh);
+        const badge = currentLang === 'en' ? p.badgeEn : (currentLang === 'ms' ? p.badgeMs : p.badgeZh);
+        const btnLabel = p.code ? ui.copyGoBtn : ui.goBtn;
 
         return `
-          <article class="promo-card bg-white rounded-2xl overflow-hidden shadow-xs border border-gray-100">
-            <div class="bg-gradient-to-r ${item.color} px-3.5 py-2.5 text-white flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="text-lg shrink-0">${item.icon}</span>
-                <span class="font-black text-xs tracking-wide truncate">${item.brand}</span>
+          <div class="card-elevated bg-white rounded-2xl p-3.5 shadow-xs border border-gray-100 space-y-2.5">
+            <div class="flex items-start gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-50 to-orange-100 border border-orange-200/70 flex items-center justify-center text-2xl shrink-0">
+                ${p.icon}
               </div>
-              <span class="bg-white/20 glass-pill text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0">${badge}</span>
-            </div>
-            <div class="p-3.5 space-y-2.5">
-              <h2 class="font-black text-gray-900 text-sm leading-snug">${title}</h2>
-              <p class="text-xs text-gray-500 leading-relaxed">${desc}</p>
-              <div class="flex items-center justify-between gap-2 pt-2 border-t border-dashed border-gray-200">
-                ${
-                  hasCode
-                    ? `<button type="button" onclick="copyPromoCode('${item.code}')" class="bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-mono font-black text-xs px-3 py-2 rounded-xl transition">${t.copyBtn}: ${item.code}</button>`
-                    : `<span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-xl">${t.noCodeTag}</span>`
-                }
-                <a href="${item.url}" target="_blank" rel="noopener noreferrer" onclick="copyPromoCode('${item.code}')"
-                   class="bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-2xs shrink-0 transition">
-                  ${t.goUseBtn}
-                </a>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
+                  <span class="text-[10px] font-extrabold bg-orange-50 text-orange-700 border border-orange-200 px-2 py-0.5 rounded-full">${badge}</span>
+                  ${p.code ? `<span class="text-[10px] font-mono font-bold bg-slate-100 text-slate-800 px-2 py-0.5 rounded">${p.code}</span>` : ''}
+                </div>
+                <h2 class="font-black text-gray-900 text-sm leading-snug">${title}</h2>
+                <p class="text-[11px] text-gray-500 mt-0.5 line-clamp-2">${desc}</p>
               </div>
             </div>
-          </article>
+            <div class="flex justify-end pt-1 border-t border-gray-50">
+              <button type="button" onclick="triggerPromo('${p.id}')"
+                      class="w-full py-2 rounded-xl bg-gradient-to-r from-rose-600 to-orange-500 hover:opacity-95 text-white text-xs font-extrabold shadow-2xs transition">
+                ${btnLabel}
+              </button>
+            </div>
+          </div>
         `;
       }).join('');
     }
