@@ -152,6 +152,28 @@
       </div>
     </section>
 
+    <!-- 醒目大号「每日神券」入口卡片（一眼看到·一键直达） -->
+    <section class="mx-3 mt-2.5">
+      <a href="/promos.html"
+         class="flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-rose-600 via-orange-500 to-amber-500 text-white px-4 py-3.5 shadow-md hover:opacity-95 active:scale-[0.99] transition border border-amber-200/60">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-2xl shrink-0 shadow-inner">
+            🎟️
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span id="bigPromoTitle" class="font-black text-[15px] tracking-tight truncate">每日神券</span>
+              <span id="bigPromoBadge" class="text-[10px] font-black bg-white text-rose-600 px-2 py-0.5 rounded-full shrink-0">40+ 品牌</span>
+            </div>
+            <div id="bigPromoSub" class="text-[11px] text-white/95 truncate mt-0.5">大马合作品牌官方优惠直达 · 实时领券</div>
+          </div>
+        </div>
+        <span id="bigPromoCta" class="bg-white text-rose-600 font-black text-xs px-3.5 py-2 rounded-xl shrink-0 shadow-xs">
+          立即查看 ›
+        </span>
+      </a>
+    </section>
+
     <!-- 精简横向工具胶囊带 + 一行油价汇率速览 -->
     <section class="mx-3 mt-2 bg-white rounded-2xl px-3 py-2.5 shadow-xs border border-gray-100 space-y-2">
       <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]">
@@ -3499,6 +3521,10 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
       if (document.getElementById('idxHolidayTitle')) document.getElementById('idxHolidayTitle').innerText = t.idxHolidayTitle;
       if (document.getElementById('idxHolidaySub')) document.getElementById('idxHolidaySub').innerText = t.idxHolidaySub;
       if (document.getElementById('idxPromoTitle')) document.getElementById('idxPromoTitle').innerText = t.idxPromoTitle;
+      if (document.getElementById('bigPromoTitle')) document.getElementById('bigPromoTitle').innerText = t.idxPromoTitle;
+      if (document.getElementById('bigPromoBadge')) document.getElementById('bigPromoBadge').innerText = (lang === 'en' ? '40+ Brands' : (lang === 'ms' ? '40+ Jenama' : '40+ 品牌'));
+      if (document.getElementById('bigPromoSub')) document.getElementById('bigPromoSub').innerText = (lang === 'en' ? 'Official MY partner deals · 1-tap access' : (lang === 'ms' ? 'Tawaran rasmi rakan kongsi MY · Akses 1 klik' : '大马合作品牌官方优惠直达 · 实时领券'));
+      if (document.getElementById('bigPromoCta')) document.getElementById('bigPromoCta').innerText = (lang === 'en' ? 'View ›' : (lang === 'ms' ? 'Lihat ›' : '立即查看 ›'));
       if (document.getElementById('idxPromoSub')) document.getElementById('idxPromoSub').innerText = t.idxPromoSub;
       if (document.getElementById('idxTravelTitle')) document.getElementById('idxTravelTitle').innerText = t.idxTravelTitle;
       document.getElementById('rateCnyLabel').innerText = t.rateCnyLabel;
