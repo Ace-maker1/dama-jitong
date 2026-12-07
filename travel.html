@@ -185,7 +185,7 @@
           <option value="Klook">Klook</option>
           <option value="KKday">KKday</option>
           <option value="Easybook">Easybook</option>
-          <option value="ZenHotels">Zen Hotels</option>
+          
           <option value="Airpaz">Airpaz</option>
         </select>
 
@@ -258,7 +258,7 @@
       klook: 'https://invl.me/clocmrq',
       kkday: 'https://invl.me/clocmrc',
       easybook: 'https://invl.me/clocmrf',
-      zenhotels: 'https://invl.app/clocmrt',
+      zenhotels: 'https://invl.me/clocmri',
       airpaz: 'https://invl.me/clocmrv',
       kiwi: 'https://invl.me/clocmrk',
       etihad: 'https://invl.us/clocmro',
@@ -376,26 +376,145 @@
       }
     };
 
+
+    const DEST_OPTIONS_I18N = {
+      zh: [
+        { val: 'all', label: '全马 & 周边热门' },
+        { val: 'penang', label: '槟城 Penang' },
+        { val: 'kl', label: '吉隆坡 Kuala Lumpur' },
+        { val: 'genting', label: '云顶高原 Genting' },
+        { val: 'langkawi', label: '兰卡威 Langkawi' },
+        { val: 'melaka', label: '马六甲 Melaka' },
+        { val: 'jb', label: '新山 Johor Bahru' },
+        { val: 'sabah', label: '沙巴 Kota Kinabalu' },
+        { val: 'singapore', label: '新加坡 Singapore' },
+        { val: 'thailand', label: '泰国 Bangkok / Hat Yai' }
+      ],
+      en: [
+        { val: 'all', label: 'All Malaysia & Nearby' },
+        { val: 'penang', label: 'Penang' },
+        { val: 'kl', label: 'Kuala Lumpur' },
+        { val: 'genting', label: 'Genting Highlands' },
+        { val: 'langkawi', label: 'Langkawi' },
+        { val: 'melaka', label: 'Melaka' },
+        { val: 'jb', label: 'Johor Bahru' },
+        { val: 'sabah', label: 'Sabah (Kota Kinabalu)' },
+        { val: 'singapore', label: 'Singapore' },
+        { val: 'thailand', label: 'Thailand (Bangkok / Hat Yai)' }
+      ],
+      ms: [
+        { val: 'all', label: 'Seluruh Malaysia & Sekitar' },
+        { val: 'penang', label: 'Pulau Pinang (Penang)' },
+        { val: 'kl', label: 'Kuala Lumpur' },
+        { val: 'genting', label: 'Genting Highlands' },
+        { val: 'langkawi', label: 'Langkawi' },
+        { val: 'melaka', label: 'Melaka' },
+        { val: 'jb', label: 'Johor Bahru' },
+        { val: 'sabah', label: 'Sabah (Kota Kinabalu)' },
+        { val: 'singapore', label: 'Singapura' },
+        { val: 'thailand', label: 'Thailand (Bangkok / Hat Yai)' }
+      ]
+    };
+
+    const FLIGHT_ORIGIN_I18N = {
+      zh: [
+        { val: 'PEN', label: '槟城 PEN' },
+        { val: 'KUL', label: '吉隆坡 KUL / SZB' },
+        { val: 'JHB', label: '新山 JHB' },
+        { val: 'SIN', label: '新加坡 SIN' },
+        { val: 'BKI', label: '亚庇 BKI' },
+        { val: 'KCH', label: '古晋 KCH' }
+      ],
+      en: [
+        { val: 'PEN', label: 'Penang (PEN)' },
+        { val: 'KUL', label: 'Kuala Lumpur (KUL / SZB)' },
+        { val: 'JHB', label: 'Johor Bahru (JHB)' },
+        { val: 'SIN', label: 'Singapore (SIN)' },
+        { val: 'BKI', label: 'Kota Kinabalu (BKI)' },
+        { val: 'KCH', label: 'Kuching (KCH)' }
+      ],
+      ms: [
+        { val: 'PEN', label: 'Pulau Pinang (PEN)' },
+        { val: 'KUL', label: 'Kuala Lumpur (KUL / SZB)' },
+        { val: 'JHB', label: 'Johor Bahru (JHB)' },
+        { val: 'SIN', label: 'Singapura (SIN)' },
+        { val: 'BKI', label: 'Kota Kinabalu (BKI)' },
+        { val: 'KCH', label: 'Kuching (KCH)' }
+      ]
+    };
+
+    const FLIGHT_DEST_I18N = {
+      zh: [
+        { val: 'all', label: '全部热门航线' },
+        { val: 'KUL', label: '吉隆坡 KUL' },
+        { val: 'PEN', label: '槟城 PEN' },
+        { val: 'CAN', label: '广州 CAN' },
+        { val: 'SZX', label: '深圳 SZX' },
+        { val: 'SHE', label: '沈阳 SHE' },
+        { val: 'SIN', label: '新加坡 SIN' },
+        { val: 'BKK', label: '曼谷 BKK / DMK' },
+        { val: 'TPE', label: '台北 TPE' },
+        { val: 'BKI', label: '沙巴亚庇 BKI' }
+      ],
+      en: [
+        { val: 'all', label: 'All Popular Routes' },
+        { val: 'KUL', label: 'Kuala Lumpur (KUL)' },
+        { val: 'PEN', label: 'Penang (PEN)' },
+        { val: 'CAN', label: 'Guangzhou (CAN)' },
+        { val: 'SZX', label: 'Shenzhen (SZX)' },
+        { val: 'SHE', label: 'Shenyang (SHE)' },
+        { val: 'SIN', label: 'Singapore (SIN)' },
+        { val: 'BKK', label: 'Bangkok (BKK / DMK)' },
+        { val: 'TPE', label: 'Taipei (TPE)' },
+        { val: 'BKI', label: 'Kota Kinabalu (BKI)' }
+      ],
+      ms: [
+        { val: 'all', label: 'Semua Laluan Popular' },
+        { val: 'KUL', label: 'Kuala Lumpur (KUL)' },
+        { val: 'PEN', label: 'Pulau Pinang (PEN)' },
+        { val: 'CAN', label: 'Guangzhou (CAN)' },
+        { val: 'SZX', label: 'Shenzhen (SZX)' },
+        { val: 'SHE', label: 'Shenyang (SHE)' },
+        { val: 'SIN', label: 'Singapura (SIN)' },
+        { val: 'BKK', label: 'Bangkok (BKK / DMK)' },
+        { val: 'TPE', label: 'Taipei (TPE)' },
+        { val: 'BKI', label: 'Kota Kinabalu (BKI)' }
+      ]
+    };
+
+    function syncTravelSelectOptions(lang) {
+      const applyOpts = (selId, list) => {
+        const sel = document.getElementById(selId);
+        if (!sel || !list) return;
+        const prev = sel.value;
+        sel.innerHTML = list.map(o => `<option value="${o.val}">${o.label}</option>`).join('');
+        if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+      };
+      applyOpts('destSelect', DEST_OPTIONS_I18N[lang] || DEST_OPTIONS_I18N.zh);
+      applyOpts('flightOrigin', FLIGHT_ORIGIN_I18N[lang] || FLIGHT_ORIGIN_I18N.zh);
+      applyOpts('flightDest', FLIGHT_DEST_I18N[lang] || FLIGHT_DEST_I18N.zh);
+    }
+
     const PARTNERS_BY_TAB = {
       hotel: [
-        { name: 'Traveloka MY', descZh: '12.12 酒店满减 RM300 · 马币直付', descEn: '12.12 Hotel Promo Codes up to RM300 OFF', descMs: 'Kod Promo Hotel 12.12 Sehingga RM300', badge: 'HOT', color: 'from-blue-600 to-indigo-600', urlKey: 'traveloka' },
-        { name: 'HopeGoo 酒店', descZh: '五星酒店/乐园套餐满 RM400 减 399', descEn: '5-Star Hotels & Parks RM399 OFF Promo', descMs: 'Diskaun Hotel 5 Bintang & Taman Tema RM399', badge: '神券', color: 'from-rose-600 to-orange-500', urlKey: 'hopegoo' },
-        { name: 'Zen Hotels', descZh: '全球 200+ 国家酒店公寓专属渠道价', descEn: 'Partner Channel Rates Worldwide', descMs: 'Kadar Khas Rakan Kongsi Seluruh Dunia', badge: '全球', color: 'from-indigo-600 to-slate-800', urlKey: 'zenhotels' },
-        { name: 'ALL Accor+', descZh: '亚太 1,000+ 雅高酒店房价与餐饮特权', descEn: 'APAC Hotel & Dining Member Rates', descMs: 'Kadar Ahli Hotel & Sajian Asia Pasifik', badge: '会籍', color: 'from-amber-600 to-orange-600', urlKey: 'accor' }
+        { nameZh: 'Traveloka 酒店', nameEn: 'Traveloka Hotels', nameMs: 'Hotel Traveloka', descZh: '12.12 酒店满减 RM300 · 马币直付', descEn: '12.12 Hotel Promo Codes up to RM300 OFF', descMs: 'Kod Promo Hotel 12.12 Sehingga RM300', badgeZh: 'HOT', badgeEn: 'HOT', badgeMs: 'HOT', color: 'from-blue-600 to-indigo-600', urlKey: 'traveloka' },
+        { nameZh: 'HopeGoo 酒店', nameEn: 'HopeGoo Hotels', nameMs: 'Hotel HopeGoo', descZh: '五星酒店/乐园套餐满 RM400 减 399', descEn: '5-Star Hotels & Parks RM399 OFF Promo', descMs: 'Diskaun Hotel 5 Bintang & Taman Tema RM399', badgeZh: '神券', badgeEn: 'DEAL', badgeMs: 'PROMO', color: 'from-rose-600 to-orange-500', urlKey: 'hopegoo' },
+        { nameZh: 'Traveloka 酒店', nameEn: 'Traveloka Stays', nameMs: 'Penginapan Traveloka', descZh: '全马酒店与度假村专属优惠价', descEn: 'Special Hotel & Stay Rates in MY', descMs: 'Kadar Promosi Hotel & Penginapan MY', badgeZh: '酒店', badgeEn: 'HOTEL', badgeMs: 'HOTEL', color: 'from-indigo-600 to-slate-800', urlKey: 'zenhotels' },
+        { nameZh: 'ALL Accor+', nameEn: 'ALL Accor+', nameMs: 'ALL Accor+', descZh: '亚太 1,000+ 雅高酒店房价与餐饮特权', descEn: 'APAC Hotel & Dining Member Rates', descMs: 'Kadar Ahli Hotel & Sajian Asia Pasifik', badgeZh: '会籍', badgeEn: 'VIP', badgeMs: 'AHLI', color: 'from-amber-600 to-orange-600', urlKey: 'accor' }
       ],
       flight: [
-        { name: 'HopeGoo 机票', descZh: '兰卡威/槟城往返 RM1 · 国际往返 RM99', descEn: 'RM1 Domestic & RM99 Intl Round-Trip Deals', descMs: 'Tiket Pergi-Balik RM1 & RM99 Antarabangsa', badge: '爆款', color: 'from-rose-600 to-orange-500', urlKey: 'hopegoo' },
-        { name: 'Traveloka 机票', descZh: '中日韩航线 50% OFF · 赢香格里拉住宿', descEn: '50% OFF China/Japan/Korea Flights', descMs: 'Diskaun 50% Penerbangan China/Jepun/Korea', badge: '半价', color: 'from-blue-600 to-cyan-600', urlKey: 'traveloka' },
-        { name: 'Airpaz 马币比价', descZh: '亚航/马航/酷航/峇迪马币实时比价', descEn: 'Compare AirAsia, MAS & Scoot in MYR', descMs: 'Banding AirAsia, MAS & Scoot dalam MYR', badge: 'MYR', color: 'from-sky-500 to-blue-600', urlKey: 'airpaz' },
-        { name: 'Kiwi.com 联程', descZh: '跨航司智能拼接低价多程国际机票', descEn: 'Smart Multi-Airline Cheap Flight Combos', descMs: 'Gabungan Laluan Penerbangan Murah Global', badge: '联程', color: 'from-teal-600 to-emerald-600', urlKey: 'kiwi' }
+        { nameZh: 'HopeGoo 机票', nameEn: 'HopeGoo Flights', nameMs: 'Penerbangan HopeGoo', descZh: '兰卡威/槟城往返 RM1 · 国际往返 RM99', descEn: 'RM1 Domestic & RM99 Intl Round-Trip Deals', descMs: 'Tiket Pergi-Balik RM1 & RM99 Antarabangsa', badgeZh: '爆款', badgeEn: 'HOT', badgeMs: 'HANGAT', color: 'from-rose-600 to-orange-500', urlKey: 'hopegoo' },
+        { nameZh: 'Traveloka 机票', nameEn: 'Traveloka Flights', nameMs: 'Penerbangan Traveloka', descZh: '中日韩航线 50% OFF · 赢香格里拉住宿', descEn: '50% OFF China/Japan/Korea Flights', descMs: 'Diskaun 50% Penerbangan China/Jepun/Korea', badgeZh: '半价', badgeEn: '50% OFF', badgeMs: '50% OFF', color: 'from-blue-600 to-cyan-600', urlKey: 'traveloka' },
+        { nameZh: 'Airpaz 马币比价', nameEn: 'Airpaz Flights', nameMs: 'Tiket Airpaz MYR', descZh: '亚航/马航/酷航/峇迪马币实时比价', descEn: 'Compare AirAsia, MAS & Scoot in MYR', descMs: 'Banding AirAsia, MAS & Scoot dalam MYR', badgeZh: 'MYR', badgeEn: 'MYR', badgeMs: 'MYR', color: 'from-sky-500 to-blue-600', urlKey: 'airpaz' },
+        { nameZh: 'Kiwi.com 联程', nameEn: 'Kiwi.com Multi-City', nameMs: 'Laluan Kiwi.com', descZh: '跨航司智能拼接低价多程国际机票', descEn: 'Smart Multi-Airline Cheap Flight Combos', descMs: 'Gabungan Laluan Penerbangan Murah Global', badgeZh: '联程', badgeEn: 'MULTI', badgeMs: 'GABUNG', color: 'from-teal-600 to-emerald-600', urlKey: 'kiwi' }
       ],
       ticket: [
-        { name: 'Klook 客路', descZh: '云顶/双威/环球影城扫码直接入园', descEn: 'Instant e-tickets for Genting, Sunway & USS', descMs: 'E-tiket segera Genting, Sunway & USS', badge: '秒出票', color: 'from-orange-500 to-amber-600', urlKey: 'klook' },
-        { name: 'KKday', descZh: '大马本地一日游、浮潜与景点套票', descEn: 'Malaysia day tours, island hopping & passes', descMs: 'Lawatan harian, pulau & pas tarikan', badge: '特惠', color: 'from-teal-500 to-cyan-600', urlKey: 'kkday' }
+        { nameZh: 'Klook 客路', nameEn: 'Klook Activities', nameMs: 'Tiket Klook', descZh: '云顶/双威/环球影城扫码直接入园', descEn: 'Instant e-tickets for Genting, Sunway & USS', descMs: 'E-tiket segera Genting, Sunway & USS', badgeZh: '秒出票', badgeEn: 'INSTANT', badgeMs: 'SEGERA', color: 'from-orange-500 to-amber-600', urlKey: 'klook' },
+        { nameZh: 'KKday', nameEn: 'KKday Tours', nameMs: 'Lawatan KKday', descZh: '大马本地一日游、浮潜与景点套票', descEn: 'Malaysia day tours, island hopping & passes', descMs: 'Lawatan harian, pulau & pas tarikan', badgeZh: '特惠', badgeEn: 'DEALS', badgeMs: 'PROMO', color: 'from-teal-500 to-cyan-600', urlKey: 'kkday' }
       ],
       bus: [
-        { name: 'Easybook MY', descZh: '长途巴士早鸟票 30% OFF · 柔新跨境快巴', descEn: 'Up to 30% OFF Early Bird Bus & MY-SG Routes', descMs: 'Diskaun Bas Awal 30% & Laluan MY-SG', badge: '30% OFF', color: 'from-amber-500 to-orange-600', urlKey: 'easybook' },
-        { name: 'Klook 机场接送', descZh: 'KLIA / 槟城 / 樟宜机场专车接送', descEn: 'KLIA, Penang & Changi airport transfers', descMs: 'Penghantaran lapangan terbang KLIA & Penang', badge: '专车', color: 'from-emerald-600 to-teal-600', urlKey: 'klook' }
+        { nameZh: 'Easybook MY', nameEn: 'Easybook MY', nameMs: 'Easybook MY', descZh: '长途巴士早鸟票 30% OFF · 柔新跨境快巴', descEn: 'Up to 30% OFF Early Bird Bus & MY-SG Routes', descMs: 'Diskaun Bas Awal 30% & Laluan MY-SG', badgeZh: '30% OFF', badgeEn: '30% OFF', badgeMs: '30% OFF', color: 'from-amber-500 to-orange-600', urlKey: 'easybook' },
+        { nameZh: 'Klook 机场接送', nameEn: 'Klook Transfers', nameMs: 'Pengangkutan Klook', descZh: 'KLIA / 槟城 / 樟宜机场专车接送', descEn: 'KLIA, Penang & Changi airport transfers', descMs: 'Penghantaran lapangan terbang KLIA & Penang', badgeZh: '专车', badgeEn: 'PRIVATE', badgeMs: 'KHAS', color: 'from-emerald-600 to-teal-600', urlKey: 'klook' }
       ]
     };
 
@@ -425,7 +544,7 @@
         features: ['free_cancel', 'family'], urlKey: 'hopegoo'
       },
       {
-        id: 103, tab: 'hotel', dest: 'kl', provider: 'ZenHotels', price: 165,
+        id: 103, tab: 'hotel', dest: 'kl', provider: 'Traveloka', price: 165,
         titleZh: '吉隆坡 Bukit Bintang / KLCC 商圈高空泳池公寓酒店',
         titleEn: 'KL Bukit Bintang / KLCC Infinity Pool Suites',
         titleMs: 'Suite Kolam Renang Infiniti Bukit Bintang / KLCC',
@@ -665,6 +784,7 @@
         t.sortOpts.forEach((txt, idx) => { if (sSel.options[idx]) sSel.options[idx].text = txt; });
       }
 
+      syncTravelSelectOptions(lang);
       renderPartners();
       renderFeatureChips();
       renderTravelDeals();
@@ -693,14 +813,16 @@
       if (!grid) return;
       const list = PARTNERS_BY_TAB[activeTab] || [];
       grid.innerHTML = list.map(p => {
+        const pName = currentLang === 'en' ? p.nameEn : (currentLang === 'ms' ? p.nameMs : p.nameZh);
+        const pBadge = currentLang === 'en' ? p.badgeEn : (currentLang === 'ms' ? p.badgeMs : p.badgeZh);
         const desc = currentLang === 'en' ? p.descEn : (currentLang === 'ms' ? p.descMs : p.descZh);
         const href = AFFILIATE_LINKS[p.urlKey] || '#';
         return `
           <a href="${href}" target="_blank" rel="noopener noreferrer"
              class="card-elevated rounded-xl border border-gray-200/80 bg-gray-50/70 hover:bg-blue-50/50 p-2.5 flex flex-col justify-between gap-1.5">
             <div class="flex items-center justify-between gap-1">
-              <span class="font-black text-xs text-gray-900 truncate">${p.name}</span>
-              <span class="text-[9px] font-black text-white px-1.5 py-0.5 rounded bg-gradient-to-r ${p.color} shrink-0">${p.badge}</span>
+              <span class="font-black text-xs text-gray-900 truncate">${pName}</span>
+              <span class="text-[9px] font-black text-white px-1.5 py-0.5 rounded bg-gradient-to-r ${p.color} shrink-0">${pBadge}</span>
             </div>
             <p class="text-[10px] text-gray-500 line-clamp-1">${desc}</p>
           </a>
@@ -862,7 +984,7 @@
               <div class="flex items-baseline gap-1">
                 <span class="text-[11px] text-gray-400 font-bold">RM</span>
                 <span class="text-lg font-black text-red-600">${item.price}</span>
-                <span class="text-[10px] text-gray-400">起</span>
+                <span class="text-[10px] text-gray-400">${currentLang === "en" ? "from" : (currentLang === "ms" ? "dari" : "起")}</span>
               </div>
               <button type="button" onclick="handleDealBook(${item.id})"
                       class="bg-gradient-to-r from-blue-600 to-cyan-600 hover:opacity-95 text-white text-xs font-black px-3.5 py-2 rounded-xl shadow-2xs transition">
