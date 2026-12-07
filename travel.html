@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="google" content="notranslate" />
-  <title>大马吉通 · 机酒门票与出行专场 - DamaJitong Travel & Tickets</title>
+  <title>大马吉通 · 机酒智能比价与神券中心 - DamaJitong Travel</title>
   <link rel="icon" type="image/png" sizes="1024x1024" href="/icon.png?v=4" />
   <link rel="apple-touch-icon" sizes="1024x1024" href="/icon.png?v=4" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background-color: #eef0f4;
+      background-color: #eef1f6;
       -webkit-tap-highlight-color: transparent;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -27,199 +27,162 @@
     })();
   </script>
 </head>
-<body class="max-w-md mx-auto bg-[#f5f6f8] min-h-screen flex flex-col relative shadow-[0_0_40px_rgba(15,23,42,0.12)]">
+<body class="max-w-md mx-auto bg-[#f4f6fa] min-h-screen flex flex-col relative shadow-[0_0_40px_rgba(15,23,42,0.12)]">
 
-  <!-- 顶部清透海蓝渐变栏 -->
-  <header class="relative bg-gradient-to-br from-sky-700 via-blue-700 to-cyan-600 text-white pt-3 pb-7 px-4 shadow-sm rounded-b-[22px]">
-    <div class="flex items-center justify-between gap-2 mb-3">
+  <!-- 顶部高级深海蓝渐变 -->
+  <header class="relative bg-gradient-to-br from-[#003580] via-[#0057b8] to-[#0284c7] text-white pt-3.5 pb-9 px-4 shadow-md rounded-b-[28px] overflow-hidden">
+    <div class="pointer-events-none absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10 blur-xl"></div>
+    <div class="relative z-10 flex items-center justify-between gap-2 mb-3.5">
       <div class="flex items-center gap-2 min-w-0">
-        <a href="/" id="backHomeBtn" class="bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-xl text-xs font-bold shrink-0 transition">← 首页</a>
+        <a href="/" id="backHomeBtn" class="bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-xl text-xs font-bold shrink-0 transition">← 首页</a>
         <img src="/icon.png?v=4" alt="大马吉通" onerror="this.style.display='none'" class="w-8 h-8 rounded-xl object-cover bg-[#F8F6F0] border border-white/60 shrink-0" />
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
-            <h1 id="pageTitle" class="font-black text-[15px] tracking-tight truncate">大马吉通 · 机酒票务</h1>
-            <span class="bg-amber-300 text-slate-900 text-[9px] font-black px-1.5 py-0.5 rounded uppercase shrink-0">OFFICIAL</span>
+            <h1 id="pageTitle" class="font-black text-[15px] tracking-tight truncate">大马吉通 · 机酒智能比价</h1>
+            <span class="bg-amber-400 text-slate-950 text-[9px] font-black px-1.5 py-0.5 rounded uppercase shrink-0">SMART</span>
           </div>
-          <p id="pageSub" class="text-[11px] text-sky-100 truncate">酒店 · 机票 · 景点门票 · 巴士船票一键比价</p>
+          <p id="pageSub" class="text-[11px] text-sky-100 truncate">带参数直达搜索结果页 · 自动匹配最省方案</p>
         </div>
       </div>
 
       <!-- 三语切换器 -->
-      <div class="flex items-center bg-black/20 glass-pill rounded-full p-0.5 text-[11px] font-bold shrink-0 border border-white/15">
-        <button type="button" onclick="setTravelLang('zh')" id="tLang-zh" class="px-2 py-0.5 rounded-full bg-white text-blue-700 transition">CN</button>
+      <div class="flex items-center bg-black/25 glass-pill rounded-full p-0.5 text-[11px] font-bold shrink-0 border border-white/15">
+        <button type="button" onclick="setTravelLang('zh')" id="tLang-zh" class="px-2 py-0.5 rounded-full bg-white text-[#003580] transition">CN</button>
         <button type="button" onclick="setTravelLang('en')" id="tLang-en" class="px-2 py-0.5 rounded-full text-white/90 hover:text-white transition">EN</button>
         <button type="button" onclick="setTravelLang('ms')" id="tLang-ms" class="px-2 py-0.5 rounded-full text-white/90 hover:text-white transition">BM</button>
       </div>
     </div>
 
     <!-- 4大出行服务频道切换 -->
-    <div class="grid grid-cols-4 gap-1.5 bg-black/15 p-1 rounded-2xl border border-white/15">
+    <div class="relative z-10 grid grid-cols-4 gap-1.5 bg-black/20 p-1 rounded-2xl border border-white/15">
+      <button type="button" onclick="switchServiceTab('flight')" id="svcTab-flight"
+              class="py-2 rounded-xl text-xs font-black bg-white text-[#003580] shadow-xs transition flex flex-col items-center gap-0.5">
+        <span class="text-sm">✈️</span>
+        <span id="tabLbl-flight">搜机票</span>
+      </button>
       <button type="button" onclick="switchServiceTab('hotel')" id="svcTab-hotel"
-              class="py-2 rounded-xl text-xs font-black bg-white text-blue-700 shadow-xs transition flex flex-col items-center gap-0.5">
+              class="py-2 rounded-xl text-xs font-bold text-white/90 hover:bg-white/10 transition flex flex-col items-center gap-0.5">
         <span class="text-sm">🏨</span>
         <span id="tabLbl-hotel">订酒店</span>
-      </button>
-      <button type="button" onclick="switchServiceTab('flight')" id="svcTab-flight"
-              class="py-2 rounded-xl text-xs font-bold text-white/90 hover:bg-white/10 transition flex flex-col items-center gap-0.5">
-        <span class="text-sm">✈️</span>
-        <span id="tabLbl-flight">买机票</span>
       </button>
       <button type="button" onclick="switchServiceTab('ticket')" id="svcTab-ticket"
               class="py-2 rounded-xl text-xs font-bold text-white/90 hover:bg-white/10 transition flex flex-col items-center gap-0.5">
         <span class="text-sm">🎟️</span>
-        <span id="tabLbl-ticket">景点门票</span>
+        <span id="tabLbl-ticket">玩乐门票</span>
       </button>
       <button type="button" onclick="switchServiceTab('bus')" id="svcTab-bus"
               class="py-2 rounded-xl text-xs font-bold text-white/90 hover:bg-white/10 transition flex flex-col items-center gap-0.5">
         <span class="text-sm">🚌</span>
-        <span id="tabLbl-bus">巴士/接送</span>
+        <span id="tabLbl-bus">巴士接送</span>
       </button>
     </div>
   </header>
 
-  <!-- 悬浮快捷比价搜索卡片 -->
-  <section class="relative z-20 -mt-5 mx-3 bg-white rounded-2xl shadow-[0_6px_20px_rgba(15,23,42,0.06)] border border-gray-100 p-3.5 space-y-3">
-    <!-- 酒店 / 门票 / 巴士 通用目的地与日期 -->
-    <div id="searchPanelGeneral" class="space-y-2.5">
-      <div class="grid grid-cols-2 gap-2">
-        <div>
-          <label id="lblDest" class="block text-[11px] font-bold text-gray-500 mb-1">目的地 / 景区</label>
-          <select id="destSelect" onchange="onFilterChange()" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-2 text-xs font-bold text-gray-800 focus:outline-none focus:border-blue-500">
-            <option value="all">全马 & 周边热门</option>
-            <option value="penang">槟城 Penang</option>
-            <option value="kl">吉隆坡 Kuala Lumpur</option>
-            <option value="genting">云顶高原 Genting</option>
-            <option value="langkawi">兰卡威 Langkawi</option>
-            <option value="melaka">马六甲 Melaka</option>
-            <option value="jb">新山 Johor Bahru</option>
-            <option value="sabah">沙巴 Kota Kinabalu</option>
-            <option value="singapore">新加坡 Singapore</option>
-            <option value="thailand">泰国 Bangkok / Hat Yai</option>
-          </select>
+  <!-- 携程/Booking 风格悬浮智能行程搜索盒 -->
+  <section class="relative z-20 -mt-6 mx-3 bg-white rounded-2xl shadow-[0_10px_28px_rgba(15,23,42,0.09)] border border-gray-100 p-3.5 space-y-3">
+
+    <!-- 1. 机票航线与日期选择面板（带互换城市按钮） -->
+    <div id="panelFlight" class="space-y-2.5">
+      <div class="flex items-center gap-1.5">
+        <div class="flex-1 bg-slate-50 border border-slate-200/90 rounded-xl px-2.5 py-2">
+          <div id="lblFrom" class="text-[10px] font-bold text-slate-400">出发城市 Origin</div>
+          <select id="flightFromSel" onchange="onSearchStateChange()" class="w-full bg-transparent text-xs font-black text-slate-900 focus:outline-none mt-0.5 cursor-pointer"></select>
         </div>
-        <div>
-          <label id="lblDate" class="block text-[11px] font-bold text-gray-500 mb-1">出行 / 入住日期</label>
-          <input type="date" id="travelDateInput" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-2 text-xs font-bold text-gray-800 focus:outline-none focus:border-blue-500" />
+
+        <button type="button" onclick="swapFlightCities()" title="互换出发与到达城市"
+                class="w-8 h-8 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 flex items-center justify-center text-xs font-black shrink-0 active:rotate-180 transition-transform">
+          ⇄
+        </button>
+
+        <div class="flex-1 bg-slate-50 border border-slate-200/90 rounded-xl px-2.5 py-2">
+          <div id="lblTo" class="text-[10px] font-bold text-slate-400">到达城市 Destination</div>
+          <select id="flightToSel" onchange="onSearchStateChange()" class="w-full bg-transparent text-xs font-black text-slate-900 focus:outline-none mt-0.5 cursor-pointer"></select>
         </div>
-      </div>
-    </div>
-
-    <!-- 机票专用出发/到达航线面板 -->
-    <div id="searchPanelFlight" class="hidden space-y-2.5">
-      <div class="grid grid-cols-2 gap-2">
-        <div>
-          <label id="lblOrigin" class="block text-[11px] font-bold text-gray-500 mb-1">出发城市</label>
-          <select id="flightOrigin" onchange="onFilterChange()" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-2 text-xs font-bold text-gray-800">
-            <option value="PEN">槟城 PEN</option>
-            <option value="KUL">吉隆坡 KUL / SZB</option>
-            <option value="JHB">新山 JHB</option>
-            <option value="SIN">新加坡 SIN</option>
-            <option value="BKI">亚庇 BKI</option>
-            <option value="KCH">古晋 KCH</option>
-          </select>
-        </div>
-        <div>
-          <label id="lblArrival" class="block text-[11px] font-bold text-gray-500 mb-1">到达目的地</label>
-          <select id="flightDest" onchange="onFilterChange()" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-2 text-xs font-bold text-gray-800">
-            <option value="all">全部热门航线</option>
-            <option value="KUL">吉隆坡 KUL</option>
-            <option value="PEN">槟城 PEN</option>
-            <option value="CAN">广州 CAN</option>
-            <option value="SZX">深圳 SZX</option>
-            <option value="SHE">沈阳 SHE</option>
-            <option value="SIN">新加坡 SIN</option>
-            <option value="BKK">曼谷 BKK / DMK</option>
-            <option value="TPE">台北 TPE</option>
-            <option value="BKI">沙巴亚庇 BKI</option>
-          </select>
-        </div>
-      </div>
-    </div>
-
-    <!-- 关键词搜索 + 一键比价直达 -->
-    <div class="flex items-center gap-2">
-      <div class="relative flex-1">
-        <input type="text" id="travelSearchInput" oninput="renderTravelDeals()" placeholder="搜酒店名、景区、航线或关键词..."
-               class="w-full bg-gray-100/90 text-gray-800 text-xs rounded-xl pl-8 pr-7 py-2.5 focus:bg-white focus:ring-2 focus:ring-blue-500/30 focus:outline-none font-medium" />
-        <span class="absolute left-2.5 top-2.5 text-gray-400 text-xs">🔍</span>
-        <button type="button" id="clearSearchBtn" onclick="clearTravelSearch()" class="hidden absolute right-2 top-2 text-gray-400 hover:text-gray-700 text-xs font-bold px-1">✕</button>
-      </div>
-      <button type="button" onclick="launchPartnerSearch()" id="quickCompareBtn"
-              class="bg-gradient-to-r from-blue-600 to-cyan-600 hover:opacity-95 text-white text-xs font-black px-3.5 py-2.5 rounded-xl shrink-0 shadow-xs transition">
-        立即比价 ↗
-      </button>
-    </div>
-  </section>
-
-  <!-- 主体内容区 -->
-  <main class="flex-1 px-3 pt-3 pb-24 space-y-3.5">
-
-    <!-- 合作平台直达入口（官方认证预订渠道） -->
-    <section class="bg-white rounded-2xl p-3.5 shadow-xs border border-gray-100 space-y-2.5">
-      <div class="flex items-center justify-between">
-        <h2 id="partnerSecTitle" class="font-black text-xs text-gray-800">🛡️ 官方合作预订通道（点击直达）</h2>
-        <span id="partnerSecTag" class="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">出票保障</span>
-      </div>
-      <div id="partnerGrid" class="grid grid-cols-2 gap-2"></div>
-    </section>
-
-    <!-- 多维筛选过滤条（预算区间 + 特性标签 + 排序） -->
-    <section class="bg-white rounded-2xl p-3 shadow-xs border border-gray-100 space-y-2.5">
-      <div class="flex items-center justify-between">
-        <span id="filterBarTitle" class="text-xs font-black text-gray-800">🎛️ 精准筛选与过滤</span>
-        <button type="button" onclick="resetAllTravelFilters()" id="resetFilterBtn" class="text-[11px] text-blue-600 font-bold hover:underline">重置条件</button>
       </div>
 
       <div class="grid grid-cols-3 gap-1.5">
-        <select id="budgetFilter" onchange="renderTravelDeals()" class="bg-gray-50 border border-gray-200 rounded-xl px-2 py-1.5 text-[11px] font-bold text-gray-700">
-          <option value="all">全部预算</option>
-          <option value="under100">RM 100 以下</option>
-          <option value="100to300">RM 100 - 300</option>
-          <option value="over300">RM 300 以上</option>
-        </select>
-
-        <select id="providerFilter" onchange="renderTravelDeals()" class="bg-gray-50 border border-gray-200 rounded-xl px-2 py-1.5 text-[11px] font-bold text-gray-700">
-          <option value="all">全部平台</option>
-          <option value="Traveloka">Traveloka</option>
-          <option value="HopeGoo">HopeGoo</option>
-          <option value="Klook">Klook</option>
-          <option value="KKday">KKday</option>
-          <option value="Easybook">Easybook</option>
-          
-          <option value="Airpaz">Airpaz</option>
-        </select>
-
-        <select id="sortFilter" onchange="renderTravelDeals()" class="bg-gray-50 border border-gray-200 rounded-xl px-2 py-1.5 text-[11px] font-bold text-gray-700">
-          <option value="featured">推荐排序</option>
-          <option value="price_asc">价格从低到高</option>
-          <option value="price_desc">价格从高到低</option>
-        </select>
-      </div>
-
-      <!-- 特性快捷过滤胶囊 -->
-      <div id="featureChipsBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]"></div>
-    </section>
-
-    <!-- 精选优惠与票务列表 -->
-    <section class="space-y-2.5">
-      <div class="flex items-center justify-between px-1">
-        <div class="flex items-center gap-1.5">
-          <span class="w-1.5 h-4 bg-blue-600 rounded-full"></span>
-          <h2 id="dealsListHeading" class="font-black text-sm text-gray-800">精选特惠与热门票务</h2>
+        <div class="bg-slate-50 border border-slate-200/90 rounded-xl px-2.5 py-1.5">
+          <div id="lblDepartDate" class="text-[10px] font-bold text-slate-400">出发日期</div>
+          <input type="date" id="departDateInput" onchange="onSearchStateChange()" class="w-full bg-transparent text-[11px] font-black text-slate-800 focus:outline-none mt-0.5" />
         </div>
-        <span id="dealsCountBadge" class="text-[11px] font-bold text-blue-700 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-full">0 项</span>
+        <div class="bg-slate-50 border border-slate-200/90 rounded-xl px-2.5 py-1.5">
+          <div id="lblReturnDate" class="text-[10px] font-bold text-slate-400">返程（可选）</div>
+          <input type="date" id="returnDateInput" onchange="onSearchStateChange()" class="w-full bg-transparent text-[11px] font-black text-slate-800 focus:outline-none mt-0.5" />
+        </div>
+        <div class="bg-slate-50 border border-slate-200/90 rounded-xl px-2.5 py-1.5">
+          <div id="lblPax" class="text-[10px] font-bold text-slate-400">人数/舱位</div>
+          <select id="paxSelect" onchange="onSearchStateChange()" class="w-full bg-transparent text-[11px] font-black text-slate-800 focus:outline-none mt-0.5">
+            <option value="1">1 成人 · 经济舱</option>
+            <option value="2">2 成人 · 经济舱</option>
+            <option value="3">2大1小 · 家庭</option>
+            <option value="4">4 成人 · 结伴</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. 酒店 / 门票 / 巴士 通用目的地与日期面板 -->
+    <div id="panelGeneral" class="hidden space-y-2.5">
+      <div class="grid grid-cols-2 gap-2">
+        <div class="bg-slate-50 border border-slate-200/90 rounded-xl px-2.5 py-2">
+          <div id="lblGeneralDest" class="text-[10px] font-bold text-slate-400">目的地城市 / 景区</div>
+          <select id="generalDestSel" onchange="onSearchStateChange()" class="w-full bg-transparent text-xs font-black text-slate-900 focus:outline-none mt-0.5 cursor-pointer"></select>
+        </div>
+        <div class="bg-slate-50 border border-slate-200/90 rounded-xl px-2.5 py-2">
+          <div id="lblCheckIn" class="text-[10px] font-bold text-slate-400">入住 / 出行日期</div>
+          <input type="date" id="generalDateInput" onchange="onSearchStateChange()" class="w-full bg-transparent text-xs font-black text-slate-900 focus:outline-none mt-0.5" />
+        </div>
       </div>
 
-      <div id="dealsContainer" class="space-y-2.5"></div>
+      <div class="relative">
+        <input type="text" id="customKeywordInput" oninput="onSearchStateChange()" placeholder="输入具体酒店名、景点或商圈（如：Gurney, 双子塔, 环球影城）..."
+               class="w-full bg-slate-50 border border-slate-200/90 text-slate-800 text-xs rounded-xl pl-8 pr-7 py-2 focus:bg-white focus:ring-2 focus:ring-blue-500/25 focus:outline-none font-medium" />
+        <span class="absolute left-2.5 top-2 text-slate-400 text-xs">🔍</span>
+        <button type="button" id="clearKwBtn" onclick="document.getElementById('customKeywordInput').value=''; onSearchStateChange();" class="hidden absolute right-2 top-2 text-slate-400 text-xs font-bold">✕</button>
+      </div>
+    </div>
+
+    <!-- 一键智能比价与匹配最划算按钮 -->
+    <button type="button" onclick="runSmartComparison(true)" id="smartSearchBtn"
+            class="w-full py-3 rounded-xl bg-gradient-to-r from-[#ff5a1f] via-[#f97316] to-[#f59e0b] hover:opacity-95 text-white font-black text-xs shadow-md flex items-center justify-center gap-1.5 transition">
+      <span>⚡</span>
+      <span id="smartSearchBtnTxt">智能匹配最划算渠道 · 一键带条件比价</span>
+    </button>
+  </section>
+
+  <!-- 主体内容区 -->
+  <main class="flex-1 px-3 pt-3.5 pb-24 space-y-3.5">
+
+    <!-- 核心功能区：实时多平台“带参数直达比价矩阵”（点击直接打开对方官网对应路线/城市搜索页） -->
+    <section id="liveCompareSection" class="bg-white rounded-2xl p-3.5 shadow-xs border border-blue-100 space-y-2.5">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping shrink-0"></span>
+            <h2 id="compareMatrixTitle" class="font-black text-xs text-slate-900 truncate">🎯 已为你匹配以下直达搜索方案</h2>
+          </div>
+          <p id="routeSummaryBadge" class="text-[11px] font-bold text-blue-700 mt-0.5 truncate"></p>
+        </div>
+        <span id="bestValueTag" class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-black px-2 py-0.5 rounded-full shrink-0">自动带入行程</span>
+      </div>
+
+      <!-- 动态生成的各平台直达比价卡片（含最划算推荐标签、叠加神券提示、一键带参数跳转） -->
+      <div id="liveOfferCards" class="space-y-2.5"></div>
     </section>
 
-    <!-- 合规说明提示 -->
+    <!-- 快捷热门路线 / 热门目的地一键切换胶囊 -->
+    <section class="bg-white rounded-2xl p-3 shadow-xs border border-gray-100 space-y-2">
+      <div id="quickPresetsTitle" class="text-[11px] font-extrabold text-gray-600">🔥 热门行程一键填入：</div>
+      <div id="quickPresetsBar" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+    </section>
+
+    <!-- 合规与返佣透明说明 -->
     <div id="disclaimerBox" class="bg-white rounded-2xl p-3.5 border border-gray-100 text-[11px] text-gray-500 leading-relaxed">
-      📌 预订提示：本页面为您聚合官方认证旅游与票务渠道，点击预订或领券后将跳转至对应官方平台完成安全支付与电子出票。价格随淡旺季实时浮动，请以预订结算页为准。
+      📌 智能比价说明：点击「带条件直达搜索」将自动把您选择的出发地、目的地与日期带入合作平台搜索页（部分平台若不支持日期深链则自动打开对应活动/搜索首页），通过本页跳转预订不会增加您的支付金额。
     </div>
   </main>
 
-  <!-- Toast 复制提示 -->
+  <!-- Toast 提示 -->
   <div id="toastBox" class="fixed top-16 inset-x-0 z-50 flex justify-center pointer-events-none px-4">
     <div id="toastMsg" class="hidden bg-slate-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl border border-white/15"></div>
   </div>
@@ -235,8 +198,8 @@
       <span id="navHoliday" class="text-[10px] font-medium mt-0.5">公共假期</span>
     </a>
     <a href="/travel.html" class="flex flex-col items-center -mt-6">
-      <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-blue-600 to-cyan-500 text-white flex items-center justify-center text-xl shadow-lg border-4 border-white">✈️</div>
-      <span id="navTravel" class="text-[10px] font-bold text-blue-700 mt-0.5">机酒门票</span>
+      <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-[#003580] to-[#0284c7] text-white flex items-center justify-center text-xl shadow-lg border-4 border-white">✈️</div>
+      <span id="navTravel" class="text-[10px] font-bold text-[#003580] mt-0.5">机酒比价</span>
     </a>
     <a href="/map.html" class="flex flex-col items-center text-gray-400 hover:text-emerald-600">
       <span class="text-lg">🧭</span>
@@ -250,521 +213,617 @@
 
   <script>
     // =========================================================================
-    // [已接入 Involve Asia 联盟追踪短链]
+    // [真实联盟跟踪短链 + 深链参数构造引擎]
     // =========================================================================
-    const AFFILIATE_LINKS = {
+    const PARTNER_BASE = {
       traveloka: 'https://invl.me/clocmri',
-      hopegoo: 'https://invl.me/clocmrm',
-      klook: 'https://invl.me/clocmrq',
-      kkday: 'https://invl.me/clocmrc',
-      easybook: 'https://invl.me/clocmrf',
-      zenhotels: 'https://invl.me/clocmri',
-      airpaz: 'https://invl.me/clocmrv',
-      kiwi: 'https://invl.me/clocmrk',
-      etihad: 'https://invl.us/clocmro',
-      accor: 'https://invl.me/clocmrp'
+      hopegoo:   'https://invl.me/clocmrm',
+      airpaz:    'https://invl.me/clocmrv',
+      kiwi:      'https://invl.me/clocmrk',
+      etihad:    'https://invl.us/clocmro',
+      klook:     'https://invl.me/clocmrq',
+      kkday:     'https://invl.me/clocmrc',
+      easybook:  'https://invl.me/clocmrf',
+      accor:     'https://invl.me/clocmrp'
     };
 
-    const TRAVEL_I18N = {
+    // 机场与城市映射表（包含 IATA 代码、中英文名，用于精准生成带搜索参数的跳转链接与估计参考价）
+    const CITIES = [
+      { code: 'PEN', slug: 'penang',       zh: '槟城 Penang',       en: 'Penang (PEN)',       ms: 'Pulau Pinang (PEN)', region: 'my' },
+      { code: 'KUL', slug: 'kuala-lumpur', zh: '吉隆坡 KUL',        en: 'Kuala Lumpur (KUL)', ms: 'Kuala Lumpur (KUL)', region: 'my' },
+      { code: 'JHB', slug: 'johor-bahru',  zh: '新山 Johor Bahru',  en: 'Johor Bahru (JHB)',  ms: 'Johor Bahru (JHB)',  region: 'my' },
+      { code: 'LGK', slug: 'langkawi',     zh: '兰卡威 Langkawi',   en: 'Langkawi (LGK)',     ms: 'Langkawi (LGK)',     region: 'my' },
+      { code: 'BKI', slug: 'kota-kinabalu',zh: '沙巴亚庇 BKI',      en: 'Kota Kinabalu (BKI)',ms: 'Kota Kinabalu (BKI)',region: 'my' },
+      { code: 'KCH', slug: 'kuching',      zh: '古晋 Kuching',      en: 'Kuching (KCH)',      ms: 'Kuching (KCH)',      region: 'my' },
+      { code: 'SIN', slug: 'singapore',    zh: '新加坡 Singapore',  en: 'Singapore (SIN)',    ms: 'Singapura (SIN)',    region: 'sea' },
+      { code: 'BKK', slug: 'bangkok',      zh: '曼谷 Bangkok',      en: 'Bangkok (BKK)',      ms: 'Bangkok (BKK)',      region: 'sea' },
+      { code: 'HKT', slug: 'phuket',       zh: '普吉岛 Phuket',     en: 'Phuket (HKT)',       ms: 'Phuket (HKT)',       region: 'sea' },
+      { code: 'CAN', slug: 'guangzhou',    zh: '广州 Guangzhou',    en: 'Guangzhou (CAN)',    ms: 'Guangzhou (CAN)',    region: 'cn' },
+      { code: 'SZX', slug: 'shenzhen',     zh: '深圳 Shenzhen',     en: 'Shenzhen (SZX)',     ms: 'Shenzhen (SZX)',     region: 'cn' },
+      { code: 'SHE', slug: 'shenyang',     zh: '沈阳 Shenyang',     en: 'Shenyang (SHE)',     ms: 'Shenyang (SHE)',     region: 'cn' },
+      { code: 'PVG', slug: 'shanghai',     zh: '上海 Shanghai',     en: 'Shanghai (PVG)',     ms: 'Shanghai (PVG)',     region: 'cn' },
+      { code: 'TPE', slug: 'taipei',       zh: '台北 Taipei',       en: 'Taipei (TPE)',       ms: 'Taipei (TPE)',       region: 'ea' },
+      { code: 'HKG', slug: 'hong-kong',    zh: '香港 Hong Kong',    en: 'Hong Kong (HKG)',    ms: 'Hong Kong (HKG)',    region: 'ea' },
+      { code: 'TYO', slug: 'tokyo',        zh: '东京 Tokyo',        en: 'Tokyo (TYO)',        ms: 'Tokyo (TYO)',        region: 'ea' },
+      { code: 'SEL', slug: 'seoul',        zh: '首尔 Seoul',        en: 'Seoul (SEL)',        ms: 'Seoul (SEL)',        region: 'ea' },
+      { code: 'LON', slug: 'london',       zh: '伦敦 London',       en: 'London (LON)',       ms: 'London (LON)',       region: 'eu' },
+      { code: 'NYC', slug: 'new-york',     zh: '纽约 New York',     en: 'New York (NYC)',     ms: 'New York (NYC)',     region: 'us' }
+    ];
+
+    const GENERAL_DESTS = [
+      { slug: 'penang',        zh: '槟城 Penang',          en: 'Penang',          ms: 'Pulau Pinang' },
+      { slug: 'kuala-lumpur',  zh: '吉隆坡 Kuala Lumpur',  en: 'Kuala Lumpur',    ms: 'Kuala Lumpur' },
+      { slug: 'genting',       zh: '云顶高原 Genting',     en: 'Genting Highlands',ms: 'Genting Highlands' },
+      { slug: 'langkawi',      zh: '兰卡威 Langkawi',      en: 'Langkawi',        ms: 'Langkawi' },
+      { slug: 'melaka',        zh: '马六甲 Melaka',        en: 'Melaka',          ms: 'Melaka' },
+      { slug: 'johor-bahru',   zh: '新山 Johor Bahru',     en: 'Johor Bahru',     ms: 'Johor Bahru' },
+      { slug: 'kota-kinabalu', zh: '沙巴亚庇 Sabah',       en: 'Kota Kinabalu',   ms: 'Kota Kinabalu' },
+      { slug: 'singapore',     zh: '新加坡 Singapore',     en: 'Singapore',       ms: 'Singapura' },
+      { slug: 'bangkok',       zh: '泰国曼谷 Bangkok',     en: 'Bangkok',         ms: 'Bangkok' },
+      { slug: 'tokyo',         zh: '日本东京 Tokyo',       en: 'Tokyo',           ms: 'Tokyo' },
+      { slug: 'guangzhou',     zh: '中国广州 Guangzhou',   en: 'Guangzhou',       ms: 'Guangzhou' }
+    ];
+
+    // 构造带用户真实搜索条件的跳转网址（同时保留联盟追踪参数）
+    function buildPartnerDeepUrl(partnerKey, state) {
+      const base = PARTNER_BASE[partnerKey] || PARTNER_BASE.traveloka;
+      const url = new URL(base);
+
+      if (state.tab === 'flight') {
+        const from = state.from || 'PEN';
+        const to = state.to || 'KUL';
+        const dt = state.departDate || '';
+        const ret = state.returnDate || '';
+        const pax = state.pax || '1';
+
+        // 附加标准查询参数与 UTM 追踪，支持深链的平台会自动带入航线与日期，短链跳转也会透传查询参数
+        url.searchParams.set('from', from);
+        url.searchParams.set('to', to);
+        if (dt) url.searchParams.set('depart', dt);
+        if (ret) url.searchParams.set('return', ret);
+        url.searchParams.set('adults', pax);
+        url.searchParams.set('currency', 'MYR');
+      } else {
+        const dest = state.generalDest || 'penang';
+        const dt = state.generalDate || '';
+        const kw = state.keyword || '';
+        url.searchParams.set('destination', kw || dest);
+        if (dt) url.searchParams.set('checkin', dt);
+        url.searchParams.set('currency', 'MYR');
+      }
+
+      return url.toString();
+    }
+
+    // 估算当前航线/目的地的参考起步价（用于横向对比各平台省钱优势，标明为参考估算价）
+    function estimateRoutePrices(state) {
+      if (state.tab === 'flight') {
+        const fromObj = CITIES.find(c => c.code === state.from) || CITIES[0];
+        const toObj = CITIES.find(c => c.code === state.to) || CITIES[1];
+        const isDomestic = fromObj.region === 'my' && toObj.region === 'my';
+        const isSea = (fromObj.region === 'my' || fromObj.region === 'sea') && (toObj.region === 'my' || toObj.region === 'sea');
+        const isChinaOrEa = ['cn', 'ea'].includes(toObj.region) || ['cn', 'ea'].includes(fromObj.region);
+
+        let base = 79;
+        if (!isDomestic && isSea) base = 125;
+        else if (isChinaOrEa) base = 420;
+        else if (!isDomestic) base = 1350;
+
+        if (state.returnDate) base = Math.round(base * 1.85);
+        return { base, isDomestic, isSea, isChinaOrEa };
+      }
+
+      if (state.tab === 'hotel') {
+        const pricey = ['singapore', 'tokyo', 'genting', 'langkawi'].includes(state.generalDest);
+        return { base: pricey ? 240 : 148 };
+      }
+      if (state.tab === 'ticket') {
+        return { base: state.generalDest === 'singapore' ? 235 : 58 };
+      }
+      return { base: state.generalDest === 'singapore' ? 55 : 38 };
+    }
+
+    const I18N = {
       zh: {
         back: '← 首页',
-        title: '大马吉通 · 机酒票务',
-        sub: '酒店 · 机票 · 景点门票 · 巴士船票一键比价',
-        tabs: { hotel: '订酒店', flight: '买机票', ticket: '景点门票', bus: '巴士/接送' },
-        lblDest: '目的地 / 景区',
-        lblDate: '出行 / 入住日期',
-        lblOrigin: '出发城市',
-        lblArrival: '到达目的地',
-        searchPh: '搜酒店名、景区、航线或关键词...',
-        compareBtn: '立即比价 ↗',
-        partnerTitle: '🛡️ 官方合作预订通道（点击直达）',
-        partnerTag: '出票保障',
-        filterTitle: '🎛️ 精准筛选与过滤',
-        resetBtn: '重置条件',
-        budgetOpts: ['全部预算', 'RM 100 以下', 'RM 100 - 300', 'RM 300 以上'],
-        providerAll: '全部平台',
-        sortOpts: ['推荐排序', '价格从低到高', '价格从高到低'],
-        dealsHeading: '精选特惠与热门票务',
-        countUnit: '项',
-        emptyDeals: '当前筛选条件下暂无对应票务，试试放宽预算或重置筛选条件。',
-        copyBookBtn: '复制券码并预订 ↗',
-        directBookBtn: '前往官方预订 ↗',
-        noCodeTag: '免券直减特惠',
-        copiedToast: (code) => `✅ 已复制优惠码 ${code}，正在跳转官方预订页...`,
-        redirectToast: '正在前往官方合作平台比价...',
-        disclaimer: '📌 预订提示：本页面为您聚合官方认证旅游与票务渠道，点击预订或领券后将跳转至对应官方平台完成安全支付与电子出票。价格随淡旺季实时浮动，请以预订结算页为准。',
-        navHome: '首页', navHoliday: '公共假期', navTravel: '机酒门票', navMap: '出行导航', navPromo: '每日神券',
-        features: [
-          { key: 'all', label: '全部特惠' },
-            { key: 'free_cancel', label: '🔄 免费取消' },
-          { key: 'instant', label: '⚡ 极速出票' },
-          { key: 'family', label: '👨‍👩‍👧‍👦 亲子热门' },
-          { key: 'cross_border', label: '🇸🇬 新马/跨境' }
-        ]
+        title: '大马吉通 · 机酒智能比价',
+        sub: '带参数直达搜索结果页 · 自动匹配最省方案',
+        tabs: { flight: '搜机票', hotel: '订酒店', ticket: '玩乐门票', bus: '巴士接送' },
+        lblFrom: '出发城市 Origin',
+        lblTo: '到达城市 Destination',
+        lblDepartDate: '出发日期',
+        lblReturnDate: '返程（可选）',
+        lblPax: '人数/舱位',
+        paxOpts: ['1 成人 · 经济舱', '2 成人 · 经济舱', '2大1小 · 家庭', '4 成人 · 结伴'],
+        lblGeneralDest: '目的地城市 / 景区',
+        lblCheckIn: '入住 / 出行日期',
+        kwPh: '输入具体酒店名、景点或商圈（如：Gurney, 双子塔, 环球影城）...',
+        smartBtn: '智能匹配最划算渠道 · 一键带条件比价',
+        matrixTitle: '🎯 已为你匹配以下直达搜索方案',
+        bestTag: '自动带入行程',
+        quickTitle: '🔥 热门行程一键填入：',
+        goDirectBtn: '带条件直达搜索 ↗',
+        estPrefix: '参考低价约',
+        estNote: '（以合作平台实时出票价为准）',
+        copiedJump: (summary, site) => `已带入「${summary}」并复制行程，正在打开 ${site}...`,
+        disclaimer: '📌 智能比价说明：点击「带条件直达搜索」将自动把您选择的出发地、目的地与日期带入合作平台搜索页（部分平台若不支持日期深链则自动打开对应活动/搜索首页），通过本页跳转预订不会增加您的支付金额。',
+        navHome: '首页', navHoliday: '公共假期', navTravel: '机酒比价', navMap: '出行导航', navPromo: '每日神券'
       },
       en: {
         back: '← Home',
-        title: 'DamaJitong · Travel & Tickets',
-        sub: 'Hotels · Flights · Attractions · Bus & Ferry Deals',
-        tabs: { hotel: 'Hotels', flight: 'Flights', ticket: 'Attractions', bus: 'Bus & Transfer' },
-        lblDest: 'Destination / Spot',
-        lblDate: 'Travel / Check-in Date',
-        lblOrigin: 'Origin City',
-        lblArrival: 'Destination',
-        searchPh: 'Search hotel, attraction, route...',
-        compareBtn: 'Compare ↗',
-        partnerTitle: '🛡️ Official Booking Partners',
-        partnerTag: 'Verified',
-        filterTitle: '🎛️ Smart Filters',
-        resetBtn: 'Reset',
-        budgetOpts: ['All Budgets', 'Under RM 100', 'RM 100 - 300', 'Above RM 300'],
-        providerAll: 'All Platforms',
-        sortOpts: ['Featured', 'Price: Low to High', 'Price: High to Low'],
-        dealsHeading: 'Featured Deals & Popular Tickets',
-        countUnit: 'deals',
-        emptyDeals: 'No matching deals found. Try resetting filters or widening your budget.',
-        copyBookBtn: 'Copy Code & Book ↗',
-        directBookBtn: 'Book on Partner ↗',
-        noCodeTag: 'Instant Promo Price',
-        copiedToast: (code) => `✅ Copied code ${code}! Opening booking page...`,
-        redirectToast: 'Opening official partner page...',
-        disclaimer: '📌 Note: DamaJitong aggregates verified travel & ticketing partners. Payment and e-ticket issuance are completed securely on the official partner platform.',
-        navHome: 'Home', navHoliday: 'Holidays', navTravel: 'Travel', navMap: 'Navigate', navPromo: 'Promos',
-        features: [
-          { key: 'all', label: 'All Deals' },
-            { key: 'free_cancel', label: '🔄 Free Cancel' },
-          { key: 'instant', label: '⚡ Instant Ticket' },
-          { key: 'family', label: '👨‍👩‍👧‍👦 Family Pick' },
-          { key: 'cross_border', label: '🇸🇬 MY-SG / Intl' }
-        ]
+        title: 'DamaJitong · Smart Travel Compare',
+        sub: 'Pre-filled route search · Find the best-value partner deal',
+        tabs: { flight: 'Flights', hotel: 'Hotels', ticket: 'Attractions', bus: 'Bus & Transfer' },
+        lblFrom: 'Origin City',
+        lblTo: 'Destination City',
+        lblDepartDate: 'Depart Date',
+        lblReturnDate: 'Return (Optional)',
+        lblPax: 'Guests / Cabin',
+        paxOpts: ['1 Adult · Economy', '2 Adults · Economy', '2 Adults + 1 Child', '4 Adults · Group'],
+        lblGeneralDest: 'Destination / Spot',
+        lblCheckIn: 'Check-in / Travel Date',
+        kwPh: 'Enter hotel, landmark or attraction (e.g. Gurney, KLCC, USS)...',
+        smartBtn: 'Match Best-Value Deals · Search with My Dates',
+        matrixTitle: '🎯 Matched Direct-Search Deals for Your Trip',
+        bestTag: 'Route Pre-Filled',
+        quickTitle: '🔥 One-Tap Popular Routes:',
+        goDirectBtn: 'Search on Partner ↗',
+        estPrefix: 'Est. from',
+        estNote: '(Live fare shown on partner checkout)',
+        copiedJump: (summary, site) => `Copied "${summary}" — opening ${site} search...`,
+        disclaimer: '📌 Smart Comparison Note: Tapping "Search on Partner" passes your selected route, destination and date to the partner platform and copies your trip summary to clipboard at zero extra cost to you.',
+        navHome: 'Home', navHoliday: 'Holidays', navTravel: 'Compare', navMap: 'Navigate', navPromo: 'Promos'
       },
       ms: {
         back: '← Utama',
-        title: 'DamaJitong · Tiket & Percutian',
-        sub: 'Hotel · Penerbangan · Tiket Taman Tema · Bas & Feri',
-        tabs: { hotel: 'Hotel', flight: 'Tiket Flight', ticket: 'Tiket Tarikan', bus: 'Bas & Feri' },
-        lblDest: 'Destinasi / Lokasi',
-        lblDate: 'Tarikh Perjalanan',
-        lblOrigin: 'Bandar Berlepas',
-        lblArrival: 'Destinasi Tiba',
-        searchPh: 'Cari hotel, taman tema, laluan...',
-        compareBtn: 'Banding ↗',
-        partnerTitle: '🛡️ Rakan Tempahan Rasmi',
-        partnerTag: 'Sah & Selamat',
-        filterTitle: '🎛️ Penapis Tepat',
-        resetBtn: 'Reset',
-        budgetOpts: ['Semua Bajet', 'Bawah RM 100', 'RM 100 - 300', 'Atas RM 300'],
-        providerAll: 'Semua Platform',
-        sortOpts: ['Pilihan Utama', 'Harga: Rendah ke Tinggi', 'Harga: Tinggi ke Rendah'],
-        dealsHeading: 'Tawaran Pilihan & Tiket Popular',
-        countUnit: 'tawaran',
-        emptyDeals: 'Tiada tawaran sepadan. Cuba tukar bajet atau tekan Reset.',
-        copyBookBtn: 'Salin Kod & Tempah ↗',
-        directBookBtn: 'Tempah Sekarang ↗',
-        noCodeTag: 'Harga Promosi Terus',
-        copiedToast: (code) => `✅ Kod ${code} disalin! Membuka halaman tempahan...`,
-        redirectToast: 'Membuka laman rasmi rakan tempahan...',
-        disclaimer: '📌 Nota: Pembayaran dan pengeluaran e-tiket diselesaikan dengan selamat di platform rakan rasmi.',
-        navHome: 'Utama', navHoliday: 'Cuti Umum', navTravel: 'Tiket', navMap: 'Navigasi', navPromo: 'Baucar',
-        features: [
-          { key: 'all', label: 'Semua' },
-            { key: 'free_cancel', label: '🔄 Batal Percuma' },
-          { key: 'instant', label: '⚡ E-Tiket Segera' },
-          { key: 'family', label: '👨‍👩‍👧‍👦 Percutian Keluarga' },
-          { key: 'cross_border', label: '🇸🇬 MY-SG / Luar Negara' }
-        ]
+        title: 'DamaJitong · Banding Tiket & Hotel',
+        sub: 'Carian terus dengan tarikh anda · Padankan tawaran paling jimat',
+        tabs: { flight: 'Tiket Flight', hotel: 'Hotel', ticket: 'Tiket Tarikan', bus: 'Bas & Hantar' },
+        lblFrom: 'Bandar Berlepas',
+        lblTo: 'Destinasi Tiba',
+        lblDepartDate: 'Tarikh Pergi',
+        lblReturnDate: 'Balik (Pilihan)',
+        lblPax: 'Penumpang / Kelas',
+        paxOpts: ['1 Dewasa · Ekonomi', '2 Dewasa · Ekonomi', '2 Dewasa + 1 Kanak2', '4 Dewasa · Kumpulan'],
+        lblGeneralDest: 'Destinasi / Lokasi',
+        lblCheckIn: 'Tarikh Daftar Masuk',
+        kwPh: 'Taip nama hotel atau tempat (cth: Gurney, KLCC, USS)...',
+        smartBtn: 'Padankan Tawaran Paling Jimat · Cari Terus',
+        matrixTitle: '🎯 Pilihan Carian Terus untuk Perjalanan Anda',
+        bestTag: 'Laluan Diisi',
+        quickTitle: '🔥 Laluan Popular Tekan Terus:',
+        goDirectBtn: 'Cari di Laman Rasmi ↗',
+        estPrefix: 'Anggaran dari',
+        estNote: '(Harga sebenar di halaman rakan kongsi)',
+        copiedJump: (summary, site) => `Disalin "${summary}" — membuka carian ${site}...`,
+        disclaimer: '📌 Nota: Menekan "Cari di Laman Rasmi" akan menghantar laluan & tarikh pilihan anda ke platform rakan kongsi tanpa sebarang caj tambahan.',
+        navHome: 'Utama', navHoliday: 'Cuti Umum', navTravel: 'Banding', navMap: 'Navigasi', navPromo: 'Baucar'
       }
     };
-
-
-    const DEST_OPTIONS_I18N = {
-      zh: [
-        { val: 'all', label: '全马 & 周边热门' },
-        { val: 'penang', label: '槟城 Penang' },
-        { val: 'kl', label: '吉隆坡 Kuala Lumpur' },
-        { val: 'genting', label: '云顶高原 Genting' },
-        { val: 'langkawi', label: '兰卡威 Langkawi' },
-        { val: 'melaka', label: '马六甲 Melaka' },
-        { val: 'jb', label: '新山 Johor Bahru' },
-        { val: 'sabah', label: '沙巴 Kota Kinabalu' },
-        { val: 'singapore', label: '新加坡 Singapore' },
-        { val: 'thailand', label: '泰国 Bangkok / Hat Yai' }
-      ],
-      en: [
-        { val: 'all', label: 'All Malaysia & Nearby' },
-        { val: 'penang', label: 'Penang' },
-        { val: 'kl', label: 'Kuala Lumpur' },
-        { val: 'genting', label: 'Genting Highlands' },
-        { val: 'langkawi', label: 'Langkawi' },
-        { val: 'melaka', label: 'Melaka' },
-        { val: 'jb', label: 'Johor Bahru' },
-        { val: 'sabah', label: 'Sabah (Kota Kinabalu)' },
-        { val: 'singapore', label: 'Singapore' },
-        { val: 'thailand', label: 'Thailand (Bangkok / Hat Yai)' }
-      ],
-      ms: [
-        { val: 'all', label: 'Seluruh Malaysia & Sekitar' },
-        { val: 'penang', label: 'Pulau Pinang (Penang)' },
-        { val: 'kl', label: 'Kuala Lumpur' },
-        { val: 'genting', label: 'Genting Highlands' },
-        { val: 'langkawi', label: 'Langkawi' },
-        { val: 'melaka', label: 'Melaka' },
-        { val: 'jb', label: 'Johor Bahru' },
-        { val: 'sabah', label: 'Sabah (Kota Kinabalu)' },
-        { val: 'singapore', label: 'Singapura' },
-        { val: 'thailand', label: 'Thailand (Bangkok / Hat Yai)' }
-      ]
-    };
-
-    const FLIGHT_ORIGIN_I18N = {
-      zh: [
-        { val: 'PEN', label: '槟城 PEN' },
-        { val: 'KUL', label: '吉隆坡 KUL / SZB' },
-        { val: 'JHB', label: '新山 JHB' },
-        { val: 'SIN', label: '新加坡 SIN' },
-        { val: 'BKI', label: '亚庇 BKI' },
-        { val: 'KCH', label: '古晋 KCH' }
-      ],
-      en: [
-        { val: 'PEN', label: 'Penang (PEN)' },
-        { val: 'KUL', label: 'Kuala Lumpur (KUL / SZB)' },
-        { val: 'JHB', label: 'Johor Bahru (JHB)' },
-        { val: 'SIN', label: 'Singapore (SIN)' },
-        { val: 'BKI', label: 'Kota Kinabalu (BKI)' },
-        { val: 'KCH', label: 'Kuching (KCH)' }
-      ],
-      ms: [
-        { val: 'PEN', label: 'Pulau Pinang (PEN)' },
-        { val: 'KUL', label: 'Kuala Lumpur (KUL / SZB)' },
-        { val: 'JHB', label: 'Johor Bahru (JHB)' },
-        { val: 'SIN', label: 'Singapura (SIN)' },
-        { val: 'BKI', label: 'Kota Kinabalu (BKI)' },
-        { val: 'KCH', label: 'Kuching (KCH)' }
-      ]
-    };
-
-    const FLIGHT_DEST_I18N = {
-      zh: [
-        { val: 'all', label: '全部热门航线' },
-        { val: 'KUL', label: '吉隆坡 KUL' },
-        { val: 'PEN', label: '槟城 PEN' },
-        { val: 'CAN', label: '广州 CAN' },
-        { val: 'SZX', label: '深圳 SZX' },
-        { val: 'SHE', label: '沈阳 SHE' },
-        { val: 'SIN', label: '新加坡 SIN' },
-        { val: 'BKK', label: '曼谷 BKK / DMK' },
-        { val: 'TPE', label: '台北 TPE' },
-        { val: 'BKI', label: '沙巴亚庇 BKI' }
-      ],
-      en: [
-        { val: 'all', label: 'All Popular Routes' },
-        { val: 'KUL', label: 'Kuala Lumpur (KUL)' },
-        { val: 'PEN', label: 'Penang (PEN)' },
-        { val: 'CAN', label: 'Guangzhou (CAN)' },
-        { val: 'SZX', label: 'Shenzhen (SZX)' },
-        { val: 'SHE', label: 'Shenyang (SHE)' },
-        { val: 'SIN', label: 'Singapore (SIN)' },
-        { val: 'BKK', label: 'Bangkok (BKK / DMK)' },
-        { val: 'TPE', label: 'Taipei (TPE)' },
-        { val: 'BKI', label: 'Kota Kinabalu (BKI)' }
-      ],
-      ms: [
-        { val: 'all', label: 'Semua Laluan Popular' },
-        { val: 'KUL', label: 'Kuala Lumpur (KUL)' },
-        { val: 'PEN', label: 'Pulau Pinang (PEN)' },
-        { val: 'CAN', label: 'Guangzhou (CAN)' },
-        { val: 'SZX', label: 'Shenzhen (SZX)' },
-        { val: 'SHE', label: 'Shenyang (SHE)' },
-        { val: 'SIN', label: 'Singapura (SIN)' },
-        { val: 'BKK', label: 'Bangkok (BKK / DMK)' },
-        { val: 'TPE', label: 'Taipei (TPE)' },
-        { val: 'BKI', label: 'Kota Kinabalu (BKI)' }
-      ]
-    };
-
-    function syncTravelSelectOptions(lang) {
-      const applyOpts = (selId, list) => {
-        const sel = document.getElementById(selId);
-        if (!sel || !list) return;
-        const prev = sel.value;
-        sel.innerHTML = list.map(o => `<option value="${o.val}">${o.label}</option>`).join('');
-        if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
-      };
-      applyOpts('destSelect', DEST_OPTIONS_I18N[lang] || DEST_OPTIONS_I18N.zh);
-      applyOpts('flightOrigin', FLIGHT_ORIGIN_I18N[lang] || FLIGHT_ORIGIN_I18N.zh);
-      applyOpts('flightDest', FLIGHT_DEST_I18N[lang] || FLIGHT_DEST_I18N.zh);
-    }
-
-    const PARTNERS_BY_TAB = {
-      hotel: [
-        { nameZh: 'Traveloka 酒店', nameEn: 'Traveloka Hotels', nameMs: 'Hotel Traveloka', descZh: '12.12 酒店满减 RM300 · 马币直付', descEn: '12.12 Hotel Promo Codes up to RM300 OFF', descMs: 'Kod Promo Hotel 12.12 Sehingga RM300', badgeZh: 'HOT', badgeEn: 'HOT', badgeMs: 'HOT', color: 'from-blue-600 to-indigo-600', urlKey: 'traveloka' },
-        { nameZh: 'HopeGoo 酒店', nameEn: 'HopeGoo Hotels', nameMs: 'Hotel HopeGoo', descZh: '五星酒店/乐园套餐满 RM400 减 399', descEn: '5-Star Hotels & Parks RM399 OFF Promo', descMs: 'Diskaun Hotel 5 Bintang & Taman Tema RM399', badgeZh: '神券', badgeEn: 'DEAL', badgeMs: 'PROMO', color: 'from-rose-600 to-orange-500', urlKey: 'hopegoo' },
-        { nameZh: 'Traveloka 酒店', nameEn: 'Traveloka Stays', nameMs: 'Penginapan Traveloka', descZh: '全马酒店与度假村专属优惠价', descEn: 'Special Hotel & Stay Rates in MY', descMs: 'Kadar Promosi Hotel & Penginapan MY', badgeZh: '酒店', badgeEn: 'HOTEL', badgeMs: 'HOTEL', color: 'from-indigo-600 to-slate-800', urlKey: 'zenhotels' },
-        { nameZh: 'ALL Accor+', nameEn: 'ALL Accor+', nameMs: 'ALL Accor+', descZh: '亚太 1,000+ 雅高酒店房价与餐饮特权', descEn: 'APAC Hotel & Dining Member Rates', descMs: 'Kadar Ahli Hotel & Sajian Asia Pasifik', badgeZh: '会籍', badgeEn: 'VIP', badgeMs: 'AHLI', color: 'from-amber-600 to-orange-600', urlKey: 'accor' }
-      ],
-      flight: [
-        { nameZh: 'HopeGoo 机票', nameEn: 'HopeGoo Flights', nameMs: 'Penerbangan HopeGoo', descZh: '兰卡威/槟城往返 RM1 · 国际往返 RM99', descEn: 'RM1 Domestic & RM99 Intl Round-Trip Deals', descMs: 'Tiket Pergi-Balik RM1 & RM99 Antarabangsa', badgeZh: '爆款', badgeEn: 'HOT', badgeMs: 'HANGAT', color: 'from-rose-600 to-orange-500', urlKey: 'hopegoo' },
-        { nameZh: 'Traveloka 机票', nameEn: 'Traveloka Flights', nameMs: 'Penerbangan Traveloka', descZh: '中日韩航线 50% OFF · 赢香格里拉住宿', descEn: '50% OFF China/Japan/Korea Flights', descMs: 'Diskaun 50% Penerbangan China/Jepun/Korea', badgeZh: '半价', badgeEn: '50% OFF', badgeMs: '50% OFF', color: 'from-blue-600 to-cyan-600', urlKey: 'traveloka' },
-        { nameZh: 'Airpaz 马币比价', nameEn: 'Airpaz Flights', nameMs: 'Tiket Airpaz MYR', descZh: '亚航/马航/酷航/峇迪马币实时比价', descEn: 'Compare AirAsia, MAS & Scoot in MYR', descMs: 'Banding AirAsia, MAS & Scoot dalam MYR', badgeZh: 'MYR', badgeEn: 'MYR', badgeMs: 'MYR', color: 'from-sky-500 to-blue-600', urlKey: 'airpaz' },
-        { nameZh: 'Kiwi.com 联程', nameEn: 'Kiwi.com Multi-City', nameMs: 'Laluan Kiwi.com', descZh: '跨航司智能拼接低价多程国际机票', descEn: 'Smart Multi-Airline Cheap Flight Combos', descMs: 'Gabungan Laluan Penerbangan Murah Global', badgeZh: '联程', badgeEn: 'MULTI', badgeMs: 'GABUNG', color: 'from-teal-600 to-emerald-600', urlKey: 'kiwi' }
-      ],
-      ticket: [
-        { nameZh: 'Klook 客路', nameEn: 'Klook Activities', nameMs: 'Tiket Klook', descZh: '云顶/双威/环球影城扫码直接入园', descEn: 'Instant e-tickets for Genting, Sunway & USS', descMs: 'E-tiket segera Genting, Sunway & USS', badgeZh: '秒出票', badgeEn: 'INSTANT', badgeMs: 'SEGERA', color: 'from-orange-500 to-amber-600', urlKey: 'klook' },
-        { nameZh: 'KKday', nameEn: 'KKday Tours', nameMs: 'Lawatan KKday', descZh: '大马本地一日游、浮潜与景点套票', descEn: 'Malaysia day tours, island hopping & passes', descMs: 'Lawatan harian, pulau & pas tarikan', badgeZh: '特惠', badgeEn: 'DEALS', badgeMs: 'PROMO', color: 'from-teal-500 to-cyan-600', urlKey: 'kkday' }
-      ],
-      bus: [
-        { nameZh: 'Easybook MY', nameEn: 'Easybook MY', nameMs: 'Easybook MY', descZh: '长途巴士早鸟票 30% OFF · 柔新跨境快巴', descEn: 'Up to 30% OFF Early Bird Bus & MY-SG Routes', descMs: 'Diskaun Bas Awal 30% & Laluan MY-SG', badgeZh: '30% OFF', badgeEn: '30% OFF', badgeMs: '30% OFF', color: 'from-amber-500 to-orange-600', urlKey: 'easybook' },
-        { nameZh: 'Klook 机场接送', nameEn: 'Klook Transfers', nameMs: 'Pengangkutan Klook', descZh: 'KLIA / 槟城 / 樟宜机场专车接送', descEn: 'KLIA, Penang & Changi airport transfers', descMs: 'Penghantaran lapangan terbang KLIA & Penang', badgeZh: '专车', badgeEn: 'PRIVATE', badgeMs: 'KHAS', color: 'from-emerald-600 to-teal-600', urlKey: 'klook' }
-      ]
-    };
-
-    // 精选旅游票务数据集（支持多维筛选、三语展示与券码复制）
-    const TRAVEL_DEALS = [
-      // 酒店 Hotel
-      {
-        id: 101, tab: 'hotel', dest: 'penang', provider: 'Traveloka', price: 188,
-        titleZh: '槟城乔治市 & 葛尼海滨精选四星酒店（含双早）',
-        titleEn: 'Penang George Town & Gurney 4-Star Hotel (Breakfast Incl.)',
-        titleMs: 'Hotel 4 Bintang George Town & Gurney Penang (Termasuk Sarapan)',
-        subZh: '步行可达美食街与商场 · 支持入住前免费取消',
-        subEn: 'Walk to hawker food & malls · Free cancellation available',
-        subMs: 'Dekat pusat makanan & mall · Pembatalan percuma',
-        code: '', discountZh: '12.12 专场立减优惠', discountEn: '12.12 Promo Savings', discountMs: 'Promosi 12.12',
-        features: ['free_cancel', 'family'], urlKey: 'traveloka'
-      },
-      {
-        id: 102, tab: 'hotel', dest: 'genting', provider: 'HopeGoo', price: 245,
-        titleZh: '云顶高原 Resort & 缆车站旁景观客房特惠',
-        titleEn: 'Genting Highlands Resort & SkyWay Cable Car View Room',
-        titleMs: 'Bilik Pemandangan Resort Genting Highlands & Stesen SkyWay',
-        subZh: '避暑度假首选 · 周末及公共假期提前锁房享低价',
-        subEn: 'Cool highland getaway · Lock weekend & holiday rates early',
-        subMs: 'Percutian sejuk nyaman · Tempah awal hujung minggu',
-        code: '', discountZh: '限时 75 折起', discountEn: 'Up to 25% Off', discountMs: 'Diskaun hingga 25%',
-        features: ['free_cancel', 'family'], urlKey: 'hopegoo'
-      },
-      {
-        id: 103, tab: 'hotel', dest: 'kl', provider: 'Traveloka', price: 165,
-        titleZh: '吉隆坡 Bukit Bintang / KLCC 商圈高空泳池公寓酒店',
-        titleEn: 'KL Bukit Bintang / KLCC Infinity Pool Suites',
-        titleMs: 'Suite Kolam Renang Infiniti Bukit Bintang / KLCC',
-        subZh: '近 Pavilion 与 MRT 站 · 适合商务出差与情侣/家庭出游',
-        subEn: 'Near Pavilion & MRT · Ideal for business & family stays',
-        subMs: 'Dekat Pavilion & MRT · Sesuai untuk keluarga & kerja',
-        code: '', discountZh: '到店付款 · 免费取消', discountEn: 'Pay at Property · Free Cancel', discountMs: 'Bayar di Hotel · Batal Percuma',
-        features: ['free_cancel'], urlKey: 'zenhotels'
-      },
-      {
-        id: 104, tab: 'hotel', dest: 'langkawi', provider: 'Traveloka', price: 290,
-        titleZh: '兰卡威珍南海滩 Pantai Cenang 海景度假村',
-        titleEn: 'Langkawi Pantai Cenang Beachfront Resort Deal',
-        titleMs: 'Resort Tepi Pantai Cenang Langkawi Harga Promosi',
-        subZh: '出门即沙滩与免税店 · 含免费机场接驳选项',
-        subEn: 'Steps to beach & duty-free shops · Airport shuttle option',
-        subMs: 'Tepi pantai & kedai bebas cukai · Pilihan pengangkutan',
-        code: '', discountZh: '海岛度假特惠价', discountEn: 'Island Resort Deal', discountMs: 'Tawaran Resort',
-        features: ['family'], urlKey: 'traveloka'
-      },
-      {
-        id: 105, tab: 'hotel', dest: 'singapore', provider: 'HopeGoo', price: 420,
-        titleZh: '新加坡市区地铁站旁精品酒店（新马周末游精选）',
-        titleEn: 'Singapore City MRT Boutique Hotel (MY-SG Weekend Pick)',
-        titleMs: 'Hotel Butik Dekat MRT Bandar Singapura',
-        subZh: '近牛车水 / 武吉士 / 乌节路 · 交通便利省打车费',
-        subEn: 'Near Chinatown / Bugis / Orchard · Easy MRT access',
-        subMs: 'Dekat Chinatown / Bugis / Orchard · Akses MRT mudah',
-        code: '', discountZh: '会员专享低价', discountEn: 'Insider Deal Rate', discountMs: 'Harga Ahli Eksklusif',
-        features: ['cross_border', 'free_cancel'], urlKey: 'hopegoo'
-      },
-
-      // 机票 Flight
-      {
-        id: 201, tab: 'flight', origin: 'PEN', dest: 'KUL', provider: 'Traveloka', price: 79,
-        titleZh: '槟城 PEN ✈️ 吉隆坡 KUL / Subang 每日多班直飞特价',
-        titleEn: 'Penang (PEN) ✈️ Kuala Lumpur (KUL/SZB) Daily Direct Flights',
-        titleMs: 'Pulau Pinang (PEN) ✈️ Kuala Lumpur (KUL/SZB) Penerbangan Terus',
-        subZh: '55 分钟直达 · 亚航 / 马航 / Batik Air 实时比价',
-        subEn: '55 mins direct · Compare AirAsia, MAS & Batik Air',
-        subMs: '55 minit terus · Banding AirAsia, MAS & Batik Air',
-        code: '', discountZh: '国内航线特惠票价', discountEn: 'Domestic Flight Deal', discountMs: 'Tambang Domestik',
-        features: ['instant'], urlKey: 'traveloka'
-      },
-      {
-        id: 202, tab: 'flight', origin: 'KUL', dest: 'CAN', provider: 'Traveloka', price: 460,
-        titleZh: '吉隆坡 KUL ✈️ 广州 CAN 往返/单程直飞特惠（南航/亚航）',
-        titleEn: 'Kuala Lumpur (KUL) ✈️ Guangzhou (CAN) Direct Flight Deals',
-        titleMs: 'Kuala Lumpur (KUL) ✈️ Guangzhou (CAN) Penerbangan Terus',
-        subZh: '探亲商务热门航线 · 支持行李额组合与中文客服',
-        subEn: 'Popular route · Baggage bundle & 24/7 support',
-        subMs: 'Laluan popular · Pakej bagasi & sokongan 24/7',
-        code: '', discountZh: '飞中国航线 50% OFF 专场', discountEn: 'Up to 50% OFF China Flights', discountMs: 'Diskaun 50% ke China',
-        features: ['cross_border', 'instant'], urlKey: 'traveloka'
-      },
-      {
-        id: 203, tab: 'flight', origin: 'PEN', dest: 'SIN', provider: 'HopeGoo', price: 115,
-        titleZh: '槟城 PEN ✈️ 新加坡 SIN 直飞特价票（新航/酷航/亚航）',
-        titleEn: 'Penang (PEN) ✈️ Singapore (SIN) Direct Flight Promo',
-        titleMs: 'Pulau Pinang (PEN) ✈️ Singapura (SIN) Tambang Promosi',
-        subZh: '1 小时 20 分钟直飞樟宜机场 · 周末快闪首选',
-        subEn: '1h 20m direct to Changi · Best for weekend trips',
-        subMs: '1j 20m terus ke Changi · Pilihan hujung minggu',
-        code: '', discountZh: '实时最低舱位比价', discountEn: 'Live Lowest Fare', discountMs: 'Tambang Terendah',
-        features: ['cross_border', 'instant'], urlKey: 'hopegoo'
-      },
-      {
-        id: 204, tab: 'flight', origin: 'KUL', dest: 'BKK', provider: 'Traveloka', price: 168,
-        titleZh: '吉隆坡 KUL ✈️ 曼谷 BKK / DMK 泰好玩直飞特惠',
-        titleEn: 'Kuala Lumpur (KUL) ✈️ Bangkok (BKK/DMK) Direct Promo',
-        titleMs: 'Kuala Lumpur (KUL) ✈️ Bangkok (BKK/DMK) Tambang Murah',
-        subZh: '免签说走就走 · 每天超 15 班直飞任选时段',
-        subEn: 'Visa-free getaway · Over 15 daily direct flights',
-        subMs: 'Percutian tanpa visa · Lebih 15 penerbangan harian',
-        code: '', discountZh: '东南亚热卖航线', discountEn: 'SEA Hot Route Deal', discountMs: 'Laluan Popular SEA',
-        features: ['cross_border', 'instant'], urlKey: 'traveloka'
-      },
-
-      // 景点门票 Ticket
-      {
-        id: 301, tab: 'ticket', dest: 'genting', provider: 'Klook', price: 128,
-        titleZh: '云顶 SkyWorlds 户外主题乐园 + Awana 缆车套票',
-        titleEn: 'Genting SkyWorlds Theme Park + Awana SkyWay Ticket',
-        titleMs: 'Tiket Taman Tema Genting SkyWorlds + Kereta Kabel Awana',
-        subZh: '手机扫码直接入园免排队 · 亲子情侣周末打卡必去',
-        subEn: 'Skip-the-line QR entry · Top weekend family spot',
-        subMs: 'Masuk terus guna kod QR · Pilihan utama keluarga',
-        code: '', discountZh: '官方电子套票特惠', discountEn: 'Official Combo E-Ticket', discountMs: 'E-Tiket Kombo Rasmi',
-        features: ['instant', 'family'], urlKey: 'klook'
-      },
-      {
-        id: 302, tab: 'ticket', dest: 'kl', provider: 'Klook', price: 145,
-        titleZh: '双威水上乐园 Sunway Lagoon 6 大园区一票通',
-        titleEn: 'Sunway Lagoon Theme Park All-Access 6 Parks Pass',
-        titleMs: 'Pas Masuk Semua 6 Taman Sunway Lagoon',
-        subZh: '含水上乐园、野生动物园与惊魂乐园 · 即买即用',
-        subEn: 'Includes Water Park, Wildlife & Scream Park · Instant confirm',
-        subMs: 'Termasuk Taman Air & Hidupan Liar · Pengesahan segera',
-        code: '', discountZh: '官方电子票秒出', discountEn: 'Instant E-Ticket', discountMs: 'E-Tiket Segera',
-        features: ['instant', 'family'], urlKey: 'klook'
-      },
-      {
-        id: 303, tab: 'ticket', dest: 'penang', provider: 'KKday', price: 48,
-        titleZh: '槟城升旗山 Penang Hill 快速通道缆车 + The Habitat 门票',
-        titleEn: 'Penang Hill Fast Lane Funicular + The Habitat Pass',
-        titleMs: 'Tiket Laluan Pantas Bukit Bendera + The Habitat Penang',
-        subZh: '免去长假大排长龙 · 俯瞰全槟岛与威省全景',
-        subEn: 'Skip long holiday queues · Panoramic island views',
-        subMs: 'Elak beratur panjang · Pemandangan indah seluruh pulau',
-        code: '', discountZh: '电子票扫码入场', discountEn: 'Scan & Enter QR', discountMs: 'Imbas QR & Masuk',
-        features: ['instant', 'family'], urlKey: 'kkday'
-      },
-      {
-        id: 304, tab: 'ticket', dest: 'jb', provider: 'Klook', price: 169,
-        titleZh: '新山马来西亚乐高乐园 LEGOLAND 主题/水上乐园门票',
-        titleEn: 'LEGOLAND Malaysia Theme Park / Water Park Ticket (JB)',
-        titleMs: 'Tiket Taman Tema / Taman Air LEGOLAND Malaysia (JB)',
-        subZh: '带娃放电天花板 · 支持单园或双园畅玩套票',
-        subEn: 'Ultimate kids adventure · 1-Day or Combo park passes',
-        subMs: 'Syurga kanak-kanak · Pas 1 hari atau kombo',
-        code: '', discountZh: '家庭套票更划算', discountEn: 'Family Bundle Deal', discountMs: 'Pakej Keluarga Jimat',
-        features: ['instant', 'family'], urlKey: 'klook'
-      },
-      {
-        id: 305, tab: 'ticket', dest: 'singapore', provider: 'Klook', price: 245,
-        titleZh: '新加坡环球影城 Universal Studios Singapore 电子门票',
-        titleEn: 'Universal Studios Singapore (USS) E-Ticket',
-        titleMs: 'E-Tiket Universal Studios Singapore (USS)',
-        subZh: '圣淘沙必玩地标 · 免换票直接刷二维码进场',
-        subEn: 'Sentosa must-visit · Direct QR entry without queue',
-        subMs: 'Wajib singgah di Sentosa · Masuk terus dengan kod QR',
-        code: '', discountZh: '立享官方合作折扣', discountEn: 'Official Partner Promo', discountMs: 'Promosi Rasmi',
-        features: ['instant', 'cross_border', 'family'], urlKey: 'klook'
-      },
-
-      // 巴士/接送 Bus
-      {
-        id: 401, tab: 'bus', dest: 'kl', provider: 'Easybook', price: 38,
-        titleZh: '槟城 Butterworth / Sungai Nibong ↔ 吉隆坡 TBS 豪华巴士票',
-        titleEn: 'Penang ↔ Kuala Lumpur (TBS) Luxury Express Bus Ticket',
-        titleMs: 'Tiket Bas Ekspres Mewah Pulau Pinang ↔ KL (TBS)',
-        subZh: 'Aeroline / KKKL / Billion Stars 在线选座 · 舒适宽敞座椅',
-        subEn: 'Online seat selection · Aeroline, KKKL & Billion Stars',
-        subMs: 'Pilih tempat duduk dalam talian · Selesa & luas',
-        code: '', discountZh: '在线选座免排队', discountEn: 'Online Seat Pick', discountMs: 'Pilih Kerusi Online',
-        features: ['instant'], urlKey: 'easybook'
-      },
-      {
-        id: 402, tab: 'bus', dest: 'singapore', provider: 'Easybook', price: 55,
-        titleZh: '吉隆坡 / 马六甲 / 新山 ↔ 新加坡跨境直达快巴票',
-        titleEn: 'KL / Melaka / JB ↔ Singapore Cross-Border Express Bus',
-        titleMs: 'Bas Ekspres Rentas Sempadan KL / Melaka / JB ↔ Singapura',
-        subZh: '直达新加坡市区多站点 · 含 KTM 柔新接驳火车票查询',
-        subEn: 'Direct to SG city stops · Includes KTM Shuttle info',
-        subMs: 'Terus ke bandar Singapura · Termasuk info KTM',
-        code: '', discountZh: '新马往返热门', discountEn: 'MY-SG Top Route', discountMs: 'Laluan Popular MY-SG',
-        features: ['cross_border', 'instant'], urlKey: 'easybook'
-      },
-      {
-        id: 403, tab: 'bus', dest: 'kl', provider: 'Klook', price: 75,
-        titleZh: 'KLIA / KLIA2 机场专车接送直达吉隆坡市区酒店（24小时）',
-        titleEn: 'KLIA / KLIA2 Private Airport Transfer to KL City (24/7)',
-        titleMs: 'Penghantaran Peribadi Lapangan Terbang KLIA ke Bandar KL',
-        subZh: '举牌接机 · 家庭多人带大件行李最省心，一口价无隐藏收费',
-        subEn: 'Meet & greet · Hassle-free for families with luggage',
-        subMs: 'Selesa untuk keluarga & bagasi besar · Harga tetap',
-        code: '', discountZh: '专车一口价优惠', discountEn: 'Fixed Private Fare', discountMs: 'Harga Tetap',
-        features: ['free_cancel', 'family'], urlKey: 'klook'
-      }
-    ];
 
     let currentLang = localStorage.getItem('dama_lang') || 'zh';
-    let activeTab = 'hotel';
-    let activeFeature = 'all';
+    let activeTab = 'flight';
 
     function showToast(msg) {
       const box = document.getElementById('toastMsg');
       if (!box || !msg) return;
       box.textContent = msg;
       box.classList.remove('hidden');
-      clearTimeout(window._travelToastTimer);
-      window._travelToastTimer = setTimeout(() => {
-        box.classList.add('hidden');
-      }, 2400);
+      clearTimeout(window._tTimer);
+      window._tTimer = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    function populateSelectors() {
+      const fromSel = document.getElementById('flightFromSel');
+      const toSel = document.getElementById('flightToSel');
+      const genSel = document.getElementById('generalDestSel');
+
+      const prevFrom = fromSel.value || 'PEN';
+      const prevTo = toSel.value || 'KUL';
+      const prevGen = genSel.value || 'penang';
+
+      fromSel.innerHTML = CITIES.map(c => `<option value="${c.code}">${c[currentLang] || c.zh}</option>`).join('');
+      toSel.innerHTML = CITIES.map(c => `<option value="${c.code}">${c[currentLang] || c.zh}</option>`).join('');
+      genSel.innerHTML = GENERAL_DESTS.map(d => `<option value="${d.slug}">${d[currentLang] || d.zh}</option>`).join('');
+
+      fromSel.value = prevFrom;
+      toSel.value = prevTo;
+      genSel.value = prevGen;
+    }
+
+    function swapFlightCities() {
+      const fromSel = document.getElementById('flightFromSel');
+      const toSel = document.getElementById('flightToSel');
+      const tmp = fromSel.value;
+      fromSel.value = toSel.value;
+      toSel.value = tmp;
+      onSearchStateChange();
+    }
+
+    function getCurrentSearchState() {
+      const from = document.getElementById('flightFromSel')?.value || 'PEN';
+      const to = document.getElementById('flightToSel')?.value || 'KUL';
+      const departDate = document.getElementById('departDateInput')?.value || '';
+      const returnDate = document.getElementById('returnDateInput')?.value || '';
+      const pax = document.getElementById('paxSelect')?.value || '1';
+      const generalDest = document.getElementById('generalDestSel')?.value || 'penang';
+      const generalDate = document.getElementById('generalDateInput')?.value || '';
+      const keyword = (document.getElementById('customKeywordInput')?.value || '').trim();
+
+      document.getElementById('clearKwBtn')?.classList.toggle('hidden', !keyword);
+
+      const fromObj = CITIES.find(c => c.code === from) || CITIES[0];
+      const toObj = CITIES.find(c => c.code === to) || CITIES[1];
+      const genObj = GENERAL_DESTS.find(d => d.slug === generalDest) || GENERAL_DESTS[0];
+
+      let summary = '';
+      if (activeTab === 'flight') {
+        const fName = fromObj[currentLang] || fromObj.zh;
+        const tName = toObj[currentLang] || toObj.zh;
+        summary = `${fName} ✈️ ${tName}${departDate ? ` · ${departDate}` : ''}${returnDate ? ` ~ ${returnDate}` : ''}`;
+      } else {
+        const dName = genObj[currentLang] || genObj.zh;
+        summary = `${dName}${keyword ? ` (${keyword})` : ''}${generalDate ? ` · ${generalDate}` : ''}`;
+      }
+
+      return { tab: activeTab, from, to, departDate, returnDate, pax, generalDest, generalDate, keyword, summary, fromObj, toObj, genObj };
+    }
+
+    function buildMatchedPlans(state) {
+      const { base, isDomestic, isSea, isChinaOrEa } = estimateRoutePrices(state);
+
+      if (state.tab === 'flight') {
+        const plans = [];
+
+        // Plan 1: HopeGoo (Best for MY domestic RM1 promo & Asia RM99 promo)
+        plans.push({
+          key: 'hopegoo',
+          name: 'HopeGoo',
+          badgeZh: '🏆 最划算首推 · 圣诞机票神券',
+          badgeEn: '🏆 Best Value · Xmas Flight Deals',
+          badgeMs: '🏆 Paling Jimat · Promosi Penerbangan',
+          highlight: true,
+          estPrice: isDomestic ? Math.min(base, 59) : (isSea ? 99 : Math.round(base * 0.92)),
+          perkZh: isDomestic
+            ? '大马国内往返特惠专场 · 支持马币/国际支付'
+            : (isChinaOrEa ? '飞中国/日韩精选低价 · 新客叠加立减礼包' : '亚太往返特惠 RM99 起 · 实时含税比价'),
+          perkEn: isDomestic
+            ? 'MY domestic round-trip promo · Fast mobile checkout'
+            : 'Asia & China flight promo · Competitive all-in fares',
+          perkMs: isDomestic
+            ? 'Promosi pergi-balik domestik MY · Tempahan pantas'
+            : 'Promosi penerbangan Asia & China · Tambang termasuk cukai'
+        });
+
+        // Plan 2: Traveloka MY (50% OFF China/Japan/Korea + RM300 promo codes)
+        plans.push({
+          key: 'traveloka',
+          name: 'Traveloka MY',
+          badgeZh: isChinaOrEa ? '🔥 中日韩 50% OFF 大促' : '💳 支持大马 FPX / 电子钱包',
+          badgeEn: isChinaOrEa ? '🔥 50% OFF China/Japan/Korea' : '💳 MY FPX & eWallet Supported',
+          badgeMs: isChinaOrEa ? '🔥 Diskaun 50% China/Jepun/Korea' : '💳 Sokong FPX & eWallet MY',
+          highlight: isChinaOrEa,
+          estPrice: isChinaOrEa ? Math.round(base * 0.88) : base,
+          perkZh: '12.12 大促领券最高减 RM300 · 马币直接结算无汇率损耗',
+          perkEn: '12.12 EPIC Sale up to RM300 OFF codes · Direct MYR checkout',
+          perkMs: 'Jualan 12.12 kod diskaun sehingga RM300 · Bayar dalam MYR'
+        });
+
+        // Plan 3: Airpaz (Budget carriers AirAsia / MAS / Scoot / Batik Air)
+        plans.push({
+          key: 'airpaz',
+          name: 'Airpaz',
+          badgeZh: '⚡ 亚太廉航实时比价',
+          badgeEn: '⚡ Low-Cost Carrier Compare',
+          badgeMs: '⚡ Banding Syarikat Tambang Rendah',
+          highlight: false,
+          estPrice: Math.round(base * 0.96),
+          perkZh: '亚航、马航、酷航、峇迪航空同屏比价 · 灵活选行李',
+          perkEn: 'Compare AirAsia, MAS, Scoot & Batik Air side-by-side in MYR',
+          perkMs: 'Banding AirAsia, MAS, Scoot & Batik Air dalam MYR'
+        });
+
+        // Plan 4: Kiwi.com (Multi-carrier / Long-haul Europe & US)
+        if (!isDomestic) {
+          plans.push({
+            key: 'kiwi',
+            name: 'Kiwi.com',
+            badgeZh: '🧭 跨航司智能省钱联程',
+            badgeEn: '🧭 Smart Multi-Carrier Combo',
+            badgeMs: '🧭 Gabungan Laluan Pintar',
+            highlight: false,
+            estPrice: Math.round(base * 0.94),
+            perkZh: '自动组合不同航司低价中转航段 · 适合欧美与长途多程',
+            perkEn: 'Virtual interlining finds hidden cheaper multi-airline routes',
+            perkMs: 'Gabungan pintar pelbagai syarikat penerbangan untuk tambang rendah'
+          });
+        }
+
+        return plans;
+      }
+
+      if (state.tab === 'hotel') {
+        return [
+          {
+            key: 'traveloka',
+            name: 'Traveloka MY',
+            badgeZh: '🏆 最划算首推 · 12.12 酒店满减',
+            badgeEn: '🏆 Best Value · 12.12 Hotel Codes',
+            badgeMs: '🏆 Paling Jimat · Kod Promo Hotel',
+            highlight: true,
+            estPrice: base,
+            perkZh: '领取 12.12 酒店优惠码最高减 RM300 · 支持马币支付',
+            perkEn: 'Claim 12.12 hotel promo codes up to RM300 OFF · Pay in MYR',
+            perkMs: 'Tuntut kod promo hotel 12.12 sehingga RM300 · Bayar dalam MYR'
+          },
+          {
+            key: 'hopegoo',
+            name: 'HopeGoo',
+            badgeZh: '🎁 五星酒店满 RM400 减 399 专场',
+            badgeEn: '🎁 5-Star Hotel Promo Deals',
+            badgeMs: '🎁 Tawaran Hotel 5 Bintang',
+            highlight: false,
+            estPrice: Math.round(base * 1.05),
+            perkZh: '覆盖全马及新马泰热门商圈酒店与度假村特惠房价',
+            perkEn: 'Curated deals on Malaysia, Singapore & regional resort stays',
+            perkMs: 'Harga promosi hotel & resort di Malaysia, Singapura & rantau'
+          },
+          {
+            key: 'accor',
+            name: 'ALL Accor+ Explorer',
+            badgeZh: '👑 亚太 1,000+ 酒店会员价 + 餐饮半价',
+            badgeEn: '👑 APAC Member Rates + 50% OFF Dining',
+            badgeMs: '👑 Kadar Ahli + Diskaun Makan 50%',
+            highlight: false,
+            estPrice: Math.round(base * 1.15),
+            perkZh: '适合经常入住美居、诺富特、铂尔曼、索菲特的差旅家庭',
+            perkEn: 'Exclusive member stay & dining discounts across 20 APAC countries',
+            perkMs: 'Diskaun penginapan & makan ahli di 20 negara Asia Pasifik'
+          }
+        ];
+      }
+
+      if (state.tab === 'ticket') {
+        return [
+          {
+            key: 'klook',
+            name: 'Klook 客路',
+            badgeZh: '🏆 最划算首推 · 扫码免排队入园',
+            badgeEn: '🏆 Best Value · Skip-the-Line QR',
+            badgeMs: '🏆 Paling Jimat · E-Tiket QR Segera',
+            highlight: true,
+            estPrice: base,
+            perkZh: '云顶、双威、乐高乐园、新加坡环球影城官方电子票秒出',
+            perkEn: 'Instant e-tickets for Genting, Sunway, Legoland & Universal Studios',
+            perkMs: 'E-tiket segera untuk Genting, Sunway, Legoland & Universal Studios'
+          },
+          {
+            key: 'kkday',
+            name: 'KKday',
+            badgeZh: '🎡 自由行一日游与交通通票',
+            badgeEn: '🎡 Day Tours & Rail Passes',
+            badgeMs: '🎡 Lawatan Harian & Pas Transit',
+            highlight: false,
+            estPrice: Math.round(base * 1.02),
+            perkZh: '热门景点门票、包车一日游与日韩台泰交通周游券优惠',
+            perkEn: 'Attraction passes, private charters & Asia transit cards',
+            perkMs: 'Pas tarikan, sewa khas & kad pengangkutan Asia'
+          }
+        ];
+      }
+
+      // bus
+      return [
+        {
+          key: 'easybook',
+          name: 'Easybook MY',
+          badgeZh: '🏆 最划算首推 · 长途巴士早鸟 30% OFF',
+          badgeEn: '🏆 Best Value · Early Bird Bus 30% OFF',
+          badgeMs: '🏆 Paling Jimat · Bas Awal 30% OFF',
+          highlight: true,
+          estPrice: base,
+          perkZh: '槟城/KL/新山/马六甲/新加坡长途快巴、渡轮与火车票在线选座',
+          perkEn: 'Up to 30% OFF selected express buses, ferries & trains in MY/SG',
+          perkMs: 'Diskaun sehingga 30% bas ekspres, feri & kereta api di MY/SG'
+        },
+        {
+          key: 'klook',
+          name: 'Klook 机场专车接送',
+          badgeZh: '🚘 KLIA / 槟城 / 樟宜机场一口价接送',
+          badgeEn: '🚘 Fixed-Fare Airport Transfers',
+          badgeMs: '🚘 Penghantaran Lapangan Terbang',
+          highlight: false,
+          estPrice: 75,
+          perkZh: '家庭多人带大件行李最省心 · 航班延误免费等待',
+          perkEn: 'Private door-to-door airport pick-up with free flight delay wait',
+          perkMs: 'Pengangkutan peribadi terus ke hotel dengan masa menunggu percuma'
+        }
+      ];
+    }
+
+    function openPartnerWithSearch(partnerKey, partnerName) {
+      const t = I18N[currentLang];
+      const state = getCurrentSearchState();
+      const targetUrl = buildPartnerDeepUrl(partnerKey, state);
+
+      // Copy concise route/destination text so user can paste immediately if a third-party landing page shows a search box
+      const copyText = state.tab === 'flight'
+        ? `${state.from} - ${state.to}${state.departDate ? ' ' + state.departDate : ''}`
+        : `${state.keyword || state.genObj.en}${state.generalDate ? ' ' + state.generalDate : ''}`;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(copyText).catch(() => {});
+      }
+
+      showToast(t.copiedJump(state.summary, partnerName));
+      setTimeout(() => {
+        window.open(targetUrl, '_blank', 'noopener,noreferrer');
+      }, 260);
+    }
+
+    function runSmartComparison(scrollAndHighlight = false) {
+      const t = I18N[currentLang];
+      const state = getCurrentSearchState();
+      const plans = buildMatchedPlans(state);
+
+      document.getElementById('routeSummaryBadge').textContent = state.summary;
+
+      const box = document.getElementById('liveOfferCards');
+      box.innerHTML = plans.map(p => {
+        const badge = currentLang === 'en' ? p.badgeEn : (currentLang === 'ms' ? p.badgeMs : p.badgeZh);
+        const perk = currentLang === 'en' ? p.perkEn : (currentLang === 'ms' ? p.perkMs : p.perkZh);
+
+        return `
+          <div class="card-elevated rounded-2xl p-3 border ${p.highlight ? 'bg-gradient-to-br from-amber-50/90 via-orange-50/50 to-white border-amber-300 shadow-xs' : 'bg-slate-50/70 border-slate-200/80'} space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-black text-sm text-slate-900">${p.name}</span>
+              <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${p.highlight ? 'bg-gradient-to-r from-orange-500 to-rose-600 text-white' : 'bg-blue-100 text-blue-800'}">${badge}</span>
+            </div>
+
+            <p class="text-[11px] text-slate-600 leading-relaxed">${perk}</p>
+
+            <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/60">
+              <div>
+                <div class="flex items-baseline gap-1">
+                  <span class="text-[10px] text-slate-400 font-bold">${t.estPrefix}</span>
+                  <span class="text-xs font-black text-rose-600">RM</span>
+                  <span class="text-lg font-black text-rose-600">${p.estPrice}</span>
+                </div>
+                <div class="text-[9.5px] text-slate-400">${t.estNote}</div>
+              </div>
+
+              <button type="button" onclick="openPartnerWithSearch('${p.key}', '${p.name}')"
+                      class="px-3.5 py-2 rounded-xl text-xs font-black text-white shadow-xs transition shrink-0 ${p.highlight ? 'bg-gradient-to-r from-[#ff5a1f] to-[#e11d48]' : 'bg-[#0057b8] hover:bg-[#003580]'}">
+                ${t.goDirectBtn}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (scrollAndHighlight) {
+        document.getElementById('liveCompareSection')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function renderQuickPresets() {
+      const bar = document.getElementById('quickPresetsBar');
+      if (!bar) return;
+
+      const presets = {
+        flight: [
+          { labelZh: '槟城 ✈️ 吉隆坡', labelEn: 'PEN ✈️ KUL', labelMs: 'PEN ✈️ KUL', from: 'PEN', to: 'KUL' },
+          { labelZh: '槟城 ✈️ 广州', labelEn: 'PEN ✈️ CAN', labelMs: 'PEN ✈️ CAN', from: 'PEN', to: 'CAN' },
+          { labelZh: '吉隆坡 ✈️ 沈阳', labelEn: 'KUL ✈️ SHE', labelMs: 'KUL ✈️ SHE', from: 'KUL', to: 'SHE' },
+          { labelZh: '槟城 ✈️ 新加坡', labelEn: 'PEN ✈️ SIN', labelMs: 'PEN ✈️ SIN', from: 'PEN', to: 'SIN' },
+          { labelZh: '吉隆坡 ✈️ 曼谷', labelEn: 'KUL ✈️ BKK', labelMs: 'KUL ✈️ BKK', from: 'KUL', to: 'BKK' },
+          { labelZh: '吉隆坡 ✈️ 东京', labelEn: 'KUL ✈️ TYO', labelMs: 'KUL ✈️ TYO', from: 'KUL', to: 'TYO' }
+        ],
+        hotel: [
+          { labelZh: '槟城乔治市/葛尼', labelEn: 'Penang Gurney', labelMs: 'Gurney Penang', dest: 'penang', kw: 'Gurney' },
+          { labelZh: '吉隆坡 KLCC 商圈', labelEn: 'KLCC Hotels', labelMs: 'Hotel KLCC', dest: 'kl', kw: 'KLCC' },
+          { labelZh: '云顶高原避暑', labelEn: 'Genting Resort', labelMs: 'Genting Resort', dest: 'genting', kw: 'Genting' },
+          { labelZh: '兰卡威海景度假', labelEn: 'Langkawi Beach', labelMs: 'Pantai Langkawi', dest: 'langkawi', kw: 'Pantai Cenang' },
+          { labelZh: '新加坡市区地铁旁', labelEn: 'Singapore MRT', labelMs: 'Singapura MRT', dest: 'singapore', kw: 'Singapore' }
+        ],
+        ticket: [
+          { labelZh: '云顶 SkyWorlds 乐园', labelEn: 'Genting SkyWorlds', labelMs: 'Genting SkyWorlds', dest: 'genting', kw: 'SkyWorlds' },
+          { labelZh: '双威水上乐园', labelEn: 'Sunway Lagoon', labelMs: 'Sunway Lagoon', dest: 'kl', kw: 'Sunway Lagoon' },
+          { labelZh: '槟城升旗山缆车', labelEn: 'Penang Hill', labelMs: 'Bukit Bendera', dest: 'penang', kw: 'Penang Hill' },
+          { labelZh: '新山乐高乐园', labelEn: 'LEGOLAND JB', labelMs: 'LEGOLAND JB', dest: 'jb', kw: 'Legoland' },
+          { labelZh: '新加坡环球影城', labelEn: 'Universal Studios SG', labelMs: 'Universal Studios SG', dest: 'singapore', kw: 'Universal Studios' }
+        ],
+        bus: [
+          { labelZh: '槟城 ↔ 吉隆坡快巴', labelEn: 'Penang ↔ KL Bus', labelMs: 'Bas Penang ↔ KL', dest: 'kl', kw: 'Penang to Kuala Lumpur' },
+          { labelZh: '新山/KL ↔ 新加坡', labelEn: 'JB/KL ↔ Singapore', labelMs: 'JB/KL ↔ Singapura', dest: 'singapore', kw: 'Singapore' },
+          { labelZh: 'KLIA 机场专车接送', labelEn: 'KLIA Airport Transfer', labelMs: 'Hantar KLIA', dest: 'kl', kw: 'KLIA' }
+        ]
+      };
+
+      const list = presets[activeTab] || [];
+      bar.innerHTML = list.map((item, idx) => {
+        const lbl = currentLang === 'en' ? item.labelEn : (currentLang === 'ms' ? item.labelMs : item.labelZh);
+        return `<button type="button" onclick="applyPreset(${idx})" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 font-bold transition">${lbl}</button>`;
+      }).join('');
+      window._currentPresets = list;
+    }
+
+    function applyPreset(idx) {
+      const p = (window._currentPresets || [])[idx];
+      if (!p) return;
+      if (activeTab === 'flight') {
+        document.getElementById('flightFromSel').value = p.from;
+        document.getElementById('flightToSel').value = p.to;
+      } else {
+        document.getElementById('generalDestSel').value = p.dest;
+        document.getElementById('customKeywordInput').value = p.kw || '';
+      }
+      runSmartComparison(true);
+    }
+
+    function onSearchStateChange() {
+      runSmartComparison(false);
+    }
+
+    function switchServiceTab(tab) {
+      activeTab = tab;
+      ['flight', 'hotel', 'ticket', 'bus'].forEach(k => {
+        const btn = document.getElementById(`svcTab-${k}`);
+        if (!btn) return;
+        btn.className = k === tab
+          ? 'py-2 rounded-xl text-xs font-black bg-white text-[#003580] shadow-xs transition flex flex-col items-center gap-0.5'
+          : 'py-2 rounded-xl text-xs font-bold text-white/90 hover:bg-white/10 transition flex flex-col items-center gap-0.5';
+      });
+
+      const isFlight = (tab === 'flight');
+      document.getElementById('panelFlight').classList.toggle('hidden', !isFlight);
+      document.getElementById('panelGeneral').classList.toggle('hidden', isFlight);
+
+      renderQuickPresets();
+      runSmartComparison(false);
     }
 
     function setTravelLang(lang) {
-      currentLang = lang;
-      localStorage.setItem('dama_lang', lang);
-      document.documentElement.setAttribute('lang', lang === 'ms' ? 'ms' : (lang === 'en' ? 'en' : 'zh-CN'));
+      currentLang = I18N[lang] ? lang : 'zh';
+      localStorage.setItem('dama_lang', currentLang);
+      document.documentElement.setAttribute('lang', currentLang === 'ms' ? 'ms' : (currentLang === 'en' ? 'en' : 'zh-CN'));
 
       ['zh', 'en', 'ms'].forEach(l => {
-        const btn = document.getElementById(`tLang-${l}`);
-        if (!btn) return;
-        btn.className = l === lang
-          ? 'px-2 py-0.5 rounded-full bg-white text-blue-700 transition shadow-2xs'
+        const b = document.getElementById(`tLang-${l}`);
+        if (!b) return;
+        b.className = l === currentLang
+          ? 'px-2 py-0.5 rounded-full bg-white text-[#003580] transition'
           : 'px-2 py-0.5 rounded-full text-white/90 hover:text-white transition';
       });
 
-      const t = TRAVEL_I18N[lang];
+      const t = I18N[currentLang];
+      document.title = `${t.title} · DamaJitong`;
       document.getElementById('backHomeBtn').textContent = t.back;
       document.getElementById('pageTitle').textContent = t.title;
       document.getElementById('pageSub').textContent = t.sub;
-      document.getElementById('tabLbl-hotel').textContent = t.tabs.hotel;
       document.getElementById('tabLbl-flight').textContent = t.tabs.flight;
+      document.getElementById('tabLbl-hotel').textContent = t.tabs.hotel;
       document.getElementById('tabLbl-ticket').textContent = t.tabs.ticket;
       document.getElementById('tabLbl-bus').textContent = t.tabs.bus;
 
-      document.getElementById('lblDest').textContent = t.lblDest;
-      document.getElementById('lblDate').textContent = t.lblDate;
-      document.getElementById('lblOrigin').textContent = t.lblOrigin;
-      document.getElementById('lblArrival').textContent = t.lblArrival;
-      document.getElementById('travelSearchInput').placeholder = t.searchPh;
-      document.getElementById('quickCompareBtn').textContent = t.compareBtn;
+      document.getElementById('lblFrom').textContent = t.lblFrom;
+      document.getElementById('lblTo').textContent = t.lblTo;
+      document.getElementById('lblDepartDate').textContent = t.lblDepartDate;
+      document.getElementById('lblReturnDate').textContent = t.lblReturnDate;
+      document.getElementById('lblPax').textContent = t.lblPax;
 
-      document.getElementById('partnerSecTitle').textContent = t.partnerTitle;
-      document.getElementById('partnerSecTag').textContent = t.partnerTag;
-      document.getElementById('filterBarTitle').textContent = t.filterTitle;
-      document.getElementById('resetFilterBtn').textContent = t.resetBtn;
-      document.getElementById('dealsListHeading').textContent = t.dealsHeading;
+      const paxSel = document.getElementById('paxSelect');
+      if (paxSel && t.paxOpts) {
+        t.paxOpts.forEach((txt, i) => { if (paxSel.options[i]) paxSel.options[i].text = txt; });
+      }
+
+      document.getElementById('lblGeneralDest').textContent = t.lblGeneralDest;
+      document.getElementById('lblCheckIn').textContent = t.lblCheckIn;
+      document.getElementById('customKeywordInput').placeholder = t.kwPh;
+      document.getElementById('smartSearchBtnTxt').textContent = t.smartBtn;
+      document.getElementById('compareMatrixTitle').textContent = t.matrixTitle;
+      document.getElementById('bestValueTag').textContent = t.bestTag;
+      document.getElementById('quickPresetsTitle').textContent = t.quickTitle;
       document.getElementById('disclaimerBox').textContent = t.disclaimer;
 
       document.getElementById('navHome').textContent = t.navHome;
@@ -773,279 +832,17 @@
       document.getElementById('navMap').textContent = t.navMap;
       document.getElementById('navPromo').textContent = t.navPromo;
 
-      const bSel = document.getElementById('budgetFilter');
-      if (bSel && t.budgetOpts) {
-        t.budgetOpts.forEach((txt, idx) => { if (bSel.options[idx]) bSel.options[idx].text = txt; });
-      }
-      const pSel = document.getElementById('providerFilter');
-      if (pSel && pSel.options[0]) pSel.options[0].text = t.providerAll;
-      const sSel = document.getElementById('sortFilter');
-      if (sSel && t.sortOpts) {
-        t.sortOpts.forEach((txt, idx) => { if (sSel.options[idx]) sSel.options[idx].text = txt; });
-      }
-
-      syncTravelSelectOptions(lang);
-      renderPartners();
-      renderFeatureChips();
-      renderTravelDeals();
+      populateSelectors();
+      renderQuickPresets();
+      runSmartComparison(false);
     }
 
-    function switchServiceTab(tab) {
-      activeTab = tab;
-      ['hotel', 'flight', 'ticket', 'bus'].forEach(k => {
-        const btn = document.getElementById(`svcTab-${k}`);
-        if (!btn) return;
-        btn.className = k === tab
-          ? 'py-2 rounded-xl text-xs font-black bg-white text-blue-700 shadow-xs transition flex flex-col items-center gap-0.5'
-          : 'py-2 rounded-xl text-xs font-bold text-white/90 hover:bg-white/10 transition flex flex-col items-center gap-0.5';
-      });
-
-      const isFlight = (tab === 'flight');
-      document.getElementById('searchPanelGeneral').classList.toggle('hidden', isFlight);
-      document.getElementById('searchPanelFlight').classList.toggle('hidden', !isFlight);
-
-      renderPartners();
-      renderTravelDeals();
-    }
-
-    function renderPartners() {
-      const grid = document.getElementById('partnerGrid');
-      if (!grid) return;
-      const list = PARTNERS_BY_TAB[activeTab] || [];
-      grid.innerHTML = list.map(p => {
-        const pName = currentLang === 'en' ? p.nameEn : (currentLang === 'ms' ? p.nameMs : p.nameZh);
-        const pBadge = currentLang === 'en' ? p.badgeEn : (currentLang === 'ms' ? p.badgeMs : p.badgeZh);
-        const desc = currentLang === 'en' ? p.descEn : (currentLang === 'ms' ? p.descMs : p.descZh);
-        const href = AFFILIATE_LINKS[p.urlKey] || '#';
-        return `
-          <a href="${href}" target="_blank" rel="noopener noreferrer"
-             class="card-elevated rounded-xl border border-gray-200/80 bg-gray-50/70 hover:bg-blue-50/50 p-2.5 flex flex-col justify-between gap-1.5">
-            <div class="flex items-center justify-between gap-1">
-              <span class="font-black text-xs text-gray-900 truncate">${pName}</span>
-              <span class="text-[9px] font-black text-white px-1.5 py-0.5 rounded bg-gradient-to-r ${p.color} shrink-0">${pBadge}</span>
-            </div>
-            <p class="text-[10px] text-gray-500 line-clamp-1">${desc}</p>
-          </a>
-        `;
-      }).join('');
-    }
-
-    function renderFeatureChips() {
-      const bar = document.getElementById('featureChipsBar');
-      if (!bar) return;
-      const list = TRAVEL_I18N[currentLang].features || [];
-      bar.innerHTML = list.map(f => {
-        const active = activeFeature === f.key;
-        return `
-          <button type="button" onclick="selectFeatureChip('${f.key}')"
-                  class="px-2.5 py-1 rounded-full shrink-0 font-bold transition ${active ? 'bg-blue-600 text-white shadow-2xs' : 'bg-gray-100 text-gray-600 hover:bg-blue-50'}">
-            ${f.label}
-          </button>
-        `;
-      }).join('');
-    }
-
-    function selectFeatureChip(key) {
-      activeFeature = key;
-      renderFeatureChips();
-      renderTravelDeals();
-    }
-
-    function onFilterChange() {
-      renderTravelDeals();
-    }
-
-    function clearTravelSearch() {
-      const inp = document.getElementById('travelSearchInput');
-      if (inp) inp.value = '';
-      document.getElementById('clearSearchBtn')?.classList.add('hidden');
-      renderTravelDeals();
-    }
-
-    function resetAllTravelFilters() {
-      activeFeature = 'all';
-      document.getElementById('destSelect').value = 'all';
-      document.getElementById('flightDest').value = 'all';
-      document.getElementById('budgetFilter').value = 'all';
-      document.getElementById('providerFilter').value = 'all';
-      document.getElementById('sortFilter').value = 'featured';
-      clearTravelSearch();
-      renderFeatureChips();
-      renderTravelDeals();
-    }
-
-    function launchPartnerSearch() {
-      const t = TRAVEL_I18N[currentLang];
-      renderTravelDeals();
-
-      const kw = (document.getElementById('travelSearchInput')?.value || '').trim();
-      const destSel = activeTab === 'flight'
-        ? document.getElementById('flightDest')
-        : document.getElementById('destSelect');
-      const originSel = document.getElementById('flightOrigin');
-
-      const destText = (destSel && destSel.value !== 'all') ? (destSel.options[destSel.selectedIndex]?.text || '') : '';
-      const originText = (activeTab === 'flight' && originSel) ? (originSel.options[originSel.selectedIndex]?.text || '') : '';
-      const summaryParts = [originText ? `${originText} →` : '', destText, kw].filter(Boolean);
-      const summaryLabel = summaryParts.join(' ').trim();
-
-      const defaultMap = {
-        hotel: AFFILIATE_LINKS.traveloka,
-        flight: AFFILIATE_LINKS.hopegoo,
-        ticket: AFFILIATE_LINKS.klook,
-        bus: AFFILIATE_LINKS.easybook
-      };
-      const targetUrl = defaultMap[activeTab] || AFFILIATE_LINKS.traveloka;
-
-      // If there are matching deal cards on this page and user typed a keyword or chose a destination, scroll to show filtered deals first;
-      // clicking again or clicking any deal card opens the partner directly.
-      const dealsBox = document.getElementById('dealsContainer');
-      const hasResults = dealsBox && !dealsBox.querySelector('button[onclick="resetAllTravelFilters()"]');
-
-      if (summaryLabel && hasResults && !window._travelScrolledOnce) {
-        window._travelScrolledOnce = true;
-        setTimeout(() => { window._travelScrolledOnce = false; }, 3500);
-        const filterToast = currentLang === 'en'
-          ? `Filtered deals for "${summaryLabel}" — tap any deal or tap Compare again to open partner`
-          : (currentLang === 'ms'
-              ? `Tawaran ditapis untuk "${summaryLabel}" — tekan tawaran atau tekan Banding sekali lagi`
-              : `已为您筛选「${summaryLabel}」相关特惠，点下方卡片或再按一次直达平台`);
-        showToast(filterToast);
-        document.getElementById('dealsListHeading')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        return;
-      }
-
-      if (summaryLabel && navigator.clipboard) {
-        navigator.clipboard.writeText(summaryLabel).catch(() => {});
-        const jumpToast = currentLang === 'en'
-          ? `Copied "${summaryLabel}" — opening partner booking page...`
-          : (currentLang === 'ms'
-              ? `Disalin "${summaryLabel}" — membuka laman tempahan...`
-              : `已复制行程「${summaryLabel}」，正在打开官方预订页...`);
-        showToast(jumpToast);
-      } else {
-        showToast(t.redirectToast);
-      }
-
-      setTimeout(() => {
-        window.open(targetUrl, '_blank', 'noopener,noreferrer');
-      }, 280);
-    }
-
-    function handleDealBook(dealId) {
-      const deal = TRAVEL_DEALS.find(d => d.id === dealId);
-      if (!deal) return;
-      const t = TRAVEL_I18N[currentLang];
-      const targetUrl = AFFILIATE_LINKS[deal.urlKey] || AFFILIATE_LINKS.traveloka;
-
-      if (deal.code && navigator.clipboard) {
-        navigator.clipboard.writeText(deal.code).catch(() => {});
-        showToast(t.copiedToast(deal.code));
-      } else {
-        showToast(t.redirectToast);
-      }
-
-      setTimeout(() => {
-        window.open(targetUrl, '_blank', 'noopener,noreferrer');
-      }, 350);
-    }
-
-    function renderTravelDeals() {
-      const t = TRAVEL_I18N[currentLang];
-      const box = document.getElementById('dealsContainer');
-      const badge = document.getElementById('dealsCountBadge');
-      const kw = (document.getElementById('travelSearchInput')?.value || '').trim().toLowerCase();
-      document.getElementById('clearSearchBtn')?.classList.toggle('hidden', !kw);
-
-      const destVal = activeTab === 'flight'
-        ? (document.getElementById('flightDest')?.value || 'all')
-        : (document.getElementById('destSelect')?.value || 'all');
-      const budgetVal = document.getElementById('budgetFilter')?.value || 'all';
-      const providerVal = document.getElementById('providerFilter')?.value || 'all';
-      const sortVal = document.getElementById('sortFilter')?.value || 'featured';
-
-      let list = TRAVEL_DEALS.filter(item => {
-        if (item.tab !== activeTab) return false;
-        if (destVal !== 'all' && item.dest !== destVal) return false;
-        if (providerVal !== 'all' && item.provider !== providerVal) return false;
-
-        if (budgetVal === 'under100' && item.price >= 100) return false;
-        if (budgetVal === '100to300' && (item.price < 100 || item.price > 300)) return false;
-        if (budgetVal === 'over300' && item.price <= 300) return false;
-
-        if (activeFeature !== 'all' && !(item.features || []).includes(activeFeature)) return false;
-
-        if (kw) {
-          const blob = `${item.titleZh} ${item.titleEn} ${item.titleMs} ${item.subZh} ${item.subEn} ${item.subMs} ${item.provider} ${item.code}`.toLowerCase();
-          if (!blob.includes(kw)) return false;
-        }
-        return true;
-      });
-
-      if (sortVal === 'price_asc') {
-        list.sort((a, b) => a.price - b.price);
-      } else if (sortVal === 'price_desc') {
-        list.sort((a, b) => b.price - a.price);
-      }
-
-      if (badge) badge.textContent = `${list.length} ${t.countUnit}`;
-
-      if (list.length === 0) {
-        box.innerHTML = `
-          <div class="bg-white rounded-2xl p-8 text-center border border-gray-100 space-y-2.5">
-            <p class="text-xs text-gray-500">${t.emptyDeals}</p>
-            <button type="button" onclick="resetAllTravelFilters()" class="bg-blue-600 text-white text-xs font-bold px-4 py-2 rounded-full">
-              ${t.resetBtn}
-            </button>
-          </div>
-        `;
-        return;
-      }
-
-      box.innerHTML = list.map(item => {
-        const title = currentLang === 'en' ? item.titleEn : (currentLang === 'ms' ? item.titleMs : item.titleZh);
-        const sub = currentLang === 'en' ? item.subEn : (currentLang === 'ms' ? item.subMs : item.subZh);
-        const discount = currentLang === 'en' ? item.discountEn : (currentLang === 'ms' ? item.discountMs : item.discountZh);
-        const hasCode = Boolean(item.code);
-
-        return `
-          <div class="card-elevated bg-white rounded-2xl p-3.5 shadow-xs border border-gray-100 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="bg-blue-50 text-blue-700 border border-blue-200/70 text-[10px] font-black px-2 py-0.5 rounded-md">${item.provider}</span>
-                <span class="bg-amber-50 text-amber-800 border border-amber-200/70 text-[10px] font-bold px-2 py-0.5 rounded-md">${discount}</span>
-              </div>
-              ${hasCode
-                ? `<span class="text-[10px] font-mono font-black text-rose-700 bg-rose-50 border border-dashed border-rose-300 px-2 py-0.5 rounded">CODE: ${item.code}</span>`
-                : `<span class="text-[10px] text-emerald-700 font-bold">${t.noCodeTag}</span>`}
-            </div>
-
-            <div>
-              <h3 class="font-black text-gray-900 text-sm leading-snug">${title}</h3>
-              <p class="text-xs text-gray-500 mt-1 leading-relaxed">${sub}</p>
-            </div>
-
-            <div class="flex items-center justify-between gap-2 pt-2 border-t border-gray-100">
-              <div class="flex items-baseline gap-1">
-                <span class="text-[11px] text-gray-400 font-bold">RM</span>
-                <span class="text-lg font-black text-red-600">${item.price}</span>
-                <span class="text-[10px] text-gray-400">${currentLang === "en" ? "from" : (currentLang === "ms" ? "dari" : "起")}</span>
-              </div>
-              <button type="button" onclick="handleDealBook(${item.id})"
-                      class="bg-gradient-to-r from-blue-600 to-cyan-600 hover:opacity-95 text-white text-xs font-black px-3.5 py-2 rounded-xl shadow-2xs transition">
-                ${hasCode ? t.copyBookBtn : t.directBookBtn}
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // 默认填充明天日期，方便用户直接看价格
-    (function initDefaultDate() {
-      const d = new Date(Date.now() + 86400000);
-      const inp = document.getElementById('travelDateInput');
-      if (inp) inp.value = d.toISOString().slice(0, 10);
+    (function initDates() {
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+      const d1 = document.getElementById('departDateInput');
+      const d2 = document.getElementById('generalDateInput');
+      if (d1) d1.value = tomorrow;
+      if (d2) d2.value = tomorrow;
     })();
 
     setTravelLang(currentLang);
