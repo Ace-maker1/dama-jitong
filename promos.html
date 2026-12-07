@@ -68,7 +68,7 @@
 
     <div class="relative z-10 flex items-center justify-between gap-2 text-[11px]">
       <div id="heroNoteTxt" class="text-white/95 font-medium truncate">覆盖 50+ 热门平台 · 点击卡片可查看详细优惠说明</div>
-      <span id="totalBadgeTxt" class="bg-black/20 px-2.5 py-1 rounded-full font-extrabold shrink-0">50+ 平台 · 59 项</span>
+      <span id="totalBadgeTxt" class="bg-black/20 px-2.5 py-1 rounded-full font-extrabold shrink-0">50+ 平台 · 60 项</span>
     </div>
   </header>
 
@@ -188,6 +188,32 @@
     // 每条优惠均补充 offerBig（左侧票根醒目福利）与 perkTag（具体优惠条件/玩法）
     const PROMO_ITEMS = [
       // === 1. 网购电商主力 ===
+      {
+        id: 'temu-my',
+        cat: 'shopping',
+        icon: '🛍️',
+        domain: 'temu.com',
+        offerBigZh: 'RM500 券包',
+        offerSubZh: '+30% OFF 码',
+        offerBigEn: 'RM500 PACK',
+        offerSubEn: '+30% OFF Code',
+        offerBigMs: 'PEK RM500',
+        offerSubMs: '+Kod 30% OFF',
+        perkZh: '新客专享 RM500 优惠券包 + 30% 折扣码 rfb287758 · 90天免费退货 · App搜 rfc489641 领 RM0 礼',
+        perkEn: 'RM500 Coupon Bundle + 30% OFF Code rfb287758 · 90-Day Free Returns · Search rfc489641 for RM0 Gift',
+        perkMs: 'Pek Baucar RM500 + Kod Diskaun 30% rfb287758 · Pulangan Percuma 90 Hari · Cari rfc489641 di App',
+        badgeZh: 'Temu 马来西亚官方',
+        badgeEn: 'Temu Malaysia Official',
+        badgeMs: 'Temu Malaysia Rasmi',
+        titleZh: 'Temu MY 马来西亚官方大促：RM500 优惠券包与 30% 折扣码',
+        titleEn: 'Temu Malaysia Mega Sale: RM500 Coupon Bundle & 30% OFF Code',
+        titleMs: 'Jualan Mega Temu Malaysia: Pek Baucar RM500 & Kod Diskaun 30%',
+        descZh: '点击直达 Temu 马来西亚全站大促与新人福利专场：新客享 RM500 优惠券包，结账输入 rfb287758 立减 30%（90天免费退货）；首次下载 App 搜索 rfc489641 可解锁 RM0 礼物专区。',
+        descEn: 'Access Temu Malaysia official sale & new user rewards: claim an RM500 coupon bundle and enter code rfb287758 for 30% OFF with 90-day free returns. First-time App users can search rfc489641 for RM0 gifts.',
+        descMs: 'Akses jualan rasmi Temu Malaysia & ganjaran pengguna baru: tebus pek baucar RM500 dan guna kod rfb287758 untuk diskaun 30% dengan pulangan percuma 90 hari. Pengguna App kali pertama boleh cari rfc489641 untuk hadiah RM0.',
+        code: 'rfb287758',
+        url: 'https://temu.to/k/g6fdujn09w7'
+      },
       {
         id: 'shopee-my',
         cat: 'shopping',
