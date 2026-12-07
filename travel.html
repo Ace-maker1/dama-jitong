@@ -180,12 +180,13 @@
 
         <select id="providerFilter" onchange="renderTravelDeals()" class="bg-gray-50 border border-gray-200 rounded-xl px-2 py-1.5 text-[11px] font-bold text-gray-700">
           <option value="all">全部平台</option>
-          <option value="Trip.com">Trip.com</option>
-          <option value="Agoda">Agoda</option>
+          <option value="Traveloka">Traveloka</option>
+          <option value="HopeGoo">HopeGoo</option>
           <option value="Klook">Klook</option>
           <option value="KKday">KKday</option>
-          <option value="BusOnlineTicket">BusOnlineTicket</option>
           <option value="Easybook">Easybook</option>
+          <option value="ZenHotels">Zen Hotels</option>
+          <option value="Airpaz">Airpaz</option>
         </select>
 
         <select id="sortFilter" onchange="renderTravelDeals()" class="bg-gray-50 border border-gray-200 rounded-xl px-2 py-1.5 text-[11px] font-bold text-gray-700">
@@ -249,16 +250,19 @@
 
   <script>
     // =========================================================================
-    // [联盟链接配置区] Involve Asia 账号激活后，把生成的 Tracking Link 替换到这里即可！
+    // [已接入 Involve Asia 联盟追踪短链]
     // =========================================================================
     const AFFILIATE_LINKS = {
-      trip: 'https://my.trip.com/',
-      agoda: 'https://www.agoda.com/',
-      booking: 'https://www.booking.com/',
-      klook: 'https://www.klook.com/en-MY/',
-      kkday: 'https://www.kkday.com/en-my',
-      busonlineticket: 'https://www.busonlineticket.com/',
-      easybook: 'https://www.easybook.com/en-my'
+      traveloka: 'https://invl.me/clocmri',
+      hopegoo: 'https://invl.me/clocmrm',
+      klook: 'https://invl.me/clocmrq',
+      kkday: 'https://invl.me/clocmrc',
+      easybook: 'https://invl.me/clocmrf',
+      zenhotels: 'https://invl.app/clocmrt',
+      airpaz: 'https://invl.me/clocmrv',
+      kiwi: 'https://invl.me/clocmrk',
+      etihad: 'https://invl.us/clocmro',
+      accor: 'https://invl.me/clocmrp'
     };
 
     const TRAVEL_I18N = {
@@ -292,8 +296,7 @@
         navHome: '首页', navHoliday: '公共假期', navTravel: '机酒门票', navMap: '出行导航', navPromo: '每日神券',
         features: [
           { key: 'all', label: '全部特惠' },
-          { key: 'voucher', label: '🎟️ 含优惠码' },
-          { key: 'free_cancel', label: '🔄 免费取消' },
+            { key: 'free_cancel', label: '🔄 免费取消' },
           { key: 'instant', label: '⚡ 极速出票' },
           { key: 'family', label: '👨‍👩‍👧‍👦 亲子热门' },
           { key: 'cross_border', label: '🇸🇬 新马/跨境' }
@@ -329,8 +332,7 @@
         navHome: 'Home', navHoliday: 'Holidays', navTravel: 'Travel', navMap: 'Navigate', navPromo: 'Promos',
         features: [
           { key: 'all', label: 'All Deals' },
-          { key: 'voucher', label: '🎟️ Promo Code' },
-          { key: 'free_cancel', label: '🔄 Free Cancel' },
+            { key: 'free_cancel', label: '🔄 Free Cancel' },
           { key: 'instant', label: '⚡ Instant Ticket' },
           { key: 'family', label: '👨‍👩‍👧‍👦 Family Pick' },
           { key: 'cross_border', label: '🇸🇬 MY-SG / Intl' }
@@ -366,8 +368,7 @@
         navHome: 'Utama', navHoliday: 'Cuti Umum', navTravel: 'Tiket', navMap: 'Navigasi', navPromo: 'Baucar',
         features: [
           { key: 'all', label: 'Semua' },
-          { key: 'voucher', label: '🎟️ Ada Kod Baucar' },
-          { key: 'free_cancel', label: '🔄 Batal Percuma' },
+            { key: 'free_cancel', label: '🔄 Batal Percuma' },
           { key: 'instant', label: '⚡ E-Tiket Segera' },
           { key: 'family', label: '👨‍👩‍👧‍👦 Percutian Keluarga' },
           { key: 'cross_border', label: '🇸🇬 MY-SG / Luar Negara' }
@@ -377,22 +378,23 @@
 
     const PARTNERS_BY_TAB = {
       hotel: [
-        { name: 'Trip.com MY', descZh: '全马酒店低至 5 折 · 支持马币支付', descEn: 'Up to 50% off MY & Global Hotels', descMs: 'Diskaun hotel sehingga 50% (MYR)', badge: 'HOT', color: 'from-blue-600 to-indigo-600', urlKey: 'trip' },
-        { name: 'Agoda', descZh: '东南亚民宿与度假村覆盖最全', descEn: 'Best rates in Malaysia & SEA', descMs: 'Kadar terbaik di Malaysia & ASEAN', badge: '精选', color: 'from-sky-500 to-blue-600', urlKey: 'agoda' },
-        { name: 'Booking.com', descZh: '多数房型支持免费取消 · 到店付款', descEn: 'Free cancellation on most rooms', descMs: 'Pembatalan percuma kebanyakan bilik', badge: '灵活', color: 'from-indigo-600 to-slate-800', urlKey: 'booking' },
-        { name: 'Klook Stay', descZh: '含门票/早餐酒店套餐优惠', descEn: 'Hotel + Attraction combo deals', descMs: 'Pakej hotel + tiket tarikan', badge: '套餐', color: 'from-orange-500 to-red-500', urlKey: 'klook' }
+        { name: 'Traveloka MY', descZh: '12.12 酒店满减 RM300 · 马币直付', descEn: '12.12 Hotel Promo Codes up to RM300 OFF', descMs: 'Kod Promo Hotel 12.12 Sehingga RM300', badge: 'HOT', color: 'from-blue-600 to-indigo-600', urlKey: 'traveloka' },
+        { name: 'HopeGoo 酒店', descZh: '五星酒店/乐园套餐满 RM400 减 399', descEn: '5-Star Hotels & Parks RM399 OFF Promo', descMs: 'Diskaun Hotel 5 Bintang & Taman Tema RM399', badge: '神券', color: 'from-rose-600 to-orange-500', urlKey: 'hopegoo' },
+        { name: 'Zen Hotels', descZh: '全球 200+ 国家酒店公寓专属渠道价', descEn: 'Partner Channel Rates Worldwide', descMs: 'Kadar Khas Rakan Kongsi Seluruh Dunia', badge: '全球', color: 'from-indigo-600 to-slate-800', urlKey: 'zenhotels' },
+        { name: 'ALL Accor+', descZh: '亚太 1,000+ 雅高酒店房价与餐饮特权', descEn: 'APAC Hotel & Dining Member Rates', descMs: 'Kadar Ahli Hotel & Sajian Asia Pasifik', badge: '会籍', color: 'from-amber-600 to-orange-600', urlKey: 'accor' }
       ],
       flight: [
-        { name: 'Trip.com 机票', descZh: '全马飞中国/新加坡/泰国实时低价', descEn: 'MY to China, SG & Asia flight deals', descMs: 'Tambang murah MY ke China, SG & Asia', badge: '低价', color: 'from-blue-600 to-cyan-600', urlKey: 'trip' },
-        { name: 'Agoda Flights', descZh: '亚航/马航/南航多航司一键比价', descEn: 'Compare AirAsia, MAS & China Southern', descMs: 'Banding AirAsia, MAS & pelbagai syarikat', badge: '比价', color: 'from-purple-600 to-indigo-600', urlKey: 'agoda' }
+        { name: 'HopeGoo 机票', descZh: '兰卡威/槟城往返 RM1 · 国际往返 RM99', descEn: 'RM1 Domestic & RM99 Intl Round-Trip Deals', descMs: 'Tiket Pergi-Balik RM1 & RM99 Antarabangsa', badge: '爆款', color: 'from-rose-600 to-orange-500', urlKey: 'hopegoo' },
+        { name: 'Traveloka 机票', descZh: '中日韩航线 50% OFF · 赢香格里拉住宿', descEn: '50% OFF China/Japan/Korea Flights', descMs: 'Diskaun 50% Penerbangan China/Jepun/Korea', badge: '半价', color: 'from-blue-600 to-cyan-600', urlKey: 'traveloka' },
+        { name: 'Airpaz 马币比价', descZh: '亚航/马航/酷航/峇迪马币实时比价', descEn: 'Compare AirAsia, MAS & Scoot in MYR', descMs: 'Banding AirAsia, MAS & Scoot dalam MYR', badge: 'MYR', color: 'from-sky-500 to-blue-600', urlKey: 'airpaz' },
+        { name: 'Kiwi.com 联程', descZh: '跨航司智能拼接低价多程国际机票', descEn: 'Smart Multi-Airline Cheap Flight Combos', descMs: 'Gabungan Laluan Penerbangan Murah Global', badge: '联程', color: 'from-teal-600 to-emerald-600', urlKey: 'kiwi' }
       ],
       ticket: [
         { name: 'Klook 客路', descZh: '云顶/双威/环球影城扫码直接入园', descEn: 'Instant e-tickets for Genting, Sunway & USS', descMs: 'E-tiket segera Genting, Sunway & USS', badge: '秒出票', color: 'from-orange-500 to-amber-600', urlKey: 'klook' },
         { name: 'KKday', descZh: '大马本地一日游、浮潜与景点套票', descEn: 'Malaysia day tours, island hopping & passes', descMs: 'Lawatan harian, pulau & pas tarikan', badge: '特惠', color: 'from-teal-500 to-cyan-600', urlKey: 'kkday' }
       ],
       bus: [
-        { name: 'BusOnlineTicket', descZh: '全马长途巴士 + 停泊/热浪岛船票', descEn: 'Express bus & island ferry tickets across MY', descMs: 'Tiket bas ekspres & feri pulau seluruh MY', badge: '全马覆盖', color: 'from-red-600 to-orange-600', urlKey: 'busonlineticket' },
-        { name: 'Easybook', descZh: '新马跨境巴士、KTM 火车票在线选座', descEn: 'MY-SG express buses & KTM train seats', descMs: 'Bas ekspres MY-SG & tiket kereta api KTM', badge: '跨境首选', color: 'from-amber-500 to-orange-600', urlKey: 'easybook' },
+        { name: 'Easybook MY', descZh: '长途巴士早鸟票 30% OFF · 柔新跨境快巴', descEn: 'Up to 30% OFF Early Bird Bus & MY-SG Routes', descMs: 'Diskaun Bas Awal 30% & Laluan MY-SG', badge: '30% OFF', color: 'from-amber-500 to-orange-600', urlKey: 'easybook' },
         { name: 'Klook 机场接送', descZh: 'KLIA / 槟城 / 樟宜机场专车接送', descEn: 'KLIA, Penang & Changi airport transfers', descMs: 'Penghantaran lapangan terbang KLIA & Penang', badge: '专车', color: 'from-emerald-600 to-teal-600', urlKey: 'klook' }
       ]
     };
@@ -401,18 +403,18 @@
     const TRAVEL_DEALS = [
       // 酒店 Hotel
       {
-        id: 101, tab: 'hotel', dest: 'penang', provider: 'Trip.com', price: 188,
+        id: 101, tab: 'hotel', dest: 'penang', provider: 'Traveloka', price: 188,
         titleZh: '槟城乔治市 & 葛尼海滨精选四星酒店（含双早）',
         titleEn: 'Penang George Town & Gurney 4-Star Hotel (Breakfast Incl.)',
         titleMs: 'Hotel 4 Bintang George Town & Gurney Penang (Termasuk Sarapan)',
         subZh: '步行可达美食街与商场 · 支持入住前免费取消',
         subEn: 'Walk to hawker food & malls · Free cancellation available',
         subMs: 'Dekat pusat makanan & mall · Pembatalan percuma',
-        code: 'TRIPMYHOTEL', discountZh: '新客立减 RM 35', discountEn: 'RM 35 Off New User', discountMs: 'Diskaun RM 35',
-        features: ['voucher', 'free_cancel', 'family'], urlKey: 'trip'
+        code: '', discountZh: '12.12 专场立减优惠', discountEn: '12.12 Promo Savings', discountMs: 'Promosi 12.12',
+        features: ['free_cancel', 'family'], urlKey: 'traveloka'
       },
       {
-        id: 102, tab: 'hotel', dest: 'genting', provider: 'Agoda', price: 245,
+        id: 102, tab: 'hotel', dest: 'genting', provider: 'HopeGoo', price: 245,
         titleZh: '云顶高原 Resort & 缆车站旁景观客房特惠',
         titleEn: 'Genting Highlands Resort & SkyWay Cable Car View Room',
         titleMs: 'Bilik Pemandangan Resort Genting Highlands & Stesen SkyWay',
@@ -420,10 +422,10 @@
         subEn: 'Cool highland getaway · Lock weekend & holiday rates early',
         subMs: 'Percutian sejuk nyaman · Tempah awal hujung minggu',
         code: '', discountZh: '限时 75 折起', discountEn: 'Up to 25% Off', discountMs: 'Diskaun hingga 25%',
-        features: ['free_cancel', 'family'], urlKey: 'agoda'
+        features: ['free_cancel', 'family'], urlKey: 'hopegoo'
       },
       {
-        id: 103, tab: 'hotel', dest: 'kl', provider: 'Booking.com', price: 165,
+        id: 103, tab: 'hotel', dest: 'kl', provider: 'ZenHotels', price: 165,
         titleZh: '吉隆坡 Bukit Bintang / KLCC 商圈高空泳池公寓酒店',
         titleEn: 'KL Bukit Bintang / KLCC Infinity Pool Suites',
         titleMs: 'Suite Kolam Renang Infiniti Bukit Bintang / KLCC',
@@ -431,21 +433,21 @@
         subEn: 'Near Pavilion & MRT · Ideal for business & family stays',
         subMs: 'Dekat Pavilion & MRT · Sesuai untuk keluarga & kerja',
         code: '', discountZh: '到店付款 · 免费取消', discountEn: 'Pay at Property · Free Cancel', discountMs: 'Bayar di Hotel · Batal Percuma',
-        features: ['free_cancel'], urlKey: 'booking'
+        features: ['free_cancel'], urlKey: 'zenhotels'
       },
       {
-        id: 104, tab: 'hotel', dest: 'langkawi', provider: 'Trip.com', price: 290,
+        id: 104, tab: 'hotel', dest: 'langkawi', provider: 'Traveloka', price: 290,
         titleZh: '兰卡威珍南海滩 Pantai Cenang 海景度假村',
         titleEn: 'Langkawi Pantai Cenang Beachfront Resort Deal',
         titleMs: 'Resort Tepi Pantai Cenang Langkawi Harga Promosi',
         subZh: '出门即沙滩与免税店 · 含免费机场接驳选项',
         subEn: 'Steps to beach & duty-free shops · Airport shuttle option',
         subMs: 'Tepi pantai & kedai bebas cukai · Pilihan pengangkutan',
-        code: 'TRIPMYHOTEL', discountZh: '满 RM 250 减 RM 35', discountEn: 'RM 35 Off min. RM 250', discountMs: 'Diskaun RM 35',
-        features: ['voucher', 'family'], urlKey: 'trip'
+        code: '', discountZh: '海岛度假特惠价', discountEn: 'Island Resort Deal', discountMs: 'Tawaran Resort',
+        features: ['family'], urlKey: 'traveloka'
       },
       {
-        id: 105, tab: 'hotel', dest: 'singapore', provider: 'Agoda', price: 420,
+        id: 105, tab: 'hotel', dest: 'singapore', provider: 'HopeGoo', price: 420,
         titleZh: '新加坡市区地铁站旁精品酒店（新马周末游精选）',
         titleEn: 'Singapore City MRT Boutique Hotel (MY-SG Weekend Pick)',
         titleMs: 'Hotel Butik Dekat MRT Bandar Singapura',
@@ -453,34 +455,34 @@
         subEn: 'Near Chinatown / Bugis / Orchard · Easy MRT access',
         subMs: 'Dekat Chinatown / Bugis / Orchard · Akses MRT mudah',
         code: '', discountZh: '会员专享低价', discountEn: 'Insider Deal Rate', discountMs: 'Harga Ahli Eksklusif',
-        features: ['cross_border', 'free_cancel'], urlKey: 'agoda'
+        features: ['cross_border', 'free_cancel'], urlKey: 'hopegoo'
       },
 
       // 机票 Flight
       {
-        id: 201, tab: 'flight', origin: 'PEN', dest: 'KUL', provider: 'Trip.com', price: 79,
+        id: 201, tab: 'flight', origin: 'PEN', dest: 'KUL', provider: 'Traveloka', price: 79,
         titleZh: '槟城 PEN ✈️ 吉隆坡 KUL / Subang 每日多班直飞特价',
         titleEn: 'Penang (PEN) ✈️ Kuala Lumpur (KUL/SZB) Daily Direct Flights',
         titleMs: 'Pulau Pinang (PEN) ✈️ Kuala Lumpur (KUL/SZB) Penerbangan Terus',
         subZh: '55 分钟直达 · 亚航 / 马航 / Batik Air 实时比价',
         subEn: '55 mins direct · Compare AirAsia, MAS & Batik Air',
         subMs: '55 minit terus · Banding AirAsia, MAS & Batik Air',
-        code: 'TRIPMYFLY', discountZh: '机票立减 RM 20', discountEn: 'RM 20 Off Flights', discountMs: 'Diskaun RM 20 Tiket',
-        features: ['voucher', 'instant'], urlKey: 'trip'
+        code: '', discountZh: '国内航线特惠票价', discountEn: 'Domestic Flight Deal', discountMs: 'Tambang Domestik',
+        features: ['instant'], urlKey: 'traveloka'
       },
       {
-        id: 202, tab: 'flight', origin: 'KUL', dest: 'CAN', provider: 'Trip.com', price: 460,
+        id: 202, tab: 'flight', origin: 'KUL', dest: 'CAN', provider: 'Traveloka', price: 460,
         titleZh: '吉隆坡 KUL ✈️ 广州 CAN 往返/单程直飞特惠（南航/亚航）',
         titleEn: 'Kuala Lumpur (KUL) ✈️ Guangzhou (CAN) Direct Flight Deals',
         titleMs: 'Kuala Lumpur (KUL) ✈️ Guangzhou (CAN) Penerbangan Terus',
         subZh: '探亲商务热门航线 · 支持行李额组合与中文客服',
         subEn: 'Popular route · Baggage bundle & 24/7 support',
         subMs: 'Laluan popular · Pakej bagasi & sokongan 24/7',
-        code: 'TRIPMYFLY', discountZh: '国际航线立减 RM 40', discountEn: 'RM 40 Off Intl Flight', discountMs: 'Diskaun RM 40',
-        features: ['voucher', 'cross_border', 'instant'], urlKey: 'trip'
+        code: '', discountZh: '飞中国航线 50% OFF 专场', discountEn: 'Up to 50% OFF China Flights', discountMs: 'Diskaun 50% ke China',
+        features: ['cross_border', 'instant'], urlKey: 'traveloka'
       },
       {
-        id: 203, tab: 'flight', origin: 'PEN', dest: 'SIN', provider: 'Agoda', price: 115,
+        id: 203, tab: 'flight', origin: 'PEN', dest: 'SIN', provider: 'HopeGoo', price: 115,
         titleZh: '槟城 PEN ✈️ 新加坡 SIN 直飞特价票（新航/酷航/亚航）',
         titleEn: 'Penang (PEN) ✈️ Singapore (SIN) Direct Flight Promo',
         titleMs: 'Pulau Pinang (PEN) ✈️ Singapura (SIN) Tambang Promosi',
@@ -488,18 +490,18 @@
         subEn: '1h 20m direct to Changi · Best for weekend trips',
         subMs: '1j 20m terus ke Changi · Pilihan hujung minggu',
         code: '', discountZh: '实时最低舱位比价', discountEn: 'Live Lowest Fare', discountMs: 'Tambang Terendah',
-        features: ['cross_border', 'instant'], urlKey: 'agoda'
+        features: ['cross_border', 'instant'], urlKey: 'hopegoo'
       },
       {
-        id: 204, tab: 'flight', origin: 'KUL', dest: 'BKK', provider: 'Trip.com', price: 168,
+        id: 204, tab: 'flight', origin: 'KUL', dest: 'BKK', provider: 'Traveloka', price: 168,
         titleZh: '吉隆坡 KUL ✈️ 曼谷 BKK / DMK 泰好玩直飞特惠',
         titleEn: 'Kuala Lumpur (KUL) ✈️ Bangkok (BKK/DMK) Direct Promo',
         titleMs: 'Kuala Lumpur (KUL) ✈️ Bangkok (BKK/DMK) Tambang Murah',
         subZh: '免签说走就走 · 每天超 15 班直飞任选时段',
         subEn: 'Visa-free getaway · Over 15 daily direct flights',
         subMs: 'Percutian tanpa visa · Lebih 15 penerbangan harian',
-        code: 'TRIPMYFLY', discountZh: '下单立减 RM 20', discountEn: 'RM 20 Off Booking', discountMs: 'Diskaun RM 20',
-        features: ['voucher', 'cross_border', 'instant'], urlKey: 'trip'
+        code: '', discountZh: '东南亚热卖航线', discountEn: 'SEA Hot Route Deal', discountMs: 'Laluan Popular SEA',
+        features: ['cross_border', 'instant'], urlKey: 'traveloka'
       },
 
       // 景点门票 Ticket
@@ -511,8 +513,8 @@
         subZh: '手机扫码直接入园免排队 · 亲子情侣周末打卡必去',
         subEn: 'Skip-the-line QR entry · Top weekend family spot',
         subMs: 'Masuk terus guna kod QR · Pilihan utama keluarga',
-        code: 'KLOOKMYNEW', discountZh: '首单 92 折优惠', discountEn: '8% Off 1st Booking', discountMs: 'Diskaun 8% Tempahan Pertama',
-        features: ['voucher', 'instant', 'family'], urlKey: 'klook'
+        code: '', discountZh: '官方电子套票特惠', discountEn: 'Official Combo E-Ticket', discountMs: 'E-Tiket Kombo Rasmi',
+        features: ['instant', 'family'], urlKey: 'klook'
       },
       {
         id: 302, tab: 'ticket', dest: 'kl', provider: 'Klook', price: 145,
@@ -522,8 +524,8 @@
         subZh: '含水上乐园、野生动物园与惊魂乐园 · 即买即用',
         subEn: 'Includes Water Park, Wildlife & Scream Park · Instant confirm',
         subMs: 'Termasuk Taman Air & Hidupan Liar · Pengesahan segera',
-        code: 'KLOOKMYNEW', discountZh: '官方电子票秒出', discountEn: 'Instant E-Ticket', discountMs: 'E-Tiket Segera',
-        features: ['voucher', 'instant', 'family'], urlKey: 'klook'
+        code: '', discountZh: '官方电子票秒出', discountEn: 'Instant E-Ticket', discountMs: 'E-Tiket Segera',
+        features: ['instant', 'family'], urlKey: 'klook'
       },
       {
         id: 303, tab: 'ticket', dest: 'penang', provider: 'KKday', price: 48,
@@ -544,8 +546,8 @@
         subZh: '带娃放电天花板 · 支持单园或双园畅玩套票',
         subEn: 'Ultimate kids adventure · 1-Day or Combo park passes',
         subMs: 'Syurga kanak-kanak · Pas 1 hari atau kombo',
-        code: 'KLOOKMYNEW', discountZh: '家庭套票更划算', discountEn: 'Family Bundle Deal', discountMs: 'Pakej Keluarga Jimat',
-        features: ['voucher', 'instant', 'family'], urlKey: 'klook'
+        code: '', discountZh: '家庭套票更划算', discountEn: 'Family Bundle Deal', discountMs: 'Pakej Keluarga Jimat',
+        features: ['instant', 'family'], urlKey: 'klook'
       },
       {
         id: 305, tab: 'ticket', dest: 'singapore', provider: 'Klook', price: 245,
@@ -555,13 +557,13 @@
         subZh: '圣淘沙必玩地标 · 免换票直接刷二维码进场',
         subEn: 'Sentosa must-visit · Direct QR entry without queue',
         subMs: 'Wajib singgah di Sentosa · Masuk terus dengan kod QR',
-        code: 'KLOOKMYNEW', discountZh: '立享官方合作折扣', discountEn: 'Official Partner Promo', discountMs: 'Promosi Rasmi',
-        features: ['voucher', 'instant', 'cross_border', 'family'], urlKey: 'klook'
+        code: '', discountZh: '立享官方合作折扣', discountEn: 'Official Partner Promo', discountMs: 'Promosi Rasmi',
+        features: ['instant', 'cross_border', 'family'], urlKey: 'klook'
       },
 
       // 巴士/接送 Bus
       {
-        id: 401, tab: 'bus', dest: 'kl', provider: 'BusOnlineTicket', price: 38,
+        id: 401, tab: 'bus', dest: 'kl', provider: 'Easybook', price: 38,
         titleZh: '槟城 Butterworth / Sungai Nibong ↔ 吉隆坡 TBS 豪华巴士票',
         titleEn: 'Penang ↔ Kuala Lumpur (TBS) Luxury Express Bus Ticket',
         titleMs: 'Tiket Bas Ekspres Mewah Pulau Pinang ↔ KL (TBS)',
@@ -569,7 +571,7 @@
         subEn: 'Online seat selection · Aeroline, KKKL & Billion Stars',
         subMs: 'Pilih tempat duduk dalam talian · Selesa & luas',
         code: '', discountZh: '在线选座免排队', discountEn: 'Online Seat Pick', discountMs: 'Pilih Kerusi Online',
-        features: ['instant'], urlKey: 'busonlineticket'
+        features: ['instant'], urlKey: 'easybook'
       },
       {
         id: 402, tab: 'bus', dest: 'singapore', provider: 'Easybook', price: 55,
@@ -590,8 +592,8 @@
         subZh: '举牌接机 · 家庭多人带大件行李最省心，一口价无隐藏收费',
         subEn: 'Meet & greet · Hassle-free for families with luggage',
         subMs: 'Selesa untuk keluarga & bagasi besar · Harga tetap',
-        code: 'KLOOKMYNEW', discountZh: '专车一口价优惠', discountEn: 'Fixed Private Fare', discountMs: 'Harga Tetap',
-        features: ['voucher', 'free_cancel', 'family'], urlKey: 'klook'
+        code: '', discountZh: '专车一口价优惠', discountEn: 'Fixed Private Fare', discountMs: 'Harga Tetap',
+        features: ['free_cancel', 'family'], urlKey: 'klook'
       }
     ];
 
@@ -753,12 +755,12 @@
     function launchPartnerSearch() {
       const t = TRAVEL_I18N[currentLang];
       const defaultMap = {
-        hotel: AFFILIATE_LINKS.trip,
-        flight: AFFILIATE_LINKS.trip,
+        hotel: AFFILIATE_LINKS.traveloka,
+        flight: AFFILIATE_LINKS.hopegoo,
         ticket: AFFILIATE_LINKS.klook,
-        bus: AFFILIATE_LINKS.busonlineticket
+        bus: AFFILIATE_LINKS.easybook
       };
-      const targetUrl = defaultMap[activeTab] || AFFILIATE_LINKS.trip;
+      const targetUrl = defaultMap[activeTab] || AFFILIATE_LINKS.traveloka;
       showToast(t.redirectToast);
       window.open(targetUrl, '_blank', 'noopener,noreferrer');
     }
@@ -767,7 +769,7 @@
       const deal = TRAVEL_DEALS.find(d => d.id === dealId);
       if (!deal) return;
       const t = TRAVEL_I18N[currentLang];
-      const targetUrl = AFFILIATE_LINKS[deal.urlKey] || AFFILIATE_LINKS.trip;
+      const targetUrl = AFFILIATE_LINKS[deal.urlKey] || AFFILIATE_LINKS.traveloka;
 
       if (deal.code && navigator.clipboard) {
         navigator.clipboard.writeText(deal.code).catch(() => {});
