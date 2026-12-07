@@ -295,32 +295,13 @@
       return url.toString();
     }
 
-    // 估算当前航线/目的地的参考起步价（用于横向对比各平台省钱优势，标明为参考估算价）
-    function estimateRoutePrices(state) {
-      if (state.tab === 'flight') {
-        const fromObj = CITIES.find(c => c.code === state.from) || CITIES[0];
-        const toObj = CITIES.find(c => c.code === state.to) || CITIES[1];
-        const isDomestic = fromObj.region === 'my' && toObj.region === 'my';
-        const isSea = (fromObj.region === 'my' || fromObj.region === 'sea') && (toObj.region === 'my' || toObj.region === 'sea');
-        const isChinaOrEa = ['cn', 'ea'].includes(toObj.region) || ['cn', 'ea'].includes(fromObj.region);
-
-        let base = 79;
-        if (!isDomestic && isSea) base = 125;
-        else if (isChinaOrEa) base = 420;
-        else if (!isDomestic) base = 1350;
-
-        if (state.returnDate) base = Math.round(base * 1.85);
-        return { base, isDomestic, isSea, isChinaOrEa };
-      }
-
-      if (state.tab === 'hotel') {
-        const pricey = ['singapore', 'tokyo', 'genting', 'langkawi'].includes(state.generalDest);
-        return { base: pricey ? 240 : 148 };
-      }
-      if (state.tab === 'ticket') {
-        return { base: state.generalDest === 'singapore' ? 235 : 58 };
-      }
-      return { base: state.generalDest === 'singapore' ? 55 : 38 };
+    function analyzeRouteType(state) {
+      const fromObj = CITIES.find(c => c.code === state.from) || CITIES[0];
+      const toObj = CITIES.find(c => c.code === state.to) || CITIES[1];
+      const isDomestic = fromObj.region === 'my' && toObj.region === 'my';
+      const isSea = (fromObj.region === 'my' || fromObj.region === 'sea') && (toObj.region === 'my' || toObj.region === 'sea');
+      const isChinaOrEa = ['cn', 'ea'].includes(toObj.region) || ['cn', 'ea'].includes(fromObj.region);
+      return { isDomestic, isSea, isChinaOrEa };
     }
 
     const I18N = {
@@ -342,9 +323,9 @@
         matrixTitle: '🎯 已为你匹配以下直达搜索方案',
         bestTag: '自动带入行程',
         quickTitle: '🔥 热门行程一键填入：',
-        goDirectBtn: '带条件直达搜索 ↗',
-        estPrefix: '参考低价约',
-        estNote: '（以合作平台实时出票价为准）',
+        goDirectBtn: '查看实时报价 ↗',
+        liveLabel: '官方实时出票 · 支持马币/多币种',
+        liveSubNote: '点击自动复制行程并直达官方活动页',
         copiedJump: (summary, site) => `已带入「${summary}」并复制行程，正在打开 ${site}...`,
         disclaimer: '📌 智能比价说明：点击「带条件直达搜索」将自动把您选择的出发地、目的地与日期带入合作平台搜索页（部分平台若不支持日期深链则自动打开对应活动/搜索首页），通过本页跳转预订不会增加您的支付金额。',
         navHome: '首页', navHoliday: '公共假期', navTravel: '机酒比价', navMap: '出行导航', navPromo: '每日神券'
@@ -367,9 +348,9 @@
         matrixTitle: '🎯 Matched Direct-Search Deals for Your Trip',
         bestTag: 'Route Pre-Filled',
         quickTitle: '🔥 One-Tap Popular Routes:',
-        goDirectBtn: 'Search on Partner ↗',
-        estPrefix: 'Est. from',
-        estNote: '(Live fare shown on partner checkout)',
+        goDirectBtn: 'Check Live Fares ↗',
+        liveLabel: 'Official Live Checkout · MYR Supported',
+        liveSubNote: 'Auto-copies trip summary & opens partner',
         copiedJump: (summary, site) => `Copied "${summary}" — opening ${site} search...`,
         disclaimer: '📌 Smart Comparison Note: Tapping "Search on Partner" passes your selected route, destination and date to the partner platform and copies your trip summary to clipboard at zero extra cost to you.',
         navHome: 'Home', navHoliday: 'Holidays', navTravel: 'Compare', navMap: 'Navigate', navPromo: 'Promos'
@@ -392,9 +373,9 @@
         matrixTitle: '🎯 Pilihan Carian Terus untuk Perjalanan Anda',
         bestTag: 'Laluan Diisi',
         quickTitle: '🔥 Laluan Popular Tekan Terus:',
-        goDirectBtn: 'Cari di Laman Rasmi ↗',
-        estPrefix: 'Anggaran dari',
-        estNote: '(Harga sebenar di halaman rakan kongsi)',
+        goDirectBtn: 'Semak Harga Semasa ↗',
+        liveLabel: 'Harga Rasmi Semasa · Sokong MYR',
+        liveSubNote: 'Salin laluan automatik & buka laman rasmi',
         copiedJump: (summary, site) => `Disalin "${summary}" — membuka carian ${site}...`,
         disclaimer: '📌 Nota: Menekan "Cari di Laman Rasmi" akan menghantar laluan & tarikh pilihan anda ke platform rakan kongsi tanpa sebarang caj tambahan.',
         navHome: 'Utama', navHoliday: 'Cuti Umum', navTravel: 'Banding', navMap: 'Navigasi', navPromo: 'Baucar'
@@ -470,72 +451,76 @@
     }
 
     function buildMatchedPlans(state) {
-      const { base, isDomestic, isSea, isChinaOrEa } = estimateRoutePrices(state);
+      const { isDomestic, isSea, isChinaOrEa } = analyzeRouteType(state);
 
       if (state.tab === 'flight') {
         const plans = [];
 
-        // Plan 1: HopeGoo (Best for MY domestic RM1 promo & Asia RM99 promo)
         plans.push({
           key: 'hopegoo',
           name: 'HopeGoo',
-          badgeZh: '🏆 最划算首推 · 圣诞机票神券',
-          badgeEn: '🏆 Best Value · Xmas Flight Deals',
-          badgeMs: '🏆 Paling Jimat · Promosi Penerbangan',
+          badgeZh: '🏆 圣诞特惠专场 · 往返特价券',
+          badgeEn: '🏆 Xmas Flight Promo · Round-Trip Deals',
+          badgeMs: '🏆 Promosi Penerbangan Krismas',
           highlight: true,
-          estPrice: isDomestic ? Math.min(base, 59) : (isSea ? 99 : Math.round(base * 0.92)),
+          promoHighlightZh: isDomestic ? '大马国内往返 RM1 起秒杀专场' : '亚太国际往返 RM99 起特惠专场',
+          promoHighlightEn: isDomestic ? 'MY Domestic Round-Trip Promo Deals' : 'Asia Intl Round-Trip Promo Deals',
+          promoHighlightMs: isDomestic ? 'Promosi Pergi-Balik Domestik MY' : 'Promosi Pergi-Balik Antarabangsa Asia',
           perkZh: isDomestic
-            ? '大马国内往返特惠专场 · 支持马币/国际支付'
-            : (isChinaOrEa ? '飞中国/日韩精选低价 · 新客叠加立减礼包' : '亚太往返特惠 RM99 起 · 实时含税比价'),
+            ? '大马国内航线实时比价 · 手机端快速出票'
+            : (isChinaOrEa ? '飞中国/日韩精选低价航线 · 活动页叠加优惠' : '覆盖全球主流航司 · 实时查询含税低价'),
           perkEn: isDomestic
-            ? 'MY domestic round-trip promo · Fast mobile checkout'
-            : 'Asia & China flight promo · Competitive all-in fares',
+            ? 'Compare MY domestic carriers · Fast mobile checkout'
+            : 'Global & Asia routes · Check live all-in fares on partner',
           perkMs: isDomestic
-            ? 'Promosi pergi-balik domestik MY · Tempahan pantas'
-            : 'Promosi penerbangan Asia & China · Tambang termasuk cukai'
+            ? 'Banding penerbangan domestik MY · Tempahan pantas'
+            : 'Laluan Asia & global · Semak tambang rasmi terkini'
         });
 
-        // Plan 2: Traveloka MY (50% OFF China/Japan/Korea + RM300 promo codes)
         plans.push({
           key: 'traveloka',
           name: 'Traveloka MY',
-          badgeZh: isChinaOrEa ? '🔥 中日韩 50% OFF 大促' : '💳 支持大马 FPX / 电子钱包',
+          badgeZh: isChinaOrEa ? '🔥 中日韩航线 50% OFF 大促' : '💳 大马 FPX / 电子钱包直付',
           badgeEn: isChinaOrEa ? '🔥 50% OFF China/Japan/Korea' : '💳 MY FPX & eWallet Supported',
           badgeMs: isChinaOrEa ? '🔥 Diskaun 50% China/Jepun/Korea' : '💳 Sokong FPX & eWallet MY',
           highlight: isChinaOrEa,
-          estPrice: isChinaOrEa ? Math.round(base * 0.88) : base,
-          perkZh: '12.12 大促领券最高减 RM300 · 马币直接结算无汇率损耗',
-          perkEn: '12.12 EPIC Sale up to RM300 OFF codes · Direct MYR checkout',
-          perkMs: 'Jualan 12.12 kod diskaun sehingga RM300 · Bayar dalam MYR'
+          promoHighlightZh: '12.12 大促领券最高减 RM300',
+          promoHighlightEn: '12.12 Sale · Promo Codes up to RM300 OFF',
+          promoHighlightMs: 'Jualan 12.12 · Kod Promo Sehingga RM300',
+          perkZh: '马币直接结算无额外汇率损耗 · 支持本地银行网银与电子钱包',
+          perkEn: 'Direct MYR checkout · Supports local FPX & eWallets',
+          perkMs: 'Bayaran terus dalam MYR · Sokong perbankan tempatan & eWallet'
         });
 
-        // Plan 3: Airpaz (Budget carriers AirAsia / MAS / Scoot / Batik Air)
         plans.push({
           key: 'airpaz',
           name: 'Airpaz',
-          badgeZh: '⚡ 亚太廉航实时比价',
+          badgeZh: '⚡ 亚太廉航同屏比价',
           badgeEn: '⚡ Low-Cost Carrier Compare',
           badgeMs: '⚡ Banding Syarikat Tambang Rendah',
           highlight: false,
-          estPrice: Math.round(base * 0.96),
-          perkZh: '亚航、马航、酷航、峇迪航空同屏比价 · 灵活选行李',
-          perkEn: 'Compare AirAsia, MAS, Scoot & Batik Air side-by-side in MYR',
-          perkMs: 'Banding AirAsia, MAS, Scoot & Batik Air dalam MYR'
+          promoHighlightZh: '亚航 / 马航 / 酷航 / 峇迪实时查价',
+          promoHighlightEn: 'AirAsia · MAS · Scoot · Batik Air Live Rates',
+          promoHighlightMs: 'Harga Semasa AirAsia · MAS · Scoot · Batik Air',
+          perkZh: '直观展示各航司实时含税票价 · 灵活对比行李与航班时段',
+          perkEn: 'Side-by-side carrier fare comparison in MYR',
+          perkMs: 'Perbandingan tambang syarikat penerbangan dalam MYR'
         });
 
-        // Plan 4: Kiwi.com (Multi-carrier / Long-haul Europe & US)
         if (!isDomestic) {
           plans.push({
             key: 'kiwi',
             name: 'Kiwi.com',
-            badgeZh: '🧭 跨航司智能省钱联程',
+            badgeZh: '🧭 跨航司智能联程组合',
             badgeEn: '🧭 Smart Multi-Carrier Combo',
             badgeMs: '🧭 Gabungan Laluan Pintar',
             highlight: false,
-            estPrice: Math.round(base * 0.94),
-            perkZh: '自动组合不同航司低价中转航段 · 适合欧美与长途多程',
-            perkEn: 'Virtual interlining finds hidden cheaper multi-airline routes',
-            perkMs: 'Gabungan pintar pelbagai syarikat penerbangan untuk tambang rendah'
+            promoHighlightZh: '智能拼接多程国际中转航线',
+            promoHighlightEn: 'Virtual Interlining Multi-City Search',
+            promoHighlightMs: 'Carian Gabungan Pelbagai Syarikat Penerbangan',
+            perkZh: '自动组合不同航空公司低价中转航段 · 适合欧美与长途多城市出行',
+            perkEn: 'Finds flexible multi-airline combinations for long-haul trips',
+            perkMs: 'Menemui gabungan laluan fleksibel untuk perjalanan jauh'
           });
         }
 
@@ -547,38 +532,44 @@
           {
             key: 'traveloka',
             name: 'Traveloka MY',
-            badgeZh: '🏆 最划算首推 · 12.12 酒店满减',
-            badgeEn: '🏆 Best Value · 12.12 Hotel Codes',
-            badgeMs: '🏆 Paling Jimat · Kod Promo Hotel',
+            badgeZh: '🏆 12.12 酒店大促专场',
+            badgeEn: '🏆 12.12 Hotel Promo Sale',
+            badgeMs: '🏆 Jualan Hotel 12.12',
             highlight: true,
-            estPrice: base,
-            perkZh: '领取 12.12 酒店优惠码最高减 RM300 · 支持马币支付',
-            perkEn: 'Claim 12.12 hotel promo codes up to RM300 OFF · Pay in MYR',
-            perkMs: 'Tuntut kod promo hotel 12.12 sehingga RM300 · Bayar dalam MYR'
+            promoHighlightZh: '酒店优惠码最高立减 RM300',
+            promoHighlightEn: 'Hotel Promo Codes up to RM300 OFF',
+            promoHighlightMs: 'Kod Promo Hotel Sehingga RM300',
+            perkZh: '支持马币 MYR 结算 · 覆盖全马及周边热门商圈与度假酒店',
+            perkEn: 'Pay in MYR · Wide selection of MY & regional hotels',
+            perkMs: 'Bayar dalam MYR · Pilihan luas hotel di MY & rantau'
           },
           {
             key: 'hopegoo',
             name: 'HopeGoo',
-            badgeZh: '🎁 五星酒店满 RM400 减 399 专场',
-            badgeEn: '🎁 5-Star Hotel Promo Deals',
-            badgeMs: '🎁 Tawaran Hotel 5 Bintang',
+            badgeZh: '🎁 五星酒店满减神券专场',
+            badgeEn: '🎁 5-Star Hotel Voucher Deals',
+            badgeMs: '🎁 Baucar Hotel 5 Bintang',
             highlight: false,
-            estPrice: Math.round(base * 1.05),
-            perkZh: '覆盖全马及新马泰热门商圈酒店与度假村特惠房价',
-            perkEn: 'Curated deals on Malaysia, Singapore & regional resort stays',
-            perkMs: 'Harga promosi hotel & resort di Malaysia, Singapura & rantau'
+            promoHighlightZh: '五星酒店 / 乐园套餐满 RM400 减 399',
+            promoHighlightEn: '5-Star Hotels & Parks RM399 OFF Promo',
+            promoHighlightMs: 'Diskaun Hotel 5 Bintang & Taman Tema RM399',
+            perkZh: '精选高星酒店与度假村活动特惠 · 实时查看可用房态',
+            perkEn: 'Check live room availability & seasonal hotel discounts',
+            perkMs: 'Semak kekosongan bilik semasa & diskaun bermusim'
           },
           {
             key: 'accor',
             name: 'ALL Accor+ Explorer',
-            badgeZh: '👑 亚太 1,000+ 酒店会员价 + 餐饮半价',
-            badgeEn: '👑 APAC Member Rates + 50% OFF Dining',
-            badgeMs: '👑 Kadar Ahli + Diskaun Makan 50%',
+            badgeZh: '👑 亚太 1,000+ 酒店会籍礼遇',
+            badgeEn: '👑 APAC Hotel Membership Perks',
+            badgeMs: '👑 Keahlian Hotel Asia Pasifik',
             highlight: false,
-            estPrice: Math.round(base * 1.15),
-            perkZh: '适合经常入住美居、诺富特、铂尔曼、索菲特的差旅家庭',
-            perkEn: 'Exclusive member stay & dining discounts across 20 APAC countries',
-            perkMs: 'Diskaun penginapan & makan ahli di 20 negara Asia Pasifik'
+            promoHighlightZh: '雅高旗下酒店会员房价 + 餐饮最高半价',
+            promoHighlightEn: 'Member Hotel Rates + Up to 50% OFF Dining',
+            promoHighlightMs: 'Kadar Ahli Hotel + Diskaun Makan Sehingga 50%',
+            perkZh: '适合经常入住美居、诺富特、铂尔曼、索菲特的商务与家庭旅客',
+            perkEn: 'Exclusive stay & dining privileges across 20 APAC countries',
+            perkMs: 'Keistimewaan penginapan & sajian di 20 negara Asia Pasifik'
           }
         ];
       }
@@ -588,14 +579,16 @@
           {
             key: 'klook',
             name: 'Klook 客路',
-            badgeZh: '🏆 最划算首推 · 扫码免排队入园',
-            badgeEn: '🏆 Best Value · Skip-the-Line QR',
-            badgeMs: '🏆 Paling Jimat · E-Tiket QR Segera',
+            badgeZh: '🏆 官方电子票扫码秒出',
+            badgeEn: '🏆 Official Instant E-Tickets',
+            badgeMs: '🏆 E-Tiket Rasmi Segera',
             highlight: true,
-            estPrice: base,
-            perkZh: '云顶、双威、乐高乐园、新加坡环球影城官方电子票秒出',
-            perkEn: 'Instant e-tickets for Genting, Sunway, Legoland & Universal Studios',
-            perkMs: 'E-tiket segera untuk Genting, Sunway, Legoland & Universal Studios'
+            promoHighlightZh: '云顶 / 双威 / 乐高 / 环球影城组合特惠',
+            promoHighlightEn: 'Genting · Sunway · Legoland · USS Combo Deals',
+            promoHighlightMs: 'Pakej Kombo Genting · Sunway · Legoland · USS',
+            perkZh: '手机扫码直接入园免排队 · 支持多种本地及国际支付方式',
+            perkEn: 'Skip-the-line QR entry · Live package pricing on Klook',
+            perkMs: 'Masuk terus guna kod QR · Semak harga pakej di Klook'
           },
           {
             key: 'kkday',
@@ -604,39 +597,44 @@
             badgeEn: '🎡 Day Tours & Rail Passes',
             badgeMs: '🎡 Lawatan Harian & Pas Transit',
             highlight: false,
-            estPrice: Math.round(base * 1.02),
-            perkZh: '热门景点门票、包车一日游与日韩台泰交通周游券优惠',
-            perkEn: 'Attraction passes, private charters & Asia transit cards',
-            perkMs: 'Pas tarikan, sewa khas & kad pengangkutan Asia'
+            promoHighlightZh: '热门景点门票 · 包车一日游 · 铁路周游券',
+            promoHighlightEn: 'Attractions · Private Charters · Transit Passes',
+            promoHighlightMs: 'Tarikan · Sewa Khas · Pas Pengangkutan',
+            perkZh: '覆盖马来西亚本地及日韩台泰热门体验 · 实时确认场次',
+            perkEn: 'Instant confirmation for local & Asia travel experiences',
+            perkMs: 'Pengesahan segera untuk pengalaman percutian tempatan & Asia'
           }
         ];
       }
 
-      // bus
       return [
         {
           key: 'easybook',
           name: 'Easybook MY',
-          badgeZh: '🏆 最划算首推 · 长途巴士早鸟 30% OFF',
-          badgeEn: '🏆 Best Value · Early Bird Bus 30% OFF',
-          badgeMs: '🏆 Paling Jimat · Bas Awal 30% OFF',
+          badgeZh: '🏆 长途巴士早鸟最高 30% OFF',
+          badgeEn: '🏆 Early Bird Bus Up to 30% OFF',
+          badgeMs: '🏆 Bas Awal Diskaun Sehingga 30%',
           highlight: true,
-          estPrice: base,
-          perkZh: '槟城/KL/新山/马六甲/新加坡长途快巴、渡轮与火车票在线选座',
-          perkEn: 'Up to 30% OFF selected express buses, ferries & trains in MY/SG',
-          perkMs: 'Diskaun sehingga 30% bas ekspres, feri & kereta api di MY/SG'
+          promoHighlightZh: '全马快巴 · 岛屿渡轮 · 柔新跨境巴士在线选座',
+          promoHighlightEn: 'Express Buses · Island Ferries · MY-SG Cross-Border',
+          promoHighlightMs: 'Bas Ekspres · Feri Pulau · Rentas Sempadan MY-SG',
+          perkZh: '指定巴士公司早鸟票享高达 30% 折扣 · 实时查看班次与余票',
+          perkEn: 'Up to 30% OFF selected operators · Live seat availability',
+          perkMs: 'Diskaun sehingga 30% pengendali terpilih · Semak tempat duduk'
         },
         {
           key: 'klook',
           name: 'Klook 机场专车接送',
-          badgeZh: '🚘 KLIA / 槟城 / 樟宜机场一口价接送',
-          badgeEn: '🚘 Fixed-Fare Airport Transfers',
+          badgeZh: '🚘 全球机场点对点接送预订',
+          badgeEn: '🚘 Airport Private Transfers',
           badgeMs: '🚘 Penghantaran Lapangan Terbang',
           highlight: false,
-          estPrice: 75,
-          perkZh: '家庭多人带大件行李最省心 · 航班延误免费等待',
-          perkEn: 'Private door-to-door airport pick-up with free flight delay wait',
-          perkMs: 'Pengangkutan peribadi terus ke hotel dengan masa menunggu percuma'
+          promoHighlightZh: 'KLIA / 槟城 / 新加坡樟宜机场专车接送',
+          promoHighlightEn: 'KLIA · Penang · Singapore Changi Transfers',
+          promoHighlightMs: 'Penghantaran KLIA · Penang · Changi',
+          perkZh: '家庭多人带大件行李最省心 · 按车型实时查询透明报价',
+          perkEn: 'Compare vehicle sizes & live transfer rates on Klook',
+          perkMs: 'Banding saiz kenderaan & kadar semasa di Klook'
         }
       ];
     }
@@ -671,6 +669,7 @@
       const box = document.getElementById('liveOfferCards');
       box.innerHTML = plans.map(p => {
         const badge = currentLang === 'en' ? p.badgeEn : (currentLang === 'ms' ? p.badgeMs : p.badgeZh);
+        const promoHl = currentLang === 'en' ? p.promoHighlightEn : (currentLang === 'ms' ? p.promoHighlightMs : p.promoHighlightZh);
         const perk = currentLang === 'en' ? p.perkEn : (currentLang === 'ms' ? p.perkMs : p.perkZh);
 
         return `
@@ -680,16 +679,16 @@
               <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${p.highlight ? 'bg-gradient-to-r from-orange-500 to-rose-600 text-white' : 'bg-blue-100 text-blue-800'}">${badge}</span>
             </div>
 
+            <div class="text-xs font-extrabold text-rose-700 bg-rose-50/80 border border-rose-200/70 rounded-xl px-2.5 py-1.5">
+              🎁 ${promoHl}
+            </div>
+
             <p class="text-[11px] text-slate-600 leading-relaxed">${perk}</p>
 
             <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/60">
-              <div>
-                <div class="flex items-baseline gap-1">
-                  <span class="text-[10px] text-slate-400 font-bold">${t.estPrefix}</span>
-                  <span class="text-xs font-black text-rose-600">RM</span>
-                  <span class="text-lg font-black text-rose-600">${p.estPrice}</span>
-                </div>
-                <div class="text-[9.5px] text-slate-400">${t.estNote}</div>
+              <div class="min-w-0">
+                <div class="text-[10.5px] font-bold text-emerald-700 truncate">${t.liveLabel}</div>
+                <div class="text-[9.5px] text-slate-400 truncate">${t.liveSubNote}</div>
               </div>
 
               <button type="button" onclick="openPartnerWithSearch('${p.key}', '${p.name}')"
