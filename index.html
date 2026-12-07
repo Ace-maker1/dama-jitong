@@ -139,7 +139,7 @@
       </form>
     </div>
     <div id="searchHistoryBar" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-1.5 border-b border-gray-100"></div>
-    <div id="quickHotSearchBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5 text-[10px]">
+    <div id="quickHotSearchBar" class="flex flex-wrap items-center gap-1.5 pt-1 text-[10px]">
       <button type="button" onclick="openLeaderboardModal()" id="hotLeaderboardChip" class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-2xs font-black shrink-0 transition">🏆 探索榜 · 0分</button>
       <button type="button" id="hotChipNearbyAll" onclick="applySearchHistoryTerm(I18N[currentLang].hotNearbyAllQ)" class="px-2 py-0.5 rounded-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-extrabold shrink-0 transition">✨ 附近好店</button>
       <button type="button" id="hotChipFood" onclick="applySearchHistoryTerm(I18N[currentLang].hotFoodQ)" class="px-2 py-0.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 font-bold shrink-0 transition">🍜 附近美食</button>
@@ -232,52 +232,50 @@
       </a>
     </section>
 
-    <!-- 精选视觉图文推荐位（圣诞/新年/日常可随主题变化，支持点击直达） -->
-    <section class="mx-3 mt-2.5">
+
+
+
+    <!-- 便民百宝箱六宫格按钮（不横向滑动，整齐舒服、三语完整切换） + 油价汇率条 -->
+    <section class="mx-3 mt-2.5 bg-white rounded-2xl p-3 shadow-xs border border-gray-100 space-y-2.5">
       <div class="grid grid-cols-3 gap-2">
-        <a href="/promos.html" class="card-elevated relative overflow-hidden rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white p-2.5 shadow-xs">
-          <div class="text-lg mb-0.5">🎁</div>
-          <div id="spot1Title" class="font-black text-[11px] leading-tight">Temu 30%券</div>
-          <div id="spot1Sub" class="text-[9.5px] text-white/85 truncate mt-0.5">领 RM500 礼包</div>
+        <a href="/forum.html" class="card-elevated flex flex-col items-center justify-center text-center rounded-2xl bg-indigo-50/75 hover:bg-indigo-100/70 border border-indigo-100 py-2.5 px-1.5 transition">
+          <span class="w-9 h-9 rounded-xl bg-white shadow-2xs flex items-center justify-center text-lg mb-1">💬</span>
+          <span id="idxForumTitle" class="font-extrabold text-[11px] text-indigo-950 leading-tight">大马吹水站</span>
+          <span id="idxForumSub" class="text-[9.5px] text-indigo-600/85 mt-0.5 truncate max-w-full">本地吹水问答</span>
         </a>
-        <a href="/biz.html?type=food" class="card-elevated relative overflow-hidden rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white p-2.5 shadow-xs">
-          <div class="text-lg mb-0.5">🍽️</div>
-          <div id="spot2Title" class="font-black text-[11px] leading-tight">节庆聚餐好店</div>
-          <div id="spot2Sub" class="text-[9.5px] text-white/85 truncate mt-0.5">附近高分美食</div>
-        </a>
-        <a href="/holidays.html" class="card-elevated relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-2.5 shadow-xs">
-          <div class="text-lg mb-0.5">🗓️</div>
-          <div id="spot3Title" class="font-black text-[11px] leading-tight">假期出行日历</div>
-          <div id="spot3Sub" class="text-[9.5px] text-white/85 truncate mt-0.5">连假攻略一览</div>
-        </a>
-      </div>
-    </section>
 
+        <a href="/traffic.html" class="card-elevated flex flex-col items-center justify-center text-center rounded-2xl bg-amber-50/80 hover:bg-amber-100/70 border border-amber-200/70 py-2.5 px-1.5 transition">
+          <span class="w-9 h-9 rounded-xl bg-white shadow-2xs flex items-center justify-center text-lg mb-1">🚦</span>
+          <span id="idxCctvTitle" class="font-extrabold text-[11px] text-amber-950 leading-tight">关卡 CCTV</span>
+          <span id="idxCctvSub" class="text-[9.5px] text-amber-700/85 mt-0.5 truncate max-w-full">兀兰·大士路况</span>
+        </a>
 
-    <!-- 精简横向工具胶囊带 + 一行油价汇率速览 -->
-    <section class="mx-3 mt-2 bg-white rounded-2xl px-3 py-2.5 shadow-xs border border-gray-100 space-y-2">
-      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]">
-        <a href="/forum.html" class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-900 border border-indigo-100 font-bold shrink-0 flex items-center gap-1">
-          <span>💬</span><span id="idxForumTitle">大马吹水站</span>
+        <a href="/map.html" class="card-elevated flex flex-col items-center justify-center text-center rounded-2xl bg-emerald-50/80 hover:bg-emerald-100/70 border border-emerald-200/70 py-2.5 px-1.5 transition">
+          <span class="w-9 h-9 rounded-xl bg-white shadow-2xs flex items-center justify-center text-lg mb-1">🧭</span>
+          <span id="idxMapTitle" class="font-extrabold text-[11px] text-emerald-950 leading-tight">出行导航</span>
+          <span id="idxMapSub" class="text-[9.5px] text-emerald-700/85 mt-0.5 truncate max-w-full">搜店路线规划</span>
         </a>
-        <a href="/traffic.html" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200/80 font-bold shrink-0 flex items-center gap-1">
-          <span>🚦</span><span id="idxCctvTitle">关卡 CCTV</span>
+
+        <a href="/holidays.html" class="card-elevated flex flex-col items-center justify-center text-center rounded-2xl bg-rose-50/80 hover:bg-rose-100/70 border border-rose-200/70 py-2.5 px-1.5 transition">
+          <span class="w-9 h-9 rounded-xl bg-white shadow-2xs flex items-center justify-center text-lg mb-1">📅</span>
+          <span id="idxHolidayTitle" class="font-extrabold text-[11px] text-rose-950 leading-tight">公共假期</span>
+          <span id="idxHolidaySub" class="text-[9.5px] text-rose-700/85 mt-0.5 truncate max-w-full">大马连假日历</span>
         </a>
-        <a href="/map.html" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-900 border border-emerald-100 font-bold shrink-0 flex items-center gap-1">
-          <span>🧭</span><span id="idxMapTitle">出行导航</span>
+
+        <a href="/promos.html" class="card-elevated flex flex-col items-center justify-center text-center rounded-2xl bg-orange-50/85 hover:bg-orange-100/70 border border-orange-200/80 py-2.5 px-1.5 transition">
+          <span class="w-9 h-9 rounded-xl bg-white shadow-2xs flex items-center justify-center text-lg mb-1">🎟️</span>
+          <span id="idxPromoTitle" class="font-extrabold text-[11px] text-orange-950 leading-tight">每日神券</span>
+          <span id="idxPromoSub" class="text-[9.5px] text-orange-700/85 mt-0.5 truncate max-w-full">Temu 30%券包</span>
         </a>
-        <a href="/holidays.html" class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-900 border border-rose-200/80 font-bold shrink-0 flex items-center gap-1">
-          <span>📅</span><span id="idxHolidayTitle">公共假期</span>
-        </a>
-        <a href="/promos.html" class="px-2.5 py-1 rounded-full bg-orange-50 text-orange-900 border border-orange-200/80 font-bold shrink-0 flex items-center gap-1">
-          <span>🎟️</span><span id="idxPromoTitle">每日神券</span>
-        </a>
-        <a href="/travel.html" onclick="return openComingSoonEntrance(event, 'travel')" class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-900 border border-sky-200/80 font-bold shrink-0 flex items-center gap-1">
-          <span>✈️</span><span id="idxTravelTitle">机票酒店（未开放，敬请期待）</span>
+
+        <a href="/travel.html" onclick="return openComingSoonEntrance(event, 'travel')" class="card-elevated flex flex-col items-center justify-center text-center rounded-2xl bg-sky-50/75 hover:bg-sky-100/70 border border-sky-200/70 py-2.5 px-1.5 transition">
+          <span class="w-9 h-9 rounded-xl bg-white shadow-2xs flex items-center justify-center text-lg mb-1">✈️</span>
+          <span id="idxTravelTitle" class="font-extrabold text-[11px] text-sky-950 leading-tight">机票酒店</span>
+          <span id="idxTravelSub" class="text-[9.5px] text-sky-600/85 mt-0.5 truncate max-w-full">即将开放</span>
         </a>
       </div>
 
-      <div class="flex items-center justify-between text-[10px] text-gray-500 bg-gray-50 rounded-xl px-2.5 py-1.5 border border-gray-100 overflow-x-auto no-scrollbar gap-2">
+      <div class="flex items-center justify-between text-[10px] text-gray-500 bg-gray-50 rounded-xl px-2.5 py-1.5 border border-gray-100 gap-2">
         <span class="shrink-0">⛽ RON95 <b id="fuelPriceDisplay" class="text-red-600">RM 1.99</b></span>
         <span class="text-gray-300">|</span>
         <span class="shrink-0"><span id="rateCnyLabel" class="hidden">马币兑人民币</span><b id="rateCnyDisplay" class="text-amber-700">1 MYR ≈ 1.62 CNY</b></span>
@@ -2759,7 +2757,8 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
         idxHolidaySub: '大马连假日历',
         idxPromoTitle: '每日神券',
         idxPromoSub: '50+平台看详情领券',
-        idxTravelTitle: '机票酒店（未开放，敬请期待）',
+        idxTravelTitle: '机票酒店',
+        idxTravelSub: '即将开放',
         comingSoonPromoToast: '🎟️ 每日神券板块尚未开放，敬请期待！',
         comingSoonTravelToast: '✈️ 机票酒店板块尚未开放，敬请期待！',
         rateCnyLabel: '马币兑人民币',
@@ -2963,7 +2962,8 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
         idxHolidaySub: 'MY Holiday Calendar',
         idxPromoTitle: 'Daily Promos',
         idxPromoSub: '50+ Platforms & Details',
-        idxTravelTitle: 'Flights & Hotels (Coming Soon)',
+        idxTravelTitle: 'Flights & Hotels',
+        idxTravelSub: 'Coming Soon',
         comingSoonPromoToast: '🎟️ Daily Promos is not open yet. Stay tuned!',
         comingSoonTravelToast: '✈️ Flights & Hotels is not open yet. Stay tuned!',
         rateCnyLabel: 'MYR to CNY',
@@ -3167,7 +3167,8 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
         idxHolidaySub: 'Kalendar Cuti MY',
         idxPromoTitle: 'Baucar Harian',
         idxPromoSub: '50+ Platform & Info',
-        idxTravelTitle: 'Tiket & Hotel (Belum Dibuka)',
+        idxTravelTitle: 'Tiket & Hotel',
+        idxTravelSub: 'Akan Datang',
         comingSoonPromoToast: '🎟️ Baucar Harian belum dibuka lagi. Nantikan!',
         comingSoonTravelToast: '✈️ Tiket & Hotel belum dibuka lagi. Nantikan!',
         rateCnyLabel: 'MYR ke CNY',
@@ -3524,6 +3525,59 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
       } catch (e) {}
     }
 
+    const HOME_THEME_CONFIG = {
+      default: {
+        emoji: '✨',
+        zh: { title: '✨ 全马本地生活 · 精选好店与神券', btnDefault: '日常', btnXmas: '🎄圣诞', btnCny: '🧧新年', s1t: 'Temu 30%券', s1s: '领 RM500 礼包', s2t: '附近高分美食', s2s: '聚餐打卡好去处', s3t: '假期出行日历', s3s: '连假攻略一览' },
+        en: { title: '✨ Malaysia Local Life · Deals & Directory', btnDefault: 'Classic', btnXmas: '🎄Xmas', btnCny: '🧧CNY', s1t: 'Temu 30% OFF', s1s: 'RM500 Pack', s2t: 'Top Food Spots', s2s: 'Nearby Dining', s3t: 'Holiday Calendar', s3s: 'Plan Long Weekends' },
+        ms: { title: '✨ Komuniti Tempatan MY · Baucar & Kedai', btnDefault: 'Biasa', btnXmas: '🎄Krismas', btnCny: '🧧Tahun Baru', s1t: 'Temu 30% OFF', s1s: 'Pek RM500', s2t: 'Makanan Popular', s2s: 'Pilihan Berdekatan', s3t: 'Kalendar Cuti', s3s: 'Rancang Cuti Panjang' }
+      },
+      xmas: {
+        emoji: '🎄',
+        zh: { title: '🎄 圣诞冬日特辑 · 精选礼遇与假期好去处', btnDefault: '日常', btnXmas: '🎄圣诞', btnCny: '🧧新年', s1t: '圣诞好礼特惠', s1s: 'Temu 30% 折扣', s2t: '圣诞聚餐餐厅', s2s: '西餐咖啡精选', s3t: '圣诞元旦连假', s3s: '全马假期日历' },
+        en: { title: '🎄 Festive Christmas Edition · Gifts & Dining', btnDefault: 'Classic', btnXmas: '🎄Xmas', btnCny: '🧧CNY', s1t: 'Xmas Gift Deals', s1s: 'Temu 30% OFF', s2t: 'Festive Dining', s2s: 'Cafes & Restaurants', s3t: 'Year-End Holidays', s3s: 'MY Holiday Dates' },
+        ms: { title: '🎄 Edisi Krismas · Hadiah & Makan Malam', btnDefault: 'Biasa', btnXmas: '🎄Krismas', btnCny: '🧧Tahun Baru', s1t: 'Hadiah Krismas', s1s: 'Diskaun Temu 30%', s2t: 'Makan Perayaan', s2s: 'Kafe & Restoran', s3t: 'Cuti Akhir Tahun', s3s: 'Kalendar Cuti MY' }
+      },
+      cny: {
+        emoji: '🧧',
+        zh: { title: '🧧 新春开运特辑 · 年货神券与团圆聚餐', btnDefault: '日常', btnXmas: '🎄圣诞', btnCny: '🧧新年', s1t: '新春年货神券', s1s: '网购满减大促', s2t: '团圆酒楼海鲜', s2s: '家庭聚餐预订', s3t: '农历新年连假', s3s: '返乡路况与假期' },
+        en: { title: '🧧 Chinese New Year Edition · Festive Deals', btnDefault: 'Classic', btnXmas: '🎄Xmas', btnCny: '🧧CNY', s1t: 'CNY Mega Deals', s1s: 'Shop & Save', s2t: 'Reunion Dining', s2s: 'Chinese & Seafood', s3t: 'CNY Public Holidays', s3s: 'Travel & Traffic' },
+        ms: { title: '🧧 Edisi Tahun Baru Cina · Promosi Raya', btnDefault: 'Biasa', btnXmas: '🎄Krismas', btnCny: '🧧Tahun Baru', s1t: 'Promosi Tahun Baru', s1s: 'Baucar Beli-Belah', s2t: 'Jamuan Keluarga', s2s: 'Restoran & Makanan', s3t: 'Cuti Tahun Baru', s3s: 'Info Trafik & Cuti' }
+      }
+    };
+
+    function applyHomeTheme(themeKey) {
+      const valid = HOME_THEME_CONFIG[themeKey] ? themeKey : 'default';
+      localStorage.setItem('dama_home_theme', valid);
+      document.body.setAttribute('data-theme', valid);
+      const cfg = HOME_THEME_CONFIG[valid];
+      const langPack = cfg[currentLang] || cfg.zh;
+
+      const emojiEl = document.getElementById('festiveHeroEmoji');
+      if (emojiEl) emojiEl.textContent = cfg.emoji;
+      const titleEl = document.getElementById('festiveSeasonTitle');
+      if (titleEl) titleEl.textContent = langPack.title;
+
+      const s1t = document.getElementById('spot1Title'); if (s1t) s1t.textContent = langPack.s1t;
+      const s1s = document.getElementById('spot1Sub'); if (s1s) s1s.textContent = langPack.s1s;
+      const s2t = document.getElementById('spot2Title'); if (s2t) s2t.textContent = langPack.s2t;
+      const s2s = document.getElementById('spot2Sub'); if (s2s) s2s.textContent = langPack.s2s;
+      const s3t = document.getElementById('spot3Title'); if (s3t) s3t.textContent = langPack.s3t;
+      const s3s = document.getElementById('spot3Sub'); if (s3s) s3s.textContent = langPack.s3s;
+
+      ['default', 'xmas', 'cny'].forEach(k => {
+        const b = document.getElementById(`themeBtn-${k}`);
+        if (!b) return;
+        if (k === 'default') b.textContent = langPack.btnDefault;
+        if (k === 'xmas') b.textContent = langPack.btnXmas;
+        if (k === 'cny') b.textContent = langPack.btnCny;
+        b.className = k === valid
+          ? 'px-2 py-0.5 rounded-full bg-white text-gray-900 shadow-2xs transition'
+          : 'px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-white transition';
+      });
+    }
+
+
     function setLang(lang) {
       currentLang = lang;
       localStorage.setItem('dama_lang', lang);
@@ -3608,6 +3662,7 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
       if (document.getElementById('bigPromoCta')) document.getElementById('bigPromoCta').innerText = (lang === 'en' ? 'View ›' : (lang === 'ms' ? 'Lihat ›' : '立即查看 ›'));
       if (document.getElementById('idxPromoSub')) document.getElementById('idxPromoSub').innerText = t.idxPromoSub;
       if (document.getElementById('idxTravelTitle')) document.getElementById('idxTravelTitle').innerText = t.idxTravelTitle;
+      if (document.getElementById('idxTravelSub')) document.getElementById('idxTravelSub').innerText = t.idxTravelSub;
       document.getElementById('rateCnyLabel').innerText = t.rateCnyLabel;
       document.getElementById('rateSgdLabel').innerText = t.rateSgdLabel;
       document.getElementById('topFreePostBtn').innerText = t.freePostBtn;
@@ -4919,58 +4974,6 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
       }
     });
 
-
-    const HOME_THEME_CONFIG = {
-      default: {
-        emoji: '✨',
-        zh: { title: '✨ 全马本地生活 · 精选好店与神券', btnDefault: '日常', btnXmas: '🎄圣诞', btnCny: '🧧新年', s1t: 'Temu 30%券', s1s: '领 RM500 礼包', s2t: '附近高分美食', s2s: '聚餐打卡好去处', s3t: '假期出行日历', s3s: '连假攻略一览' },
-        en: { title: '✨ Malaysia Local Life · Deals & Directory', btnDefault: 'Classic', btnXmas: '🎄Xmas', btnCny: '🧧CNY', s1t: 'Temu 30% OFF', s1s: 'RM500 Pack', s2t: 'Top Food Spots', s2s: 'Nearby Dining', s3t: 'Holiday Calendar', s3s: 'Plan Long Weekends' },
-        ms: { title: '✨ Komuniti Tempatan MY · Baucar & Kedai', btnDefault: 'Biasa', btnXmas: '🎄Krismas', btnCny: '🧧Tahun Baru', s1t: 'Temu 30% OFF', s1s: 'Pek RM500', s2t: 'Makanan Popular', s2s: 'Pilihan Berdekatan', s3t: 'Kalendar Cuti', s3s: 'Rancang Cuti Panjang' }
-      },
-      xmas: {
-        emoji: '🎄',
-        zh: { title: '🎄 圣诞冬日特辑 · 精选礼遇与假期好去处', btnDefault: '日常', btnXmas: '🎄圣诞', btnCny: '🧧新年', s1t: '圣诞好礼特惠', s1s: 'Temu 30% 折扣', s2t: '圣诞聚餐餐厅', s2s: '西餐咖啡精选', s3t: '圣诞元旦连假', s3s: '全马假期日历' },
-        en: { title: '🎄 Festive Christmas Edition · Gifts & Dining', btnDefault: 'Classic', btnXmas: '🎄Xmas', btnCny: '🧧CNY', s1t: 'Xmas Gift Deals', s1s: 'Temu 30% OFF', s2t: 'Festive Dining', s2s: 'Cafes & Restaurants', s3t: 'Year-End Holidays', s3s: 'MY Holiday Dates' },
-        ms: { title: '🎄 Edisi Krismas · Hadiah & Makan Malam', btnDefault: 'Biasa', btnXmas: '🎄Krismas', btnCny: '🧧Tahun Baru', s1t: 'Hadiah Krismas', s1s: 'Diskaun Temu 30%', s2t: 'Makan Perayaan', s2s: 'Kafe & Restoran', s3t: 'Cuti Akhir Tahun', s3s: 'Kalendar Cuti MY' }
-      },
-      cny: {
-        emoji: '🧧',
-        zh: { title: '🧧 新春开运特辑 · 年货神券与团圆聚餐', btnDefault: '日常', btnXmas: '🎄圣诞', btnCny: '🧧新年', s1t: '新春年货神券', s1s: '网购满减大促', s2t: '团圆酒楼海鲜', s2s: '家庭聚餐预订', s3t: '农历新年连假', s3s: '返乡路况与假期' },
-        en: { title: '🧧 Chinese New Year Edition · Festive Deals', btnDefault: 'Classic', btnXmas: '🎄Xmas', btnCny: '🧧CNY', s1t: 'CNY Mega Deals', s1s: 'Shop & Save', s2t: 'Reunion Dining', s2s: 'Chinese & Seafood', s3t: 'CNY Public Holidays', s3s: 'Travel & Traffic' },
-        ms: { title: '🧧 Edisi Tahun Baru Cina · Promosi Raya', btnDefault: 'Biasa', btnXmas: '🎄Krismas', btnCny: '🧧Tahun Baru', s1t: 'Promosi Tahun Baru', s1s: 'Baucar Beli-Belah', s2t: 'Jamuan Keluarga', s2s: 'Restoran & Makanan', s3t: 'Cuti Tahun Baru', s3s: 'Info Trafik & Cuti' }
-      }
-    };
-
-    function applyHomeTheme(themeKey) {
-      const valid = HOME_THEME_CONFIG[themeKey] ? themeKey : 'default';
-      localStorage.setItem('dama_home_theme', valid);
-      document.body.setAttribute('data-theme', valid);
-      const cfg = HOME_THEME_CONFIG[valid];
-      const langPack = cfg[currentLang] || cfg.zh;
-
-      const emojiEl = document.getElementById('festiveHeroEmoji');
-      if (emojiEl) emojiEl.textContent = cfg.emoji;
-      const titleEl = document.getElementById('festiveSeasonTitle');
-      if (titleEl) titleEl.textContent = langPack.title;
-
-      const s1t = document.getElementById('spot1Title'); if (s1t) s1t.textContent = langPack.s1t;
-      const s1s = document.getElementById('spot1Sub'); if (s1s) s1s.textContent = langPack.s1s;
-      const s2t = document.getElementById('spot2Title'); if (s2t) s2t.textContent = langPack.s2t;
-      const s2s = document.getElementById('spot2Sub'); if (s2s) s2s.textContent = langPack.s2s;
-      const s3t = document.getElementById('spot3Title'); if (s3t) s3t.textContent = langPack.s3t;
-      const s3s = document.getElementById('spot3Sub'); if (s3s) s3s.textContent = langPack.s3s;
-
-      ['default', 'xmas', 'cny'].forEach(k => {
-        const b = document.getElementById(`themeBtn-${k}`);
-        if (!b) return;
-        if (k === 'default') b.textContent = langPack.btnDefault;
-        if (k === 'xmas') b.textContent = langPack.btnXmas;
-        if (k === 'cny') b.textContent = langPack.btnCny;
-        b.className = k === valid
-          ? 'px-2 py-0.5 rounded-full bg-white text-gray-900 shadow-2xs transition'
-          : 'px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-white transition';
-      });
-    }
 
     syncSubFilterVisibility('全部');
     setLang(currentLang);
