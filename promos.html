@@ -323,7 +323,7 @@
         id: 'pets-wonderland-my',
         cat: 'shopping',
         icon: '🐾',
-        domain: 'petswonderland.com.my',
+        domain: 'petswonderland.com',
         offerBigZh: '大马宠物连锁',
         offerSubZh: '宠粮用品特惠',
         offerBigEn: 'PET STORE MY',
@@ -718,7 +718,7 @@
         id: 'pai-wellness',
         cat: 'food_finance',
         icon: '🌿',
-        domain: 'paiwellness.com',
+        domain: 'paiwellness.com.my',
         offerBigZh: '养生礼盒特惠',
         offerSubZh: '官方满减活动',
         offerBigEn: 'WELLNESS DEALS',
@@ -1809,6 +1809,19 @@
     let currentLang = localStorage.getItem('dama_lang') || 'zh';
     let activeCat = 'all';
 
+    function handleLogoError(img, domain, fallbackIcon) {
+      const step = Number(img.dataset.step || 0);
+      if (step === 0 && domain) {
+        img.dataset.step = '1';
+        img.src = `https://icons.duckduckgo.com/ip3/${domain}.ico`;
+        return;
+      }
+      img.style.display = 'none';
+      if (img.nextElementSibling) {
+        img.nextElementSibling.style.display = 'flex';
+      }
+    }
+
     function showToast(msg) {
       const el = document.getElementById('promoToastInner');
       if (!el || !msg) return;
@@ -1919,7 +1932,7 @@
                     <img src="https://www.google.com/s2/favicons?domain=${p.domain}&sz=128"
                          alt="${badge}"
                          loading="lazy"
-                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                         onerror="handleLogoError(this, '${p.domain}', '${p.icon}')"
                          class="w-full h-full object-contain rounded-lg" />
                     <span style="display:none" class="w-full h-full items-center justify-center text-xl">${p.icon}</span>
                   ` : `<span class="text-xl">${p.icon}</span>`}
@@ -1975,7 +1988,7 @@
 
       const logoBox = document.getElementById('mLogoBox');
       if (p.domain) {
-        logoBox.innerHTML = `<img src="https://www.google.com/s2/favicons?domain=${p.domain}&sz=128" alt="${badge}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-contain rounded-xl" /><span style="display:none" class="w-full h-full items-center justify-center text-2xl">${p.icon}</span>`;
+        logoBox.innerHTML = `<img src="https://www.google.com/s2/favicons?domain=${p.domain}&sz=128" alt="${badge}" onerror="handleLogoError(this, '${p.domain}', '${p.icon}')" class="w-full h-full object-contain rounded-xl" /><span style="display:none" class="w-full h-full items-center justify-center text-2xl">${p.icon}</span>`;
       } else {
         logoBox.innerHTML = `<span class="text-2xl">${p.icon}</span>`;
       }
