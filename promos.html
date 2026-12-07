@@ -54,7 +54,7 @@
             <h1 id="pageTitleTxt" class="font-black text-[16px] tracking-tight truncate">大马吉通 · 每日神券与折扣</h1>
             <span class="text-[9px] bg-white text-rose-600 px-1.5 py-0.5 rounded font-black shrink-0">VERIFIED</span>
           </div>
-          <p id="pageSubTxt" class="text-[11px] text-white/90 truncate">看清折扣力度再领券 · 大马官方活动一键直达</p>
+          <p id="pageSubTxt" class="text-[11px] text-white/90 truncate">聚合 50+ 国际与大马官方平台 · 点卡片看详情再领券</p>
         </div>
       </div>
 
@@ -67,8 +67,8 @@
     </div>
 
     <div class="relative z-10 flex items-center justify-between gap-2 text-[11px]">
-      <div id="heroNoteTxt" class="text-white/95 font-medium truncate">每张券已标明核心优惠亮点，点击直达官方领券页</div>
-      <span id="totalBadgeTxt" class="bg-black/20 px-2.5 py-1 rounded-full font-extrabold shrink-0">59 项优惠</span>
+      <div id="heroNoteTxt" class="text-white/95 font-medium truncate">覆盖 50+ 热门平台 · 点击卡片可查看详细优惠说明</div>
+      <span id="totalBadgeTxt" class="bg-black/20 px-2.5 py-1 rounded-full font-extrabold shrink-0">50+ 平台 · 59 项</span>
     </div>
   </header>
 
@@ -112,6 +112,61 @@
     </a>
   </nav>
 
+  <!-- 优惠券详情弹窗 (Bottom Sheet Modal) -->
+  <div id="promoDetailModal" onclick="if(event.target===this) closePromoDetail()" class="hidden fixed inset-0 z-50 bg-black/55 glass-pill flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl border border-gray-100 animate-[fadeIn_0.16s_ease-out] max-h-[88vh] flex flex-col">
+      <!-- 弹窗顶部渐变头 -->
+      <div class="bg-gradient-to-r from-rose-600 via-orange-500 to-amber-500 p-4 text-white flex items-center gap-3 relative shrink-0">
+        <div id="mLogoBox" class="w-14 h-14 rounded-2xl bg-white shadow-md flex items-center justify-center p-2 shrink-0 overflow-hidden"></div>
+        <div class="flex-1 min-w-0 pr-7">
+          <div class="flex items-center gap-1.5 flex-wrap mb-1">
+            <span id="mBadge" class="text-[10px] font-black bg-white/20 px-2 py-0.5 rounded-full"></span>
+            <span id="mOfferSub" class="text-[10px] font-bold bg-black/25 px-2 py-0.5 rounded-full"></span>
+          </div>
+          <h3 id="mTitle" class="font-black text-[15px] leading-snug"></h3>
+        </div>
+        <button type="button" onclick="closePromoDetail()" class="absolute right-3.5 top-3.5 w-7 h-7 rounded-full bg-black/25 hover:bg-black/40 text-white text-xs font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- 弹窗滚动详情内容 -->
+      <div class="p-4 overflow-y-auto space-y-3.5 text-xs">
+        <!-- 核心大字优惠框 -->
+        <div class="bg-gradient-to-br from-rose-50 to-orange-50 border border-rose-200/80 rounded-2xl p-3.5">
+          <div id="mOfferLabel" class="text-[10px] font-extrabold text-rose-600 uppercase tracking-wider mb-1">核心优惠亮点</div>
+          <div id="mOfferBig" class="text-lg font-black text-rose-700 leading-tight mb-1.5"></div>
+          <div id="mPerk" class="text-[12px] font-bold text-emerald-800 bg-white/80 rounded-xl px-2.5 py-2 border border-emerald-200/70 leading-relaxed"></div>
+        </div>
+
+        <!-- 券码展示（如有） -->
+        <div id="mCodeWrap" class="hidden bg-slate-100 border border-dashed border-slate-300 rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] text-slate-500 font-bold">专属优惠码 / Promo Code</div>
+            <div id="mCodeTxt" class="font-mono font-black text-sm text-slate-900 mt-0.5"></div>
+          </div>
+          <button type="button" id="mCopyOnlyBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-[11px] font-bold">复制</button>
+        </div>
+
+        <!-- 详细描述 -->
+        <div>
+          <div id="mDescLabel" class="text-[11px] font-extrabold text-gray-800 mb-1">活动与使用说明</div>
+          <p id="mDesc" class="text-gray-600 text-[12px] leading-relaxed bg-gray-50 rounded-xl p-3 border border-gray-100"></p>
+        </div>
+
+        <!-- 领券指引 -->
+        <div>
+          <div id="mHowLabel" class="text-[11px] font-extrabold text-gray-800 mb-1">领券步骤提示</div>
+          <p id="mHowTxt" class="text-gray-500 text-[11px] leading-relaxed whitespace-pre-line bg-gray-50 rounded-xl p-3 border border-gray-100"></p>
+        </div>
+      </div>
+
+      <!-- 弹窗底部操作栏 -->
+      <div class="p-3.5 border-t border-gray-100 bg-white flex items-center gap-2 shrink-0">
+        <button type="button" onclick="closePromoDetail()" id="mCloseBtn" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-extrabold shrink-0">关闭</button>
+        <button type="button" id="mActionBtn" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-orange-500 hover:opacity-95 text-white text-xs font-extrabold shadow-sm transition"></button>
+      </div>
+    </div>
+  </div>
+
   <!-- 提示 Toast -->
   <div id="promoToast" class="fixed top-16 inset-x-0 z-50 flex justify-center pointer-events-none px-4">
     <div id="promoToastInner" class="hidden bg-slate-900/95 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg"></div>
@@ -137,6 +192,7 @@
         id: 'shopee-my',
         cat: 'shopping',
         icon: '🧡',
+        domain: 'shopee.com.my',
         offerBigZh: '官方活动页',
         offerSubZh: '领实时神券',
         offerBigEn: 'OFFICIAL',
@@ -162,6 +218,7 @@
         id: 'lazada-b2b-my',
         cat: 'shopping',
         icon: '💙',
+        domain: 'lazada.com.my',
         offerBigZh: '品牌特惠场',
         offerSubZh: 'LazMall直达',
         offerBigEn: 'LAZMALL',
@@ -187,6 +244,7 @@
         id: 'taobao-my',
         cat: 'shopping',
         icon: '🛍️',
+        domain: 'taobao.com',
         offerBigZh: '大马直达页',
         offerSubZh: '跨境精选',
         offerBigEn: 'TAOBAO MY',
@@ -212,6 +270,7 @@
         id: 'shein-global',
         cat: 'shopping',
         icon: '👗',
+        domain: 'shein.com',
         offerBigZh: '官方特惠场',
         offerSubZh: '当季新款',
         offerBigEn: 'SHEIN DEALS',
@@ -238,6 +297,7 @@
         id: 'simply-wholesale',
         cat: 'shopping',
         icon: '📦',
+        domain: 'simplywholesale.com.au',
         offerBigZh: '澳洲直邮批发',
         offerSubZh: '综合百货特惠',
         offerBigEn: 'WHOLESALE',
@@ -263,6 +323,7 @@
         id: 'pets-wonderland-my',
         cat: 'shopping',
         icon: '🐾',
+        domain: 'petswonderland.com.my',
         offerBigZh: '大马宠物连锁',
         offerSubZh: '宠粮用品特惠',
         offerBigEn: 'PET STORE MY',
@@ -290,6 +351,7 @@
         id: 'sephora-my',
         cat: 'fashion_beauty',
         icon: '💄',
+        domain: 'sephora.my',
         offerBigZh: '专柜满额赠礼',
         offerSubZh: '会员双倍积分',
         offerBigEn: 'FREE GIFTS',
@@ -315,6 +377,7 @@
         id: 'kiehls-my',
         cat: 'fashion_beauty',
         icon: '🧴',
+        domain: 'kiehls.com.my',
         offerBigZh: '官网买赠礼盒',
         offerSubZh: '明星单品特惠',
         offerBigEn: 'GIFT SETS',
@@ -340,6 +403,7 @@
         id: 'foreo',
         cat: 'fashion_beauty',
         icon: '✨',
+        domain: 'foreo.com',
         offerBigZh: '官方活动页',
         offerSubZh: '瑞典原装',
         offerBigEn: 'OFFICIAL',
@@ -365,6 +429,7 @@
         id: 'jd-sports-my',
         cat: 'fashion_beauty',
         icon: '👟',
+        domain: 'jdsports.my',
         offerBigZh: '大马官方店',
         offerSubZh: '运动潮鞋',
         offerBigEn: 'OFFICIAL',
@@ -390,6 +455,7 @@
         id: 'love-bonito-my',
         cat: 'fashion_beauty',
         icon: '👚',
+        domain: 'lovebonito.com',
         offerBigZh: '官方特惠页',
         offerSubZh: '亚洲剪裁',
         offerBigEn: 'OFFICIAL MY',
@@ -415,6 +481,7 @@
         id: 'tomaz-my',
         cat: 'fashion_beauty',
         icon: '👞',
+        domain: 'tomaz.my',
         offerBigZh: '皮鞋/电竞椅',
         offerSubZh: '组合套装特惠',
         offerBigEn: 'BUNDLE DEALS',
@@ -440,6 +507,7 @@
         id: 'focus-point',
         cat: 'fashion_beauty',
         icon: '👓',
+        domain: 'focus-point.com',
         offerBigZh: '隐形眼镜特惠',
         offerSubZh: '+ 大牌墨镜折扣',
         offerBigEn: 'LENS & FRAMES',
@@ -465,6 +533,7 @@
         id: 'poplook-my',
         cat: 'fashion_beauty',
         icon: '🧕',
+        domain: 'poplook.com',
         offerBigZh: '满额免运费',
         offerSubZh: '+ 节庆家庭套装',
         offerBigEn: 'FREE SHIPPING',
@@ -490,6 +559,7 @@
         id: 'juice-store',
         cat: 'fashion_beauty',
         icon: '🧢',
+        domain: 'juicestore.com',
         offerBigZh: '潮牌限量发售',
         offerSubZh: '+ 季末折扣专场',
         offerBigEn: 'STREETWEAR',
@@ -515,6 +585,7 @@
         id: 'bernardelli',
         cat: 'fashion_beauty',
         icon: '👜',
+        domain: 'bernardellistores.com',
         offerBigZh: '轻奢设计师款',
         offerSubZh: '直邮关税特惠',
         offerBigEn: 'LUXURY SALE',
@@ -541,6 +612,7 @@
         id: 'poney-my',
         cat: 'fashion_beauty',
         icon: '🧸',
+        domain: 'poney.com.my',
         offerBigZh: '大马童装大牌',
         offerSubZh: '亲子服饰特惠',
         offerBigEn: 'KIDS FASHION',
@@ -566,6 +638,7 @@
         id: 'tumi-my',
         cat: 'fashion_beauty',
         icon: '🧳',
+        domain: 'tumi.my',
         offerBigZh: '高端商务箱包',
         offerSubZh: '大马官网直达',
         offerBigEn: 'TUMI MY',
@@ -593,6 +666,7 @@
         id: 'eat-cake-today',
         cat: 'food_finance',
         icon: '🎂',
+        domain: 'eatcaketoday.com',
         offerBigZh: '全马蛋糕预订',
         offerSubZh: '当日配送',
         offerBigEn: 'CAKE MY',
@@ -618,6 +692,7 @@
         id: 'albert-wines',
         cat: 'food_finance',
         icon: '🍷',
+        domain: 'albertwines2u.com.my',
         offerBigZh: '聚会整箱特惠',
         offerSubZh: '大马本地配送',
         offerBigEn: 'BUNDLE OFFERS',
@@ -643,6 +718,7 @@
         id: 'pai-wellness',
         cat: 'food_finance',
         icon: '🌿',
+        domain: 'paiwellness.com',
         offerBigZh: '养生礼盒特惠',
         offerSubZh: '官方满减活动',
         offerBigEn: 'WELLNESS DEALS',
@@ -668,6 +744,7 @@
         id: 'ringgitplus-cc',
         cat: 'food_finance',
         icon: '💳',
+        domain: 'ringgitplus.com',
         offerBigZh: '银行卡对比',
         offerSubZh: '官方申请入口',
         offerBigEn: 'COMPARE MY',
@@ -693,6 +770,7 @@
         id: 'ringgitplus-loan',
         cat: 'food_finance',
         icon: '🏦',
+        domain: 'ringgitplus.com',
         offerBigZh: '低息快速审批',
         offerSubZh: '全马银行比价',
         offerBigEn: 'LOW INTEREST',
@@ -720,6 +798,7 @@
         id: 'xiaomi-my',
         cat: 'tech_home',
         icon: '📱',
+        domain: 'mi.com',
         offerBigZh: '大马官网直降',
         offerSubZh: '+ 赠品与免息分期',
         offerBigEn: 'OFFICIAL DEALS',
@@ -745,6 +824,7 @@
         id: 'corvan-asia',
         cat: 'tech_home',
         icon: '🧹',
+        domain: 'corvan.com.my',
         offerBigZh: '家电直降+赠刷头',
         offerSubZh: '大马本地保修',
         offerBigEn: 'BUNDLE SAVE',
@@ -770,6 +850,7 @@
         id: 'stryv-my',
         cat: 'tech_home',
         icon: '💇‍♀️',
+        domain: 'stryv.co',
         offerBigZh: '造型神器礼盒',
         offerSubZh: '限时组合特惠',
         offerBigEn: 'STYLER SETS',
@@ -795,6 +876,7 @@
         id: 'xp-pen-my',
         cat: 'tech_home',
         icon: '🎨',
+        domain: 'xp-pen.my',
         offerBigZh: '大马官方店',
         offerSubZh: '数位手绘板',
         offerBigEn: 'XP-PEN MY',
@@ -820,6 +902,7 @@
         id: 'homestyler',
         cat: 'tech_home',
         icon: '🏡',
+        domain: 'homestyler.com',
         offerBigZh: 'Pro会员立减',
         offerSubZh: '免费3D户型渲染',
         offerBigEn: 'PRO DISCOUNT',
@@ -847,6 +930,7 @@
         id: 'trevo-my',
         cat: 'travel',
         icon: '🚗',
+        domain: 'trevo.my',
         offerBigZh: '租车立减优惠',
         offerSubZh: '新客首单专享',
         offerBigEn: 'CAR RENTAL OFF',
@@ -872,6 +956,7 @@
         id: 'ninja-wifi',
         cat: 'travel',
         icon: '📶',
+        domain: 'ninjawifi.com',
         offerBigZh: '出国无限流量',
         offerSubZh: '机场取还特惠',
         offerBigEn: 'UNLIMITED WIFI',
@@ -898,6 +983,7 @@
         id: 'traveloka-my-1212',
         cat: 'travel',
         icon: '✈️',
+        domain: 'traveloka.com',
         offerBigZh: '最高 50% OFF',
         offerSubZh: '减RM300优惠码',
         offerBigEn: '50% OFF + RM300',
@@ -923,6 +1009,7 @@
         id: 'hopegoo-xmas',
         cat: 'travel',
         icon: '🎄',
+        domain: 'hopegoo.com',
         offerBigZh: '往返RM1 / RM99',
         offerSubZh: '满RM400减399',
         offerBigEn: 'RM1 / RM99 FLY',
@@ -948,6 +1035,7 @@
         id: 'kkday-global',
         cat: 'travel',
         icon: '🎡',
+        domain: 'kkday.com',
         offerBigZh: '景点门票交通',
         offerSubZh: '全球当地体验',
         offerBigEn: 'TOURS & TICKETS',
@@ -973,6 +1061,7 @@
         id: 'klook-travel',
         cat: 'travel',
         icon: '🧡',
+        domain: 'klook.com',
         offerBigZh: '客路玩乐特惠',
         offerSubZh: '门票酒店接驳',
         offerBigEn: 'KLOOK DEALS',
@@ -998,6 +1087,7 @@
         id: 'all-accor-plus',
         cat: 'travel',
         icon: '🏨',
+        domain: 'accorplus.com',
         offerBigZh: '亚太酒店会员',
         offerSubZh: '住行餐饮特权',
         offerBigEn: 'ACCOR+ PASS',
@@ -1023,6 +1113,7 @@
         id: 'easybook-my',
         cat: 'travel',
         icon: '🚌',
+        domain: 'easybook.com',
         offerBigZh: '巴士票 30% OFF',
         offerSubZh: '早鸟限时特惠',
         offerBigEn: 'UP TO 30% OFF',
@@ -1048,6 +1139,7 @@
         id: 'etihad-airways',
         cat: 'travel',
         icon: '🛫',
+        domain: 'etihad.com',
         offerBigZh: '阿提哈德航空',
         offerSubZh: '全球航线特惠',
         offerBigEn: 'ETIHAD AIR',
@@ -1073,6 +1165,7 @@
         id: 'zen-hotels',
         cat: 'travel',
         icon: '🛏️',
+        domain: 'zenhotels.com',
         offerBigZh: '全球酒店特惠',
         offerSubZh: '超值住宿比价',
         offerBigEn: 'HOTEL DEALS',
@@ -1098,6 +1191,7 @@
         id: 'tiket-com',
         cat: 'travel',
         icon: '🎫',
+        domain: 'tiket.com',
         offerBigZh: '东南亚机酒',
         offerSubZh: '印尼及周边特惠',
         offerBigEn: 'TIKET.COM',
@@ -1123,6 +1217,7 @@
         id: 'kiwi-global',
         cat: 'travel',
         icon: '🧭',
+        domain: 'kiwi.com',
         offerBigZh: '特价联程机票',
         offerSubZh: '智能跨航司组合',
         offerBigEn: 'CHEAP FLIGHTS',
@@ -1148,6 +1243,7 @@
         id: 'airpaz-global',
         cat: 'travel',
         icon: '🛩️',
+        domain: 'airpaz.com',
         offerBigZh: '亚太廉航比价',
         offerSubZh: '大马本地支付',
         offerBigEn: 'AIRPAZ DEALS',
@@ -1173,6 +1269,7 @@
         id: 'trainpal',
         cat: 'travel',
         icon: '🚄',
+        domain: 'mytrainpal.com',
         offerBigZh: '欧洲英国火车',
         offerSubZh: '分程购票省钱',
         offerBigEn: 'RAIL TICKETS',
@@ -1200,6 +1297,7 @@
         id: 'wps-office',
         cat: 'ai_office',
         icon: '📄',
+        domain: 'wps.com',
         offerBigZh: 'Pro会员特惠',
         offerSubZh: 'PDF+AI办公套件',
         offerBigEn: 'PRO DEAL',
@@ -1225,6 +1323,7 @@
         id: 'wegic-ai',
         cat: 'ai_office',
         icon: '🤖',
+        domain: 'wegic.ai',
         offerBigZh: 'AI免费生成官网',
         offerSubZh: '对话1分钟建站',
         offerBigEn: 'AI WEB BUILDER',
@@ -1250,6 +1349,7 @@
         id: 'imobie',
         cat: 'ai_office',
         icon: '📲',
+        domain: 'imobie.com',
         offerBigZh: '官方活动页',
         offerSubZh: '换机备份/修复',
         offerBigEn: 'OFFICIAL',
@@ -1275,6 +1375,7 @@
         id: 'appsumo',
         cat: 'ai_office',
         icon: '🧰',
+        domain: 'appsumo.com',
         offerBigZh: 'SaaS特惠场',
         offerSubZh: '官方精选',
         offerBigEn: 'SAAS DEALS',
@@ -1300,6 +1401,7 @@
         id: 'stacksocial',
         cat: 'ai_office',
         icon: '💻',
+        domain: 'stacksocial.com',
         offerBigZh: '软件组合特惠',
         offerSubZh: '正版授权特卖',
         offerBigEn: 'COURSES',
@@ -1326,6 +1428,7 @@
         id: 'panelplace-global',
         cat: 'ai_office',
         icon: '💰',
+        domain: 'panelplace.com',
         offerBigZh: '在线问卷赚赏金',
         offerSubZh: '免费注册探索',
         offerBigEn: 'PAID SURVEYS',
@@ -1353,6 +1456,7 @@
         id: 'seagm-paypal',
         cat: 'gaming_tv',
         icon: '🎮',
+        domain: 'seagm.com',
         offerBigZh: 'PayPal 15% OFF',
         offerSubZh: '游戏点卡专享',
         offerBigEn: '15% OFF',
@@ -1378,6 +1482,7 @@
         id: 'seagm-general',
         cat: 'gaming_tv',
         icon: '🕹️',
+        domain: 'seagm.com',
         offerBigZh: '点卡礼卡折扣',
         offerSubZh: '24小时秒发卡',
         offerBigEn: 'GAME TOP-UP',
@@ -1403,6 +1508,7 @@
         id: 'binge-tv',
         cat: 'gaming_tv',
         icon: '🎬',
+        domain: 'binge.com.au',
         offerBigZh: '流媒体会员特惠',
         offerSubZh: '大片热剧畅看',
         offerBigEn: 'STREAMING DEAL',
@@ -1429,6 +1535,7 @@
         id: 'tiqets-global',
         cat: 'gaming_tv',
         icon: '🏛️',
+        domain: 'tiqets.com',
         offerBigZh: '博物馆与乐园',
         offerSubZh: '免排队电子票',
         offerBigEn: 'MUSEUMS & PARKS',
@@ -1454,6 +1561,7 @@
         id: 'gameseal-global',
         cat: 'gaming_tv',
         icon: '🎯',
+        domain: 'gameseal.com',
         offerBigZh: '游戏激活码/礼卡',
         offerSubZh: '支持Crypto支付',
         offerBigEn: 'GAME KEYS',
@@ -1481,6 +1589,7 @@
         id: 'udemy-us',
         cat: 'edu_net',
         icon: '🎓',
+        domain: 'udemy.com',
         offerBigZh: '全球网课专场',
         offerSubZh: '终身反复观看',
         offerBigEn: 'UDEMY',
@@ -1506,6 +1615,7 @@
         id: 'ioa-course',
         cat: 'edu_net',
         icon: '📜',
+        domain: 'internationalopenacademy.com',
         offerBigZh: '在线认证课',
         offerSubZh: '灵活自学',
         offerBigEn: 'COURSES',
@@ -1531,6 +1641,7 @@
         id: 'skillup',
         cat: 'edu_net',
         icon: '📚',
+        domain: 'skillup.online',
         offerBigZh: '职场技能特惠',
         offerSubZh: '实战认证培训',
         offerBigEn: 'SKILL DEALS',
@@ -1556,6 +1667,7 @@
         id: 'hideme-vpn',
         cat: 'edu_net',
         icon: '🛡️',
+        domain: 'hide.me',
         offerBigZh: '官方套餐优惠',
         offerSubZh: '隐私加密',
         offerBigEn: 'VPN DEALS',
@@ -1581,6 +1693,7 @@
         id: 'proxy-cheap',
         cat: 'edu_net',
         icon: '🌐',
+        domain: 'proxy-cheap.com',
         offerBigZh: '企业级多节点',
         offerSubZh: '按量灵活特惠',
         offerBigEn: 'PROXY DEALS',
@@ -1606,6 +1719,7 @@
         id: 'experian',
         cat: 'edu_net',
         icon: '📊',
+        domain: 'experian.com.my',
         offerBigZh: '信用报告自查',
         offerSubZh: '贷款前必查参考',
         offerBigEn: 'CREDIT CHECK',
@@ -1632,12 +1746,18 @@
     const PROMO_UI = {
       zh: {
         title: '大马吉通 · 每日神券与折扣',
-        sub: '合作品牌官方入口 · 实时促销与领券页一键直达',
-        heroNote: '点击直达合作品牌官方页面，查看实时优惠与活动规则',
-        countFmt: (n) => `${n} 项优惠`,
+        sub: '聚合 50+ 国际与大马官方平台 · 点卡片看详情再领券',
+        heroNote: '覆盖 50+ 热门平台 · 点击卡片可查看详细优惠说明',
+        countFmt: (n) => `50+ 平台 · ${n} 项`,
         searchPh: '搜品牌或优惠：如 Shopee, Traveloka, Klook, 机票, 酒店...',
+        detailBtn: '详情',
         goBtn: '🔥 直达官方领券',
         copyGoBtn: '📋 复制券码并前往',
+        modalOfferLabel: '核心优惠亮点',
+        modalDescLabel: '活动与使用说明',
+        modalHowLabel: '领券步骤提示',
+        modalHowText: '1. 点击下方按钮跳转至官方合作活动页；\n2. 登录账号并领取页面显示的折扣券/免运券（如有券码已自动为您复制）；\n3. 结账时选择对应优惠券或输入券码即可享受立减。',
+        modalClose: '关闭',
         copiedToast: (c) => `已复制券码 ${c}，正在打开优惠页...`,
         goToast: '正在打开官方领券页...',
         empty: '当前分类或关键词下暂无对应优惠，试试切换分类或清空搜索。',
@@ -1646,12 +1766,18 @@
       },
       en: {
         title: 'DamaJitong · Daily Vouchers & Deals',
-        sub: 'Official partner portals · Live promotions & vouchers in 1 tap',
-        heroNote: 'Tap any partner card to view live offers on the official site',
-        countFmt: (n) => `${n} deals`,
+        sub: '50+ Global & MY Official Platforms · Tap card for full details',
+        heroNote: '50+ Top Platforms · Tap any card to view full voucher details',
+        countFmt: (n) => `50+ Sites · ${n}`,
         searchPh: 'Search brand or deal: Shopee, Free Ship, 15% OFF, Credit Card...',
+        detailBtn: 'Details',
         goBtn: '🔥 Claim Official Offer',
         copyGoBtn: '📋 Copy Code & Go',
+        modalOfferLabel: 'Key Voucher Highlights',
+        modalDescLabel: 'Offer Description & Terms',
+        modalHowLabel: 'How to Claim',
+        modalHowText: '1. Tap the button below to open the official partner page;\n2. Sign in and claim available vouchers (any promo code is auto-copied);\n3. Apply the voucher or code at checkout.',
+        modalClose: 'Close',
         copiedToast: (c) => `Code ${c} copied — opening offer...`,
         goToast: 'Opening official partner offer...',
         empty: 'No deals match your filter. Try another category or clear search.',
@@ -1660,12 +1786,18 @@
       },
       ms: {
         title: 'DamaJitong · Baucar & Diskaun Harian',
-        sub: 'Portal rasmi rakan kongsi · Promosi & baucar semasa 1 klik',
-        heroNote: 'Tekan kad untuk lihat tawaran semasa di laman rasmi',
-        countFmt: (n) => `${n} tawaran`,
+        sub: '50+ Platform Rasmi Global & MY · Tekan kad untuk info penuh',
+        heroNote: '50+ Platform Popular · Tekan kad untuk lihat butiran baucar',
+        countFmt: (n) => `50+ Platform · ${n}`,
         searchPh: 'Cari jenama atau diskaun: Shopee, Pos Percuma, 15% OFF...',
+        detailBtn: 'Butiran',
         goBtn: '🔥 Tebus Tawaran Rasmi',
         copyGoBtn: '📋 Salin Kod & Pergi',
+        modalOfferLabel: 'Sorotan Utama Baucar',
+        modalDescLabel: 'Penerangan & Syarat Tawaran',
+        modalHowLabel: 'Cara Menebus',
+        modalHowText: '1. Tekan butang di bawah untuk buka halaman rasmi rakan kongsi;\n2. Log masuk & tuntut baucar tersedia (kod promo disalin automatik);\n3. Guna baucar atau kod semasa pembayaran.',
+        modalClose: 'Tutup',
         copiedToast: (c) => `Kod ${c} disalin — membuka tawaran...`,
         goToast: 'Membuka tawaran rakan kongsi...',
         empty: 'Tiada tawaran sepadan. Cuba kategori lain atau kosongkan carian.',
@@ -1780,19 +1912,31 @@
         return `
           <div class="card-elevated bg-white rounded-2xl overflow-hidden shadow-xs border border-gray-100">
             <div class="flex items-stretch">
-              <!-- 左侧优惠券票根大字高亮区 -->
-              <div onclick="triggerPromo('${p.id}')" class="coupon-stub w-28 shrink-0 text-white px-2.5 py-3.5 flex flex-col items-center justify-center text-center cursor-pointer select-none">
-                <span class="text-xl mb-1">${p.icon}</span>
-                <div class="font-black text-[13px] leading-tight tracking-tight">${offerBig}</div>
-                <div class="mt-1 text-[10px] font-bold bg-black/20 px-1.5 py-0.5 rounded-full leading-tight">${offerSub}</div>
+              <!-- 左侧优惠券票根品牌Logo + 福利高亮区（点击打开详情弹窗） -->
+              <div onclick="openPromoDetail('${p.id}')" class="coupon-stub w-28 shrink-0 text-white px-2.5 py-3 flex flex-col items-center justify-center text-center cursor-pointer select-none">
+                <div class="w-12 h-12 rounded-2xl bg-white shadow-sm border border-white/80 flex items-center justify-center p-1.5 mb-1.5 overflow-hidden shrink-0">
+                  ${p.domain ? `
+                    <img src="https://www.google.com/s2/favicons?domain=${p.domain}&sz=128"
+                         alt="${badge}"
+                         loading="lazy"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                         class="w-full h-full object-contain rounded-lg" />
+                    <span style="display:none" class="w-full h-full items-center justify-center text-xl">${p.icon}</span>
+                  ` : `<span class="text-xl">${p.icon}</span>`}
+                </div>
+                <div class="font-black text-[12px] leading-tight tracking-tight">${offerBig}</div>
+                <div class="mt-1 text-[9.5px] font-bold bg-black/20 px-1.5 py-0.5 rounded-full leading-tight line-clamp-1">${offerSub}</div>
               </div>
 
               <!-- 右侧品牌与具体优惠规则 -->
               <div class="flex-1 min-w-0 p-3 flex flex-col justify-between space-y-2">
-                <div>
-                  <div class="flex items-center gap-1.5 flex-wrap mb-1">
-                    <span class="text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-full">${badge}</span>
-                    ${p.code ? `<span class="text-[10px] font-mono font-bold bg-slate-100 text-slate-800 px-2 py-0.5 rounded">码: ${p.code}</span>` : ''}
+                <div onclick="openPromoDetail('${p.id}')" class="cursor-pointer">
+                  <div class="flex items-center justify-between gap-1.5 mb-1">
+                    <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                      <span class="text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-full">${badge}</span>
+                      ${p.code ? `<span class="text-[10px] font-mono font-bold bg-slate-100 text-slate-800 px-2 py-0.5 rounded">码: ${p.code}</span>` : ''}
+                    </div>
+                    <span class="text-[10px] font-bold text-orange-600 shrink-0">${ui.detailBtn} ›</span>
                   </div>
                   <h2 class="font-black text-gray-900 text-[14px] leading-snug">${title}</h2>
                   <div class="mt-1 text-[11px] font-bold text-emerald-700 bg-emerald-50/80 border border-emerald-200/70 rounded-lg px-2 py-1 leading-snug">
@@ -1801,15 +1945,79 @@
                   <p class="text-[11px] text-gray-500 mt-1 line-clamp-2 leading-relaxed">${desc}</p>
                 </div>
 
-                <button type="button" onclick="triggerPromo('${p.id}')"
-                        class="w-full py-2 rounded-xl bg-gradient-to-r from-rose-600 to-orange-500 hover:opacity-95 text-white text-xs font-extrabold shadow-2xs transition">
-                  ${btnLabel}
-                </button>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="openPromoDetail('${p.id}')"
+                          class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 text-[11px] font-extrabold shrink-0 transition">
+                    ℹ️ ${ui.detailBtn}
+                  </button>
+                  <button type="button" onclick="triggerPromo('${p.id}')"
+                          class="flex-1 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-orange-500 hover:opacity-95 text-white text-xs font-extrabold shadow-2xs transition">
+                    ${btnLabel}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         `;
       }).join('');
+    }
+
+    function openPromoDetail(id) {
+      const p = PROMO_ITEMS.find(x => x.id === id);
+      if (!p) return;
+      const ui = PROMO_UI[currentLang];
+      const title = currentLang === 'en' ? p.titleEn : (currentLang === 'ms' ? p.titleMs : p.titleZh);
+      const desc = currentLang === 'en' ? p.descEn : (currentLang === 'ms' ? p.descMs : p.descZh);
+      const badge = currentLang === 'en' ? p.badgeEn : (currentLang === 'ms' ? p.badgeMs : p.badgeZh);
+      const offerBig = currentLang === 'en' ? p.offerBigEn : (currentLang === 'ms' ? p.offerBigMs : p.offerBigZh);
+      const offerSub = currentLang === 'en' ? p.offerSubEn : (currentLang === 'ms' ? p.offerSubMs : p.offerSubZh);
+      const perk = currentLang === 'en' ? p.perkEn : (currentLang === 'ms' ? p.perkMs : p.perkZh);
+
+      const logoBox = document.getElementById('mLogoBox');
+      if (p.domain) {
+        logoBox.innerHTML = `<img src="https://www.google.com/s2/favicons?domain=${p.domain}&sz=128" alt="${badge}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-contain rounded-xl" /><span style="display:none" class="w-full h-full items-center justify-center text-2xl">${p.icon}</span>`;
+      } else {
+        logoBox.innerHTML = `<span class="text-2xl">${p.icon}</span>`;
+      }
+
+      document.getElementById('mBadge').textContent = badge;
+      document.getElementById('mOfferSub').textContent = offerSub;
+      document.getElementById('mTitle').textContent = title;
+      document.getElementById('mOfferLabel').textContent = ui.modalOfferLabel;
+      document.getElementById('mOfferBig').textContent = offerBig;
+      document.getElementById('mPerk').textContent = '🎁 ' + perk;
+      document.getElementById('mDescLabel').textContent = ui.modalDescLabel;
+      document.getElementById('mDesc').textContent = desc;
+      document.getElementById('mHowLabel').textContent = ui.modalHowLabel;
+      document.getElementById('mHowTxt').textContent = ui.modalHowText;
+      document.getElementById('mCloseBtn').textContent = ui.modalClose;
+
+      const codeWrap = document.getElementById('mCodeWrap');
+      if (p.code) {
+        codeWrap.classList.remove('hidden');
+        document.getElementById('mCodeTxt').textContent = p.code;
+        document.getElementById('mCopyOnlyBtn').onclick = () => {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(p.code).catch(() => {});
+          }
+          showToast(ui.copiedToast(p.code));
+        };
+      } else {
+        codeWrap.classList.add('hidden');
+      }
+
+      const actionBtn = document.getElementById('mActionBtn');
+      actionBtn.textContent = p.code ? ui.copyGoBtn : ui.goBtn;
+      actionBtn.onclick = () => {
+        closePromoDetail();
+        triggerPromo(p.id);
+      };
+
+      document.getElementById('promoDetailModal').classList.remove('hidden');
+    }
+
+    function closePromoDetail() {
+      document.getElementById('promoDetailModal')?.classList.add('hidden');
     }
 
     setPromoLang(currentLang);
