@@ -876,6 +876,19 @@
 
     function launchPartnerSearch() {
       const t = TRAVEL_I18N[currentLang];
+      renderTravelDeals();
+
+      const kw = (document.getElementById('travelSearchInput')?.value || '').trim();
+      const destSel = activeTab === 'flight'
+        ? document.getElementById('flightDest')
+        : document.getElementById('destSelect');
+      const originSel = document.getElementById('flightOrigin');
+
+      const destText = (destSel && destSel.value !== 'all') ? (destSel.options[destSel.selectedIndex]?.text || '') : '';
+      const originText = (activeTab === 'flight' && originSel) ? (originSel.options[originSel.selectedIndex]?.text || '') : '';
+      const summaryParts = [originText ? `${originText} →` : '', destText, kw].filter(Boolean);
+      const summaryLabel = summaryParts.join(' ').trim();
+
       const defaultMap = {
         hotel: AFFILIATE_LINKS.traveloka,
         flight: AFFILIATE_LINKS.hopegoo,
@@ -883,8 +896,40 @@
         bus: AFFILIATE_LINKS.easybook
       };
       const targetUrl = defaultMap[activeTab] || AFFILIATE_LINKS.traveloka;
-      showToast(t.redirectToast);
-      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+
+      // If there are matching deal cards on this page and user typed a keyword or chose a destination, scroll to show filtered deals first;
+      // clicking again or clicking any deal card opens the partner directly.
+      const dealsBox = document.getElementById('dealsContainer');
+      const hasResults = dealsBox && !dealsBox.querySelector('button[onclick="resetAllTravelFilters()"]');
+
+      if (summaryLabel && hasResults && !window._travelScrolledOnce) {
+        window._travelScrolledOnce = true;
+        setTimeout(() => { window._travelScrolledOnce = false; }, 3500);
+        const filterToast = currentLang === 'en'
+          ? `Filtered deals for "${summaryLabel}" — tap any deal or tap Compare again to open partner`
+          : (currentLang === 'ms'
+              ? `Tawaran ditapis untuk "${summaryLabel}" — tekan tawaran atau tekan Banding sekali lagi`
+              : `已为您筛选「${summaryLabel}」相关特惠，点下方卡片或再按一次直达平台`);
+        showToast(filterToast);
+        document.getElementById('dealsListHeading')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+
+      if (summaryLabel && navigator.clipboard) {
+        navigator.clipboard.writeText(summaryLabel).catch(() => {});
+        const jumpToast = currentLang === 'en'
+          ? `Copied "${summaryLabel}" — opening partner booking page...`
+          : (currentLang === 'ms'
+              ? `Disalin "${summaryLabel}" — membuka laman tempahan...`
+              : `已复制行程「${summaryLabel}」，正在打开官方预订页...`);
+        showToast(jumpToast);
+      } else {
+        showToast(t.redirectToast);
+      }
+
+      setTimeout(() => {
+        window.open(targetUrl, '_blank', 'noopener,noreferrer');
+      }, 280);
     }
 
     function handleDealBook(dealId) {
