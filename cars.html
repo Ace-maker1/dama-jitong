@@ -8,8 +8,32 @@
   <link rel="apple-touch-icon" sizes="1024x1024" href="/icon.png?v=4">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: #eef0f4; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --font-ui: 'Plus Jakarta Sans', 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    body {
+      font-family: var(--font-ui);
+      font-size: 15px;
+      line-height: 1.62;
+      color: #0f172a;
+      background-color: #f1f5f9;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3 { letter-spacing: -0.015em; }
+    .num-tabular { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+    @keyframes floatBob { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+    @keyframes driveBounce { 0%, 100% { transform: translateX(0px) translateY(0px); } 25% { transform: translateX(2px) translateY(-2px); } 75% { transform: translateX(-2px) translateY(-1px); } }
+    @keyframes shineSweep { 0% { transform: translateX(-120%) skewX(-20deg); } 100% { transform: translateX(260%) skewX(-20deg); } }
+    .anim-float { animation: floatBob 2.8s ease-in-out infinite; }
+    .anim-drive { animation: driveBounce 2.2s ease-in-out infinite; }
+    .btn-shine { position: relative; overflow: hidden; }
+    .btn-shine::after { content: ""; position: absolute; top: 0; left: 0; width: 45%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.42), transparent); animation: shineSweep 3.2s infinite; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .glass-pill { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
@@ -23,10 +47,50 @@
     })();
   </script>
 </head>
-<body class="max-w-md mx-auto bg-[#f5f6f8] min-h-screen flex flex-col relative shadow-[0_0_40px_rgba(15,23,42,0.12)]">
+<body class="w-full min-h-screen flex flex-col relative overflow-x-hidden bg-[#f1f5f9]">
+
+  <!-- 电脑端官网顶部导航栏 (PC Desktop Official Navbar) -->
+  <div class="hidden md:block sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs overflow-x-clip">
+    <div class="max-w-7xl mx-auto px-4 lg:px-6 h-16 flex items-center justify-between gap-2 lg:gap-3">
+      <a href="/" class="flex items-center gap-2 shrink-0 min-w-0">
+        <img src="/icon.png?v=4" alt="大马吉通" onerror="this.onerror=null;this.src='/icon.png';" class="w-9 h-9 rounded-xl object-cover border border-slate-200 shadow-2xs bg-[#F8F6F0] shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span id="pcCarBrandTitle" class="font-black text-base lg:text-lg text-slate-900 tracking-tight whitespace-nowrap">大马吉通</span>
+            <span class="hidden xl:inline-block text-[10px] font-black bg-blue-700 text-white px-1.5 py-0.5 rounded whitespace-nowrap">CARS · MY</span>
+          </div>
+          <div id="pcCarBrandSub" class="hidden xl:block text-[11px] text-slate-500 truncate max-w-[260px]">全马买卖车专场 · 车主直卖与实车实价</div>
+        </div>
+      </a>
+
+      <nav class="flex items-center gap-0.5 text-xs font-extrabold text-slate-700 min-w-0 overflow-x-auto no-scrollbar">
+        <a href="/" id="pcNavHome" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl hover:bg-slate-100 transition">🏠 首页</a>
+        <a href="/property.html" id="pcNavProp" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl hover:bg-slate-100 transition">🏢 房屋出租</a>
+        <a href="/cars.html" id="pcNavCars" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl bg-blue-50 text-blue-700 transition">🚗 二手车</a>
+        <a href="/biz.html" id="pcNavBiz" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl hover:bg-slate-100 transition">🏪 本地黄页</a>
+        <a href="/promos.html" id="pcNavPromos" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl hover:bg-slate-100 text-rose-600 transition">🎟️ 每日神券</a>
+        <a href="/travel.html" id="pcNavTravel" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl hover:bg-slate-100 transition">✈️ 机酒比价</a>
+        <a href="/map.html" id="pcNavMap" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl hover:bg-slate-100 transition">🧭 出行导航</a>
+        <a href="/forum.html" id="pcNavForum" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl hover:bg-slate-100 transition">💬 吹水站</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center bg-slate-100 rounded-full p-0.5 text-[11px] font-bold border border-slate-200 shrink-0">
+          <button type="button" onclick="setCarLang('zh')" id="pcCarLang-zh" class="px-2 py-1 rounded-full bg-blue-700 text-white transition whitespace-nowrap">CN</button>
+          <button type="button" onclick="setCarLang('en')" id="pcCarLang-en" class="px-2 py-1 rounded-full text-slate-600 hover:text-slate-900 transition whitespace-nowrap">EN</button>
+          <button type="button" onclick="setCarLang('ms')" id="pcCarLang-ms" class="px-2 py-1 rounded-full text-slate-600 hover:text-slate-900 transition whitespace-nowrap">BM</button>
+        </div>
+        <button type="button" onclick="openSellCarModal()" id="pcSellCarCta"
+                class="whitespace-nowrap shrink-0 btn-shine bg-gradient-to-r from-amber-400 to-orange-500 hover:opacity-95 text-slate-950 text-xs font-black px-3 py-2 rounded-xl shadow-sm transition">
+          + 免费卖车
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- 顶部导航横幅 -->
-  <header class="relative bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-900 text-white pt-3.5 pb-7 px-4 shadow-md overflow-hidden rounded-b-[26px]">
+  <header class="relative bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-900 text-white pt-3.5 pb-7 md:pb-10 px-4 shadow-md overflow-hidden rounded-b-[26px] md:rounded-none">
+    <div class="max-w-7xl mx-auto">
     <svg class="absolute right-0 bottom-0 w-44 h-36 opacity-10 pointer-events-none" viewBox="0 0 200 160" fill="none">
       <circle cx="155" cy="40" r="65" fill="white"/>
       <path d="M20 120 L55 80 H145 L180 120 V145 H20 Z" fill="white"/>
@@ -48,8 +112,8 @@
         </div>
       </div>
 
-      <!-- 三语切换 -->
-      <div class="flex items-center bg-black/30 glass-pill rounded-full p-0.5 text-[11px] font-bold shrink-0 border border-white/15">
+      <!-- 三语切换（手机端显示，电脑端统一在顶部官网导航栏切换） -->
+      <div class="md:hidden flex items-center bg-black/30 glass-pill rounded-full p-0.5 text-[11px] font-bold shrink-0 border border-white/15">
         <button onclick="setCarLang('zh')" id="cLang-zh" class="px-2 py-0.5 rounded-full bg-white text-blue-950 transition">CN</button>
         <button onclick="setCarLang('en')" id="cLang-en" class="px-2 py-0.5 rounded-full text-white/85 transition">EN</button>
         <button onclick="setCarLang('ms')" id="cLang-ms" class="px-2 py-0.5 rounded-full text-white/85 transition">BM</button>
@@ -65,10 +129,11 @@
         + 免费卖车
       </button>
     </div>
+    </div>
   </header>
 
   <!-- 搜索与核心优势开关卡片 -->
-  <section class="relative z-20 -mt-4 mx-3 bg-white rounded-2xl shadow-[0_6px_20px_rgba(15,23,42,0.07)] border border-gray-100 p-3 space-y-2.5">
+  <section class="relative z-20 -mt-4 md:-mt-6 mx-3 md:mx-auto md:max-w-6xl bg-white rounded-2xl shadow-[0_8px_28px_rgba(15,23,42,0.07)] border border-slate-200/75 p-3.5 md:p-4 space-y-3">
     <div class="flex items-center gap-1.5">
       <div class="relative flex-1">
         <input type="search" id="carSearchInput" oninput="renderCars()" placeholder="搜车型/品牌：如 Myvi, X50, Hilux, 七人车, 省油..."
@@ -106,10 +171,11 @@
     </div>
   </section>
 
+  <div class="w-full max-w-7xl mx-auto md:px-4 md:mt-4 flex-1">
   <!-- 专业多维过滤器 -->
-  <section class="mx-3 mt-2.5 bg-white rounded-2xl p-3 shadow-xs border border-gray-100 space-y-2 text-xs">
-    <div class="grid grid-cols-3 gap-1.5">
-      <select id="carBrandFilter" onchange="renderCars()" class="bg-gray-50 border border-gray-200 rounded-xl px-2 py-1.5 text-[11px] font-semibold">
+  <section class="mx-3 md:mx-0 mt-2.5 md:mt-0 bg-white rounded-2xl p-3.5 md:p-4 shadow-xs border border-slate-200/75 space-y-2.5 text-xs">
+    <div class="grid grid-cols-3 md:grid-cols-6 gap-2">
+      <select id="carBrandFilter" onchange="renderCars()" class="bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-2 text-xs font-semibold">
         <option value="">全部品牌</option>
         <option value="Perodua">Perodua</option>
         <option value="Proton">Proton</option>
@@ -125,7 +191,7 @@
         <option value="Other">其他品牌</option>
       </select>
 
-      <select id="carPriceFilter" onchange="renderCars()" class="bg-gray-50 border border-gray-200 rounded-xl px-2 py-1.5 text-[11px] font-semibold">
+      <select id="carPriceFilter" onchange="renderCars()" class="bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-2 text-xs font-semibold">
         <option value="">全车总价 RM</option>
         <option value="0-20000">RM 20k 以下</option>
         <option value="20000-45000">RM 20k - 45k</option>
@@ -134,7 +200,7 @@
         <option value="150000-9999999">RM 150k 以上</option>
       </select>
 
-      <select id="carYearFilter" onchange="renderCars()" class="bg-gray-50 border border-gray-200 rounded-xl px-2 py-1.5 text-[11px] font-semibold">
+      <select id="carYearFilter" onchange="renderCars()" class="bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-2 text-xs font-semibold">
         <option value="">出厂年份</option>
         <option value="2023-2026">2023 - 2026</option>
         <option value="2020-2022">2020 - 2022</option>
@@ -142,10 +208,8 @@
         <option value="2010-2015">2010 - 2015</option>
         <option value="1990-2009">2009 及更早</option>
       </select>
-    </div>
 
-    <div class="grid grid-cols-3 gap-1.5">
-      <select id="carMileageFilter" onchange="renderCars()" class="bg-gray-50 border border-gray-200 rounded-xl px-2 py-1.5 text-[11px] font-semibold">
+      <select id="carMileageFilter" onchange="renderCars()" class="bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-2 text-xs font-semibold">
         <option value="">公里数 Mileage</option>
         <option value="30000">30,000 km 内</option>
         <option value="60000">60,000 km 内</option>
@@ -153,13 +217,13 @@
         <option value="150000">150,000 km 内</option>
       </select>
 
-      <select id="carTransFilter" onchange="renderCars()" class="bg-gray-50 border border-gray-200 rounded-xl px-2 py-1.5 text-[11px] font-semibold">
+      <select id="carTransFilter" onchange="renderCars()" class="bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-2 text-xs font-semibold">
         <option value="">变速箱</option>
         <option value="Auto">Auto 自动挡</option>
         <option value="Manual">Manual 手动挡</option>
       </select>
 
-      <select id="carSortBy" onchange="renderCars()" class="bg-blue-50/70 border border-blue-200 text-blue-950 rounded-xl px-2 py-1.5 text-[11px] font-bold">
+      <select id="carSortBy" onchange="renderCars()" class="bg-blue-50/70 border border-blue-200 text-blue-950 rounded-xl px-2.5 py-2 text-xs font-bold">
         <option value="default">排序：推荐+最新</option>
         <option value="nearest">距离看车点最近</option>
         <option value="price_asc">总价从低到高</option>
@@ -171,22 +235,23 @@
   </section>
 
   <!-- 车辆列表标题栏 -->
-  <div class="mx-4 mt-3.5 mb-2 flex items-center justify-between">
+  <div class="mx-4 md:mx-0 mt-4 mb-3 flex items-center justify-between">
     <div class="flex items-center gap-2">
       <span class="w-1.5 h-4 bg-blue-600 rounded-full"></span>
-      <h2 id="carListHeading" class="font-black text-gray-800 text-sm">精选认证与车主直卖车源</h2>
-      <span id="carCountBadge" class="text-[11px] bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-full font-bold">0 辆</span>
+      <h2 id="carListHeading" class="font-black text-slate-900 text-sm md:text-base">精选认证与车主直卖车源</h2>
+      <span id="carCountBadge" class="num-tabular text-[11px] bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-0.5 rounded-full font-bold">0 辆</span>
     </div>
-    <span id="carGpsStatusText" class="text-[10px] text-emerald-700 font-semibold"></span>
+    <span id="carGpsStatusText" class="text-[11px] text-emerald-700 font-semibold"></span>
   </div>
 
-  <!-- 车源列表容器 -->
-  <main id="carListContainer" class="px-3 pb-24 space-y-3 flex-1">
-    <div id="carLoadingText" class="bg-white rounded-2xl p-8 text-center text-gray-400 text-xs shadow-xs">正在加载全马实时车源...</div>
+  <!-- 车源列表容器（手机单列，电脑端响应式双列/三列卡片） -->
+  <main id="carListContainer" class="px-3 md:px-0 pb-24 md:pb-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+    <div id="carLoadingText" class="col-span-full bg-white rounded-2xl p-8 text-center text-gray-400 text-xs shadow-xs">正在加载全马实时车源...</div>
   </main>
+  </div>
 
   <!-- 底部快捷导航 -->
-  <nav class="fixed bottom-0 max-w-md w-full bg-white/95 glass-pill border-t border-gray-200 grid grid-cols-3 items-center py-2 z-30 text-center">
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 glass-pill border-t border-gray-200 grid grid-cols-3 items-center py-2 z-30 text-center">
     <a href="/" class="flex flex-col items-center text-gray-500 hover:text-red-600">
       <span class="text-base">🏠</span>
       <span id="navBackHomeTxt" class="text-[10px] font-bold mt-0.5">返回首页</span>
@@ -711,6 +776,40 @@
       document.getElementById('lblCarDesc').innerText = t.lblCarDesc;
       document.getElementById('fCarDesc').placeholder = t.phCarDesc;
       document.getElementById('carSubmitBtn').innerText = t.btnSubmitCar;
+
+      const pcCarMap = {
+        zh: {
+          pcCarBrandTitle: '大马吉通', pcCarBrandSub: '全马买卖车专场 · 车主直卖与实车实价',
+          pcNavHome: '🏠 首页', pcNavProp: '🏢 房屋出租', pcNavCars: '🚗 二手车', pcNavBiz: '🏪 本地黄页',
+          pcNavPromos: '🎟️ 每日神券', pcNavTravel: '✈️ 机酒比价', pcNavMap: '🧭 出行导航', pcNavForum: '💬 吹水站',
+          pcSellCarCta: '+ 免费卖车'
+        },
+        en: {
+          pcCarBrandTitle: 'DamaJitong', pcCarBrandSub: 'Malaysia Used Cars · Direct Owner & Full Prices',
+          pcNavHome: '🏠 Home', pcNavProp: '🏢 Property', pcNavCars: '🚗 Used Cars', pcNavBiz: '🏪 Directory',
+          pcNavPromos: '🎟️ Promos', pcNavTravel: '✈️ Travel', pcNavMap: '🧭 Navigate', pcNavForum: '💬 Forum',
+          pcSellCarCta: '+ Sell Car'
+        },
+        ms: {
+          pcCarBrandTitle: 'DamaJitong', pcCarBrandSub: 'Jual Beli Kereta MY · Terus Pemilik & Harga Penuh',
+          pcNavHome: '🏠 Utama', pcNavProp: '🏢 Rumah Sewa', pcNavCars: '🚗 Kereta', pcNavBiz: '🏪 Direktori',
+          pcNavPromos: '🎟️ Baucar', pcNavTravel: '✈️ Tiket & Hotel', pcNavMap: '🧭 Navigasi', pcNavForum: '💬 Forum',
+          pcSellCarCta: '+ Jual Kereta'
+        }
+      };
+      const pcm = pcCarMap[currentLang] || pcCarMap.zh;
+      Object.entries(pcm).forEach(([id, txt]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      });
+      ['zh', 'en', 'ms'].forEach(l => {
+        const pb = document.getElementById(`pcCarLang-${l}`);
+        if (pb) {
+          pb.className = l === currentLang
+            ? 'px-2 py-1 rounded-full bg-blue-700 text-white font-black shadow-2xs transition whitespace-nowrap'
+            : 'px-2 py-1 rounded-full text-slate-600 hover:text-slate-900 font-bold transition whitespace-nowrap';
+        }
+      });
 
       renderCarPhotoGrid();
       renderCars();
@@ -1305,34 +1404,36 @@
           : `<div class="px-3.5 pt-3 flex items-center gap-1.5">${p.is_pinned ? `<span class="bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded">${t.badgePinned}</span>` : ''}${sellerBadge}</div>`;
 
         return `
-          <div onclick="openCarDetail(${p.id})" class="card-elevated bg-white rounded-2xl overflow-hidden shadow-xs hover:shadow-md border ${p.is_pinned ? 'border-amber-300' : 'border-gray-100'} cursor-pointer">
-            ${imgBlock}
-            <div class="p-3.5 space-y-2">
-              <div class="flex items-center gap-1.5 flex-wrap text-[10px]">
-                <span class="bg-slate-100 text-slate-800 font-bold px-2 py-0.5 rounded">${c.brand} · ${c.bodyType}</span>
-                ${c.year ? `<span class="bg-blue-50 text-blue-700 font-bold px-2 py-0.5 rounded">${t.badgeYear(c.year)}</span>` : ''}
-                ${c.mileage ? `<span class="bg-purple-50 text-purple-700 font-bold px-2 py-0.5 rounded">🛣️ ${Math.round(c.mileage / 1000)}k km</span>` : ''}
-                <span class="bg-gray-100 text-gray-600 font-semibold px-1.5 py-0.5 rounded">${c.trans}</span>
-                ${distBadge}
-              </div>
-
-              <h3 class="font-black text-gray-900 text-[15px] leading-snug line-clamp-2">${getLocalizedCarTitle(p)}</h3>
-
-              <div class="flex items-center gap-1.5 flex-wrap text-[10px]">
-                ${c.noAccident ? `<span class="text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-semibold">${t.badgeNoAcc}</span>` : ''}
-                ${c.puspakom ? `<span class="text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded font-semibold">${t.badgePuspakom}</span>` : ''}
-                ${c.fullLoan ? `<span class="text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded font-semibold">${t.badgeLoan}</span>` : ''}
-              </div>
-
-              <div class="flex items-end justify-between pt-2 border-t border-gray-100">
-                <div>
-                  <div class="text-[10px] text-gray-400">${t.fullPriceLabel}</div>
-                  <div class="text-red-600 font-black text-lg leading-tight">${c.price > 0 ? 'RM ' + c.price.toLocaleString() : p.price}</div>
+          <div onclick="openCarDetail(${p.id})" class="card-elevated bg-white rounded-2xl overflow-hidden shadow-xs hover:shadow-md border ${p.is_pinned ? 'border-amber-300' : 'border-slate-200/75'} cursor-pointer flex flex-col justify-between">
+            <div>
+              ${imgBlock}
+              <div class="p-4 md:p-5 space-y-2.5">
+                <div class="flex items-center gap-1.5 flex-wrap text-[11px]">
+                  <span class="bg-slate-100 text-slate-800 font-bold px-2 py-0.5 rounded">${c.brand} · ${c.bodyType}</span>
+                  ${c.year ? `<span class="bg-blue-50 text-blue-700 font-bold px-2 py-0.5 rounded">${t.badgeYear(c.year)}</span>` : ''}
+                  ${c.mileage ? `<span class="num-tabular bg-purple-50 text-purple-700 font-bold px-2 py-0.5 rounded">🛣️ ${Math.round(c.mileage / 1000)}k km</span>` : ''}
+                  <span class="bg-slate-100 text-slate-600 font-semibold px-1.5 py-0.5 rounded">${c.trans}</span>
+                  ${distBadge}
                 </div>
-                <div class="text-right">
-                  ${estMonthly ? `<div class="text-[10px] text-gray-500">${t.estMonthLabel(estMonthly)}</div>` : ''}
-                  <div class="text-[10px] text-gray-400 mt-0.5">📍 ${getRegionLabel(p.city || '全马')}</div>
+
+                <h3 class="font-extrabold text-slate-900 text-base md:text-[17px] leading-snug line-clamp-2">${getLocalizedCarTitle(p)}</h3>
+
+                <div class="flex items-center gap-1.5 flex-wrap text-[10px]">
+                  ${c.noAccident ? `<span class="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded font-semibold">${t.badgeNoAcc}</span>` : ''}
+                  ${c.puspakom ? `<span class="text-blue-700 bg-blue-50 px-2 py-0.5 rounded font-semibold">${t.badgePuspakom}</span>` : ''}
+                  ${c.fullLoan ? `<span class="text-amber-800 bg-amber-50 px-2 py-0.5 rounded font-semibold">${t.badgeLoan}</span>` : ''}
                 </div>
+              </div>
+            </div>
+
+            <div class="px-4 md:px-5 pb-4 md:pb-5 pt-3 border-t border-slate-100 flex items-end justify-between">
+              <div>
+                <div class="text-[10px] text-slate-400">${t.fullPriceLabel}</div>
+                <div class="num-tabular text-red-600 font-black text-lg md:text-xl leading-tight">${c.price > 0 ? 'RM ' + c.price.toLocaleString() : p.price}</div>
+              </div>
+              <div class="text-right">
+                ${estMonthly ? `<div class="num-tabular text-[11px] text-slate-500">${t.estMonthLabel(estMonthly)}</div>` : ''}
+                <div class="text-[11px] text-slate-400 mt-0.5">📍 ${getRegionLabel(p.city || '全马')}</div>
               </div>
             </div>
           </div>
