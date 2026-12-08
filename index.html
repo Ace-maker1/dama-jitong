@@ -4453,6 +4453,7 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
 
     function paintVisibleSlice() {
       const listEl = document.getElementById('postList');
+      if (!listEl) return;
       const loadMoreWrap = document.getElementById('loadMoreWrap');
       const loadMoreBtn = document.getElementById('loadMoreBtn');
 
