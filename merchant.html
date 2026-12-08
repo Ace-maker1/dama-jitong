@@ -122,6 +122,10 @@
               <option value="汽车服务" id="indAuto">🚗 修车/租车/洗车</option>
               <option value="零售百货" id="indRetail">🛍️ 零售百货/批发</option>
               <option value="旅游民宿" id="indTravel">🏨 旅游/包车/民宿</option>
+              <option value="医疗健康" id="indHealth">🏥 诊所/牙科/药房/中医</option>
+              <option value="教育培训" id="indEdu">🎓 幼教/补习/才艺/体育</option>
+              <option value="装修建材" id="indReno">🏗️ 装修/铁花/家具/灯饰</option>
+              <option value="专业商务" id="indPro">💼 会计/法律/房产/印刷</option>
             </select>
           </div>
         </div>
@@ -198,7 +202,7 @@
         labelCity: '所属州属 *',
         labelIndustry: '主营行业 *',
         indFood: '🍜 餐饮美食', indService: '🛠️ 维修/搬家/清洁', indBeauty: '💇 美容美发/养生',
-        indAuto: '🚗 修车/租车/洗车', indRetail: '🛍️ 零售百货/批发', indTravel: '🏨 旅游/包车/民宿',
+        indAuto: '🚗 修车/租车/洗车', indRetail: '🛍️ 零售百货/批发', indTravel: '🏨 旅游/包车/民宿', indHealth: '🏥 诊所/牙科/药房/中医', indEdu: '🎓 幼教/补习/才艺/体育', indReno: '🏗️ 装修/铁花/家具/灯饰', indPro: '💼 会计/法律/房产/印刷',
         labelPromo: '招牌优惠 / 人均消费 *',
         phPromo: '例如：开业8折 / 人均 RM15',
         labelWa: '接单 WhatsApp *',
@@ -243,7 +247,7 @@
         labelCity: 'State / Territory *',
         labelIndustry: 'Business Category *',
         indFood: '🍜 Food & Beverage', indService: '🛠️ Repair / Moving / Cleaning', indBeauty: '💇 Beauty / Spa / Wellness',
-        indAuto: '🚗 Auto Repair / Rental / Wash', indRetail: '🛍️ Retail / Wholesale', indTravel: '🏨 Travel / Charter / Homestay',
+        indAuto: '🚗 Auto Repair / Rental / Wash', indRetail: '🛍️ Retail / Wholesale', indTravel: '🏨 Travel / Charter / Homestay', indHealth: '🏥 Clinic / Dental / Pharmacy / TCM', indEdu: '🎓 Tuition / Kids / Art / Sports', indReno: '🏗️ Renovation / Grill / Furniture', indPro: '💼 Legal / Tax / Property / Print',
         labelPromo: 'Signature Deal / Avg Spend *',
         phPromo: 'e.g. 20% Off / Avg RM15',
         labelWa: 'WhatsApp Number *',
@@ -288,7 +292,7 @@
         labelCity: 'Negeri / Wilayah *',
         labelIndustry: 'Kategori Perniagaan *',
         indFood: '🍜 Makanan & Minuman', indService: '🛠️ Baik Pulih / Pindah / Cuci', indBeauty: '💇 Kecantikan / Spa',
-        indAuto: '🚗 Bengkel / Sewa / Cuci Kereta', indRetail: '🛍️ Runcit / Borong', indTravel: '🏨 Pelancongan / Homestay',
+        indAuto: '🚗 Bengkel / Sewa / Cuci Kereta', indRetail: '🛍️ Runcit / Borong', indTravel: '🏨 Pelancongan / Homestay', indHealth: '🏥 Klinik / Pergigian / Farmasi', indEdu: '🎓 Tadika / Tuisyen / Seni / Sukan', indReno: '🏗️ Ubah Suai / Gril / Perabot', indPro: '💼 Guaman / Cukai / Hartanah',
         labelPromo: 'Promosi Utama / Harga Purata *',
         phPromo: 'Cth: Diskaun 20% / Purata RM15',
         labelWa: 'Nombor WhatsApp *',
@@ -483,13 +487,15 @@
         return;
       }
       list.innerHTML = items.map((it) => {
-        const safeAddr = (it.addr || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-        const latArg = typeof it.lat === 'number' ? it.lat : 'null';
-        const lngArg = typeof it.lng === 'number' ? it.lng : 'null';
+        const attrAddr = String(it.addr || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+        const safeLabel = String(it.label || it.addr || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+        const latArg = typeof it.lat === 'number' ? it.lat : '';
+        const lngArg = typeof it.lng === 'number' ? it.lng : '';
         return `
-          <button type="button" onclick="selectMerchantCandidate('${safeAddr}', ${latArg}, ${lngArg})"
+          <button type="button" data-addr="${attrAddr}" data-lat="${latArg}" data-lng="${lngArg}"
+                  onclick="selectMerchantCandidate(this.getAttribute('data-addr'), Number(this.getAttribute('data-lat') || 'NaN'), Number(this.getAttribute('data-lng') || 'NaN'))"
                   class="w-full text-left bg-white hover:bg-amber-100/70 border border-amber-200 rounded-lg px-2.5 py-1.5 text-xs text-gray-800 flex items-center justify-between gap-2 transition">
-            <span class="truncate font-medium">${it.label || it.addr}</span>
+            <span class="truncate font-medium">${safeLabel}</span>
             <span class="text-[10px] font-bold text-amber-700 shrink-0">›</span>
           </button>
         `;
@@ -863,6 +869,10 @@
       document.getElementById('indAuto').innerText = t.indAuto;
       document.getElementById('indRetail').innerText = t.indRetail;
       document.getElementById('indTravel').innerText = t.indTravel;
+      if (document.getElementById('indHealth')) document.getElementById('indHealth').innerText = t.indHealth;
+      if (document.getElementById('indEdu')) document.getElementById('indEdu').innerText = t.indEdu;
+      if (document.getElementById('indReno')) document.getElementById('indReno').innerText = t.indReno;
+      if (document.getElementById('indPro')) document.getElementById('indPro').innerText = t.indPro;
       document.getElementById('mLabelPromo').innerText = t.labelPromo;
       document.getElementById('mPromo').placeholder = t.phPromo;
       document.getElementById('mLabelWa').innerText = t.labelWa;
@@ -947,8 +957,27 @@
           aiGeneratedTrilingual?.descBm ? Promise.resolve(aiGeneratedTrilingual.descBm) : (desc ? translateMerchantText(desc, 'ms') : Promise.resolve(''))
         ]);
 
+        const rawWaInput = document.getElementById('mWhatsapp').value.trim();
+        let waDigits = rawWaInput.replace(/\D/g, '');
+        if (waDigits.startsWith('01')) waDigits = '60' + waDigits.slice(1);
+        const finalWa = waDigits || rawWaInput || 'NO_PHONE';
+
+        const IND_TO_CHANNEL = {
+          '餐饮美食': 'food',
+          '汽车服务': 'auto',
+          '医疗健康': 'clinic',
+          '生活服务': 'home_fix',
+          '装修建材': 'reno',
+          '美容美发': 'beauty',
+          '零售百货': 'mart',
+          '专业商务': 'biz_pro',
+          '旅游民宿': 'mart',
+          '教育培训': 'education'
+        };
+        const mappedCategory = IND_TO_CHANNEL[industry] || '本地优惠';
+
         const postData = {
-          category: '本地优惠',
+          category: mappedCategory,
           city: document.getElementById('mCity').value,
           title: fullTitle,
           title_zh: tZh || fullTitle,
@@ -958,7 +987,7 @@
           price_zh: pZh || promo,
           price_en: pEn || promo,
           price_ms: pMs || promo,
-          whatsapp: document.getElementById('mWhatsapp').value.trim(),
+          whatsapp: finalWa,
           description: desc,
           desc_zh: dZh || desc,
           desc_en: dEn || desc,
@@ -986,7 +1015,7 @@
   </script>
 
   <!-- =====================================================================
-       [DamaJitong Merchant Portal Ultra-Polish Layer v3.0]
+       [DamaJitong Merchant Portal Ultra-Polish Layer v4.0]
 - Strictly additive: zero deletion of existing lines
 - Provides fallback DMJT_REGIONS / dmjtSupabase / uploadImage if /api.js
          is slow or unavailable, normalizes Malaysia WhatsApp numbers, adds
