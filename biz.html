@@ -9,12 +9,22 @@
   <link rel="apple-touch-icon" sizes="1024x1024" href="/icon.png?v=4" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
+    :root { --font-ui: 'Plus Jakarta Sans', 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background-color: #eef0f4;
+      font-family: var(--font-ui);
+      font-size: 15px;
+      line-height: 1.62;
+      color: #0f172a;
+      background-color: #f1f5f9;
+      -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
     }
+    h1, h2, h3 { letter-spacing: -0.015em; }
+    .num-tabular { font-variant-numeric: tabular-nums; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .glass-pill { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
@@ -28,7 +38,7 @@
     })();
   </script>
 </head>
-<body class="max-w-md mx-auto bg-[#f5f6f8] min-h-screen flex flex-col relative shadow-[0_0_40px_rgba(15,23,42,0.12)]">
+<body class="w-full min-h-screen flex flex-col relative overflow-x-hidden bg-[#f1f5f9]">
 
   <!-- 顶部频道渐变栏 -->
   <header id="bizHeader" class="relative bg-gradient-to-br from-red-600 via-rose-600 to-orange-500 text-white pt-3 pb-7 px-4 shadow-sm rounded-b-[22px]">
@@ -55,7 +65,7 @@
   </header>
 
   <!-- 悬浮搜索与州属筛选卡片 -->
-  <section class="relative z-20 -mt-5 mx-3 bg-white rounded-2xl shadow-[0_6px_20px_rgba(15,23,42,0.06)] border border-gray-100 p-3 space-y-2.5">
+  <section class="relative z-20 -mt-5 mx-3 md:mx-auto md:w-full md:max-w-6xl bg-white rounded-2xl shadow-[0_8px_28px_rgba(15,23,42,0.07)] border border-slate-200/75 p-3.5 md:p-4 space-y-2.5">
     <div class="flex items-center gap-1.5">
       <select id="bizStateSelect" onchange="onFilterChange()" class="bg-gray-100 text-gray-800 text-xs font-bold rounded-xl px-2.5 py-2.5 focus:outline-none max-w-[128px] truncate">
         <option value="全马">全马地区</option>
@@ -93,7 +103,7 @@
   </section>
 
   <!-- 主体列表 -->
-  <main class="flex-1 px-3 pt-3 pb-24 space-y-2.5">
+  <main class="flex-1 w-full max-w-7xl mx-auto px-3 md:px-6 pt-3.5 pb-24 md:pb-12 space-y-3">
     <!-- 频道赞助与免费入驻横幅 -->
     <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/90 rounded-2xl p-3 flex items-center justify-between gap-2">
       <div class="min-w-0">
@@ -115,7 +125,7 @@
       <button type="button" onclick="resetBizFilters()" id="resetBizBtn" class="text-[11px] text-blue-600 font-bold hover:underline">重置筛选</button>
     </div>
 
-    <div id="bizListContainer" class="space-y-2.5">
+    <div id="bizListContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 md:gap-4">
       <div class="bg-white rounded-2xl p-3.5 border border-gray-100 animate-pulse flex gap-3">
         <div class="w-20 h-20 rounded-xl bg-gray-200 shrink-0"></div>
         <div class="flex-1 space-y-2 py-1">
@@ -143,7 +153,7 @@
   </main>
 
   <!-- 底部5键导航 -->
-  <nav class="fixed bottom-0 max-w-md w-full bg-white/95 glass-pill border-t border-gray-200/80 grid grid-cols-5 items-center py-1.5 z-30 shadow-[0_-4px_16px_rgba(15,23,42,0.05)]">
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 glass-pill border-t border-gray-200/80 grid grid-cols-5 items-center py-1.5 z-30 shadow-[0_-4px_16px_rgba(15,23,42,0.05)]">
     <a href="/" class="flex flex-col items-center text-gray-400 hover:text-red-600">
       <span class="text-lg">🏠</span>
       <span id="navHome" class="text-[10px] font-medium mt-0.5">首页</span>
