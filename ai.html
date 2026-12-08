@@ -254,6 +254,53 @@
       const t = AI_I18N[currentLang];
       const lower = q.toLowerCase();
 
+      // 0. Platform / App intro & capability Q&A ("大马吉通是什么", "有什么功能", "怎么发帖/入驻")
+      if (/大马吉通|damajitong|什么app|什么平台|是什么|功能|介绍|怎么用|如何发帖|商家入驻|what is damajitong|about app|features|apa itu damajitong|fungsi/.test(lower)) {
+        const introHtml = currentLang === 'en'
+          ? `
+            <div class="font-black text-sm text-gray-900">🇲🇾 What is DamaJitong (大马吉通)?</div>
+            <p class="text-gray-700"><b>DamaJitong</b> is a Malaysia local life & classifieds portal built for fast everyday utility across CN / EN / BM.</p>
+            <ul class="list-disc pl-4 text-gray-700 space-y-1 text-[11px]">
+              <li><b>Property & Cars</b>: Direct-owner rentals/sales and full-price used cars without fake downpayment bait.</li>
+              <li><b>Local Directory & Map</b>: Find nearby food, clinics, workshops & shops with 1-tap routing and WhatsApp contact.</li>
+              <li><b>Daily Promos, Travel & News</b>: 50+ voucher platforms, flight/hotel shortcuts, live news & border CCTV.</li>
+            </ul>
+            <div class="grid grid-cols-2 gap-1.5 pt-1">
+              <a href="/" class="py-2 px-2.5 rounded-xl bg-red-600 text-white font-bold text-[11px] text-center">🏠 Back to Home</a>
+              <a href="/merchant.html" class="py-2 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold text-[11px] text-center">🏪 Merchant Join</a>
+            </div>
+          `
+          : (currentLang === 'ms'
+              ? `
+                <div class="font-black text-sm text-gray-900">🇲🇾 Apa itu DamaJitong (大马吉通)?</div>
+                <p class="text-gray-700"><b>DamaJitong</b> ialah portal komuniti tempatan & iklan Malaysia yang menyokong 3 bahasa (CN / EN / BM).</p>
+                <ul class="list-disc pl-4 text-gray-700 space-y-1 text-[11px]">
+                  <li><b>Hartanah & Kereta</b>: Sewa/jual terus pemilik serta kereta terpakai harga penuh tanpa umpan deposit palsu.</li>
+                  <li><b>Direktori & Peta</b>: Cari makanan, klinik, bengkel & kedai berdekatan dengan navigasi pantas & WhatsApp.</li>
+                  <li><b>Baucar, Berita & CCTV</b>: 50+ platform baucar, berita semasa & pemantauan trafik tambak.</li>
+                </ul>
+                <div class="grid grid-cols-2 gap-1.5 pt-1">
+                  <a href="/" class="py-2 px-2.5 rounded-xl bg-red-600 text-white font-bold text-[11px] text-center">🏠 Kembali ke Utama</a>
+                  <a href="/merchant.html" class="py-2 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold text-[11px] text-center">🏪 Daftar Peniaga</a>
+                </div>
+              `
+              : `
+                <div class="font-black text-sm text-gray-900">🇲🇾 大马吉通（DamaJitong）是什么平台？</div>
+                <p class="text-gray-700"><b>大马吉通</b>是一个面向马来西亚本地生活的综合门户与分类信息平台，支持 <b>CN / EN / BM</b> 三语切换，主打实用、直连与省时：</p>
+                <ul class="list-disc pl-4 text-gray-700 space-y-1 text-[11px]">
+                  <li><b>租房买房 & 二手买卖车</b>：支持屋主直租/直售、车主直卖与全车实价筛选，减少钓鱼信息，可直接点 WhatsApp 沟通。</li>
+                  <li><b>本地黄页 & 出行导航</b>：按州属和业态找美食、诊所、修车、商超，支持一键路线导航与附近距离参考。</li>
+                  <li><b>每日神券、机酒比价、实时新闻与关卡 CCTV</b>：一站整合常用折扣券、出行入口、资讯与路况查询。</li>
+                </ul>
+                <div class="grid grid-cols-2 gap-1.5 pt-1">
+                  <a href="/" class="py-2 px-2.5 rounded-xl bg-red-600 text-white font-bold text-[11px] text-center">🏠 去首页逛逛</a>
+                  <a href="/merchant.html" class="py-2 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold text-[11px] text-center">🏪 商家入驻 / 发信息</a>
+                </div>
+              `);
+        appendMessage('ai', introHtml);
+        return;
+      }
+
       // 1. Copywriting / Listing template generator intent
       if (/文案|代写|模板|write|draft|copy|karang|ayat iklan/.test(lower)) {
         const draftId = 'draft_' + Date.now();
