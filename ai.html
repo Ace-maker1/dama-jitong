@@ -8,8 +8,14 @@
   <link rel="apple-touch-icon" sizes="1024x1024" href="/icon.png?v=4" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: #eef0f4; -webkit-tap-highlight-color: transparent; }
+    :root { --font-ui: 'Plus Jakarta Sans', 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+    body { font-family: var(--font-ui); font-size: 15px; line-height: 1.62; color: #0f172a; background-color: #f1f5f9; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+    h1, h2, h3 { letter-spacing: -0.015em; }
+    .num-tabular { font-variant-numeric: tabular-nums; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .glass-pill { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
@@ -26,7 +32,7 @@
     })();
   </script>
 </head>
-<body class="max-w-md mx-auto bg-[#f5f6f8] min-h-screen flex flex-col relative shadow-[0_0_40px_rgba(15,23,42,0.12)]">
+<body class="w-full min-h-screen flex flex-col relative overflow-x-hidden bg-[#f1f5f9]">
 
   <!-- 顶部导航横幅 -->
   <header class="bg-gradient-to-br from-slate-950 via-red-950 to-orange-900 text-white pt-3.5 pb-4 px-4 shadow-md sticky top-0 z-30">
@@ -56,16 +62,17 @@
   </header>
 
   <!-- 对话内容区 -->
-  <main id="chatScrollArea" class="flex-1 px-3 pt-3 pb-36 space-y-3 overflow-y-auto"></main>
+  <main id="chatScrollArea" class="flex-1 w-full max-w-4xl mx-auto px-3 md:px-6 pt-4 pb-36 space-y-3.5 overflow-y-auto"></main>
 
   <!-- 底部快捷问题胶囊 + 输入框 -->
-  <div class="fixed bottom-0 max-w-md w-full bg-white/95 glass-pill border-t border-gray-200 p-2.5 z-30 space-y-2 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
+  <div class="fixed bottom-0 inset-x-0 bg-white/95 glass-pill border-t border-gray-200 z-30 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]"><div class="max-w-4xl mx-auto p-2.5 md:p-3 space-y-2">
     <div id="aiQuickPrompts" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]"></div>
     <form onsubmit="handleAiSubmit(event)" class="flex items-center gap-1.5">
       <input id="aiInput" type="text" autocomplete="off" placeholder="问我：附近好吃的、找槟城租房、写卖车文案、看关卡路况..."
              class="flex-1 bg-gray-100 text-gray-800 text-xs rounded-full px-3.5 py-2.5 focus:bg-white focus:ring-2 focus:ring-red-500/30 focus:outline-none transition font-medium" />
       <button type="submit" id="aiSendBtn" class="bg-gradient-to-r from-red-600 to-orange-600 hover:opacity-95 text-white text-xs font-black px-4 py-2.5 rounded-full shrink-0 shadow-xs transition">发送</button>
     </form>
+    </div>
   </div>
 
   <script>
