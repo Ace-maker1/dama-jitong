@@ -84,6 +84,15 @@
       </button>
     </div>
 
+    <!-- 智能搜索意图识别提示条 -->
+    <div id="smartIntentBar" class="hidden flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-1.5 text-[11px]">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span id="smartIntentBadge" class="px-2 py-0.5 rounded-full bg-red-600 text-white font-black text-[10px] shrink-0">🎯 智能识别</span>
+        <span id="smartIntentDesc" class="text-slate-700 font-semibold truncate"></span>
+      </div>
+      <button type="button" id="smartIntentApplyBtn" onclick="applyDetectedSearchIntent()" class="hidden text-[10px] font-extrabold text-red-600 hover:underline shrink-0">切到该分类</button>
+    </div>
+
     <!-- 二级细分业态胶囊 -->
     <div id="subChipsRow" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]"></div>
 
@@ -390,71 +399,135 @@
       return /(汽车|修车|汽修|车行|二手车|买卖车|汽车冷气|轮胎|定位|电箱|喷漆|钣金|洗车|镀膜|隔热膜|黑油|机油|波箱|car\s*repair|car\s*service|car\s*wash|car\s*aircond|auto\s*aircond|auto\s*workshop|bengkel|tyre|tire|alignment|tinting|motorcycle|motosikal|motor\s*services|honda\s*2s|perodua|proton|toyota\s*service|nissan\s*service)/i.test(blobLower);
     }
 
-    function classifyType(text) {
+    const TAG_CATEGORY_MAP = [
+      { ch: 'food', rx: /(美食|餐饮|茶室|咖啡|小贩|大排档|中餐|海鲜|酒楼|煮炒|点心|扁担饭|嘛嘛|西餐|料理|火锅|烧烤|奶茶|甜品|面包|饼家|清吧|素食)/ },
+      { ch: 'auto', rx: /(汽车|修车|汽修|车行|二手车|买卖车|汽车冷气|轮胎|喷漆|钣金|洗车|镀膜|隔热膜|摩托车|摩哆)/ },
+      { ch: 'clinic', rx: /(医疗|健康|医院|诊所|牙科|药房|药剂|中医|针灸|推拿|理疗|眼科|眼镜)/ },
+      { ch: 'home_fix', rx: /(居家维修|家用冷气|家用空调|空调清洗|水电|开锁|五金|建材|搬家|罗里|除虫|保洁|清洁)/ },
+      { ch: 'reno', rx: /(装修|室内设计|铁花|铝业|玻璃|自动门|家具|床褥|灯饰|卫浴|电器)/ },
+      { ch: 'beauty', rx: /(丽人|美业|美容|美发|理发|发廊|剪发|医美|美甲|美睫|按摩|足疗|洗衣)/ },
+      { ch: 'mart', rx: /(购物|商超|超市|便利店|杂货|迷你市场|服装|鞋包|金店|珠宝|首饰|手机|数码|电脑|宠物|花店|母婴|文具)/ },
+      { ch: 'biz_pro', rx: /(专业商务|律师|会计|税务|秘书|保险|理财|房产|中介|招牌|印刷|广告|快递|物流|签证|第二家园)/ },
+      { ch: 'education', rx: /(教育|培训|学校|小学|中学|独中|幼儿园|托儿|补习|安亲|才艺|艺术|体育|钢琴|舞蹈|游泳|羽毛球|健身)/ }
+    ];
+
+    function getBracketTagCategory(titleText) {
+      const m = String(titleText || '').trim().match(/^【([^】]+)】/);
+      if (!m) return null;
+      const tag = m[1];
+      if (/汽车冷气/.test(tag)) return 'auto';
+      if (/(家用冷气|家用空调|空调清洗)/.test(tag)) return 'home_fix';
+      for (const entry of TAG_CATEGORY_MAP) {
+        if (entry.rx.test(tag)) return entry.ch;
+      }
+      return null;
+    }
+
+    function isNonAutoNoise(s) {
+      return /(金店|珠宝|首饰|jewelry|jewellery|goldsmith|五金|hardware|水电|开锁|locksmith|tukang\s*kunci|家用空调|家用冷气|空调清洗|mobile\s*teleshop|telecartel|gadget\s*store|handphone|smartphone|iphone|ipad|laptop|computer\s*workshop|电脑维修|手机数码|hair\s*workshop|hair\s*salon|barber|理发店|美发|美甲|美容|stationery|文具|optical|眼镜|insurance|takaful|保险|理财|房产中介|real\s*estate|property\s*agent)/i.test(s);
+    }
+
+    function matchesAutoStrict(blobLower, rawTitle = '') {
+      const explicit = getBracketTagCategory(rawTitle);
+      if (explicit) return explicit === 'auto';
+      const noAddr = String(blobLower || '').replace(/(?:📍\s*)?(?:地址|address|alamat)[：:][^\n]*/gi, ' ');
+      if (isNonAutoNoise(noAddr) && !/(\bcar\s*service\b|\bcar\s*repair\b|\bbengkel\s*kereta\b|\bauto\s*workshop\b|汽车维修|修车厂|汽车冷气|轮胎定位|洗车)/i.test(noAddr)) {
+        return false;
+      }
+      return /(汽车|修车|汽修|车行|二手车|买卖车|汽车冷气|轮胎|定位|电箱|喷漆|钣金|洗车|镀膜|隔热膜|黑油|机油|波箱|\bcar\s*repair\b|\bcar\s*service\b|\bcar\s*wash\b|\bcar\s*aircond\b|\bauto\s*aircond\b|\bauto\s*workshop\b|\bbengkel\s*kereta\b|\btyre\b|\btyres\b|\btire\b|\btires\b|\balignment\b|\btinting\b|\bmotorcycle\b|\bmotosikal\b|\bmotor\s*services\b|\bhonda\s*2s\b|\bperodua\b|\bproton\b|\btoyota\s*service\b|\bnissan\s*service\b)/i.test(noAddr);
+    }
+
+    function matchesGoldStrict(blobLower, rawTitle = '') {
+      const m = String(rawTitle || '').trim().match(/^【([^】]+)】/);
+      if (m && /(金店|珠宝|首饰|jewelry|jewellery|goldsmith)/i.test(m[1])) return true;
+      return /(金店|珠宝|首饰|金钻|金行|黄金|\bgold|\bjewelry\b|\bjewellery\b|\bgoldsmith\b|kedai\s*emas)/i.test(blobLower);
+    }
+
+    function matchesAircondStrict(blobLower, rawTitle = '') {
+      return /(冷气|空调|加雪种|洗冷气|修冷气|\baircond\b|\bair-cond\b|\bair\s*cond\b|\bhvac\b)/i.test(blobLower);
+    }
+
+    function classifyType(text, rawTitle = '') {
       const raw = String(text || '');
+      const titleCheck = rawTitle || raw;
+
+      const explicit = getBracketTagCategory(titleCheck);
+      if (explicit) return explicit;
+
       const s = raw.toLowerCase();
-
-      // 0. 运动场馆/健身房先归类为 education
-      if (/(gym|gymnasium|fitness|badminton|futsal|pickleball|sport\s*centre|sports\s*centre|arena|court|健身房|瑜伽|球馆|羽毛球|体育中心|运动中心)/.test(s) && !/(restaurant|restoran|cafe|kopitiam|茶室|餐厅|美食)/.test(s)) {
-        return 'education';
-      }
-
-      // 1. 优先认准明确分类标签
-      const tagMatch = raw.match(/^【(美食餐饮|本地美食|汽车维修|汽车出行|汽车冷气|二手买卖车|医疗健康|便民医疗|居家维修|家用冷气|冷气水电|装修建材|室内设计与装修工程|丽人美业|美容美发|购物商超|超市便利|专业商务|签证办理|教育培训|学校教育)】/);
-      if (tagMatch) {
-        const tg = tagMatch[1];
-        if (tg === '美食餐饮' || tg === '本地美食') return 'food';
-        if (tg === '汽车维修' || tg === '汽车出行' || tg === '汽车冷气' || tg === '二手买卖车') return 'auto';
-        if (tg === '医疗健康' || tg === '便民医疗') return 'clinic';
-        if (tg === '居家维修' || tg === '家用冷气' || tg === '冷气水电') return 'home_fix';
-        if (tg === '装修建材' || tg === '室内设计与装修工程') return 'reno';
-        if (tg === '丽人美业' || tg === '美容美发') return 'beauty';
-        if (tg === '购物商超' || tg === '超市便利') return 'mart';
-        if (tg === '专业商务' || tg === '签证办理') return 'biz_pro';
-        if (tg === '教育培训' || tg === '学校教育') return 'education';
-      }
-
-      // 2. 剔除地址行，防止周边路名/商场/美食街误判类型
       const noAddr = s.replace(/(?:📍\s*)?(?:地址|address|alamat)[：:][^\n]*/gi, ' ');
       const body = noAddr.replace(/【[^】]*】/g, ' ').replace(/\[[^\]]*\]/g, ' ');
 
-      if (isGenuineAutoItem(body)) {
-        return 'auto';
-      }
-
-      if (/(school|sekolah|sjk|smk|tadika|taska|kindergarten|tuition|college|university|academy|学校|小学|中学|独中|幼儿园|托儿所|补习|学院|大学|培训)/.test(body)) {
+      if (/(gym|gymnasium|fitness|badminton|futsal|pickleball|sport\s*centre|sports\s*centre|arena|court|健身房|瑜伽|球馆|羽毛球|体育中心|运动中心)/.test(body) && !/(restaurant|restoran|cafe|kopitiam|茶室|餐厅|美食)/.test(body)) {
         return 'education';
       }
 
-      if (/(klinik|poliklinik|clinic|dental|pergigian|pharmacy|farmasi|hospital|诊所|牙科|药房|医院|中医)/.test(body)) {
-        return 'clinic';
-      }
-
-      if (/(interior\s*design|renovation|contractor|grill|aluminium|glass|autogate|furniture|mattress|lighting|装修|设计|铁花|铝业|玻璃|自动门|家具|灯饰)/.test(body)) {
-        return 'reno';
-      }
-
-      if (/(aircond|air-cond|plumber|plumbing|wiring|electrical|electrician|locksmith|mover|lori\s*sewa|cleaning\s*service|house\s*cleaning|冷气|空调|水电|电工|水管|通渠|搬家|罗里|开锁|五金|清洁|保洁)/.test(body)) {
-        return 'home_fix';
-      }
-
-      if (/(salon|saloon|hair|barber|beauty|spa|facial|nail|eyelash|massage|理发|美发|剪发|美容|美甲|美睫|按摩)/.test(body)) {
-        return 'beauty';
-      }
-
-      if (/(mynews|7-eleven|7\s*eleven|kk\s*super\s*mart|99\s*speedmart|speedmart|supermarket|convenience|grocery|pasar\s*mini|kedai\s*runcit|mobile\s*teleshop|gadget\s*store|stationery|超市|便利店|杂货|金店|珠宝|花店|宠物|手机|数码|电脑|文具)/.test(body)) {
-        return 'mart';
-      }
-
-      if (/(law\s*firm|lawyer|accounting|tax|secretary|insurance|property|printing|signboard|courier|visa|律师|会计|税务|保险|房产|中介|招牌|印刷|快递|签证)/.test(body)) {
-        return 'biz_pro';
-      }
-
-      if (/(kitchen|laksa|cafe|kopitiam|restaurant|restoran|seafood|food|makan|nasi|mee|dim\s*sum|bakery|bistro|steamboat|bbq|kafe|warung|mamak|茶室|美食|餐厅|饭店|海鲜|酒楼|火锅|烧烤|咖啡|奶茶|烧腊|鸡饭|板面|点心|素食)/.test(body)) {
-        return 'food';
-      }
+      if (matchesAutoStrict(body, titleCheck)) return 'auto';
+      if (/(\bschool\b|\bsekolah\b|\bsjk\b|\bsmk\b|\btadika\b|\btaska\b|\bkindergarten\b|\btuition\b|\bcollege\b|\buniversity\b|\bacademy\b|学校|小学|中学|独中|幼儿园|托儿所|补习|学院|大学|培训)/.test(body)) return 'education';
+      if (/(\bklinik\b|\bpoliklinik\b|\bclinic\b|\bdental\b|\bpergigian\b|\bpharmacy\b|\bfarmasi\b|\bhospital\b|诊所|牙科|药房|医院|中医)/.test(body)) return 'clinic';
+      if (/(\binterior\s*design\b|\brenovation\b|\bcontractor\b|\bgrill\b|\baluminium\b|\bglass\b|\bautogate\b|\bfurniture\b|\bmattress\b|\blighting\b|装修|设计|铁花|铝业|玻璃|自动门|家具|灯饰)/.test(body)) return 'reno';
+      if (/(\baircond\b|\bair-cond\b|\bplumber\b|\bplumbing\b|\bwiring\b|\belectrical\b|\belectrician\b|\blocksmith\b|\bhardware\b|\bmover\b|\blori\s*sewa\b|\bcleaning\s*service\b|\bhouse\s*cleaning\b|冷气|空调|水电|电工|水管|通渠|搬家|罗里|开锁|五金|清洁|保洁)/.test(body)) return 'home_fix';
+      if (/(\bsalon\b|\bsaloon\b|\bhair\b|\bbarber\b|\bbeauty\b|\bspa\b|\bfacial\b|\bnail|\beyelash\b|\bmassage\b|理发|美发|剪发|美容|美甲|美睫|按摩)/.test(body)) return 'beauty';
+      if (/(\bmynews\b|\b7-eleven\b|\b7\s*eleven\b|\bkk\s*super\s*mart\b|\b99\s*speedmart\b|\bspeedmart\b|\bsupermarket\b|\bconvenience\b|\bgrocery\b|\bpasar\s*mini\b|\bkedai\s*runcit\b|\bmobile\s*teleshop\b|\bgadget\s*store\b|\bstationery\b|\bjewelry\b|\bjewellery\b|\bgoldsmith\b|超市|便利店|杂货|金店|珠宝|首饰|花店|宠物|手机|数码|电脑|文具)/.test(body)) return 'mart';
+      if (/(\blaw\s*firm\b|\blawyer\b|\baccounting\b|\btax|\bsecretary\b|\binsurance\b|\bproperty\b|\bprinting\b|\bsignboard\b|\bcourier\b|\bvisa|律师|会计|税务|保险|房产|中介|招牌|印刷|快递|签证)/.test(body)) return 'biz_pro';
+      if (/(\bkitchen\b|\blaksa\b|\bcafe\b|\bkopitiam\b|\brestaurant\b|\brestoran\b|\bseafood\b|\bfood\b|\bmakan\b|\bnasi\b|\bmee\b|\bdim\s*sum|\bbakery\b|\bbistro\b|\bsteamboat\b|\bbbq\b|\bkafe\b|\bwarung\b|\bmamak|茶室|美食|餐厅|饭店|海鲜|酒楼|火锅|烧烤|咖啡|奶茶|烧腊|鸡饭|板面|点心|素食)/.test(body)) return 'food';
 
       return 'other';
+    }
+
+    let _pendingSearchIntent = null;
+
+    function detectSearchIntent(kw) {
+      const q = String(kw || '').trim().toLowerCase();
+      if (!q) return null;
+      if (/金店|珠宝|首饰|金钻|金行|黄金|gold|jewelry|jewellery|goldsmith|kedai\s*emas/.test(q)) {
+        return { kind: 'gold', channel: 'mart', label: '购物商超 · 金店珠宝首饰' };
+      }
+      if (/冷气|空调|加雪种|aircond|air-cond|air\s*cond|hvac/.test(q)) {
+        return { kind: 'aircond', channel: null, label: '冷气/空调专项（含汽车冷气 & 家用冷气）' };
+      }
+      if (/汽车|修车|汽修|车行|二手车|买卖车|轮胎|定位|洗车|镀膜|car|auto|bengkel|tyre|tire|alignment|tinting|motorcycle|motosikal/.test(q)) {
+        return { kind: 'auto', channel: 'auto', label: '汽车出行 · 修车/冷气/轮胎/洗车' };
+      }
+      if (/美食|餐饮|茶室|咖啡|小贩|海鲜|点心|火锅|奶茶|food|restaurant|cafe|kopitiam|makan/.test(q)) {
+        return { kind: 'food', channel: 'food', label: '美食餐饮' };
+      }
+      if (/诊所|医院|牙科|药房|中医|clinic|hospital|dental|pharmacy|klinik|farmasi/.test(q)) {
+        return { kind: 'clinic', channel: 'clinic', label: '医疗健康' };
+      }
+      if (/学校|幼儿园|补习|学院|school|sekolah|tadika|kindergarten|tuition/.test(q)) {
+        return { kind: 'education', channel: 'education', label: '教育培训' };
+      }
+      return null;
+    }
+
+    function updateSmartIntentBar(kw) {
+      const bar = document.getElementById('smartIntentBar');
+      const badge = document.getElementById('smartIntentBadge');
+      const desc = document.getElementById('smartIntentDesc');
+      const applyBtn = document.getElementById('smartIntentApplyBtn');
+      if (!bar || !badge || !desc || !applyBtn) return;
+
+      const intent = detectSearchIntent(kw);
+      _pendingSearchIntent = intent;
+      if (!intent) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      badge.textContent = '🎯 类型精准匹配';
+      desc.textContent = `当前搜索「${kw.trim()}」→ 已锁定【${intent.label}】结果，不混入其他无关类型`;
+      if (intent.channel && currentType !== intent.channel) {
+        applyBtn.classList.remove('hidden');
+      } else {
+        applyBtn.classList.add('hidden');
+      }
+    }
+
+    function applyDetectedSearchIntent() {
+      if (_pendingSearchIntent && _pendingSearchIntent.channel) {
+        switchChannel(_pendingSearchIntent.channel);
+      }
     }
 
     function debouncedRenderBizList() {
@@ -1091,6 +1164,7 @@
       const subObj = (SUB_CHIPS[currentType] || []).find(s => s.k === activeSub);
       const areaObj = PENANG_AREAS.find(a => a.k === activeArea);
 
+      updateSmartIntentBar(kw);
       let list = allRows.filter(p => {
         const blob = p._blob || `${p.title || ''} ${p.description || ''} ${p.city || ''}`.toLowerCase();
         const mType = p._type || classifyType(blob);
@@ -1111,7 +1185,18 @@
         if (activeHalal === 'halal' && !/jakim|halal/i.test(blob)) return false;
         if (activeHalal === 'friendly' && !/muslim|pork-free|无猪肉|穆斯林友好|halal/i.test(blob)) return false;
 
-        if (kw && !blob.includes(kw)) return false;
+        const _intent = detectSearchIntent(kw);
+        if (kw) {
+          if (_intent?.kind === 'gold') {
+            if (!matchesGoldStrict(blob, p.title || '')) return false;
+          } else if (_intent?.kind === 'aircond') {
+            if (!matchesAircondStrict(blob, p.title || '')) return false;
+          } else if (_intent?.kind === 'auto') {
+            if (!matchesAutoStrict(blob, p.title || '')) return false;
+          } else if (!blob.includes(kw)) {
+            return false;
+          }
+        }
 
         const c = p._coords !== undefined ? p._coords : extractCoords(p);
         p._dist = (userCoords && c) ? distKm(userCoords.lat, userCoords.lng, c.lat, c.lng) : null;
