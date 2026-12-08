@@ -15,6 +15,30 @@
     .glass-pill { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
     .card-elevated { transition: transform 0.16s ease, box-shadow 0.16s ease; }
     .card-elevated:active { transform: scale(0.992); }
+
+    /* === 动感矢量动图引擎 (Animated Property Portal Graphics) === */
+    @keyframes propFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes propPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    @keyframes propShine {
+      0% { transform: translateX(-120%) skewX(-20deg); }
+      100% { transform: translateX(260%) skewX(-20deg); }
+    }
+    .prop-anim-float { animation: propFloat 2.8s ease-in-out infinite; }
+    .prop-anim-pulse { animation: propPulse 2.4s ease-in-out infinite; }
+    .prop-btn-shine { position: relative; overflow: hidden; }
+    .prop-btn-shine::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; width: 45%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.38), transparent);
+      animation: propShine 3.2s infinite;
+    }
   </style>
   <script>
     (function() {
@@ -23,10 +47,49 @@
     })();
   </script>
 </head>
-<body class="max-w-md mx-auto bg-[#f5f6f8] min-h-screen flex flex-col relative shadow-[0_0_40px_rgba(15,23,42,0.12)]">
+<body class="w-full bg-[#f5f6f8] min-h-screen flex flex-col relative">
+
+  <!-- 电脑端官网顶部导航栏 (PC Desktop Official Navbar) -->
+  <div class="hidden md:block sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-2.5 shrink-0">
+        <img src="/icon.png?v=4" alt="大马吉通" onerror="this.onerror=null;this.src='/icon.png';" class="w-10 h-10 rounded-xl object-cover border border-slate-200 bg-[#F8F6F0]">
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span id="propPcBrand" class="font-black text-lg text-slate-900 tracking-tight">大马吉通</span>
+            <span class="text-[10px] font-black bg-emerald-600 text-white px-1.5 py-0.5 rounded">PROPERTY PORTAL</span>
+          </div>
+          <div id="propPcSub" class="text-[11px] text-slate-500">全马租房与买房 · 屋主直连 · 实景实价</div>
+        </div>
+      </a>
+
+      <nav class="flex items-center gap-1 text-xs font-extrabold text-slate-700">
+        <a href="/" id="propPcNavHome" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">🏠 首页</a>
+        <a href="/property.html" id="propPcNavProp" class="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 transition">🏢 房屋出租</a>
+        <a href="/cars.html" id="propPcNavCars" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">🚗 二手车</a>
+        <a href="/biz.html" id="propPcNavBiz" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">🏪 本地黄页</a>
+        <a href="/promos.html" id="propPcNavPromos" class="px-3 py-2 rounded-xl hover:bg-slate-100 text-rose-600 transition">🎟️ 每日神券</a>
+        <a href="/travel.html" id="propPcNavTravel" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">✈️ 机酒比价</a>
+        <a href="/map.html" id="propPcNavMap" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">🧭 出行导航</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="flex items-center bg-slate-100 rounded-full p-0.5 text-[11px] font-bold border border-slate-200">
+          <button type="button" onclick="setPropLang('zh')" id="pPcLang-zh" class="px-2.5 py-1 rounded-full bg-emerald-600 text-white transition">CN</button>
+          <button type="button" onclick="setPropLang('en')" id="pPcLang-en" class="px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition">EN</button>
+          <button type="button" onclick="setPropLang('ms')" id="pPcLang-ms" class="px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition">BM</button>
+        </div>
+        <button type="button" onclick="openListPropModal()" id="propPcCta"
+                class="prop-btn-shine bg-gradient-to-r from-emerald-600 to-teal-600 hover:opacity-95 text-white text-xs font-black px-4 py-2.5 rounded-xl shadow-sm transition">
+          + 免费放盘
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- 顶部导航横幅 -->
-  <header class="relative bg-gradient-to-br from-slate-900 via-teal-950 to-emerald-900 text-white pt-3.5 pb-7 px-4 shadow-md overflow-hidden rounded-b-[26px]">
+  <header class="relative bg-gradient-to-br from-slate-900 via-teal-950 to-emerald-900 text-white pt-3.5 pb-7 px-4 shadow-md overflow-hidden rounded-b-[26px] md:rounded-none">
+    <div class="max-w-7xl mx-auto">
     <svg class="absolute right-0 bottom-0 w-44 h-36 opacity-10 pointer-events-none" viewBox="0 0 200 160" fill="none">
       <circle cx="155" cy="40" r="65" fill="white"/>
       <path d="M25 75 L100 22 L175 75 V145 H25 Z" fill="white"/>
@@ -48,8 +111,8 @@
         </div>
       </div>
 
-      <!-- 三语切换 -->
-      <div class="flex items-center bg-black/30 glass-pill rounded-full p-0.5 text-[11px] font-bold shrink-0 border border-white/15">
+      <!-- 三语切换（手机端显示） -->
+      <div class="md:hidden flex items-center bg-black/30 glass-pill rounded-full p-0.5 text-[11px] font-bold shrink-0 border border-white/15">
         <button onclick="setPropLang('zh')" id="pLang-zh" class="px-2 py-0.5 rounded-full bg-white text-emerald-950 transition">CN</button>
         <button onclick="setPropLang('en')" id="pLang-en" class="px-2 py-0.5 rounded-full text-white/85 transition">EN</button>
         <button onclick="setPropLang('ms')" id="pLang-ms" class="px-2 py-0.5 rounded-full text-white/85 transition">BM</button>
@@ -61,14 +124,15 @@
         <div id="propHeroHeadline" class="font-extrabold text-sm text-white">无中介钓鱼盘 · 实景实价直连房东/经纪</div>
         <div id="propHeroSub" class="text-[11px] text-emerald-200/90 mt-0.5">屋主直租过滤 · 家具与押金透明 · 一键导航看房</div>
       </div>
-      <button type="button" onclick="openListPropModal()" id="topListPropBtn" class="bg-gradient-to-r from-emerald-400 to-teal-400 hover:opacity-95 text-slate-950 font-black text-xs px-3.5 py-2 rounded-full shadow-md shrink-0">
+      <button type="button" onclick="openListPropModal()" id="topListPropBtn" class="prop-btn-shine bg-gradient-to-r from-emerald-400 to-teal-400 hover:opacity-95 text-slate-950 font-black text-xs px-3.5 py-2 rounded-full shadow-md shrink-0">
         + 免费放盘
       </button>
+    </div>
     </div>
   </header>
 
   <!-- 租售主切换 + 搜索 + 快捷防坑开关 -->
-  <section class="relative z-20 -mt-4 mx-3 bg-white rounded-2xl shadow-[0_6px_20px_rgba(15,23,42,0.07)] border border-gray-100 p-3 space-y-2.5">
+  <div class="max-w-7xl mx-auto"><section class="relative z-20 -mt-4 mx-3 md:mx-6 bg-white rounded-2xl shadow-[0_6px_20px_rgba(15,23,42,0.07)] border border-gray-100 p-3 space-y-2.5">
     <!-- 买卖租主模式切换胶囊 -->
     <div class="grid grid-cols-3 gap-1 bg-gray-100 p-1 rounded-full text-xs font-extrabold">
       <button type="button" onclick="setDealMode('rent')" id="dealBtn-rent" class="py-1.5 rounded-full bg-emerald-600 text-white shadow-2xs transition">🏠 房屋出租 (Rent)</button>
@@ -114,7 +178,7 @@
   </section>
 
   <!-- 专业多维过滤器（预算上限 + 卧室数 + 面积 sqft + 家具程度 + 排序） -->
-  <section class="mx-3 mt-2.5 bg-white rounded-2xl p-3 shadow-xs border border-gray-100 space-y-2 text-xs">
+  <div class="max-w-7xl mx-auto"><section class="mx-3 mt-2.5 bg-white rounded-2xl p-3 shadow-xs border border-gray-100 space-y-2 text-xs">
     <div class="grid grid-cols-3 gap-1.5">
       <select id="propPriceFilter" onchange="renderProperties()" class="bg-gray-50 border border-gray-200 rounded-xl px-2 py-1.5 text-[11px] font-semibold">
         <option value="">租金/售价预算</option>
@@ -159,10 +223,10 @@
         <option value="sqft_desc">面积从大到小</option>
       </select>
     </div>
-  </section>
+  </section></div>
 
   <!-- 房源列表标题栏 -->
-  <div class="mx-4 mt-3.5 mb-2 flex items-center justify-between">
+  <div class="max-w-7xl mx-auto px-4 md:px-6 mt-4 mb-2 flex items-center justify-between">
     <div class="flex items-center gap-2">
       <span class="w-1.5 h-4 bg-emerald-600 rounded-full"></span>
       <h2 id="propListHeading" class="font-black text-gray-800 text-sm">精选屋主直租与认证房源</h2>
@@ -171,13 +235,37 @@
     <span id="propGpsStatusText" class="text-[10px] text-emerald-700 font-semibold"></span>
   </div>
 
-  <!-- 房源列表容器 -->
-  <main id="propListContainer" class="px-3 pb-24 space-y-3 flex-1">
-    <div id="propLoadingText" class="bg-white rounded-2xl p-8 text-center text-gray-400 text-xs shadow-xs">正在加载全马实时房源...</div>
-  </main>
+  <!-- 房源列表容器 + 电脑端右侧边栏 -->
+  <div class="max-w-7xl w-full mx-auto px-3 md:px-6 pb-24 flex-1 md:grid md:grid-cols-12 md:gap-5 items-start">
+    <main id="propListContainer" class="md:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div id="propLoadingText" class="col-span-full bg-white rounded-2xl p-8 text-center text-gray-400 text-xs shadow-xs">正在加载全马实时房源...</div>
+    </main>
+
+    <aside class="hidden md:flex md:col-span-4 flex-col gap-3.5 sticky top-20 mt-3 md:mt-0">
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-emerald-100 space-y-2.5">
+        <div class="flex items-center gap-2.5">
+          <span class="prop-anim-float w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl shrink-0">🏠</span>
+          <div>
+            <h3 id="propSideTitle" class="font-black text-sm text-slate-900">房东与经纪快速放盘</h3>
+            <p id="propSideSub" class="text-[11px] text-slate-500">标明户型、面积与租金，租客直接 WhatsApp 联系</p>
+          </div>
+        </div>
+        <button type="button" onclick="openListPropModal()" id="propSideBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition">+ 免费发布房源</button>
+      </div>
+
+      <a href="/merchant.html" class="block rounded-2xl bg-gradient-to-br from-emerald-700 to-teal-800 text-white p-4 shadow-sm hover:opacity-95 transition">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[10px] font-black bg-white/15 px-2 py-0.5 rounded-full">AGENT & DEVELOPER</span>
+          <span class="prop-anim-pulse text-lg">👑</span>
+        </div>
+        <div id="propSideAdTitle" class="font-black text-sm">中介与楼盘置顶推广</div>
+        <p id="propSideAdSub" class="text-[11px] text-emerald-100 mt-1">锁定热门州属与商圈首屏展示，提升看房咨询量。</p>
+      </a>
+    </aside>
+  </div>
 
   <!-- 底部快捷导航 -->
-  <nav class="fixed bottom-0 max-w-md w-full bg-white/95 glass-pill border-t border-gray-200 grid grid-cols-3 items-center py-2 z-30 text-center">
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 glass-pill border-t border-gray-200 grid grid-cols-3 items-center py-2 z-30 text-center">
     <a href="/" class="flex flex-col items-center text-gray-500 hover:text-red-600">
       <span class="text-base">🏠</span>
       <span id="pNavHomeTxt" class="text-[10px] font-bold mt-0.5">返回首页</span>
@@ -623,6 +711,46 @@
       document.getElementById('pDesc').placeholder = t.phDesc;
       document.getElementById('propSubmitBtn').innerText = t.btnSubmit;
       updatePropPriceLabel();
+
+
+      const propPcLabels = {
+        zh: {
+          propPcBrand: '大马吉通', propPcSub: '全马租房与买房 · 屋主直连 · 实景实价',
+          propPcNavHome: '🏠 首页', propPcNavProp: '🏢 房屋出租', propPcNavCars: '🚗 二手车',
+          propPcNavBiz: '🏪 本地黄页', propPcNavPromos: '🎟️ 每日神券', propPcNavTravel: '✈️ 机酒比价', propPcNavMap: '🧭 出行导航',
+          propPcCta: '+ 免费放盘',
+          propSideTitle: '房东与经纪快速放盘', propSideSub: '标明户型、面积与租金，租客直接 WhatsApp 联系',
+          propSideBtn: '+ 免费发布房源', propSideAdTitle: '中介与楼盘置顶推广', propSideAdSub: '锁定热门州属与商圈首屏展示，提升看房咨询量。'
+        },
+        en: {
+          propPcBrand: 'DamaJitong', propPcSub: 'Malaysia Property · Direct Owner & Verified Agents',
+          propPcNavHome: '🏠 Home', propPcNavProp: '🏢 Property', propPcNavCars: '🚗 Used Cars',
+          propPcNavBiz: '🏪 Directory', propPcNavPromos: '🎟️ Promos', propPcNavTravel: '✈️ Travel', propPcNavMap: '🧭 Navigate',
+          propPcCta: '+ List Property',
+          propSideTitle: 'List Rent or Sale Fast', propSideSub: 'Share rooms, sqft & price for direct WhatsApp viewings',
+          propSideBtn: '+ List Property Free', propSideAdTitle: 'Featured Agent & Project Pin', propSideAdSub: 'Highlight your listings in top states & districts for more inquiries.'
+        },
+        ms: {
+          propPcBrand: 'DamaJitong', propPcSub: 'Hartanah Malaysia · Terus Pemilik & Ejen Sah',
+          propPcNavHome: '🏠 Utama', propPcNavProp: '🏢 Rumah Sewa', propPcNavCars: '🚗 Kereta',
+          propPcNavBiz: '🏪 Direktori', propPcNavPromos: '🎟️ Baucar', propPcNavTravel: '✈️ Tiket & Hotel', propPcNavMap: '🧭 Navigasi',
+          propPcCta: '+ Iklan Hartanah',
+          propSideTitle: 'Iklan Sewa & Jual Pantas', propSideSub: 'Nyatakan bilik, sqft & harga untuk tempahan WhatsApp terus',
+          propSideBtn: '+ Iklan Hartanah Percuma', propSideAdTitle: 'Promosi Pin Ejen & Projek', propSideAdSub: 'Paparan utama di negeri & kawasan pilihan untuk lebih pertanyaan.'
+        }
+      };
+      const ppl = propPcLabels[currentLang] || propPcLabels.zh;
+      Object.entries(ppl).forEach(([id, txt]) => {
+        const el = document.getElementById(id);
+        if (el) el.innerText = txt;
+      });
+      ['zh', 'en', 'ms'].forEach(l => {
+        const pb = document.getElementById(`pPcLang-${l}`);
+        if (!pb) return;
+        pb.className = l === currentLang
+          ? 'px-2.5 py-1 rounded-full bg-emerald-600 text-white transition'
+          : 'px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition';
+      });
 
       const loadEl = document.getElementById('propLoadingText');
       if (loadEl && t.loadingProp) loadEl.innerText = t.loadingProp;
