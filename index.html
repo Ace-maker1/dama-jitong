@@ -155,15 +155,15 @@
         </div>
       </a>
 
-      <nav class="flex items-center gap-1 lg:gap-2 text-xs font-extrabold text-slate-700">
-        <a href="/" id="pcNavHome" class="px-3 py-2 rounded-xl bg-red-50 text-red-600 transition">🏠 首页</a>
-        <a href="/property.html" id="pcNavProp" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">🏢 房屋出租</a>
-        <a href="/cars.html" id="pcNavCars" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">🚗 二手车</a>
-        <a href="/biz.html" id="pcNavBiz" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">🏪 本地黄页</a>
-        <a href="/promos.html" id="pcNavPromos" class="px-3 py-2 rounded-xl hover:bg-slate-100 text-rose-600 transition">🎟️ 每日神券</a>
-        <a href="/travel.html" id="pcNavTravel" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">✈️ 机酒比价</a>
-        <a href="/map.html" id="pcNavMap" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">🧭 出行导航</a>
-        <a href="/forum.html" id="pcNavForum" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">💬 吹水站</a>
+      <nav class="flex items-center gap-0.5 lg:gap-1 text-xs font-extrabold text-slate-700 shrink-0">
+        <a href="/" id="pcNavHome" class="whitespace-nowrap shrink-0 px-2.5 py-2 rounded-xl bg-red-50 text-red-600 transition">🏠 首页</a>
+        <a href="/property.html" id="pcNavProp" class="whitespace-nowrap shrink-0 px-2.5 py-2 rounded-xl hover:bg-slate-100 transition">🏢 房屋出租</a>
+        <a href="/cars.html" id="pcNavCars" class="whitespace-nowrap shrink-0 px-2.5 py-2 rounded-xl hover:bg-slate-100 transition">🚗 二手车</a>
+        <a href="/biz.html" id="pcNavBiz" class="whitespace-nowrap shrink-0 px-2.5 py-2 rounded-xl hover:bg-slate-100 transition">🏪 本地黄页</a>
+        <a href="/promos.html" id="pcNavPromos" class="whitespace-nowrap shrink-0 px-2.5 py-2 rounded-xl hover:bg-slate-100 text-rose-600 transition">🎟️ 每日神券</a>
+        <a href="/travel.html" id="pcNavTravel" class="whitespace-nowrap shrink-0 px-2.5 py-2 rounded-xl hover:bg-slate-100 transition">✈️ 机酒比价</a>
+        <a href="/map.html" id="pcNavMap" class="whitespace-nowrap shrink-0 px-2.5 py-2 rounded-xl hover:bg-slate-100 transition">🧭 出行导航</a>
+        <a href="/forum.html" id="pcNavForum" class="whitespace-nowrap shrink-0 px-2.5 py-2 rounded-xl hover:bg-slate-100 transition">💬 吹水站</a>
       </nav>
 
       <div class="flex items-center gap-2.5 shrink-0">
@@ -173,7 +173,7 @@
           <button type="button" onclick="setLang('ms')" id="pcLangBtn-ms" class="px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition">BM</button>
         </div>
         <button type="button" onclick="openPublishChoiceModal()" id="pcPostCta"
-                class="btn-shine bg-gradient-to-r from-red-600 to-orange-500 hover:opacity-95 text-white text-xs font-black px-4 py-2.5 rounded-xl shadow-sm transition">
+                class="whitespace-nowrap shrink-0 btn-shine bg-gradient-to-r from-red-600 to-orange-500 hover:opacity-95 text-white text-xs font-black px-3.5 py-2.5 rounded-xl shadow-sm transition">
           + 免费发布 / 商家入驻
         </button>
       </div>
@@ -3747,6 +3747,7 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
     }
 
 
+    window.setLang = setLang;
     function setLang(lang) {
       currentLang = lang;
       localStorage.setItem('dama_lang', lang);
@@ -3953,10 +3954,17 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
       });
       ['zh', 'en', 'ms'].forEach(l => {
         const pb = document.getElementById(`pcLangBtn-${l}`);
-        if (!pb) return;
-        pb.className = l === lang
-          ? 'px-2.5 py-1 rounded-full bg-red-600 text-white transition'
-          : 'px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition';
+        if (pb) {
+          pb.className = l === lang
+            ? 'px-2.5 py-1 rounded-full bg-red-600 text-white font-black shadow-2xs transition'
+            : 'px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 font-bold transition';
+        }
+        const mb = document.getElementById(`langBtn-${l}`);
+        if (mb) {
+          mb.className = l === lang
+            ? 'px-2 py-0.5 rounded-full bg-white text-red-600 font-black transition shadow-xs'
+            : 'px-2 py-0.5 rounded-full text-white/90 hover:text-white font-bold transition';
+        }
       });
 
 
