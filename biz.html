@@ -415,8 +415,7 @@
       }
 
       // 2. 剔除地址行，防止周边路名/商场/美食街误判类型
-      const noAddr = s.replace(/(?:📍\s*)?(?:地址|address|alamat)[：:][^
-]*/gi, ' ');
+      const noAddr = s.replace(/(?:📍\s*)?(?:地址|address|alamat)[：:][^\n]*/gi, ' ');
       const body = noAddr.replace(/【[^】]*】/g, ' ').replace(/\[[^\]]*\]/g, ' ');
 
       if (isGenuineAutoItem(body)) {
