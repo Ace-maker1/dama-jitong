@@ -450,10 +450,14 @@
       { ch: 'education', id: 'edu_arts', label: '教育培训 · 音乐/美术/舞蹈/体育健身', terms: ['钢琴', '音乐', '舞蹈', '绘画', '美术', '游泳', '羽毛球', '健身', '瑜伽', '球馆', 'music', 'art', 'dance', 'swim', 'badminton', 'gym', 'fitness', 'yoga', 'sport'] }
     ];
 
+    function escapeRegexChars(str) {
+      return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
     function buildWordSafeRegex(term) {
-      const escaped = term.replace(/[.*+?^${}()|[\]\]/g, '\$&');
+      const escaped = escapeRegexChars(term);
       if (/^[a-z0-9\s.-]+$/i.test(term)) {
-        return new RegExp(`\b${escaped.replace(/\s+/g, '\s+')}\b`, 'i');
+        return new RegExp('\\b' + escaped.replace(/\s+/g, '\\s+') + '\\b', 'i');
       }
       return new RegExp(escaped, 'i');
     }
@@ -464,8 +468,7 @@
     }));
 
     function stripAddressLines(text) {
-      return String(text || '').replace(/(?:📍\s*)?(?:地址|门店地址|address|alamat)[：:][^
-]*/gi, ' ');
+      return String(text || '').replace(/(?:📍\s*)?(?:地址|门店地址|address|alamat)[：:][^\n]*/gi, ' ');
     }
 
     function classifyRecord(row) {
@@ -475,12 +478,10 @@
       const titleBody = titleRaw.replace(/^【[^】]+】/, ' ').trim();
       const descNoAddr = stripAddressLines(`${row?.description || ''} ${row?.desc_zh || ''} ${row?.desc_en || ''}`);
 
-      // Special disambiguation: 汽车冷气 vs 家用冷气
       if (/汽车冷气|car\s*aircond|auto\s*aircond|aircond\s*kereta/i.test(`${tagText} ${titleBody}`)) {
         return { ch: 'auto', subId: 'auto_aircond', tag: tagText };
       }
 
-      // Pass 1: Match explicit `【...】` bracket tag first (100% authoritative)
       if (tagText) {
         for (const entry of COMPILED_TAXONOMY) {
           if (entry.regexes.some(rx => rx.test(tagText))) {
@@ -489,14 +490,12 @@
         }
       }
 
-      // Pass 2: Match clean title (without address)
       for (const entry of COMPILED_TAXONOMY) {
         if (entry.regexes.some(rx => rx.test(titleBody))) {
           return { ch: entry.ch, subId: entry.id, tag: tagText };
         }
       }
 
-      // Pass 3: Match non-address description body
       for (const entry of COMPILED_TAXONOMY) {
         if (entry.regexes.some(rx => rx.test(descNoAddr))) {
           return { ch: entry.ch, subId: entry.id, tag: tagText };
@@ -516,7 +515,6 @@
     function detectSearchIntent(kw) {
       const q = String(kw || '').trim().toLowerCase();
       if (!q) return null;
-      // Find the most specific taxonomy entry matching the search query
       let best = null;
       for (const entry of COMPILED_TAXONOMY) {
         for (let i = 0; i < entry.terms.length; i++) {
@@ -589,7 +587,7 @@
       const allBtn = `<button type="button" onclick="pickExactTag('')" class="px-2.5 py-0.5 rounded-full font-bold shrink-0 transition ${!activeExactTag ? 'bg-slate-800 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}">${allLabel}</button>`;
       const tagBtns = sortedTags.map(([tg, cnt]) => {
         const active = activeExactTag === tg;
-        const safeTg = tg.replace(/'/g, "\'");
+        const safeTg = tg.replace(/'/g, "\\'");
         return `<button type="button" onclick="pickExactTag('${safeTg}')" class="px-2.5 py-0.5 rounded-full font-semibold shrink-0 transition ${active ? 'bg-red-600 text-white shadow-2xs' : 'bg-slate-100 text-slate-700 hover:bg-red-50 hover:text-red-700'}">${tg} (${cnt})</button>`;
       }).join('');
       rowEl.innerHTML = allBtn + tagBtns;
@@ -1154,7 +1152,7 @@
 
     let totalCloudCount = 0;
     let isSyncingAllPages = false;
-    const BIZ_CACHE_KEY = 'dama_biz_full_cache_v7';
+    const BIZ_CACHE_KEY = 'dama_biz_full_cache_v8';
 
     async function fetchChannelData() {
       const ui = BIZ_UI[currentLang];
@@ -1245,7 +1243,6 @@
       updateSmartIntentBar(kw);
       const _intent = detectSearchIntent(kw);
 
-      // Base rows matching channel + state (used to populate exact `【标签】` pills for this channel)
       const channelBaseRows = allRows.filter(p => {
         const mType = p._type || classifyRecord(p).ch;
         if (currentType !== 'all' && mType !== currentType) return false;
@@ -1280,8 +1277,6 @@
             const tagHit = p._tag && _intent.regexes.some(rx => rx.test(p._tag));
             const titleHit = _intent.regexes.some(rx => rx.test(cleanTitle));
             const bodyHit = _intent.regexes.some(rx => rx.test(cleanBody));
-            // For general queries (no explicit channel lock, e.g. "冷气"), accept tag/title/body hit;
-            // For channel-specific queries (e.g. "汽车", "金店", "理发", "牙科"), require matching channel OR explicit tag/title hit!
             if (_intent.ch && p._type !== _intent.ch && !tagHit && !titleHit) return false;
             if (!tagHit && !titleHit && !bodyHit) return false;
             p._searchScore = (tagHit ? 100 : 0) + (titleHit ? 60 : 0) + (bodyHit ? 20 : 0);
