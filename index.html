@@ -12,8 +12,25 @@
   <link rel="apple-touch-icon" sizes="1024x1024" href="/icon.png?v=4">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: #eef0f4; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --font-ui: 'Plus Jakarta Sans', 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    body {
+      font-family: var(--font-ui);
+      font-size: 15px;
+      line-height: 1.62;
+      color: #0f172a;
+      background-color: var(--page-bg, #f1f5f9);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3 { letter-spacing: -0.015em; }
+    .num-tabular { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .glass-pill { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
@@ -186,8 +203,8 @@
         </div>
       </div>
 
-      <!-- 右侧三语切换器 -->
-      <div class="flex items-center bg-black/20 glass-pill rounded-full p-0.5 text-[10px] font-bold shrink-0 border border-white/15">
+      <!-- 右侧三语切换器（手机端显示，电脑端统一在顶部官网导航栏切换） -->
+      <div class="md:hidden flex items-center bg-black/20 glass-pill rounded-full p-0.5 text-[10px] font-bold shrink-0 border border-white/15">
         <button onclick="setLang('zh')" id="langBtn-zh" class="px-2 py-0.5 rounded-full bg-white text-red-600 transition">CN</button>
         <button onclick="setLang('en')" id="langBtn-en" class="px-2 py-0.5 rounded-full text-white/90 hover:text-white transition">EN</button>
         <button onclick="setLang('ms')" id="langBtn-ms" class="px-2 py-0.5 rounded-full text-white/90 hover:text-white transition">BM</button>
@@ -209,7 +226,7 @@
   </header>
 
   <!-- 悬浮胶囊搜索框 + 三项快捷入口条（浏览记录 / 我的收藏 / 我的帖子） -->
-  <div id="homeSearchCard" class="relative z-20 -mt-5 md:-mt-7 mx-3 md:mx-auto md:max-w-4xl bg-white rounded-2xl shadow-[0_8px_28px_rgba(15,23,42,0.08)] border border-gray-100/90 p-3 md:p-4">
+  <div id="homeSearchCard" class="relative z-20 -mt-5 md:-mt-7 mx-3 md:mx-auto md:max-w-4xl bg-white rounded-2xl shadow-[0_8px_28px_rgba(15,23,42,0.07)] border border-slate-200/75 p-3.5 md:p-4">
     <div id="searchBoxWrapper" class="relative">
       <form onsubmit="handleSearchSubmit(event)" class="relative mb-2 flex items-center gap-1.5">
         <div class="relative flex-1">
@@ -248,7 +265,7 @@
     </section>
 
     <!-- 门户视觉核心区：双大横卡 + 10 宫格矢量图标导航 -->
-    <section class="mx-3 mt-3 bg-white rounded-2xl p-3.5 shadow-xs border border-gray-100 space-y-3.5">
+    <section class="mx-3 mt-3.5 bg-white rounded-2xl p-4 md:p-5 shadow-xs border border-slate-200/70 space-y-4">
       <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
         <button type="button" onclick="window.location.href='/property.html'"
                 class="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-100/90 border border-blue-200/70 p-3.5 text-left hover:shadow-md active:scale-[0.99] transition">
@@ -344,7 +361,7 @@
 
 
     <!-- 便民百宝箱六宫格按钮（不横向滑动，整齐舒服、三语完整切换） + 油价汇率条 -->
-    <section class="mx-3 mt-2.5 bg-white rounded-2xl p-3 shadow-xs border border-gray-100 space-y-2.5">
+    <section class="mx-3 mt-3 bg-white rounded-2xl p-3.5 md:p-4 shadow-xs border border-slate-200/70 space-y-3">
       <div class="grid grid-cols-3 md:grid-cols-6 gap-2.5">
         <a href="/forum.html" class="card-elevated flex flex-col items-center justify-center text-center rounded-2xl bg-indigo-50/75 hover:bg-indigo-100/70 border border-indigo-100 py-2.5 px-1.5 transition">
           <span class="anim-float w-9 h-9 rounded-xl bg-white shadow-2xs flex items-center justify-center text-lg mb-1">💬</span>
@@ -528,7 +545,7 @@
     </div>
 
     <!-- 云端实时帖子列表（内置骨架屏加载动画） -->
-    <section class="px-3 md:px-0 grid grid-cols-1 md:grid-cols-2 gap-3" id="postList">
+    <section class="px-3 md:px-0 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5" id="postList">
       <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-gray-100 space-y-2.5">
         <div class="skeleton-box h-36 w-full rounded-xl"></div>
         <div class="skeleton-box h-4 w-3/4 rounded"></div>
@@ -1378,59 +1395,6 @@
         searchEl.value = '';
         document.getElementById('clearSearchBtn')?.classList.add('hidden');
       }
-
-      // 同步电脑端官网顶栏与右侧边栏三语
-      const pcMap = {
-        zh: {
-          pcBrandTitle: '大马吉通', pcBrandSub: '全马本地生活 · 房产 · 二手车 · 神券与导航门户',
-          pcNavHome: '🏠 首页', pcNavProp: '🏢 房屋出租', pcNavCars: '🚗 二手车', pcNavBiz: '🏪 本地黄页',
-          pcNavPromos: '🎟️ 每日神券', pcNavTravel: '✈️ 机酒比价', pcNavMap: '🧭 出行导航', pcNavForum: '💬 吹水站',
-          pcPostCta: '+ 免费发布 / 商家入驻',
-          bigCardTravelTitle: '机票酒店比价', bigCardTravelSub: '直达比价 省钱出行',
-          bigCardBizTitle: '商家入驻认证', bigCardBizSub: 'AI建店 地图精准曝光',
-          sidePublishTitle: '发布信息 · 触达全马用户', sidePublishSub: '0% 佣金直连 WhatsApp · 商家可申请置顶',
-          sideFreePostBtn: '📝 免费发帖', sideMerchantBtn: '🏪 商家入驻',
-          sidePromoTitle: '每日神券中心 · 独家折扣码', sidePromoSub: '聚合 Temu、Shopee、Lazada、Traveloka、Klook 等官方神券',
-          sideAdsTitle: '首页置顶 & 黄金广告位招商', sideAdsSub: '适合房产中介、二手车行、装修公司、餐饮门店与教育机构提升曝光。'
-        },
-        en: {
-          pcBrandTitle: 'DamaJitong', pcBrandSub: 'Malaysia Local Life · Property · Cars · Promos & Navigation',
-          pcNavHome: '🏠 Home', pcNavProp: '🏢 Property', pcNavCars: '🚗 Used Cars', pcNavBiz: '🏪 Directory',
-          pcNavPromos: '🎟️ Promos', pcNavTravel: '✈️ Travel', pcNavMap: '🧭 Navigate', pcNavForum: '💬 Forum',
-          pcPostCta: '+ Post Free / Merchant',
-          bigCardTravelTitle: 'Flights & Hotels', bigCardTravelSub: 'Smart partner comparison',
-          bigCardBizTitle: 'Merchant Center', bigCardBizSub: 'AI listing & map visibility',
-          sidePublishTitle: 'Post Free · Reach All Malaysia', sidePublishSub: '0% commission WhatsApp leads · Boost available',
-          sideFreePostBtn: '📝 Post Ad', sideMerchantBtn: '🏪 Merchant',
-          sidePromoTitle: 'Daily Promos · 50+ Platforms', sidePromoSub: 'Curated deals from Temu, Shopee, Lazada, Traveloka & Klook',
-          sideAdsTitle: 'Prime Pin & Banner Ads', sideAdsSub: 'Boost visibility for property agents, car dealers, clinics & local shops.'
-        },
-        ms: {
-          pcBrandTitle: 'DamaJitong', pcBrandSub: 'Komuniti Tempatan MY · Hartanah · Kereta · Baucar & Navigasi',
-          pcNavHome: '🏠 Utama', pcNavProp: '🏢 Rumah Sewa', pcNavCars: '🚗 Kereta', pcNavBiz: '🏪 Direktori',
-          pcNavPromos: '🎟️ Baucar', pcNavTravel: '✈️ Tiket & Hotel', pcNavMap: '🧭 Navigasi', pcNavForum: '💬 Forum',
-          pcPostCta: '+ Iklan Percuma / Peniaga',
-          bigCardTravelTitle: 'Tiket & Hotel', bigCardTravelSub: 'Banding harga rakan rasmi',
-          bigCardBizTitle: 'Pusat Peniaga', bigCardBizSub: 'Daftar kedai & paparan peta',
-          sidePublishTitle: 'Siar Percuma · Seluruh Malaysia', sidePublishSub: '0% komisen terus ke WhatsApp · Pin utama tersedia',
-          sideFreePostBtn: '📝 Siar Iklan', sideMerchantBtn: '🏪 Peniaga',
-          sidePromoTitle: 'Baucar Harian · 50+ Platform', sidePromoSub: 'Promosi rasmi Temu, Shopee, Lazada, Traveloka & Klook',
-          sideAdsTitle: 'Promosi Pin Utama & Iklan', sideAdsSub: 'Tingkatkan pendedahan untuk ejen hartanah, kereta terpakai & kedai tempatan.'
-        }
-      };
-      const pcm = pcMap[lang] || pcMap.zh;
-      Object.entries(pcm).forEach(([id, txt]) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = txt;
-      });
-      ['zh', 'en', 'ms'].forEach(l => {
-        const pb = document.getElementById(`pcLangBtn-${l}`);
-        if (!pb) return;
-        pb.className = l === lang
-          ? 'px-2.5 py-1 rounded-full bg-red-600 text-white transition'
-          : 'px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition';
-      });
-
 
       if (typeof applyHomeTheme === 'function') applyHomeTheme(localStorage.getItem('dama_home_theme') || 'xmas');
       renderPortalIconGrid();
@@ -3942,6 +3906,60 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
       if (document.getElementById('lbPrevBtn')) document.getElementById('lbPrevBtn').innerText = t.lbPrev;
       if (document.getElementById('lbNextBtn')) document.getElementById('lbNextBtn').innerText = t.lbNext;
 
+
+      // 同步电脑端官网顶栏与右侧边栏三语
+      const pcMap = {
+        zh: {
+          pcBrandTitle: '大马吉通', pcBrandSub: '全马本地生活 · 房产 · 二手车 · 神券与导航门户',
+          pcNavHome: '🏠 首页', pcNavProp: '🏢 房屋出租', pcNavCars: '🚗 二手车', pcNavBiz: '🏪 本地黄页',
+          pcNavPromos: '🎟️ 每日神券', pcNavTravel: '✈️ 机酒比价', pcNavMap: '🧭 出行导航', pcNavForum: '💬 吹水站',
+          pcPostCta: '+ 免费发布 / 商家入驻',
+          bigCardTravelTitle: '机票酒店比价', bigCardTravelSub: '直达比价 省钱出行',
+          bigCardBizTitle: '商家入驻认证', bigCardBizSub: 'AI建店 地图精准曝光',
+          sidePublishTitle: '发布信息 · 触达全马用户', sidePublishSub: '0% 佣金直连 WhatsApp · 商家可申请置顶',
+          sideFreePostBtn: '📝 免费发帖', sideMerchantBtn: '🏪 商家入驻',
+          sidePromoTitle: '每日神券中心 · 独家折扣码', sidePromoSub: '聚合 Temu、Shopee、Lazada、Traveloka、Klook 等官方神券',
+          sideAdsTitle: '首页置顶 & 黄金广告位招商', sideAdsSub: '适合房产中介、二手车行、装修公司、餐饮门店与教育机构提升曝光。'
+        },
+        en: {
+          pcBrandTitle: 'DamaJitong', pcBrandSub: 'Malaysia Local Life · Property · Cars · Promos & Navigation',
+          pcNavHome: '🏠 Home', pcNavProp: '🏢 Property', pcNavCars: '🚗 Used Cars', pcNavBiz: '🏪 Directory',
+          pcNavPromos: '🎟️ Promos', pcNavTravel: '✈️ Travel', pcNavMap: '🧭 Navigate', pcNavForum: '💬 Forum',
+          pcPostCta: '+ Post Free / Merchant',
+          bigCardTravelTitle: 'Flights & Hotels', bigCardTravelSub: 'Smart partner comparison',
+          bigCardBizTitle: 'Merchant Center', bigCardBizSub: 'AI listing & map visibility',
+          sidePublishTitle: 'Post Free · Reach All Malaysia', sidePublishSub: '0% commission WhatsApp leads · Boost available',
+          sideFreePostBtn: '📝 Post Ad', sideMerchantBtn: '🏪 Merchant',
+          sidePromoTitle: 'Daily Promos · 50+ Platforms', sidePromoSub: 'Curated deals from Temu, Shopee, Lazada, Traveloka & Klook',
+          sideAdsTitle: 'Prime Pin & Banner Ads', sideAdsSub: 'Boost visibility for property agents, car dealers, clinics & local shops.'
+        },
+        ms: {
+          pcBrandTitle: 'DamaJitong', pcBrandSub: 'Komuniti Tempatan MY · Hartanah · Kereta · Baucar & Navigasi',
+          pcNavHome: '🏠 Utama', pcNavProp: '🏢 Rumah Sewa', pcNavCars: '🚗 Kereta', pcNavBiz: '🏪 Direktori',
+          pcNavPromos: '🎟️ Baucar', pcNavTravel: '✈️ Tiket & Hotel', pcNavMap: '🧭 Navigasi', pcNavForum: '💬 Forum',
+          pcPostCta: '+ Iklan Percuma / Peniaga',
+          bigCardTravelTitle: 'Tiket & Hotel', bigCardTravelSub: 'Banding harga rakan rasmi',
+          bigCardBizTitle: 'Pusat Peniaga', bigCardBizSub: 'Daftar kedai & paparan peta',
+          sidePublishTitle: 'Siar Percuma · Seluruh Malaysia', sidePublishSub: '0% komisen terus ke WhatsApp · Pin utama tersedia',
+          sideFreePostBtn: '📝 Siar Iklan', sideMerchantBtn: '🏪 Peniaga',
+          sidePromoTitle: 'Baucar Harian · 50+ Platform', sidePromoSub: 'Promosi rasmi Temu, Shopee, Lazada, Traveloka & Klook',
+          sideAdsTitle: 'Promosi Pin Utama & Iklan', sideAdsSub: 'Tingkatkan pendedahan untuk ejen hartanah, kereta terpakai & kedai tempatan.'
+        }
+      };
+      const pcm = pcMap[lang] || pcMap.zh;
+      Object.entries(pcm).forEach(([id, txt]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      });
+      ['zh', 'en', 'ms'].forEach(l => {
+        const pb = document.getElementById(`pcLangBtn-${l}`);
+        if (!pb) return;
+        pb.className = l === lang
+          ? 'px-2.5 py-1 rounded-full bg-red-600 text-white transition'
+          : 'px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition';
+      });
+
+
       if (typeof applyHomeTheme === 'function') applyHomeTheme(localStorage.getItem('dama_home_theme') || 'xmas');
       renderPortalIconGrid();
       renderPostGalleryGrid();
@@ -4201,32 +4219,33 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
           ? `<span class="absolute bottom-2 right-2 bg-black/70 glass-pill text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">📷 1/${photos.length}</span>`
           : '';
         return `
-          <div class="card-elevated bg-white rounded-2xl overflow-hidden shadow-xs hover:shadow-md border ${post.is_pinned ? 'border-amber-300 bg-amber-50/15' : 'border-gray-100'}">
-            <div onclick="openDetailModal(${post.id})" class="cursor-pointer">
-              <div class="relative aspect-[16/9] w-full bg-gray-100 overflow-hidden">
-                <img src="${photos[0]}" alt="${localizedTitle}" loading="lazy" class="w-full h-full object-cover" />
-                <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-                  ${post.is_pinned ? `<span class="bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded-md shadow-xs">${t.pinnedTag}</span>` : ''}
-                  <span class="bg-black/65 glass-pill text-white text-[10px] font-bold px-2 py-0.5 rounded-md">${displayCat}</span>
-                </div>
-                ${multiBadgeHTML}
-              </div>
-              <div class="p-3.5">
-                <div class="flex items-center gap-1.5 mb-1 flex-wrap">
-                  <span class="text-[11px] text-gray-500 font-medium">📍 ${displayCity}</span>
-                  ${distBadgeHTML}
-                  ${halalBadge}
-                  ${freshBadgeHTML}
-                </div>
-                <h3 class="font-black text-gray-900 text-[15px] leading-snug line-clamp-2 mb-2">${localizedTitle}</h3>
-                <div class="flex items-center justify-between gap-2 pt-2 border-t border-gray-50">
-                  <span class="text-red-600 font-black text-base truncate">${localizedPrice}</span>
-                  <div class="flex items-center gap-2 shrink-0">
-                    <span class="text-[11px] text-gray-400">${post.is_pinned ? t.pinnedPrefix : ''}${dateStr}${t.publishedSuffix}</span>
-                    <button onclick="reportPost(event, ${post.id})" class="text-[10px] text-gray-400 hover:text-rose-600 px-1.5 py-0.5 rounded bg-gray-50 hover:bg-rose-50 transition">
-                      ${t.reportBtn}
-                    </button>
+          <div class="card-elevated bg-white rounded-2xl overflow-hidden shadow-xs hover:shadow-md border ${post.is_pinned ? 'border-amber-300 bg-amber-50/15' : 'border-slate-200/75'} flex flex-col justify-between">
+            <div onclick="openDetailModal(${post.id})" class="cursor-pointer flex-1 flex flex-col justify-between">
+              <div>
+                <div class="relative aspect-[16/9] w-full bg-slate-100 overflow-hidden">
+                  <img src="${photos[0]}" alt="${localizedTitle}" loading="lazy" class="w-full h-full object-cover" />
+                  <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                    ${post.is_pinned ? `<span class="bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded-md shadow-xs">${t.pinnedTag}</span>` : ''}
+                    <span class="bg-black/65 glass-pill text-white text-[10px] font-bold px-2.5 py-0.5 rounded-md">${displayCat}</span>
                   </div>
+                  ${multiBadgeHTML}
+                </div>
+                <div class="p-4 md:p-5 space-y-2">
+                  <div class="flex items-center gap-2 text-xs text-slate-500 font-medium flex-wrap">
+                    <span>📍 ${displayCity}</span>
+                    ${distBadgeHTML}
+                    ${halalBadge}
+                  </div>
+                  <h3 class="font-extrabold text-slate-900 text-base md:text-[17px] leading-snug line-clamp-2">${localizedTitle}</h3>
+                </div>
+              </div>
+              <div class="px-4 md:px-5 pb-4 md:pb-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                <span class="num-tabular text-red-600 font-black text-base md:text-lg truncate">${localizedPrice}</span>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-[11px] text-slate-400">${post.is_pinned ? t.pinnedPrefix : ''}${dateStr}${t.publishedSuffix}</span>
+                  <button onclick="reportPost(event, ${post.id})" class="text-[10px] text-slate-400 hover:text-rose-600 px-1.5 py-0.5 rounded bg-slate-50 hover:bg-rose-50 transition">
+                    ${t.reportBtn}
+                  </button>
                 </div>
               </div>
             </div>
@@ -4235,33 +4254,32 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
       }
 
       return `
-        <div class="card-elevated bg-white rounded-2xl p-3.5 shadow-xs hover:shadow-md border ${post.is_pinned ? 'border-amber-300 bg-amber-50/15' : 'border-gray-100'}">
-          <div onclick="openDetailModal(${post.id})" class="flex justify-between gap-3 cursor-pointer">
+        <div class="card-elevated bg-white rounded-2xl p-4 md:p-5 shadow-xs hover:shadow-md border ${post.is_pinned ? 'border-amber-300 bg-amber-50/15' : 'border-slate-200/75'} flex flex-col justify-between">
+          <div onclick="openDetailModal(${post.id})" class="flex justify-between gap-3.5 cursor-pointer h-full">
             <div class="flex-1 min-w-0 flex flex-col justify-between">
               <div>
-                <div class="flex items-center space-x-1.5 mb-1.5 flex-wrap gap-y-1">
+                <div class="flex items-center gap-1.5 mb-2 flex-wrap">
                   ${post.is_pinned ? `<span class="bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">${t.pinnedTag}</span>` : ''}
-                  <span class="bg-blue-50 text-blue-600 text-[10px] font-bold px-2 py-0.5 rounded">${displayCat}</span>
-                  <span class="text-[11px] text-gray-400 truncate">📍 ${displayCity}</span>
+                  <span class="bg-blue-50 text-blue-700 text-[11px] font-bold px-2 py-0.5 rounded">${displayCat}</span>
+                  <span class="text-xs text-slate-500 truncate">📍 ${displayCity}</span>
                   ${distBadgeHTML}
                   ${halalBadge}
-                  ${freshBadgeHTML}
                 </div>
-                <h3 class="font-bold text-gray-900 text-[15px] leading-snug line-clamp-2 mb-2">${localizedTitle}</h3>
+                <h3 class="font-extrabold text-slate-900 text-base md:text-[17px] leading-snug line-clamp-2 mb-3">${localizedTitle}</h3>
               </div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-red-600 font-extrabold text-sm truncate">${localizedPrice}</span>
+              <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
+                <span class="num-tabular text-red-600 font-black text-base truncate">${localizedPrice}</span>
                 <div class="flex items-center gap-2 shrink-0">
-                  <span class="text-[11px] text-gray-400">${post.is_pinned ? t.pinnedPrefix : ''}${dateStr}${t.publishedSuffix}</span>
-                  <button onclick="reportPost(event, ${post.id})" class="text-[10px] text-gray-400 hover:text-rose-600 px-1.5 py-0.5 rounded bg-gray-50 hover:bg-rose-50 transition">
+                  <span class="text-[11px] text-slate-400">${post.is_pinned ? t.pinnedPrefix : ''}${dateStr}${t.publishedSuffix}</span>
+                  <button onclick="reportPost(event, ${post.id})" class="text-[10px] text-slate-400 hover:text-rose-600 px-1.5 py-0.5 rounded bg-slate-50 hover:bg-rose-50 transition">
                     ${t.reportBtn}
                   </button>
                 </div>
               </div>
             </div>
-            <div class="relative w-20 h-20 rounded-xl overflow-hidden shrink-0 border border-gray-100 shadow-xs bg-gradient-to-br ${vis.bg} flex flex-col items-center justify-center text-white">
-              <span class="text-xl mb-0.5">${vis.icon}</span>
-              <span class="text-[9px] font-bold bg-black/25 px-1.5 py-0.5 rounded-full">${vis.label}</span>
+            <div class="relative w-20 h-20 rounded-2xl overflow-hidden shrink-0 border border-slate-100 shadow-xs bg-gradient-to-br ${vis.bg} flex flex-col items-center justify-center text-white">
+              <span class="anim-icon-idle text-2xl mb-0.5">${vis.icon}</span>
+              <span class="text-[10px] font-bold bg-black/25 px-1.5 py-0.5 rounded-full">${vis.label}</span>
             </div>
           </div>
         </div>
