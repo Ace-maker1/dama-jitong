@@ -710,6 +710,10 @@
       const indSel = document.getElementById('mIndustry');
       const rules = [
         { keys: ['餐', '食', '饮', 'food', 'makan', 'kopi', 'cafe', 'restaurant', 'nasi', '炒'], val: '餐饮美食' },
+        { keys: ['诊所', '牙科', '药房', '中医', '医院', 'clinic', 'dental', 'pharmacy', 'hospital', 'tcm'], val: '医疗健康' },
+        { keys: ['幼儿园', '补习', '学校', '才艺', '体育', 'tuition', 'kindergarten', 'tadika', 'school', 'academy'], val: '教育培训' },
+        { keys: ['装修', '铁花', '铝业', '家具', '灯饰', 'renovation', 'interior', 'furniture', 'grill'], val: '装修建材' },
+        { keys: ['律师', '会计', '税务', '保险', '房产', '印刷', '招牌', 'legal', 'accounting', 'tax', 'insurance', 'property', 'printing'], val: '专业商务' },
         { keys: ['修', '搬', '清洁', '冷气', '水电', 'service', 'repair', 'aircond', 'plumbing', 'cleaning'], val: '生活服务' },
         { keys: ['美', '发', '养生', 'spa', 'beauty', 'hair', 'salon'], val: '美容美发' },
         { keys: ['车', 'auto', 'car', 'bengkel', 'wash'], val: '汽车服务' },
@@ -933,10 +937,10 @@
         }
         const coverUrl = uploadedUrls[0] || null;
 
-        const industry = document.getElementById('mIndustry').value;
-        const name = document.getElementById('mName').value.trim();
+        const industry = (document.getElementById('mIndustry')?.value || '生活服务').trim();
+        const name = (document.getElementById('mName')?.value || '').trim();
         const exactAddr = (document.getElementById('mExactAddress')?.value || '').trim();
-        const promo = document.getElementById('mPromo').value.trim();
+        const promo = (document.getElementById('mPromo')?.value || '').trim();
         const desc = packMerchantLocation(
           document.getElementById('mDesc').value.trim(),
           exactAddr,
@@ -957,10 +961,11 @@
           aiGeneratedTrilingual?.descBm ? Promise.resolve(aiGeneratedTrilingual.descBm) : (desc ? translateMerchantText(desc, 'ms') : Promise.resolve(''))
         ]);
 
-        const rawWaInput = document.getElementById('mWhatsapp').value.trim();
+        const rawWaInput = (document.getElementById('mWhatsapp')?.value || '').trim();
         let waDigits = rawWaInput.replace(/\D/g, '');
         if (waDigits.startsWith('01')) waDigits = '60' + waDigits.slice(1);
-        const finalWa = waDigits || rawWaInput || 'NO_PHONE';
+        if (waDigits.startsWith('1') && waDigits.length >= 9 && waDigits.length <= 10) waDigits = '60' + waDigits;
+        const finalWa = waDigits || 'NO_PHONE';
 
         const IND_TO_CHANNEL = {
           '餐饮美食': 'food',
@@ -1015,7 +1020,7 @@
   </script>
 
   <!-- =====================================================================
-       [DamaJitong Merchant Portal Ultra-Polish Layer v4.0]
+       [DamaJitong Merchant Portal Ultra-Polish Layer v4.8]
 - Strictly additive: zero deletion of existing lines
 - Provides fallback DMJT_REGIONS / dmjtSupabase / uploadImage if /api.js
          is slow or unavailable, normalizes Malaysia WhatsApp numbers, adds
