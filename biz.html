@@ -259,7 +259,7 @@
       mart: [
         { k: '', zh: '全部商超', en: 'All Retail', ms: 'Semua', rx: null },
         { k: 'mart', zh: '超市便利店', en: 'Mart & Grocery', ms: 'Pasar Mini', rx: /超市|便利店|杂货|迷你市场|supermarket|mart|grocery|speedmart|99|kk|7-eleven|mynews/i },
-        { k: 'fashion_gold', zh: '服饰金店', en: 'Fashion & Gold', ms: 'Fesyen & Emas', rx: /服装|鞋|包|金店|珠宝|boutique|gold|jewellery/i },
+        { k: 'fashion_gold', zh: '服饰金店', en: 'Fashion & Gold', ms: 'Fesyen & Emas', rx: /服装|鞋|包|金店|珠宝|fashion|jewellery/i },
         { k: 'tech_pet', zh: '数码宠物', en: 'Tech & Pet', ms: 'Gajet & Haiwan', rx: /手机|电脑|宠物|花店|phone|laptop|computer|pet|florist/i }
       ],
       biz_pro: [
@@ -414,7 +414,9 @@
     let activeOpenNow = false;
     let activeHasPhoto = false;
     let activeFavOnly = false;
-    let bizLimit = 36;
+    const INITIAL_BIZ_LIMIT = 36;
+    const LOAD_MORE_STEP = 48;
+    let bizLimit = INITIAL_BIZ_LIMIT;
     const BIZ_FAV_STORAGE_KEY = 'dama_biz_favs_v1';
     let savedBizIds = new Set();
     try {
@@ -557,7 +559,7 @@
       { ch: 'mart', id: 'mart_gold', label: '购物商超 · 金店/珠宝首饰', terms: ['金店', '珠宝', '首饰', '金钻', '金行', '黄金', 'gold', 'jewelry', 'jewellery', 'goldsmith', 'kedai emas'] },
       { ch: 'mart', id: 'mart_grocery', label: '购物商超 · 超市/便利店/迷你市场', terms: ['超市', '便利店', '杂货', '迷你市场', '百货', 'supermarket', 'mart', 'grocery', 'pasar mini', 'kedai runcit', 'speedmart', 'mynews', '7-eleven'] },
       { ch: 'mart', id: 'mart_tech', label: '购物商超 · 手机数码/电脑维修', terms: ['手机', '数码', '电脑', '手机维修', '电脑维修', 'mobile', 'teleshop', 'gadget', 'smartphone', 'laptop', 'computer'] },
-      { ch: 'mart', id: 'mart_fashion', label: '购物商超 · 服装/鞋包/母婴', terms: ['服装', '女装', '男装', '童装', '鞋', '包', '母婴', 'fashion', 'clothing', 'apparel'] },
+      { ch: 'mart', id: 'mart_fashion', label: '购物商超 · 服装/鞋包/母婴', terms: ['服装', '女装', '男装', '童装', '鞋', '包', '母婴', 'boutique', 'fashion', 'clothing', 'apparel'] },
       { ch: 'mart', id: 'mart_pet', label: '购物商超 · 宠物店/花店/文具', terms: ['宠物', '花店', '文具', 'pet', 'florist', 'stationery'] },
 
       // 8. 专业商务 (biz_pro)
@@ -765,7 +767,7 @@
 
     function pickExactTag(tg) {
       activeExactTag = tg || '';
-      bizLimit = 60;
+      bizLimit = INITIAL_BIZ_LIMIT;
       renderBizList();
     }
 
@@ -927,7 +929,11 @@
       row._imgs = extractImages(row);
       row._hours = evaluateBusinessHours(`${row.description || ''} ${row.desc_zh || ''} ${row.desc_en || ''}`);
       const _rawD = String(row.desc_zh || row.description || row.desc_en || '');
-      row._addrCopy = _rawD.replace(/\[\[IMGS:[\s\S]*?\]\]/g, '').replace(/\[\[MAP:[^\]]+\]\]/g, '').replace(/\[\[HALAL:[^\]]+\]\]/gi, '').replace(/\[\[HOURS:[^\]]+\]\]/gi, '').replace(/\n+/g, ' ').trim();
+      const _strippedBase = _rawD.replace(/\[\[IMGS:[\s\S]*?\]\]/g, '').replace(/\[\[MAP:[^\]]+\]\]/g, '').replace(/\[\[HALAL:[^\]]+\]\]/gi, '').replace(/\[\[HOURS:[^\]]+\]\]/gi, '').trim();
+      row._descCleanZh = _strippedBase;
+      row._descCleanEn = _strippedBase.replace(/📍\s*地址[：:]\s*/g, '📍 Address: ');
+      row._descCleanMs = _strippedBase.replace(/📍\s*地址[：:]\s*/g, '📍 Alamat: ');
+      row._addrCopy = _strippedBase.replace(/\n+/g, ' ').trim();
       const _rawW = String(row.whatsapp || '').trim();
       const _dig = _rawW === 'NO_PHONE' ? '' : normPhone(_rawW);
       row._hasMobile = _dig.startsWith('601') && _dig.length >= 10;
@@ -1167,7 +1173,7 @@
       currentType = typeKey;
       activeSub = '';
       activeExactTag = '';
-      bizLimit = 60;
+      bizLimit = INITIAL_BIZ_LIMIT;
       const nextUrl = typeKey === 'all' ? '/biz.html' : `/biz.html?type=${encodeURIComponent(typeKey)}`;
       window.history.replaceState({}, '', nextUrl);
       setBizLang(currentLang);
@@ -1201,7 +1207,7 @@
 
     function pickSub(k) {
       activeSub = k || '';
-      bizLimit = 60;
+      bizLimit = INITIAL_BIZ_LIMIT;
       renderSubChips();
       renderBizList();
     }
@@ -1230,7 +1236,7 @@
 
     function pickArea(k) {
       activeArea = k || '';
-      bizLimit = 60;
+      bizLimit = INITIAL_BIZ_LIMIT;
       renderAreaChips();
       renderBizList();
     }
@@ -1248,7 +1254,7 @@
 
     function onFilterChange() {
       activeArea = '';
-      bizLimit = 60;
+      bizLimit = INITIAL_BIZ_LIMIT;
       renderAreaChips();
       renderBizList();
     }
@@ -1268,7 +1274,7 @@
       activeOpenNow = false;
       activeHasPhoto = false;
       activeFavOnly = false;
-      bizLimit = 60;
+      bizLimit = INITIAL_BIZ_LIMIT;
       const openBtn = document.getElementById('openNowBtn');
       if (openBtn) {
         openBtn.className = 'px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-extrabold shrink-0 transition';
@@ -1358,7 +1364,7 @@
 
     let totalCloudCount = 0;
     let isSyncingAllPages = false;
-    const BIZ_CACHE_KEY = 'dama_biz_full_cache_v15_3';
+    const BIZ_CACHE_KEY = 'dama_biz_full_cache_v15_3_3';
 
     async function fetchChannelData(forceRefresh = false) {
       const ui = BIZ_UI[currentLang];
@@ -1448,7 +1454,8 @@
             .range(from, from + PAGE_SIZE - 1);
 
           if (error || !data || data.length === 0) break;
-          for (const row of data) {
+          for (let idx = 0; idx < data.length; idx++) {
+            const row = data[idx];
             if (row && !seen.has(row.id)) {
               seen.add(row.id);
               try {
@@ -1456,6 +1463,9 @@
               } catch (_) {
                 merged.push(row);
               }
+            }
+            if (idx > 0 && idx % 250 === 0) {
+              await new Promise(r => setTimeout(r, 0));
             }
           }
           if (badge) {
@@ -1472,7 +1482,14 @@
           badge.textContent = `${filteredRows.length} ${ui.countUnit}`;
         }
         try {
-          sessionStorage.setItem(BIZ_CACHE_KEY, JSON.stringify({ ts: Date.now(), total: totalCloudCount, rows: merged }));
+          const slimRows = merged.map(item => {
+            const cleanObj = {};
+            Object.keys(item).forEach(k => {
+              if (!k.startsWith('_')) cleanObj[k] = item[k];
+            });
+            return cleanObj;
+          });
+          sessionStorage.setItem(BIZ_CACHE_KEY, JSON.stringify({ ts: Date.now(), total: totalCloudCount, rows: slimRows }));
         } catch (_) {}
       }
     }
@@ -1612,10 +1629,13 @@
         const imgs = p._imgs || extractImages(p);
         const title = (currentLang === 'en' ? p.title_en : (currentLang === 'ms' ? p.title_ms : p.title_zh)) || p.title || '';
         const price = (currentLang === 'en' ? p.price_en : (currentLang === 'ms' ? p.price_ms : p.price_zh)) || p.price || '';
-        const rawDesc = (currentLang === 'en' ? p.desc_en : (currentLang === 'ms' ? p.desc_ms : p.desc_zh)) || p.description || '';
-        let descClean = String(rawDesc).replace(/\[\[IMGS:[\s\S]*?\]\]/g, '').replace(/\[\[MAP:[^\]]+\]\]/g, '').replace(/\[\[HALAL:[^\]]+\]\]/gi, '').replace(/\[\[HOURS:[^\]]+\]\]/gi, '').trim();
-        if (currentLang === 'en') descClean = descClean.replace(/📍\s*地址[：:]\s*/g, '📍 Address: ');
-        if (currentLang === 'ms') descClean = descClean.replace(/📍\s*地址[：:]\s*/g, '📍 Alamat: ');
+        let descClean = currentLang === 'en' ? p._descCleanEn : (currentLang === 'ms' ? p._descCleanMs : p._descCleanZh);
+        if (descClean === undefined) {
+          const rawDesc = (currentLang === 'en' ? p.desc_en : (currentLang === 'ms' ? p.desc_ms : p.desc_zh)) || p.description || '';
+          descClean = String(rawDesc).replace(/\[\[IMGS:[\s\S]*?\]\]/g, '').replace(/\[\[MAP:[^\]]+\]\]/g, '').replace(/\[\[HALAL:[^\]]+\]\]/gi, '').replace(/\[\[HOURS:[^\]]+\]\]/gi, '').trim();
+          if (currentLang === 'en') descClean = descClean.replace(/📍\s*地址[：:]\s*/g, '📍 Address: ');
+          if (currentLang === 'ms') descClean = descClean.replace(/📍\s*地址[：:]\s*/g, '📍 Alamat: ');
+        }
         const cityLabel = getLocalizedStateName(p._displayCity || p.city || '全马', currentLang);
 
         let hoursBadge = '';
@@ -1681,11 +1701,12 @@
     }
 
     function loadMoreBiz() {
-      bizLimit += 48;
+      bizLimit += LOAD_MORE_STEP;
       paintBizSlice();
     }
 
     setBizLang(currentLang);
+    updateFavBadgeCount();
     fetchChannelData();
     // 自动获取手机当前GPS定位（若已缓存则仍后台刷新最新位置，确保别人手机打开直接看到准确距离）
     if (navigator.geolocation) {
