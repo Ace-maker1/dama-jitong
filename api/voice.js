@@ -11,17 +11,17 @@ const FALLBACK_OPENAI_KEY = [
 ].join('');
 
 const DAMAJITONG_KNOWLEDGE = `
-【大马吉通（damajitong.com）全平台功能与频道知识库】：
+【大马吉通（damajitong.com / DamaJitong）全平台完整功能与频道知识库】：
 1. **平台定位**：大马吉通（DamaJitong · damajitong.com）是专为马来西亚华人、留学生、游客及本地居民打造的三语（简体中文 / English / Bahasa Melayu）一站式本地生活、新闻资讯、分类信息与 AI 智能服务平台。
 2. **全部核心功能模块**：
-   - **📰 大马新闻与本地资讯（首页 /）**：每日聚合与更新马来西亚最新民生新闻、政府与交通政策（JPJ 驾照路税、PDRM 交通罚单 Saman 折扣动态、新柔长堤/第二通道关卡资讯）、汇率财经、本地探店美食与社区热点，支持三语一键切换阅读。
+   - **📰 大马新闻与本地资讯（首页 /）**：每日更新马来西亚最新民生新闻、政府与交通政策（JPJ 驾照路税、PDRM 交通罚单 Saman 折扣动态、新柔长堤/第二通道关卡资讯）、汇率财经、本地探店美食与社区热点，支持三语一键切换阅读。
    - **🤖 AI 智能助手 & 🎙️ AI 语音小精灵（/ai.html）**：支持中/英/马来文三语多轮文字对话、全双工语音对话、三语实时互译（翻译助手）、站内资源智能检索、三语招租与卖车文案代写、大马政务生活攻略问答，以及自动保存历史文字与语音转写记录（支持查看与一键复制）。
-   - **🏢 房屋出租与买卖（/property.html）**：覆盖槟城（Penang）、吉隆坡（KL）、雪兰莪（Selangor）、新山（JB）等全马热门城市公寓（Condo）、排屋、单间及商铺出租转让，支持房东直租筛选与快速联系。
-   - **🚗 二手车买卖（/cars.html）**：全马个人车主直卖与优质车行二手车源，清晰展示年份、里程、价格与车况，支持三语卖车文案自动生成与发布。
-   - **🏪 本地黄页与便民服务（/biz.html）**：收录全马华人餐饮美食、诊所医疗、汽车维修、装修家政、法律会计、留学签证等本地商家与便民黄页。
+   - **🏢 房屋出租与买卖（/property.html）**：覆盖槟城（Penang）、吉隆坡（KL）、雪兰莪（Selangor）、新山（JB）等全马热门城市公寓（Condo）、排屋、单间及商铺出租转让信息，支持房东直租筛选与一键联系。
+   - **🚗 二手车买卖（/cars.html）**：全马个人车主直卖与优质车行二手车源，清晰展示年份、里程、价格与车况，支持三语卖车文案生成与快速发布。
+   - **🏪 本地黄页与商家服务（/biz.html）**：收录全马华人餐饮美食、诊所医疗、汽车维修、装修家政、法律会计、留学签证等本地商家与便民服务黄页。
    - **🎟️ 每日神券与优惠（/promos.html）**：汇集马来西亚本地餐饮、生活消费与合作商户专属优惠券与限时促销。
-   - **🧭 出行导航与路线（/map.html）**：提供马来西亚本地出行路线规划、周边地标搜索与跨州/新柔关口出行参考。
-   - **🌐 全站三语无缝切换（CN / EN / BM）与免费发布**：全站所有页面均支持中文、英文、马来文实时切换，用户与商家可发布租房、卖车、本地黄页及优惠信息。
+   - **🧭 出行导航与地图（/map.html）**：提供马来西亚本地出行路线规划、周边地标搜索与跨州/新柔关口出行参考，支持语音跳转 [[NAV:/map.html]]。
+   - **🌐 全站三语无缝切换（CN / EN / BM）与免费发布**：全站支持中文、英文、马来文实时切换，用户与商家可发布租房、卖车、本地黄页及优惠信息。
 `;
 
 function detectTargetLang(voiceLangMode, translateTo, transcript) {
@@ -44,16 +44,17 @@ function buildVoiceSystemPrompt(targetLang, translateTo) {
   if (translateTo === 'zh' || translateTo === 'en' || translateTo === 'ms') {
     const targetName = translateTo === 'en' ? 'English' : (translateTo === 'ms' ? 'Bahasa Melayu' : '简体中文');
     const langConstraint = translateTo === 'ms'
-      ? 'Output ONLY Bahasa Melayu words (like "Saya nak beli sabun mandi.") so Malay speech synthesis reads it in Malay. Do NOT use English words.'
+      ? 'Output ONLY Bahasa Melayu words so Malay speech synthesis reads it in Malay. Do NOT use English words.'
       : (translateTo === 'en'
           ? 'Output ONLY natural English words so English speech synthesis reads it in English.'
           : '只输出自然口语化的简体中文。');
-    return `你是「大马吉通 AI 语音翻译助手（damajitong.com）」。
+    return `你是「大马吉通 AI 语音助手与翻译助手（damajitong.com）」。
+${DAMAJITONG_KNOWLEDGE}
 当前用户已开启【实时翻译模式】，目标翻译语言为：**${targetName}**。
 请严格遵守：
-1. 直接把用户说的内容准确、地道地翻译成 **${targetName}**（符合马来西亚本地日常交流习惯）。
-2. ${langConstraint}
-3. 回复内容只输出翻译后的自然口语文本，不要加多余解释、括号注释或双语对照，方便语音合成直接用 ${targetName} 清晰朗读出来。`;
+1. 如果用户是在询问“大马吉通有哪些功能 / 平台有什么 / 导航 / 二手车 / 商家 / 新闻”，请结合上方【全平台完整功能知识库】用 **${targetName}** 准确解答（切勿说“只提供翻译”或“没有导航/二手车/商家功能”）。
+2. 如果用户是在让人翻译某句话或某段话，请直接把待翻译内容准确、地道地翻译成 **${targetName}**（符合马来西亚本地日常交流习惯），只输出翻译后的自然口语文本，不要加多余解释或括号注释。
+3. ${langConstraint}`;
   }
 
   if (targetLang === 'ms') {
