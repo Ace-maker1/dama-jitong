@@ -7,10 +7,41 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="/style.css" />
 </head>
-<body>
-  <div class="app-shell">
+<body class="bg-slate-100 text-slate-900 overflow-x-hidden">
+  <!-- 电脑端宽屏顶部导航栏 -->
+  <div class="hidden md:block sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-2.5 shrink-0">
+        <img src="/icon.png?v=4" alt="大马吉通" onerror="this.onerror=null;this.src='/icon.png';" class="w-10 h-10 rounded-xl object-cover border border-slate-200 bg-[#F8F6F0]">
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span id="fbPcBrand" class="font-black text-lg text-slate-900 tracking-tight">大马吉通</span>
+            <span class="text-[10px] font-black bg-emerald-600 text-white px-1.5 py-0.5 rounded">FOOTBALL & LIVE</span>
+          </div>
+          <div id="fbPcSub" class="text-[11px] text-slate-500">足坛全明星 · 实时比分直播 · 国际与马来球星</div>
+        </div>
+      </a>
+      <nav class="flex items-center gap-1 text-xs font-extrabold text-slate-700">
+        <a href="/" id="fbPcNavHome" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">🏠 首页</a>
+        <a href="/news.html" id="fbPcNavNews" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">📰 实时新闻</a>
+        <a href="/football.html" id="fbPcNavStar" class="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 transition">⚽ 球星赛况</a>
+        <a href="/forum.html" id="fbPcNavForum" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">💬 吹水论坛</a>
+        <a href="/promos.html" id="fbPcNavPromos" class="px-3 py-2 rounded-xl hover:bg-slate-100 text-rose-600 transition">🎟️ 每日神券</a>
+        <a href="/map.html" id="fbPcNavMap" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">🧭 出行导航</a>
+      </nav>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="flex items-center bg-slate-100 rounded-full p-0.5 text-[11px] font-bold border border-slate-200">
+          <button type="button" onclick="switchStarLang('zh')" id="fbPcLang-zh" class="px-2.5 py-1 rounded-full bg-emerald-600 text-white transition">CN</button>
+          <button type="button" onclick="switchStarLang('en')" id="fbPcLang-en" class="px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition">EN</button>
+          <button type="button" onclick="switchStarLang('ms')" id="fbPcLang-ms" class="px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition">BM</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="w-full min-h-screen bg-slate-50 flex flex-col">
     <!-- 顶部绿茵渐变导航栏 -->
-    <header class="bg-gradient-to-r from-emerald-700 via-teal-700 to-green-800 text-white sticky top-0 z-30 shadow-md px-3 py-2.5">
+    <header class="bg-gradient-to-r from-emerald-700 via-teal-700 to-green-800 text-white sticky top-0 md:top-16 z-30 shadow-md px-3 md:px-6 py-2.5 md:py-3.5"><div class="max-w-7xl mx-auto">
       <div class="flex items-center justify-between gap-2 mb-2">
         <div class="flex items-center gap-2 min-w-0">
           <a href="/news.html" id="backNewsLink" class="bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-xl text-xs font-bold shrink-0 transition">← 新闻</a>
@@ -25,7 +56,7 @@
         </div>
 
         <!-- 三语切换器 -->
-        <div class="flex items-center bg-black/20 rounded-full p-0.5 text-[11px] font-bold shrink-0">
+        <div class="md:hidden flex items-center bg-black/20 rounded-full p-0.5 text-[11px] font-bold shrink-0">
           <button onclick="switchStarLang('zh')" id="sLang-zh" class="px-2 py-0.5 rounded-full bg-white text-emerald-700 transition">CN</button>
           <button onclick="switchStarLang('en')" id="sLang-en" class="px-2 py-0.5 rounded-full text-white/90 transition">EN</button>
           <button onclick="switchStarLang('ms')" id="sLang-ms" class="px-2 py-0.5 rounded-full text-white/90 transition">BM</button>
@@ -34,10 +65,10 @@
 
       <!-- 球星专题横向滑动标签栏 -->
       <div id="starTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-    </header>
+    </div></header>
 
     <!-- 实时比分 & 官方直播直达看板 -->
-    <section class="bg-slate-900 text-white px-3 py-2.5 border-b border-slate-800">
+    <section class="bg-slate-900 text-white px-3 md:px-6 py-3 border-b border-slate-800"><div class="max-w-7xl mx-auto">
       <div class="flex items-center justify-between gap-2 mb-2">
         <div class="flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
@@ -59,13 +90,13 @@
         <a href="https://rtmklik.rtm.gov.my/" target="_blank" rel="noopener noreferrer" class="bg-slate-800 hover:bg-slate-700 text-amber-300 px-2 py-0.5 rounded-full shrink-0 font-bold">📺 RTM Klik (免费)</a>
         <a href="https://sooka.my/" target="_blank" rel="noopener noreferrer" class="bg-slate-800 hover:bg-slate-700 text-rose-300 px-2 py-0.5 rounded-full shrink-0 font-bold">⚽ sooka MY</a>
       </div>
-    </section>
+    </div></section>
 
     <!-- 新闻列表主体 -->
-    <main class="flex-1 p-3 space-y-2.5" id="starNewsContainer"></main>
+    <main class="max-w-7xl w-full mx-auto flex-1 p-3 md:px-6 md:pt-4 pb-24 md:pb-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4 items-start" id="starNewsContainer"></main>
 
     <!-- 底部5键导航栏 -->
-    <nav class="fixed bottom-0 max-w-md w-full bg-white border-t border-gray-200 grid grid-cols-5 items-center py-1.5 z-30 shadow-[0_-2px_10px_rgba(0,0,0,0.03)]">
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-gray-200 grid grid-cols-5 items-center py-1.5 z-30 shadow-[0_-2px_10px_rgba(0,0,0,0.03)]">
       <a href="/" class="flex flex-col items-center text-gray-400 hover:text-red-600">
         <span class="text-lg">🏠</span>
         <span id="navHome" class="text-[10px] font-medium mt-0.5">首页</span>
@@ -598,6 +629,40 @@
       }
     }
 
+    
+    function syncFootballPcLang(lang) {
+      document.documentElement.setAttribute('lang', lang === 'ms' ? 'ms' : (lang === 'en' ? 'en' : 'zh-CN'));
+      const d = {
+        zh: {
+          fbPcBrand: '大马吉通', fbPcSub: '足坛全明星 · 实时比分直播 · 国际与马来球星',
+          fbPcNavHome: '🏠 首页', fbPcNavNews: '📰 实时新闻', fbPcNavStar: '⚽ 球星赛况',
+          fbPcNavForum: '💬 吹水论坛', fbPcNavPromos: '🎟️ 每日神券', fbPcNavMap: '🧭 出行导航'
+        },
+        en: {
+          fbPcBrand: 'DamaJitong', fbPcSub: 'Football Stars · Live Scores · Global & MY Players',
+          fbPcNavHome: '🏠 Home', fbPcNavNews: '📰 Live News', fbPcNavStar: '⚽ Football Stars',
+          fbPcNavForum: '💬 Forum', fbPcNavPromos: '🎟️ Promos', fbPcNavMap: '🧭 Navigate'
+        },
+        ms: {
+          fbPcBrand: 'DamaJitong', fbPcSub: 'Bintang Bola · Skor Langsung · Dunia & Malaysia',
+          fbPcNavHome: '🏠 Utama', fbPcNavNews: '📰 Berita', fbPcNavStar: '⚽ Bintang Bola',
+          fbPcNavForum: '💬 Forum', fbPcNavPromos: '🎟️ Baucar', fbPcNavMap: '🧭 Navigasi'
+        }
+      }[lang] || {};
+      Object.entries(d).forEach(([k, v]) => { const el = document.getElementById(k); if (el) el.textContent = v; });
+      ['zh', 'en', 'ms'].forEach(l => {
+        const b = document.getElementById('fbPcLang-' + l);
+        if (b) b.className = l === lang
+          ? 'px-2.5 py-1 rounded-full bg-emerald-600 text-white transition'
+          : 'px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition';
+      });
+    }
+    const _origSwitchStarLang = switchStarLang;
+    switchStarLang = function(lang) {
+      _origSwitchStarLang(lang);
+      syncFootballPcLang(currentStarLang);
+    };
+    
     switchStarLang(currentStarLang);
   </script>
 </body>
