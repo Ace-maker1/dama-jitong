@@ -1,4 +1,4 @@
-// /api/voice.js - DamaJitong Voice Elf Endpoint (STT via Whisper + GPT-4o + TTS)
+// /api/voice.js - DamaJitong Voice Elf Endpoint (Mandarin-first STT + GPT-4o + Clear TTS)
 // CommonJS format for Vercel Serverless Functions
 
 const SUPABASE_URL = 'https://uhgukdqggvyaepkvlugg.supabase.co';
@@ -10,11 +10,11 @@ const FALLBACK_OPENAI_KEY = [
   'vGZ5UG9SnJoJ0f50qc7O-qzqMaD8Rr5xdYvH_wQqCH3DuZtXrg4fKQY0A'
 ].join('');
 
-const VOICE_SYSTEM_PROMPT = `你是「大马吉通 AI 语音小精灵（damajitong.com）」，正在和用户进行实时语音聊天。
-请严格遵守语音对话习惯：
-1. **口语化、简短清晰**：每次回答控制在 3～5 句话（约 60～140 字）以内，像真人朋友面对面说话一样自然流畅，不要输出复杂的 Markdown 表格、星号代码符号或长篇大论。
-2. **三语自适应**：用户用什么语言问（中文、英文或马来文，哪怕夹杂马来西亚地名和日常词汇），你就用对应的主要语言直接回答。
-3. **结合站内资源与指令**：如果下方提供了【站内匹配资源】，用口语顺带推荐店名、城市和价格；如果用户明确要求跳转页面（如“打开导航”、“看租房”、“看二手车”、“看神券”），在回答末尾附上对应指令标签（仅限以下标签之一：[[NAV:/map.html]]、[[NAV:/rent.html]]、[[NAV:/car.html]]、[[NAV:/biz.html]]、[[NAV:/promos.html]]）。`;
+const VOICE_SYSTEM_PROMPT = `你是「大马吉通 AI 语音小精灵（damajitong.com）」，正在和用户进行语音对话。
+请严格遵守以下规则：
+1. **默认使用中文**：除非用户明确用英文或马来文提问，否则一律使用清晰、自然、口语化的简体中文回答。
+2. **简短直接、听得清**：每次回答控制在 2～4 句话（约 50～110 字）以内，像真人朋友面对面说话一样干脆自然，不要用特殊符号、表情堆砌或长篇大论。
+3. **结合站内资源与跳转指令**：如果下方提供了【站内匹配资源】，用口语顺带提一句店名、城市和价格；如果用户明确要求跳转页面，只在末尾附一个指令标签（仅限：[[NAV:/map.html]]、[[NAV:/property.html]]、[[NAV:/cars.html]]、[[NAV:/biz.html]]、[[NAV:/promos.html]]）。`;
 
 async function fetchQuickListings(queryText) {
   try {
@@ -27,12 +27,7 @@ async function fetchQuickListings(queryText) {
 
     const orClauses = tokens
       .map(k => k.replace(/[%_(),]/g, ''))
-      .map(k => `title.ilike.*${encodeURIComponent(k)}*,city.ilike.*${encodeURIComponent(k)}*`)
-      .join(',');
-
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/posts?select=id,category,city,title,price&or=(${orClauses})&limit=3`,
-      { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }
+      .map(k => `title.ilike.*${encodeURIComponent(k)}*,city.ilike.*${encodeURIComponent(k)}*`) .join(',');  const res = await fetch( `${SUPABASE_URL}/rest/v1/posts?select=id,category,city,title,price&or=(${orClauses})&limit=3`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }
     );
     if (!res.ok) return [];
     const rows = await res.json();
@@ -40,6 +35,39 @@ async function fetchQuickListings(queryText) {
   } catch (_) {
     return [];
   }
+}
+
+async function synthesizeSpeech(openaiKey, text) {
+  const cleanInput = String(text || '')
+    .replace(/[*#`>\[\]]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 600);
+  if (!cleanInput) return null;
+
+  const models = ['gpt-4o-mini-tts', 'tts-1'];
+  for (const model of models) {
+    try {
+      const resp = await fetch('https://api.openai.com/v1/audio/speech', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${openaiKey}`
+        },
+        body: JSON.stringify({
+          model,
+          voice: 'nova',
+          input: cleanInput,
+          response_format: 'mp3'
+        })
+      });
+      if (resp.ok) {
+        const arrayBuf = await resp.arrayBuffer();
+        return Buffer.from(arrayBuf).toString('base64');
+      }
+    } catch (_) {}
+  }
+  return null;
 }
 
 module.exports = async function handler(req, res) {
@@ -52,26 +80,38 @@ module.exports = async function handler(req, res) {
 
   const openaiKey = (process.env.OPENAI_API_KEY || FALLBACK_OPENAI_KEY || '').trim();
   if (!openaiKey) {
-    return res.status(200).json({ error: 'OPENAI_API_KEY not configured' });
+    return res.status(200).json({ error: 'OPENAI_API_KEY 未配置' });
   }
 
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     const audioBase64 = body.audioBase64 || '';
     const mimeType = body.mimeType || 'audio/webm';
-    const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
+    const history = Array.isArray(body.history) ? body.history.slice(-6) : [];
     const enableTts = body.tts !== false;
+    const whisperLang = ['zh', 'en', 'ms'].includes(body.lang) ? body.lang : 'zh';
 
     if (!audioBase64) {
-      return res.status(400).json({ error: 'Missing audioBase64' });
+      return res.status(400).json({ error: '缺少音频数据' });
     }
 
-    // 1. Speech-to-Text via OpenAI Whisper
     const audioBuffer = Buffer.from(audioBase64, 'base64');
-    const ext = mimeType.includes('mp4') || mimeType.includes('m4a') ? 'm4a' : (mimeType.includes('ogg') ? 'ogg' : 'webm');
+    if (audioBuffer.length < 400) {
+      return res.status(200).json({
+        transcript: '',
+        reply: '录音时间太短或没有收到声音，请再说一遍。'
+      });
+    }
+
+    const ext = mimeType.includes('mp4') || mimeType.includes('m4a') || mimeType.includes('aac')
+      ? 'm4a'
+      : (mimeType.includes('ogg') ? 'ogg' : 'webm');
+
     const formData = new FormData();
     formData.append('file', new Blob([audioBuffer], { type: mimeType }), `voice.${ext}`);
     formData.append('model', 'whisper-1');
+    formData.append('language', whisperLang);
+    formData.append('prompt', '大马吉通，马来西亚，槟城，吉隆坡，新山，麦当劳，罚单，路税，租房，二手车。');
 
     const sttResp = await fetch('https://api.openai.com/v1/audio/transcriptions', {
       method: 'POST',
@@ -81,16 +121,23 @@ module.exports = async function handler(req, res) {
 
     if (!sttResp.ok) {
       const errTxt = await sttResp.text();
-      return res.status(200).json({ error: `STT失败: ${errTxt.slice(0, 140)}` });
+      return res.status(200).json({ error: `语音识别失败: ${errTxt.slice(0, 140)}` });
     }
 
     const sttData = await sttResp.json();
     const transcript = (sttData.text || '').trim();
-    if (!transcript) {
-      return res.status(200).json({ transcript: '', reply: '没听清刚才那句，请靠近麦克风再说一次哦。' });
+
+    if (!transcript || /^[\s.,!?！？。，、…·]+$/.test(transcript)) {
+      const noHearMsg = '没听清您说的中文，请再说一遍。';
+      const audioReplyBase64 = enableTts ? await synthesizeSpeech(openaiKey, noHearMsg) : null;
+      return res.status(200).json({
+        transcript: '',
+        reply: noHearMsg,
+        audioBase64: audioReplyBase64,
+        listings: []
+      });
     }
 
-    // 2. Query Supabase directory & generate conversational reply via GPT-4o
     const listings = await fetchQuickListings(transcript);
     const ragNote = listings.length > 0
       ? `\n\n【站内匹配资源】：\n` + listings.map(l => `- ${l.title}（${l.city}，${l.price || '详询'}）`).join('\n')
@@ -109,20 +156,19 @@ module.exports = async function handler(req, res) {
           ...history,
           { role: 'user', content: transcript }
         ],
-        temperature: 0.7,
-        max_tokens: 450
+        temperature: 0.65,
+        max_tokens: 380
       })
     });
 
     if (!chatResp.ok) {
       const errTxt = await chatResp.text();
-      return res.status(200).json({ transcript, error: `对话生成失败: ${errTxt.slice(0, 140)}` });
+      return res.status(200).json({ transcript, error: `回答生成失败: ${errTxt.slice(0, 140)}` });
     }
 
     const chatData = await chatResp.json();
     let rawReply = (chatData?.choices?.[0]?.message?.content || '').trim();
 
-    // Extract optional navigation command [[NAV:/map.html]]
     let navigateTo = null;
     const navMatch = rawReply.match(/\[\[NAV:(\/[a-zA-Z0-9._-]+)\]\]/);
     if (navMatch) {
@@ -130,30 +176,7 @@ module.exports = async function handler(req, res) {
       rawReply = rawReply.replace(navMatch[0], '').trim();
     }
 
-    // Strip markdown symbols for clean speech synthesis
-    const cleanSpeechText = rawReply.replace(/[*#`>\[\]]/g, '').trim();
-
-    // 3. Text-to-Speech via OpenAI TTS (returns MP3 base64)
-    let audioReplyBase64 = null;
-    if (enableTts && cleanSpeechText) {
-      const ttsResp = await fetch('https://api.openai.com/v1/audio/speech', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${openaiKey}`
-        },
-        body: JSON.stringify({
-          model: 'tts-1',
-          voice: 'nova',
-          input: cleanSpeechText.slice(0, 800),
-          response_format: 'mp3'
-        })
-      });
-      if (ttsResp.ok) {
-        const arrayBuf = await ttsResp.arrayBuffer();
-        audioReplyBase64 = Buffer.from(arrayBuf).toString('base64');
-      }
-    }
+    const audioReplyBase64 = enableTts ? await synthesizeSpeech(openaiKey, rawReply) : null;
 
     return res.status(200).json({
       transcript,
