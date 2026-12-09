@@ -23,10 +23,41 @@
     })();
   </script>
 </head>
-<body class="max-w-md mx-auto bg-[#f5f6f8] min-h-screen flex flex-col relative shadow-[0_0_40px_rgba(15,23,42,0.12)]">
+<body class="w-full bg-[#f5f6f8] min-h-screen flex flex-col relative overflow-x-hidden">
+  <!-- 电脑端宽屏顶部导航栏 -->
+  <div class="hidden md:block sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-2.5 shrink-0">
+        <img src="/icon.png?v=4" alt="大马吉通" onerror="this.onerror=null;this.src='/icon.png';" class="w-10 h-10 rounded-xl object-cover border border-slate-200 bg-[#F8F6F0]">
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span id="hlPcBrand" class="font-black text-lg text-slate-900 tracking-tight">大马吉通</span>
+            <span class="text-[10px] font-black bg-emerald-600 text-white px-1.5 py-0.5 rounded">HOLIDAYS MY</span>
+          </div>
+          <div id="hlPcSub" class="text-[11px] text-slate-500">全马各州公共假期与拼假日历 · 连假倒计时</div>
+        </div>
+      </a>
+      <nav class="flex items-center gap-1 text-xs font-extrabold text-slate-700">
+        <a href="/" id="hlPcNavHome" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">🏠 首页</a>
+        <a href="/holidays.html" id="hlPcNavHol" class="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 transition">📅 公共假期</a>
+        <a href="/travel.html" id="hlPcNavTravel" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">✈️ 机酒比价</a>
+        <a href="/promos.html" id="hlPcNavPromos" class="px-3 py-2 rounded-xl hover:bg-slate-100 text-rose-600 transition">🎟️ 每日神券</a>
+        <a href="/traffic.html" id="hlPcNavTraffic" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">🚦 关卡路况</a>
+        <a href="/map.html" id="hlPcNavMap" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">🧭 出行导航</a>
+      </nav>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="flex items-center bg-slate-100 rounded-full p-0.5 text-[11px] font-bold border border-slate-200">
+          <button type="button" onclick="setHolidayLang('zh')" id="hlPcLang-zh" class="px-2.5 py-1 rounded-full bg-emerald-600 text-white transition">CN</button>
+          <button type="button" onclick="setHolidayLang('en')" id="hlPcLang-en" class="px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition">EN</button>
+          <button type="button" onclick="setHolidayLang('ms')" id="hlPcLang-ms" class="px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition">BM</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 
   <!-- 顶部横幅 -->
-  <header class="relative bg-gradient-to-br from-emerald-700 via-teal-700 to-cyan-800 text-white pt-3.5 pb-7 px-4 shadow-md overflow-hidden rounded-b-[26px]">
+  <header class="relative bg-gradient-to-br from-emerald-700 via-teal-700 to-cyan-800 text-white pt-3.5 pb-7 px-4 md:px-6 shadow-md overflow-hidden rounded-b-[26px] md:rounded-none"><div class="max-w-7xl mx-auto">
     <div class="relative z-10 flex items-center justify-between gap-2 mb-2.5">
       <div class="flex items-center gap-2 min-w-0">
         <a href="/" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold shrink-0 transition">←</a>
@@ -38,7 +69,7 @@
       </div>
 
       <!-- 三语切换 -->
-      <div class="flex items-center bg-black/25 glass-pill rounded-full p-0.5 text-[11px] font-bold shrink-0 border border-white/15">
+      <div class="md:hidden flex items-center bg-black/25 glass-pill rounded-full p-0.5 text-[11px] font-bold shrink-0 border border-white/15">
         <button onclick="setHolidayLang('zh')" id="hLang-zh" class="px-2 py-0.5 rounded-full bg-white text-emerald-800 transition">CN</button>
         <button onclick="setHolidayLang('en')" id="hLang-en" class="px-2 py-0.5 rounded-full text-white/90 transition">EN</button>
         <button onclick="setHolidayLang('ms')" id="hLang-ms" class="px-2 py-0.5 rounded-full text-white/90 transition">BM</button>
@@ -57,10 +88,10 @@
         <div id="nextHolUnit" class="text-[10px] font-extrabold mt-0.5">天后</div>
       </div>
     </div>
-  </header>
+  </div></header>
 
   <!-- 州属筛选与年份切换 -->
-  <section class="relative z-20 -mt-4 mx-3 bg-white rounded-2xl shadow-sm border border-gray-100 p-3 space-y-2.5">
+  <div class="max-w-7xl w-full mx-auto"><section class="relative z-20 -mt-4 mx-3 md:mx-6 bg-white rounded-2xl shadow-sm border border-gray-100 p-3 md:p-4 space-y-2.5">
     <div class="grid grid-cols-2 gap-2">
       <select id="hlStateFilter" onchange="renderHolidays()" class="bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-2 text-xs font-bold text-gray-800">
         <option value="ALL">全马通用 / 所有州属</option>
@@ -85,13 +116,13 @@
       <span id="hlPromoHint" class="text-amber-800 font-bold truncate">✈️ 趁连假去槟城/合艾/云顶/新加坡？</span>
       <a href="/promos.html" id="hlPromoLink" class="text-red-600 font-black hover:underline shrink-0">领酒店/外卖券 ›</a>
     </div>
-  </section>
+  </section></div>
 
   <!-- 假期卡片列表 -->
-  <main id="holidayList" class="px-3 mt-3 pb-24 space-y-2.5 flex-1"></main>
+  <main id="holidayList" class="max-w-7xl w-full mx-auto px-3 md:px-6 mt-4 pb-24 md:pb-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 md:gap-4 items-start flex-1"></main>
 
   <!-- 底部导航 -->
-  <nav class="fixed bottom-0 max-w-md w-full bg-white/95 glass-pill border-t border-gray-200 grid grid-cols-3 items-center py-2 z-30 text-center">
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 glass-pill border-t border-gray-200 grid grid-cols-3 items-center py-2 z-30 text-center">
     <a href="/" class="flex flex-col items-center text-gray-500 hover:text-red-600">
       <span class="text-base">🏠</span>
       <span id="hNavHome" class="text-[10px] font-bold mt-0.5">返回首页</span>
@@ -469,6 +500,39 @@
       }).join('');
     }
 
+    
+    function syncHolidayPcLang(lang) {
+      const d = {
+        zh: {
+          hlPcBrand: '大马吉通', hlPcSub: '全马各州公共假期与拼假日历 · 连假倒计时',
+          hlPcNavHome: '🏠 首页', hlPcNavHol: '📅 公共假期', hlPcNavTravel: '✈️ 机酒比价',
+          hlPcNavPromos: '🎟️ 每日神券', hlPcNavTraffic: '🚦 关卡路况', hlPcNavMap: '🧭 出行导航'
+        },
+        en: {
+          hlPcBrand: 'DamaJitong', hlPcSub: 'Malaysia Public Holidays & Long Weekend Planner',
+          hlPcNavHome: '🏠 Home', hlPcNavHol: '📅 Holidays', hlPcNavTravel: '✈️ Travel',
+          hlPcNavPromos: '🎟️ Promos', hlPcNavTraffic: '🚦 Traffic', hlPcNavMap: '🧭 Navigate'
+        },
+        ms: {
+          hlPcBrand: 'DamaJitong', hlPcSub: 'Kalendar Cuti Umum & Cuti Panjang Malaysia',
+          hlPcNavHome: '🏠 Utama', hlPcNavHol: '📅 Cuti Umum', hlPcNavTravel: '✈️ Tiket & Hotel',
+          hlPcNavPromos: '🎟️ Baucar', hlPcNavTraffic: '🚦 Trafik', hlPcNavMap: '🧭 Navigasi'
+        }
+      }[lang] || {};
+      Object.entries(d).forEach(([k, v]) => { const el = document.getElementById(k); if (el) el.textContent = v; });
+      ['zh', 'en', 'ms'].forEach(l => {
+        const b = document.getElementById('hlPcLang-' + l);
+        if (b) b.className = l === lang
+          ? 'px-2.5 py-1 rounded-full bg-emerald-600 text-white transition'
+          : 'px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition';
+      });
+    }
+    const _origSetHolidayLang = setHolidayLang;
+    setHolidayLang = function(lang) {
+      _origSetHolidayLang(lang);
+      syncHolidayPcLang(currentLang);
+    };
+    
     setHolidayLang(currentLang);
   </script>
 </body>
