@@ -27,10 +27,41 @@
     })();
   </script>
 </head>
-<body class="max-w-md mx-auto bg-[#f4f6fa] min-h-screen flex flex-col relative shadow-[0_0_40px_rgba(15,23,42,0.12)]">
+<body class="w-full bg-[#f4f6fa] min-h-screen flex flex-col relative overflow-x-hidden">
+  <!-- 电脑端宽屏顶部导航栏 -->
+  <div class="hidden md:block sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-2.5 shrink-0">
+        <img src="/icon.png?v=4" alt="大马吉通" onerror="this.onerror=null;this.src='/icon.png';" class="w-10 h-10 rounded-xl object-cover border border-slate-200 bg-[#F8F6F0]">
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span id="trPcBrand" class="font-black text-lg text-slate-900 tracking-tight">大马吉通</span>
+            <span class="text-[10px] font-black bg-[#0057b8] text-white px-1.5 py-0.5 rounded">SMART TRAVEL</span>
+          </div>
+          <div id="trPcSub" class="text-[11px] text-slate-500">机酒智能比价 · 热门航线与酒店一键匹配</div>
+        </div>
+      </a>
+      <nav class="flex items-center gap-1 text-xs font-extrabold text-slate-700">
+        <a href="/" id="trPcNavHome" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">🏠 首页</a>
+        <a href="/travel.html" id="trPcNavTravel" class="px-3 py-2 rounded-xl bg-blue-50 text-[#0057b8] transition">✈️ 机酒比价</a>
+        <a href="/promos.html" id="trPcNavPromos" class="px-3 py-2 rounded-xl hover:bg-slate-100 text-rose-600 transition">🎟️ 每日神券</a>
+        <a href="/holidays.html" id="trPcNavHol" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">📅 公共假期</a>
+        <a href="/traffic.html" id="trPcNavTraffic" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">🚦 关卡路况</a>
+        <a href="/map.html" id="trPcNavMap" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">🧭 出行导航</a>
+      </nav>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="flex items-center bg-slate-100 rounded-full p-0.5 text-[11px] font-bold border border-slate-200">
+          <button type="button" onclick="setTravelLang('zh')" id="trPcLang-zh" class="px-2.5 py-1 rounded-full bg-[#0057b8] text-white transition">CN</button>
+          <button type="button" onclick="setTravelLang('en')" id="trPcLang-en" class="px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition">EN</button>
+          <button type="button" onclick="setTravelLang('ms')" id="trPcLang-ms" class="px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition">BM</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 
   <!-- 顶部高级深海蓝渐变 -->
-  <header class="relative bg-gradient-to-br from-[#003580] via-[#0057b8] to-[#0284c7] text-white pt-3.5 pb-9 px-4 shadow-md rounded-b-[28px] overflow-hidden">
+  <header class="relative bg-gradient-to-br from-[#003580] via-[#0057b8] to-[#0284c7] text-white pt-3.5 pb-9 px-4 md:px-6 shadow-md rounded-b-[28px] md:rounded-none overflow-hidden"><div class="max-w-7xl mx-auto">
     <div class="pointer-events-none absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10 blur-xl"></div>
     <div class="relative z-10 flex items-center justify-between gap-2 mb-3.5">
       <div class="flex items-center gap-2 min-w-0">
@@ -46,7 +77,7 @@
       </div>
 
       <!-- 三语切换器 -->
-      <div class="flex items-center bg-black/25 glass-pill rounded-full p-0.5 text-[11px] font-bold shrink-0 border border-white/15">
+      <div class="md:hidden flex items-center bg-black/25 glass-pill rounded-full p-0.5 text-[11px] font-bold shrink-0 border border-white/15">
         <button type="button" onclick="setTravelLang('zh')" id="tLang-zh" class="px-2 py-0.5 rounded-full bg-white text-[#003580] transition">CN</button>
         <button type="button" onclick="setTravelLang('en')" id="tLang-en" class="px-2 py-0.5 rounded-full text-white/90 hover:text-white transition">EN</button>
         <button type="button" onclick="setTravelLang('ms')" id="tLang-ms" class="px-2 py-0.5 rounded-full text-white/90 hover:text-white transition">BM</button>
@@ -76,10 +107,10 @@
         <span id="tabLbl-bus">巴士接送</span>
       </button>
     </div>
-  </header>
+  </div></header>
 
   <!-- 携程/Booking 风格悬浮智能行程搜索盒 -->
-  <section class="relative z-20 -mt-6 mx-3 bg-white rounded-2xl shadow-[0_10px_28px_rgba(15,23,42,0.09)] border border-gray-100 p-3.5 space-y-3">
+  <div class="max-w-7xl w-full mx-auto"><section class="relative z-20 -mt-6 mx-3 md:mx-6 bg-white rounded-2xl shadow-[0_10px_28px_rgba(15,23,42,0.09)] border border-gray-100 p-3.5 md:p-5 space-y-3">
 
     <!-- 1. 机票航线与日期选择面板（带互换城市按钮） -->
     <div id="panelFlight" class="space-y-2.5">
@@ -148,10 +179,10 @@
       <span>⚡</span>
       <span id="smartSearchBtnTxt">智能匹配最划算渠道 · 一键带条件比价</span>
     </button>
-  </section>
+  </section></div>
 
   <!-- 主体内容区 -->
-  <main class="flex-1 px-3 pt-3.5 pb-24 space-y-3.5">
+  <main class="max-w-7xl w-full mx-auto flex-1 px-3 md:px-6 pt-4 pb-24 md:pb-12 space-y-4">
 
     <!-- 核心功能区：实时多平台“带参数直达比价矩阵”（点击直接打开对方官网对应路线/城市搜索页） -->
     <section id="liveCompareSection" class="bg-white rounded-2xl p-3.5 shadow-xs border border-blue-100 space-y-2.5">
@@ -167,7 +198,7 @@
       </div>
 
       <!-- 动态生成的各平台直达比价卡片（含最划算推荐标签、叠加神券提示、一键带参数跳转） -->
-      <div id="liveOfferCards" class="space-y-2.5"></div>
+      <div id="liveOfferCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4"></div>
     </section>
 
     <!-- 快捷热门路线 / 热门目的地一键切换胶囊 -->
@@ -188,7 +219,7 @@
   </div>
 
   <!-- 底部5键导航栏 -->
-  <nav class="fixed bottom-0 max-w-md w-full bg-white/95 glass-pill border-t border-gray-200/80 grid grid-cols-5 items-center py-1.5 z-30 shadow-[0_-4px_16px_rgba(15,23,42,0.05)]">
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 glass-pill border-t border-gray-200/80 grid grid-cols-5 items-center py-1.5 z-30 shadow-[0_-4px_16px_rgba(15,23,42,0.05)]">
     <a href="/" class="flex flex-col items-center text-gray-400 hover:text-blue-600">
       <span class="text-lg">🏠</span>
       <span id="navHome" class="text-[10px] font-medium mt-0.5">首页</span>
@@ -844,7 +875,40 @@
       if (d2) d2.value = tomorrow;
     })();
 
+    
+    function syncTravelPcLang(lang) {
+      const d = {
+        zh: {
+          trPcBrand: '大马吉通', trPcSub: '机酒智能比价 · 热门航线与酒店一键匹配',
+          trPcNavHome: '🏠 首页', trPcNavTravel: '✈️ 机酒比价', trPcNavPromos: '🎟️ 每日神券',
+          trPcNavHol: '📅 公共假期', trPcNavTraffic: '🚦 关卡路况', trPcNavMap: '🧭 出行导航'
+        },
+        en: {
+          trPcBrand: 'DamaJitong', trPcSub: 'Smart Travel Compare · Flights, Stays & Passes',
+          trPcNavHome: '🏠 Home', trPcNavTravel: '✈️ Travel', trPcNavPromos: '🎟️ Promos',
+          trPcNavHol: '📅 Holidays', trPcNavTraffic: '🚦 Traffic', trPcNavMap: '🧭 Navigate'
+        },
+        ms: {
+          trPcBrand: 'DamaJitong', trPcSub: 'Banding Tiket & Hotel · Laluan & Penginapan Pintar',
+          trPcNavHome: '🏠 Utama', trPcNavTravel: '✈️ Tiket & Hotel', trPcNavPromos: '🎟️ Baucar',
+          trPcNavHol: '📅 Cuti Umum', trPcNavTraffic: '🚦 Trafik', trPcNavMap: '🧭 Navigasi'
+        }
+      }[lang] || {};
+      Object.entries(d).forEach(([k, v]) => { const el = document.getElementById(k); if (el) el.textContent = v; });
+      ['zh', 'en', 'ms'].forEach(l => {
+        const b = document.getElementById('trPcLang-' + l);
+        if (b) b.className = l === lang
+          ? 'px-2.5 py-1 rounded-full bg-[#0057b8] text-white transition'
+          : 'px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition';
+      });
+    }
+    const _origSetTravelLang = setTravelLang;
+    setTravelLang = function(lang) {
+      _origSetTravelLang(lang);
+      syncTravelPcLang(currentLang);
+    };
     setTravelLang(currentLang);
+    
   </script>
 </body>
 </html>
