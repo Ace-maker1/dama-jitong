@@ -1,3 +1,6 @@
+const fs = require('fs');
+const path = require('path');
+
 const SUPABASE_URL = 'https://uhgukdqggvyaepkvlugg.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_mJ6eEsaqtRcuikGbQiUEPQ_-tLIRrHU';
 const SITE_URL = 'https://damajitong.com';
@@ -44,20 +47,30 @@ module.exports = async function handler(req, res) {
     try {
       var u = new URL(req.url, SITE_URL);
       id = u.searchParams.get('id') || '';
+      if (!id) {
+        var mPath = u.pathname.match(/\/p\/([^/?#]+)/);
+        if (mPath) id = decodeURIComponent(mPath[1]);
+      }
     } catch (e) {}
   }
 
   var html = '';
-  try {
-    var tplResp = await fetch(SITE_URL + '/detail.html', { redirect: 'follow' });
-    if (tplResp && tplResp.ok) {
-      html = await tplResp.text();
-    }
-  } catch (e) {}
+  var candidates = [
+    path.join(process.cwd(), 'detail.html'),
+    path.join(__dirname, '..', 'detail.html')
+  ];
+  for (var k = 0; k < candidates.length; k++) {
+    try {
+      if (fs.existsSync(candidates[k])) {
+        html = fs.readFileSync(candidates[k], 'utf8');
+        break;
+      }
+    } catch (e) {}
+  }
 
   if (!html) {
     res.statusCode = 302;
-    res.setHeader('Location', '/');
+    res.setHeader('Location', '/detail.html' + (id ? '?id=' + encodeURIComponent(id) : ''));
     return res.end();
   }
 
@@ -85,7 +98,7 @@ module.exports = async function handler(req, res) {
           var priceText = cleanText(post.price);
           var descText = cleanText(post.desc_zh || post.description).slice(0, 160);
           var imgUrl = extractImage(post);
-          var canonicalUrl = SITE_URL + '/detail.html?id=' + encodeURIComponent(String(post.id));
+          var canonicalUrl = SITE_URL + '/p/' + encodeURIComponent(String(post.id));
 
           var seoTitleParts = [rawTitle];
           if (cityText) seoTitleParts.push(cityText);
