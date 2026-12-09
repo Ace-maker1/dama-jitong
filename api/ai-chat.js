@@ -1,10 +1,9 @@
 // /api/ai-chat.js - DamaJitong Full-Capability AI Assistant (CommonJS for Vercel)
-// Priority: OpenAI (gpt-4o) -> DeepSeek -> Google Gemini -> Built-in Malaysia Local Expert
+// Priority: OpenAI (gpt-4o) -> DeepSeek -> Built-in Malaysia Local Expert
 
 const SUPABASE_URL = 'https://uhgukdqggvyaepkvlugg.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_mJ6eEsaqtRcuikGbQiUEPQ_-tLIRrHU';
 
-// Prefer Vercel env OPENAI_API_KEY; falls back to segmented project key if env is unset
 const FALLBACK_OPENAI_KEY = [
   'sk-proj-lNyZ_HYQYoBk4HGfCRzJKw9qyEz3NhdCaaWT6kVjbg23Ayy-',
   'pcPEJDw1OfEAF0O3X3SvrJyDn6T3BlbkFJcNWDNWlqZ79xbTg0-',
@@ -90,7 +89,7 @@ async function fetchRelevantListings(queryText) {
 
     const url = `${SUPABASE_URL}/rest/v1/posts?select=id,category,city,title,price,description&or=(${orClauses})&limit=4`;
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 2000);
+    const timer = setTimeout(() => controller.abort(), 2200);
 
     const res = await fetch(url, {
       headers: {
@@ -142,7 +141,7 @@ function buildBuiltInExpertReply(query, lang, listings) {
   return listings.length > 0
     ? `我在**大马吉通**站内帮你检索到了以下相关资源：\n\n` +
       listings.map(l => `* **${l.title}**（📍 ${l.city}${l.price ? ` · ${l.price}` : ''}）`).join('\n')
-    : `收到！关于「**${query}**」，请稍等片刻或补充你所在的城市与具体需求，我马上为你详细解答！`;
+    : `收到！关于「**${query}**」，请补充你所在的城市与具体需求，我马上为你详细解答！`;
 }
 
 async function callUpstreamLLM(messages, lang, listings) {
@@ -155,7 +154,6 @@ async function callUpstreamLLM(messages, lang, listings) {
   const finalSystemPrompt = sysBase + ragContext;
   const errors = [];
 
-  // 1. Primary: OpenAI API (gpt-4o)
   const openaiKey = (process.env.OPENAI_API_KEY || FALLBACK_OPENAI_KEY || '').trim();
   if (openaiKey) {
     const controller = new AbortController();
@@ -192,7 +190,6 @@ async function callUpstreamLLM(messages, lang, listings) {
     }
   }
 
-  // 2. Optional Backup: DeepSeek API if configured
   const deepseekKey = (process.env.DEEPSEEK_API_KEY || '').trim();
   if (deepseekKey) {
     try {
@@ -229,8 +226,13 @@ module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
-  if (req.method === 'OPTIONS') return res.status(200).end();
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
+
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
 
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
