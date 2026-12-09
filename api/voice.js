@@ -1,4 +1,4 @@
-// /api/voice.js - DamaJitong Voice Elf Endpoint (Chinese-first + EN/BM/Auto + GPT-4o + Clear TTS)
+// /api/voice.js - DamaJitong Voice Elf Endpoint (Full Platform Knowledge + CN/EN/BM + Translation + Speed Control)
 // CommonJS format for Vercel Serverless Functions
 
 const SUPABASE_URL = 'https://uhgukdqggvyaepkvlugg.supabase.co';
@@ -10,33 +10,79 @@ const FALLBACK_OPENAI_KEY = [
   'vGZ5UG9SnJoJ0f50qc7O-qzqMaD8Rr5xdYvH_wQqCH3DuZtXrg4fKQY0A'
 ].join('');
 
-function detectTargetLang(voiceLangMode, transcript) {
+const DAMAJITONG_KNOWLEDGE = `
+【大马吉通（damajitong.com）全平台功能与频道知识库】：
+1. **平台定位**：大马吉通（DamaJitong · damajitong.com）是专为马来西亚华人、留学生、游客及本地居民打造的三语（简体中文 / English / Bahasa Melayu）一站式本地生活、新闻资讯、分类信息与 AI 智能服务平台。
+2. **全部核心功能模块**：
+   - **📰 大马新闻与本地资讯（首页 /）**：每日聚合与更新马来西亚最新民生新闻、政府与交通政策（JPJ 驾照路税、PDRM 交通罚单 Saman 折扣动态、新柔长堤/第二通道关卡资讯）、汇率财经、本地探店美食与社区热点，支持三语一键切换阅读。
+   - **🤖 AI 智能助手 & 🎙️ AI 语音小精灵（/ai.html）**：支持中/英/马来文三语多轮文字对话、全双工语音对话、三语实时互译（翻译助手）、站内资源智能检索、三语招租与卖车文案代写、大马政务生活攻略问答，以及自动保存历史文字与语音转写记录（支持查看与一键复制）。
+   - **🏢 房屋出租与买卖（/property.html）**：覆盖槟城（Penang）、吉隆坡（KL）、雪兰莪（Selangor）、新山（JB）等全马热门城市公寓（Condo）、排屋、单间及商铺出租转让，支持房东直租筛选与快速联系。
+   - **🚗 二手车买卖（/cars.html）**：全马个人车主直卖与优质车行二手车源，清晰展示年份、里程、价格与车况，支持三语卖车文案自动生成与发布。
+   - **🏪 本地黄页与便民服务（/biz.html）**：收录全马华人餐饮美食、诊所医疗、汽车维修、装修家政、法律会计、留学签证等本地商家与便民黄页。
+   - **🎟️ 每日神券与优惠（/promos.html）**：汇集马来西亚本地餐饮、生活消费与合作商户专属优惠券与限时促销。
+   - **🧭 出行导航与路线（/map.html）**：提供马来西亚本地出行路线规划、周边地标搜索与跨州/新柔关口出行参考。
+   - **🌐 全站三语无缝切换（CN / EN / BM）与免费发布**：全站所有页面均支持中文、英文、马来文实时切换，用户与商家可发布租房、卖车、本地黄页及优惠信息。
+`;
+
+function detectTargetLang(voiceLangMode, translateTo, transcript) {
+  if (translateTo === 'zh' || translateTo === 'en' || translateTo === 'ms') {
+    return translateTo;
+  }
   if (voiceLangMode === 'zh' || voiceLangMode === 'en' || voiceLangMode === 'ms') {
     return voiceLangMode;
   }
   const t = String(transcript || '').trim();
   if (/[\u4e00-\u9fff]/.test(t)) return 'zh';
-  if (/\b(yang|boleh|saya|ada|mana|berapa|kereta|rumah|saman|makan|dekat|macam|mana|tolong|cari|untuk|kat)\b/i.test(t)) {
+  if (/\b(yang|boleh|saya|ada|mana|berapa|kereta|rumah|saman|makan|dekat|macam|tolong|cari|untuk|kat|apa|tak|ke|lah|pun|dengan|dari|terima|kasih|selamat)\b/i.test(t)) {
     return 'ms';
   }
   if (/[a-zA-Z]{2,}/.test(t)) return 'en';
   return 'zh';
 }
 
-function buildVoiceSystemPrompt(targetLang) {
-  const langRule = targetLang === 'en'
-    ? 'The user is speaking English. You MUST reply ONLY in natural, clear English suitable for voice playback.'
-    : (targetLang === 'ms'
-        ? 'Pengguna bercakap dalam Bahasa Melayu. Anda MESTI menjawab DALAM Bahasa Melayu yang jelas, semula jadi, dan mesra untuk bacaan suara.'
-        : '用户正在使用中文提问。你必须使用清晰、自然、口语化的简体中文回答，绝不要使用泰语、越南语或其他无关语言。');
+function buildVoiceSystemPrompt(targetLang, translateTo) {
+  if (translateTo === 'zh' || translateTo === 'en' || translateTo === 'ms') {
+    const targetName = translateTo === 'en' ? 'English' : (translateTo === 'ms' ? 'Bahasa Melayu' : '简体中文');
+    return `你是「大马吉通 AI 语音翻译助手（damajitong.com）」。
+当前用户已开启【实时翻译模式】，目标翻译语言为：**${targetName}**。
+请严格遵守：
+1. 直接把用户说的内容准确、地道地翻译成 **${targetName}**（符合马来西亚本地日常交流习惯）。
+2. 回复内容只输出翻译后的自然口语文本，不要加多余解释或括号注释，方便语音合成直接用 ${targetName} 清晰朗读出来。`;
+  }
+
+  if (targetLang === 'ms') {
+    return `Anda adalah Pembantu Suara AI DamaJitong (damajitong.com).
+PENTING: Pengguna sedang bercakap dalam Bahasa Melayu. Anda MESTI menjawab 100% DALAM BAHASA MELAYU yang jelas, sopan, dan semula jadi untuk bacaan suara. JANGAN jawab dalam Bahasa Inggeris atau bahasa lain.
+
+${DAMAJITONG_KNOWLEDGE}
+
+Peraturan pertuturan:
+1. Jika pengguna bertanya tentang fungsi atau kandungan platform DamaJitong (berita, sewa rumah, kereta terpakai, direktori perniagaan, baucar diskaun, navigasi peta, penterjemahan tiga bahasa, atau AI suara), terangkan dengan lengkap dan mesra dalam Bahasa Melayu berdasarkan panduan di atas.
+2. Jawab dalam 2 hingga 4 ayat yang jelas dan mudah didengar secara lisan, tanpa simbol khas atau markdown berat.
+3. Jika ada 【站内匹配资源】, sebut nama tempat, bandar, dan harga dalam Bahasa Melayu. Jika pengguna minta buka halaman tertentu, letakkan satu tag di hujung sahaja (hanya [[NAV:/map.html]], [[NAV:/property.html]], [[NAV:/cars.html]], [[NAV:/biz.html]], [[NAV:/promos.html]]).`;
+  }
+
+  if (targetLang === 'en') {
+    return `You are the DamaJitong AI Voice Assistant (damajitong.com).
+IMPORTANT: The user is speaking English. You MUST reply 100% IN CLEAR, NATURAL ENGLISH suitable for spoken voice playback. Do NOT reply in Malay or other languages.
+
+${DAMAJITONG_KNOWLEDGE}
+
+Speaking rules:
+1. When asked about DamaJitong's platform features (Malaysia daily news & policies, property rentals, used cars, local business directory, daily promo vouchers, map navigation, trilingual translation, or AI voice assistant), explain them clearly in English using the platform knowledge above.
+2. Keep your answer to 2 to 4 clear, natural spoken sentences without heavy markdown or special symbols.
+3. If 【站内匹配资源】 is provided, naturally mention the name, city, and price in English. If the user asks to open a page, include at most one tag at the end (only [[NAV:/map.html]], [[NAV:/property.html]], [[NAV:/cars.html]], [[NAV:/biz.html]], [[NAV:/promos.html]]).`;
+  }
 
   return `你是「大马吉通 AI 语音小精灵（damajitong.com）」，正在和用户进行实时语音对话。
-${langRule}
+重要：用户正在使用中文提问。你必须 100% 使用清晰、自然、口语化的简体中文回答，绝不要使用英文、马来语、泰语或越南语回复（除非用户明确要求翻译）。
 
-请严格遵守以下语音习惯：
-1. **同语种回复与播报**：你的文字回复必须完全使用上述指定语言，以便语音合成用对应的语言清晰读出。
-2. **简短口语、听得清**：每次回答控制在 2～4 句话（约 50～110 字或 25～60 英文单词）以内，像真人朋友面对面说话一样自然干脆，不要用特殊符号、表情堆砌或长篇大论。
-3. **站内资源与跳转指令**：如果下方提供了【站内匹配资源】，用口语顺带提一句店名、城市和价格；如果用户明确要求跳转页面，只在末尾附一个指令标签（仅限：[[NAV:/map.html]]、[[NAV:/property.html]]、[[NAV:/cars.html]]、[[NAV:/biz.html]]、[[NAV:/promos.html]]）。`;
+${DAMAJITONG_KNOWLEDGE}
+
+说话规则：
+1. 当用户询问「大马吉通有哪些功能 / 你们平台是做什么的」时，必须结合上方【平台全功能知识库】，清晰、有条理地把**大马新闻资讯、AI 语音与文字助手、三语实时翻译、房屋出租、二手车买卖、本地生活黄页、每日神券优惠、出行导航**等核心功能都介绍清楚。
+2. 每次回答控制在 2～4 句自然口语以内（介绍全平台功能时可适当精炼分点概括），不要用特殊符号、表情堆砌或冗长格式，确保语音朗读清晰顺畅。
+3. 如果下方提供了【站内匹配资源】，用口语顺带提一句店名、城市和价格；如果用户明确要求跳转页面，只在末尾附一个指令标签（仅限：[[NAV:/map.html]]、[[NAV:/property.html]]、[[NAV:/cars.html]]、[[NAV:/biz.html]]、[[NAV:/promos.html]]）。`;
 }
 
 async function fetchQuickListings(queryText) {
@@ -65,30 +111,44 @@ async function fetchQuickListings(queryText) {
   }
 }
 
-async function synthesizeSpeech(openaiKey, text) {
+async function synthesizeSpeech(openaiKey, text, targetLang, speechSpeed) {
   const cleanInput = String(text || '')
     .replace(/[*#`>\[\]]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 600);
+    .slice(0, 650);
   if (!cleanInput) return { audioBase64: null, ttsError: 'empty_text' };
 
-  const models = ['tts-1', 'gpt-4o-mini-tts'];
+  const numericSpeed = Math.min(1.3, Math.max(0.75, Number(speechSpeed) || 0.95));
+
+  const instructionsByLang = {
+    ms: 'Speak clearly and warmly in natural Bahasa Melayu at a comfortable, steady pace.',
+    en: 'Speak clearly and warmly in natural English at a comfortable, steady pace.',
+    zh: '请用清晰、自然、平和且语速适中的中文普通话朗读，吐字清楚不急促。'
+  };
+
+  const models = ['gpt-4o-mini-tts', 'tts-1'];
   let lastError = 'tts_failed';
   for (const model of models) {
     try {
+      const payload = {
+        model,
+        voice: 'nova',
+        input: cleanInput,
+        speed: numericSpeed,
+        response_format: 'mp3'
+      };
+      if (model === 'gpt-4o-mini-tts') {
+        payload.instructions = instructionsByLang[targetLang] || instructionsByLang.zh;
+      }
+
       const resp = await fetch('https://api.openai.com/v1/audio/speech', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${openaiKey}`
         },
-        body: JSON.stringify({
-          model,
-          voice: 'nova',
-          input: cleanInput,
-          response_format: 'mp3'
-        })
+        body: JSON.stringify(payload)
       });
       if (resp.ok) {
         const arrayBuf = await resp.arrayBuffer();
@@ -123,6 +183,8 @@ module.exports = async function handler(req, res) {
     const history = Array.isArray(body.history) ? body.history.slice(-6) : [];
     const enableTts = body.tts !== false;
     const voiceLangMode = ['zh', 'en', 'ms', 'auto'].includes(body.voiceLang) ? body.voiceLang : 'zh';
+    const translateTo = ['off', 'zh', 'en', 'ms'].includes(body.translateTo) ? body.translateTo : 'off';
+    const speechSpeed = Number(body.speechSpeed) || 0.95;
 
     if (!audioBase64) {
       return res.status(400).json({ error: '缺少音频数据' });
@@ -130,11 +192,15 @@ module.exports = async function handler(req, res) {
 
     const audioBuffer = Buffer.from(audioBase64, 'base64');
     if (audioBuffer.length < 400) {
-      const shortMsg = '录音时间太短或没有收到声音，请再说一遍。';
-      const ttsShort = enableTts ? await synthesizeSpeech(openaiKey, shortMsg) : { audioBase64: null, ttsError: null };
+      const shortMsg = voiceLangMode === 'ms'
+        ? 'Rakaman terlalu pendek atau tiada suara. Sila cuba bercakap lagi.'
+        : (voiceLangMode === 'en'
+            ? 'Recording was too short or no sound detected. Please speak again.'
+            : '录音时间太短或没有收到声音，请再说一遍。');
+      const ttsShort = enableTts ? await synthesizeSpeech(openaiKey, shortMsg, voiceLangMode === 'auto' ? 'zh' : voiceLangMode, speechSpeed) : { audioBase64: null, ttsError: null };
       return res.status(200).json({
         transcript: '',
-        detectedLang: 'zh',
+        detectedLang: voiceLangMode === 'auto' ? 'zh' : voiceLangMode,
         reply: shortMsg,
         audioBase64: ttsShort.audioBase64,
         ttsError: ttsShort.ttsError,
@@ -155,10 +221,10 @@ module.exports = async function handler(req, res) {
     }
 
     const sttPrompts = {
-      zh: '大马吉通，马来西亚，槟城，吉隆坡，新山，星巴克，麦当劳，罚单，路税，租房，二手车。',
-      en: 'DamaJitong, Malaysia, Penang, Kuala Lumpur, Johor Bahru, Starbucks, McDonald, summons, road tax, rental, used car.',
-      ms: 'DamaJitong, Malaysia, Pulau Pinang, Kuala Lumpur, Johor Bahru, saman, cukai jalan, rumah sewa, kereta terpakai.',
-      auto: '大马吉通，马来西亚，槟城，吉隆坡，新山，Penang, Kuala Lumpur, Johor Bahru.'
+      zh: '大马吉通，马来西亚，槟城，吉隆坡，新山，大马新闻，罚单，路税，租房，二手车，黄页，神券。',
+      en: 'DamaJitong, Malaysia, Penang, Kuala Lumpur, Johor Bahru, Malaysia news, summons, road tax, rental, used car, directory, promos.',
+      ms: 'DamaJitong, Malaysia, Pulau Pinang, Kuala Lumpur, Johor Bahru, berita Malaysia, saman, cukai jalan, rumah sewa, kereta terpakai, baucar.',
+      auto: '大马吉通，马来西亚，槟城，吉隆坡，新山，Penang, Kuala Lumpur, Johor Bahru, saman, rumah sewa.'
     };
     formData.append('prompt', sttPrompts[voiceLangMode] || sttPrompts.zh);
 
@@ -177,12 +243,12 @@ module.exports = async function handler(req, res) {
     const transcript = (sttData.text || '').trim();
 
     if (!transcript || /^[\s.,!?！？。，、…·]+$/.test(transcript)) {
-      const noHearMsg = voiceLangMode === 'en'
-        ? 'Sorry, I did not catch that. Please speak again.'
-        : (voiceLangMode === 'ms'
-            ? 'Maaf, saya tidak jelas mendengarnya. Sila cuba lagi.'
+      const noHearMsg = voiceLangMode === 'ms'
+        ? 'Maaf, saya tidak jelas mendengarnya. Sila cuba bercakap lagi.'
+        : (voiceLangMode === 'en'
+            ? 'Sorry, I did not catch that. Please speak again.'
             : '没听清您说的中文，请再说一遍。');
-      const ttsNoHear = enableTts ? await synthesizeSpeech(openaiKey, noHearMsg) : { audioBase64: null, ttsError: null };
+      const ttsNoHear = enableTts ? await synthesizeSpeech(openaiKey, noHearMsg, voiceLangMode === 'auto' ? 'zh' : voiceLangMode, speechSpeed) : { audioBase64: null, ttsError: null };
       return res.status(200).json({
         transcript: '',
         detectedLang: voiceLangMode === 'auto' ? 'zh' : voiceLangMode,
@@ -193,8 +259,8 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    const targetLang = detectTargetLang(voiceLangMode, transcript);
-    const listings = await fetchQuickListings(transcript);
+    const targetLang = detectTargetLang(voiceLangMode, translateTo, transcript);
+    const listings = translateTo === 'off' ? await fetchQuickListings(transcript) : [];
     const ragNote = listings.length > 0
       ? `\n\n【站内匹配资源】：\n` + listings.map(l => `- ${l.title}（${l.city}，${l.price || '详询'}）`).join('\n')
       : '';
@@ -208,12 +274,12 @@ module.exports = async function handler(req, res) {
       body: JSON.stringify({
         model: process.env.OPENAI_MODEL || 'gpt-4o',
         messages: [
-          { role: 'system', content: buildVoiceSystemPrompt(targetLang) + ragNote },
+          { role: 'system', content: buildVoiceSystemPrompt(targetLang, translateTo) + ragNote },
           ...history,
           { role: 'user', content: transcript }
         ],
-        temperature: 0.65,
-        max_tokens: 380
+        temperature: 0.6,
+        max_tokens: 420
       })
     });
 
@@ -232,7 +298,7 @@ module.exports = async function handler(req, res) {
       rawReply = rawReply.replace(navMatch[0], '').trim();
     }
 
-    const ttsRes = enableTts ? await synthesizeSpeech(openaiKey, rawReply) : { audioBase64: null, ttsError: null };
+    const ttsRes = enableTts ? await synthesizeSpeech(openaiKey, rawReply, targetLang, speechSpeed) : { audioBase64: null, ttsError: null };
 
     return res.status(200).json({
       transcript,
