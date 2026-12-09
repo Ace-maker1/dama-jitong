@@ -232,7 +232,7 @@
 
         <div class="flex items-center gap-1 bg-slate-800/90 border border-slate-700 rounded-full p-0.5">
           <span class="pl-2 pr-0.5 text-slate-400">翻译</span>
-          <button type="button" data-vtrans="off" class="dj-vtrans-btn px-2 py-1 rounded-full bg-white text-slate-950 transition">关</button>
+          <button type="button" data-vtrans="off" class="dj-vtrans-btn px-2 py-1 rounded-full bg-emerald-400 text-slate-950 transition">关</button>
           <button type="button" data-vtrans="zh" class="dj-vtrans-btn px-2 py-1 rounded-full text-slate-300 hover:text-white transition">译中</button>
           <button type="button" data-vtrans="en" class="dj-vtrans-btn px-2 py-1 rounded-full text-slate-300 hover:text-white transition">译EN</button>
           <button type="button" data-vtrans="ms" class="dj-vtrans-btn px-2 py-1 rounded-full text-slate-300 hover:text-white transition">译BM</button>
@@ -245,7 +245,7 @@
       <div id="djVoiceStatus" class="text-sm md:text-base font-extrabold text-amber-300 mb-2 text-center px-2">点击下方“开始说话”提问</div>
       <div id="djVoiceTranscript" class="text-xs text-slate-400 mb-2 min-h-[18px]"></div>
       <div id="djVoiceReplyBox" class="w-full bg-slate-800/95 border border-slate-700 rounded-2xl p-3.5 text-left text-xs md:text-sm text-slate-100 leading-relaxed max-h-48 overflow-y-auto">
-        默认锁定「中文」识别与语音播报（防止背景杂音误判为泰语等小语种）；如需用英语或马来语对话，点上方 English 或 BM 即可切换。
+        默认锁定「中文」识别与语音播报；如需用英语或马来语对话，点上方 English 或 BM 即可切换。
       </div>
     </div>
 
@@ -321,7 +321,7 @@
         voiceListeningStatus: '嘟～ 正在聆听中... 说错可点“取消”，讲完点“发给小精灵”',
         voiceBusyStatus: '叮咚～ 小精灵正在识别语言并生成回复（可点“取消”）...',
         voiceCancelledStatus: '已取消当前录音与生成，可重新开始说话',
-        voiceWelcomeBox: '默认锁定「中文」识别与语音播报（防止背景杂音误判为泰语等小语种）；如需用英语或马来语对话，点上方 English 或 BM 即可切换。',
+        voiceWelcomeBox: '默认锁定「中文」识别与语音播报；如需用英语或马来语对话，点上方 English 或 BM 即可切换。',
         voiceStartBtn: '🎤 开始说话',
         voiceStopRecordBtn: '⏹️ 说完了，发给小精灵',
         voiceThinkingBtn: '⏳ AI 思考中...',
@@ -454,12 +454,12 @@
 2. **核心频道与功能模块**：
    - **📰 大马新闻与本地资讯（首页 /）**：每日更新马来西亚最新民生政策、交通出行（新柔长堤/第二通道动态、JPJ/PDRM 罚单政策）、经济汇率、吃喝玩乐探店与社区热门动态，支持三语切换阅读。
    - **🤖 AI 智能助手 & 🎙️ AI 语音小精灵（/ai.html）**：支持中/英/马来文三语多轮文字对话、全双工语音对话、三语实时互译、站内资源智能检索、三语招租/卖车文案代写、政务攻略解答（Saman 罚单、MyJPJ 驾照路税、通关攻略）及自动保存历史文字与语音转写记录。
-   - **🏢 房屋出租与买卖（/property.html）**：覆盖槟城（Penang）、吉隆坡（KL）、雪兰莪（Selangor）、新山（JB）等全马热门城市公寓（Condo）、排屋、单间及商铺出租与转让信息，支持房东直租筛选与一键联系。
+   - **🏢 房屋出租与买卖（/property.html）**：覆盖槟城（Penang）、吉隆坡（KL）、雪兰莪（Selangor）、新山（JB）等全马热门城市公寓（Condo）、排屋、单间及商铺出租转让信息，支持房东直租筛选与一键联系。
    - **🚗 二手车买卖（/cars.html）**：全马个人车主直卖与车行优质二手车源，清晰展示年份、里程、价格与车况，支持三语卖车文案生成与快速发布。
    - **🏪 本地生活黄页（/biz.html）**：收录全马华人餐饮美食、诊所医疗、汽车维修、装修家政、法律会计、留学签证等优质本地商家与便民服务黄页。
    - **🎟️ 每日神券与优惠（/promos.html）**：汇集马来西亚本地餐饮、生活消费与合作商户专属折扣神券与限时促销福利。
    - **🧭 出行导航与路况（/map.html）**：提供马来西亚本地出行路线规划、周边地标检索与跨州/新柔关口出行参考。
-   - **🌐 全站三语无缝切换（CN / EN / BM）与信息发布**：全站支持简体中文、英文、马来文一键切换，用户和商家可随时免费或置顶发布租房、卖车、黄页及优惠信息。
+   - **🌐 全站三语无缝切换（CN / EN / BM）与信息发布**：全站支持简体中文、英文、马来文一键切换，用户和商家可随时免费或置顶发布租房、卖车、本地黄页及优惠信息。
 3. **翻译助手模式**：当用户要求翻译（如“帮我翻译成马来文/英文/中文”或开启翻译模式）时，直接给出准确、地道、符合马来西亚本地用语习惯的三语对照或目标语言译文，并用简短口语读出核心译文。`;
 
     const HISTORY_STORAGE_KEY = 'dama_ai_chat_records_v1';
@@ -868,7 +868,7 @@
       }
     }
 
-    /* 大马吉通 AI 语音小精灵交互逻辑（支持自动三语 CN/EN/BM、手动切换、全流程取消与多语界面） */
+    /* 大马吉通 AI 语音小精灵交互逻辑（多轮抗休眠音频 + 自动三语 + 变速 + 翻译 + 随时取消） */
     (function initVoiceElf() {
       const fab = document.getElementById('djVoiceFab');
       const modal = document.getElementById('djVoiceModal');
@@ -901,6 +901,7 @@
       let currentAudio = null;
       let currentWebAudioSource = null;
       let maxRecordTimer = null;
+      let speechSafetyTimer = null;
       let audioCtx = null;
       let lastVoicePayload = null;
       let voiceLangMode = 'zh'; // 'zh' | 'en' | 'ms' | 'auto'
@@ -982,19 +983,40 @@
         });
       });
 
+      function resetAudioContext() {
+        if (audioCtx) {
+          try {
+            if (audioCtx.state !== 'closed') {
+              audioCtx.close().catch(() => {});
+            }
+          } catch (_) {}
+          audioCtx = null;
+        }
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+        }
+        return audioCtx;
+      }
+
       function getAudioContext() {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioContextClass) return null;
-        if (!audioCtx) {
+        if (!audioCtx || audioCtx.state === 'closed') {
           audioCtx = new AudioContextClass();
         }
-        if (audioCtx.state === 'suspended') {
+        if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
           audioCtx.resume().catch(() => {});
         }
         return audioCtx;
       }
 
       function stopPlayback() {
+        clearTimeout(speechSafetyTimer);
+        speechSafetyTimer = null;
         if (currentWebAudioSource) {
           try {
             currentWebAudioSource.onended = null;
@@ -1052,7 +1074,10 @@
       }
 
       function unlockMobileAudio() {
-        getAudioContext();
+        const ctx = getAudioContext();
+        if (ctx && (ctx.state === 'suspended' || ctx.state === 'interrupted')) {
+          ctx.resume().catch(() => {});
+        }
         if ('speechSynthesis' in window) {
           try { window.speechSynthesis.getVoices(); } catch (_) {}
         }
@@ -1078,34 +1103,69 @@
         return 'en-US';
       }
 
+      function pickMatchingVoice(locale) {
+        if (!('speechSynthesis' in window) || !window.speechSynthesis.getVoices) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (!voices.length) return null;
+        const prefix = locale.split('-')[0].toLowerCase();
+        return voices.find(v => String(v.lang || '').toLowerCase().startsWith(locale.toLowerCase()))
+          || voices.find(v => String(v.lang || '').toLowerCase().startsWith(prefix))
+          || null;
+      }
+
       function fallbackBrowserSpeak(text, detectedLang, onDone) {
         if ('speechSynthesis' in window && text) {
           try {
             window.speechSynthesis.cancel();
             setTimeout(() => {
               try {
+                const locale = detectSpeechLocale(detectedLang, text);
                 const utter = new SpeechSynthesisUtterance(text);
-                utter.lang = detectSpeechLocale(detectedLang, text);
+                utter.lang = locale;
                 utter.rate = voicePlaybackSpeed;
+                const matchedVoice = pickMatchingVoice(locale);
+                if (matchedVoice) utter.voice = matchedVoice;
+
                 let finished = false;
                 const doneOnce = () => {
                   if (finished) return;
                   finished = true;
+                  clearTimeout(speechSafetyTimer);
                   if (typeof onDone === 'function') onDone();
                 };
                 utter.onend = doneOnce;
                 utter.onerror = doneOnce;
                 window.speechSynthesis.speak(utter);
-                setTimeout(doneOnce, Math.max(2500, text.length * 220));
+                const estMs = Math.min(22000, Math.max(4500, text.length * 260));
+                speechSafetyTimer = setTimeout(doneOnce, estMs);
               } catch (_) {
                 if (typeof onDone === 'function') onDone();
               }
-            }, 80);
+            }, 90);
             return;
           } catch (_) {}
         }
         if (typeof onDone === 'function') {
           setTimeout(onDone, 900);
+        }
+      }
+
+      async function playHtmlAudioFallback(data, cleanText, afterSpeak, expectedToken) {
+        if (typeof expectedToken === 'number' && expectedToken !== voiceRequestToken) return;
+        const audioEl = new Audio('data:audio/mp3;base64,' + data.audioBase64);
+        currentAudio = audioEl;
+        audioEl.volume = 1.0;
+        audioEl.playbackRate = voicePlaybackSpeed;
+        audioEl.onended = afterSpeak;
+        audioEl.onerror = () => {
+          currentAudio = null;
+          fallbackBrowserSpeak(cleanText, data.detectedLang, afterSpeak);
+        };
+        try {
+          await audioEl.play();
+        } catch (_) {
+          currentAudio = null;
+          fallbackBrowserSpeak(cleanText, data.detectedLang, afterSpeak);
         }
       }
 
@@ -1118,6 +1178,7 @@
         const afterSpeak = () => {
           if (handled) return;
           handled = true;
+          clearTimeout(speechSafetyTimer);
           currentAudio = null;
           currentWebAudioSource = null;
           if (!isRecording && !isProcessingVoice) {
@@ -1136,12 +1197,19 @@
 
         if (data.audioBase64) {
           try {
-            const ctx = getAudioContext();
-            if (ctx) {
-              if (ctx.state === 'suspended') {
-                await ctx.resume();
+            let ctx = getAudioContext();
+            if (ctx && (ctx.state === 'suspended' || ctx.state === 'interrupted')) {
+              await ctx.resume().catch(() => {});
+            }
+            if (ctx && ctx.state !== 'running') {
+              ctx = resetAudioContext();
+              if (ctx && ctx.state === 'suspended') {
+                await ctx.resume().catch(() => {});
               }
-              if (typeof expectedToken === 'number' && expectedToken !== voiceRequestToken) return;
+            }
+            if (typeof expectedToken === 'number' && expectedToken !== voiceRequestToken) return;
+
+            if (ctx) {
               const arrayBuf = base64ToArrayBuffer(data.audioBase64);
               const audioBuffer = await ctx.decodeAudioData(arrayBuf.slice(0));
               if (typeof expectedToken === 'number' && expectedToken !== voiceRequestToken) return;
@@ -1151,29 +1219,17 @@
               source.connect(ctx.destination);
               currentWebAudioSource = source;
               source.onended = afterSpeak;
+              const durMs = Math.ceil(((audioBuffer.duration || 4) / Math.max(0.5, voicePlaybackSpeed)) * 1000) + 1800;
+              speechSafetyTimer = setTimeout(afterSpeak, durMs);
               source.start(0);
               return;
             }
-          } catch (_) {}
-
-          if (typeof expectedToken === 'number' && expectedToken !== voiceRequestToken) return;
-          const audioEl = new Audio('data:audio/mp3;base64,' + data.audioBase64);
-          currentAudio = audioEl;
-          audioEl.volume = 1.0;
-          audioEl.playbackRate = voicePlaybackSpeed;
-          audioEl.onended = afterSpeak;
-          audioEl.onerror = () => {
-            currentAudio = null;
-            fallbackBrowserSpeak(cleanText, data.detectedLang, afterSpeak);
-          };
-          try {
-            await audioEl.play();
-            return;
           } catch (_) {
-            currentAudio = null;
-            fallbackBrowserSpeak(cleanText, data.detectedLang, afterSpeak);
-            return;
+            // 连续多轮解码异常时，立刻切换到 HTML5 Audio 播放
           }
+
+          await playHtmlAudioFallback(data, cleanText, afterSpeak, expectedToken);
+          return;
         }
 
         fallbackBrowserSpeak(cleanText, data.detectedLang, afterSpeak);
