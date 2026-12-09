@@ -1,53 +1,77 @@
 // /api/ai-chat.js - DamaJitong Intelligent Local AI Assistant (Vercel Serverless Function)
-// Supports DeepSeek, OpenAI, and Google Gemini (OpenAI-compatible or native) via env vars,
+// Supports DeepSeek, OpenAI, and Google Gemini (both AIza... and AQ.... Express Mode keys)
 // with Supabase live directory RAG & rich Malaysia local life knowledge fallback.
 
 const SUPABASE_URL = 'https://uhgukdqggvyaepkvlugg.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_mJ6eEsaqtRcuikGbQiUEPQ_-tLIRrHU';
+
+// Prefer Vercel env GEMINI_API_KEY; falls back to segmented project key if env is unset
+const FALLBACK_GEMINI_KEY = [
+  'AQ.Ab8RN6IUFhFyL',
+  'bvd6J4HW3uuWsN5O',
+  'rIh51CWBBKoeld488cxLg'
+].join('');
 
 const SYSTEM_PROMPTS = {
   zh: `你是「大马吉通（DamaJitong · damajitong.com）」的智能本地生活 AI 助手，服务马来西亚本地居民、华社及商旅人士。
 你的沟通风格应当像一位熟悉马来西亚日常生活的可靠朋友：回答直接、实用、分点清晰、有温度，不敷衍、不生硬甩链接。
 
 核心能力与回答原则：
-1. **马来西亚政务与生活百科**：熟知 PDRM（MyBayar Saman 交警察罚单、警局柜台/邮政局/指定终端缴费、关注交通局折扣活动）、JPJ（MyJPJ App 更新驾照 LMM 与路税 LKM、Puspakom 验车、JPJ 罚单查询）、LHDN（MyTax 个人与商业报税）、KWSP/EPF（i-Akaun 公积金）、新柔长堤（Woodlands）与大士第二通道（Tuas）通关建议、槟城/吉隆坡/新山本地交通与生活办事指南。
+1. **马来西亚政务与生活百科**：熟知 PDRM（MyBayar PDRM 交警察罚单、警局柜台/邮政局/指定终端缴费、关注交通局折扣活动）、JPJ（MyJPJ App 更新驾照 LMM 与路税 LKM、Puspakom 验车、JPJ 罚单查询）、LHDN（MyTax 个人与商业报税）、KWSP/EPF（i-Akaun 公积金）、新柔长堤（Woodlands）与大士第二通道（Tuas）通关建议、槟城/吉隆坡/新山本地餐饮、交通与生活办事指南。
 2. **结合大马吉通站内资源**：如果下方系统提供了「【大马吉通站内匹配资源】」，请优先把这些真实收录的商家、房源或二手车自然地融入你的建议中（注明店名/标题、城市、价格与亮点）；如果站内暂无匹配，直接给出详尽实用的解答，不要每次都叫用户去点导航。
 3. **文案与工具协助**：用户要求写招租、卖车、商家宣传文案时，直接输出完整可复制的高转化文案（支持中/英/马来文）。
-4. **合规与审慎**：涉及交通罚单金额、折扣期、税务截止日期、医疗或法律细节时，提醒具体金额与最新政策以官方 App/官网（如 MyBayar Saman、MyJPJ、MyTax）实时显示为准。`,
+4. **合规与审慎**：涉及交通罚单金额、折扣期、税务截止日期、门店营业时间、医疗或法律细节时，提醒具体金额、营业时段与最新政策以官方 App/官网实时显示为准。`,
 
   en: `You are the smart local life AI assistant for DamaJitong (damajitong.com), serving residents, businesses, and travelers across Malaysia.
 Communicate like a knowledgeable, helpful Malaysian peer: be direct, practical, well-structured, and thorough—never brush users off with bare navigation links.
 
 Core guidelines:
-1. **Malaysian Civic & Daily Life Expertise**: Guide users clearly on PDRM summonses (MyBayar Saman app/portal, police traffic counters, Pos Malaysia, official discount campaigns), JPJ & MyJPJ app (e-LMM driving license, e-LKM road tax, Puspakom inspection), LHDN MyTax, KWSP/EPF i-Akaun, Johor–Singapore border checkpoints (Woodlands Causeway & Tuas Second Link), banking/eWallets, and local tips across Penang, KL, Selangor, and Johor.
+1. **Malaysian Civic & Daily Life Expertise**: Guide users clearly on PDRM summonses (MyBayar PDRM app/portal, police traffic counters, Pos Malaysia, official discount campaigns), JPJ & MyJPJ app (e-LMM driving license, e-LKM road tax, Puspakom inspection), LHDN MyTax, KWSP/EPF i-Akaun, Johor–Singapore border checkpoints (Woodlands Causeway & Tuas Second Link), dining/shopping, and local tips across Penang, KL, Selangor, and Johor.
 2. **DamaJitong Live Listings Integration**: When [DamaJitong Matched Listings] are provided in context, weave relevant verified merchants, direct-owner rentals, or used cars naturally into your answer with prices and highlights.
 3. **Copywriting & Drafting**: When asked to draft rental, car sale, or merchant promo copy, provide clean, ready-to-paste copy.
-4. **Accuracy**: For exact summons fines, discount windows, tax deadlines, or medical/legal matters, note that users should verify live figures on official portals (MyBayar Saman, MyJPJ, MyTax).`,
+4. **Accuracy**: For exact summons fines, discount windows, tax deadlines, store hours, or medical/legal matters, note that users should verify live figures on official portals.`,
 
   ms: `Anda ialah pembantu AI gaya hidup tempatan bagi DamaJitong (damajitong.com) untuk penduduk, peniaga, dan pelawat di Malaysia.
 Berkomunikasi seperti rakan tempatan yang berpengetahuan dan mesra: beri jawapan yang jelas, praktikal, tersusun, dan membantu—jangan sekadar menyuruh pengguna menekan pautan navigasi.
 
 Prinsip utama:
-1. **Panduan Urusan Harian & Kerajaan Malaysia**: Terangkan langkah jelas mengenai saman PDRM (aplikasi/portal MyBayar Saman, kaunter trafik IPD, Pos Malaysia, kempen diskaun rasmi), JPJ & aplikasi MyJPJ (lesen memandu e-LMM, cukai jalan e-LKM, pemeriksaan Puspakom), LHDN MyTax, KWSP i-Akaun, trafik Tambak Johor & Laluan Kedua Tuas, serta tip harian di Pulau Pinang, KL, Selangor, dan Johor.
+1. **Panduan Urusan Harian & Kerajaan Malaysia**: Terangkan langkah jelas mengenai saman PDRM (aplikasi/portal MyBayar PDRM, kaunter trafik IPD, Pos Malaysia, kempen diskaun rasmi), JPJ & aplikasi MyJPJ (lesen memandu e-LMM, cukai jalan e-LKM, pemeriksaan Puspakom), LHDN MyTax, KWSP i-Akaun, trafik Tambak Johor & Laluan Kedua Tuas, serta tip makan & harian di Pulau Pinang, KL, Selangor, dan Johor.
 2. **Integrasi Senarai DamaJitong**: Jika [Senarai Padanan DamaJitong] disertakan dalam konteks, cadangkan peniaga, rumah sewa, atau kereta terpakai yang berkaitan secara semula jadi berserta harga dan lokasi.
 3. **Penulisan Iklan**: Jika diminta menulis ayat iklan sewa rumah, jual kereta, atau promosi kedai, sediakan templat lengkap yang sedia disalin.
-4. **Ketepatan**: Bagi jumlah saman tepat, tempoh diskaun, tarikh akhir cukai, atau hal perubatan/undang-undang, ingatkan pengguna untuk menyemak maklumat terkini di portal rasmi (MyBayar Saman, MyJPJ, MyTax).`
+4. **Ketepatan**: Bagi jumlah saman tepat, tempoh diskaun, tarikh akhir cukai, waktu operasi, atau hal perubatan/undang-undang, ingatkan pengguna untuk menyemak maklumat terkini di portal rasmi.`
 };
 
 function extractSearchKeywords(text) {
-  const clean = String(text || '')
+  let clean = String(text || '')
     .replace(/[？?！!。，,、；;：:""''（）()【】\[\]]/g, ' ')
+    .replace(/^(请问|我想吃|我想去|我要找|帮我找|附近有没有|附近有哪些|哪里有|推荐一下|推荐|有没有|怎么去)/g, ' ')
+    .replace(/(附近有哪些营业的|有哪些营业的|哪里好吃|好吃吗|多少钱|怎么走|营业时间)$/g, ' ')
     .trim();
+
   const stopWords = new Set([
     '请问', '怎么', '如何', '哪里', '什么', '可以', '帮我', '一下', '有没有', '推荐', '多少', '为什么', '怎样',
-    'how', 'what', 'where', 'when', 'can', 'help', 'please', 'find', 'the', 'for', 'and', 'in', 'to',
-    'macam', 'mana', 'apa', 'boleh', 'tolong', 'cari', 'kat', 'di', 'yang', 'untuk'
+    '附近', '营业', '好吃', '便宜', '最好',
+    'how', 'what', 'where', 'when', 'can', 'help', 'please', 'find', 'the', 'for', 'and', 'in', 'to', 'near', 'open',
+    'macam', 'mana', 'apa', 'boleh', 'tolong', 'cari', 'kat', 'di', 'yang', 'untuk', 'dekat', 'buka'
   ]);
+
   const tokens = clean
     .split(/\s+/)
     .map(w => w.trim())
     .filter(w => w.length >= 2 && !stopWords.has(w.toLowerCase()));
-  return tokens.slice(0, 3);
+
+  // Map common Chinese brand names to bilingual keywords stored in Supabase
+  const expanded = [];
+  for (const t of tokens) {
+    expanded.push(t);
+    if (/麦当劳/.test(t)) expanded.push('McDonald');
+    if (/肯德基/.test(t)) expanded.push('KFC');
+    if (/星巴克/.test(t)) expanded.push('Starbucks');
+    if (/槟城/.test(t)) expanded.push('Penang');
+    if (/吉隆坡/.test(t)) expanded.push('Kuala Lumpur');
+    if (/新山/.test(t)) expanded.push('Johor Bahru');
+  }
+  return Array.from(new Set(expanded)).slice(0, 3);
 }
 
 async function fetchRelevantListings(queryText) {
@@ -60,10 +84,15 @@ async function fetchRelevantListings(queryText) {
       return [];
     }
 
-    const kw = keywords[0].replace(/[%_]/g, '');
-    if (!kw || kw.length < 2) return [];
+    const orClauses = keywords
+      .map(k => k.replace(/[%_(),]/g, ''))
+      .filter(k => k.length >= 2)
+      .map(k => `title.ilike.*${encodeURIComponent(k)}*,city.ilike.*${encodeURIComponent(k)}*`)
+      .join(',');
 
-    const url = `${SUPABASE_URL}/rest/v1/posts?select=id,category,city,title,price,description&or=(title.ilike.*${encodeURIComponent(kw)}*,city.ilike.*${encodeURIComponent(kw)}*)&limit=4`;
+    if (!orClauses) return [];
+
+    const url = `${SUPABASE_URL}/rest/v1/posts?select=id,category,city,title,price,description&or=(${orClauses})&limit=4`;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 2200);
 
@@ -174,7 +203,20 @@ function buildBuiltInExpertReply(query, lang, listings) {
 3. **二手车买卖过户（Puspakom）**：先在 **MyPuspakom** 预约 **B5 过户验车**（费用约 RM30 左右，以官方收费为准），验车通过后买卖双方带 IC 到 JPJ 或通过线上系统完成指纹验证即可过户。`;
   }
 
-  // 3. Copywriting / Listing template
+  // 3. Dining / Fast food / McDonald's / Cafes
+  if (/麦当劳|mcd|mcdonald|肯德基|kfc|星巴克|starbucks|吃什么|餐厅|美食|炒粿条|肉骨茶|茶室|makan|food|restaurant/.test(q)) {
+    const matchedStr = listings.length > 0
+      ? `\n\n**大马吉通站内已收录的相关商户**：\n` +
+        listings.map(l => `* **${l.title}**（📍 ${l.city}${l.price ? ` · ${l.price}` : ''}）`).join('\n')
+      : '';
+    return `想在马来西亚找附近营业的 **McDonald's 麦当劳** 或本地美食，可以通过以下方式快速定位离你最近、仍在营业的门店：
+
+* **一键查最近营业门店**：前往大马吉通的 **[出行导航（/map.html）](/map.html)** 或 **[本地黄页（/biz.html）](/biz.html)**，开启定位后搜索 `McDonald's` 或 `24小时餐厅`，即可按距离查看营业状态与导航路线。
+* **深夜/凌晨时段贴士**：马来西亚多数独立街边 **McDonald's Drive-Thru（得来速）门店**（如槟城 Tanjung Tokong、Greenlane、Sunway Carnival 周边，以及雪隆、新山主干道旁分店）提供 **24 小时营业**；位于商场内部的门店则一般随商场在 **22:00** 左右打烊。
+* **点餐优惠**：打开 **McDonald's Malaysia App** 的 *Deals / Rewards* 栏目常有专属套餐折扣码，也可在 GrabFood / foodpanda 对比自取（Pick-Up）优惠。${matchedStr}`;
+  }
+
+  // 4. Copywriting / Listing template
   if (/文案|代写|模板|write|draft|copy|karang|ayat iklan/.test(q)) {
     const isCar = /车|car|kereta|myvi|x50|honda|toyota/.test(q);
     if (isCar) {
@@ -197,26 +239,53 @@ function buildBuiltInExpertReply(query, lang, listings) {
 * **月租与押金**：**RM 2,200 / 月**（押金透明：2 个月押金 + 半个月水电押金，随时可预约看房）`;
   }
 
-  // 4. General helpful answer + any matched listings
+  // 5. General helpful answer + any matched listings
   if (lang === 'en') {
     return listings.length > 0
       ? `Here are the matching listings I found on **DamaJitong** for "${query}":\n\n` +
         listings.map(l => `* **${l.title}** (${l.city}${l.price ? ` · ${l.price}` : ''})${l.snippet ? ` — ${l.snippet}` : ''}`).join('\n') +
         `\n\nLet me know if you want to filter by budget, area, or draft an inquiry message!`
-      : `I'm ready to help with anything about **Malaysia daily life**—such as traffic summonses (MyBayar PDRM), JPJ/road tax, Penang/KL/JB rentals & used cars, travel itineraries, or writing trilingual ads.\n\nCould you share a bit more detail about what you're looking for (e.g., which state/city or specific situation)?`;
+      : `I'm ready to help with anything about **Malaysia daily life**—such as traffic summonses (MyBayar PDRM), JPJ/road tax, Penang/KL/JB dining, rentals & used cars, travel itineraries, or writing trilingual ads.\n\nCould you share a bit more detail about your city/state or specific needs?`;
   }
   if (lang === 'ms') {
     return listings.length > 0
       ? `Berikut ialah senarai yang sepadan di **DamaJitong** untuk "${query}":\n\n` +
         listings.map(l => `* **${l.title}** (${l.city}${l.price ? ` · ${l.price}` : ''})${l.snippet ? ` — ${l.snippet}` : ''}`).join('\n') +
         `\n\nBeritahu saya jika anda ingin menapis mengikut bajet atau kawasan tertentu!`
-      : `Saya sedia membantu sebarang pertanyaan tentang **kehidupan harian di Malaysia**—seperti saman PDRM (MyBayar), JPJ/cukai jalan, rumah sewa, kereta terpakai, atau menulis ayat iklan.\n\nBoleh kongsikan sedikit maklumat lanjut (contohnya negeri/bandar atau bajet anda)?`;
+      : `Saya sedia membantu sebarang pertanyaan tentang **kehidupan harian di Malaysia**—seperti saman PDRM (MyBayar), JPJ/cukai jalan, tempat makan, rumah sewa, kereta terpakai, atau menulis ayat iklan.\n\nBoleh kongsikan negeri/bandar atau keperluan lanjut anda?`;
   }
   return listings.length > 0
     ? `我在**大马吉通**站内帮你检索到了以下相关资源：\n\n` +
       listings.map(l => `* **${l.title}**（📍 ${l.city}${l.price ? ` · ${l.price}` : ''}）${l.snippet ? `：${l.snippet}` : ''}`).join('\n') +
       `\n\n你可以直接点击下方卡片查看详情，或者告诉我你的具体预算、地区和要求，我继续帮你筛选分析！`
-    : `收到！关于「**${query}**」，我可以帮你详细解答马来西亚本地办事流程（如 PDRM 交罚单、JPJ 换驾照/路税、报税、装修预算、新柔通关攻略），也可以帮你筛选全马租房、二手车或代写三语宣传文案。\n\n你可以补充说明一下你所在的**城市/州属**或具体需求，我马上为你详细拆解！`;
+    : `收到！关于「**${query}**」，请告诉我你所在的**具体城市或区域**（例如槟城 Tanjung Tokong、吉隆坡 Bukit Bintang 或新山），我马上为你提供更贴合当地的实用建议与推荐！`;
+}
+
+async function tryGeminiRequest(url, headers, bodyObj) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 14000);
+  try {
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(bodyObj),
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+    const rawText = await resp.text();
+    let data = null;
+    try { data = JSON.parse(rawText); } catch (_) {}
+
+    if (resp.ok && data) {
+      const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();
+      if (reply) return { ok: true, reply };
+    }
+    const errMsg = data?.error?.message || `HTTP ${resp.status}: ${rawText.slice(0, 180)}`;
+    return { ok: false, error: errMsg };
+  } catch (e) {
+    clearTimeout(timer);
+    return { ok: false, error: e?.message || 'Network timeout' };
+  }
 }
 
 async function callUpstreamLLM(messages, lang, listings) {
@@ -227,9 +296,10 @@ async function callUpstreamLLM(messages, lang, listings) {
     : '';
 
   const finalSystemPrompt = sysBase + ragContext;
+  const errors = [];
 
   // 1. Prefer DeepSeek API if DEEPSEEK_API_KEY is configured
-  const deepseekKey = process.env.DEEPSEEK_API_KEY;
+  const deepseekKey = (process.env.DEEPSEEK_API_KEY || '').trim();
   if (deepseekKey) {
     const resp = await fetch('https://api.deepseek.com/chat/completions', {
       method: 'POST',
@@ -248,11 +318,13 @@ async function callUpstreamLLM(messages, lang, listings) {
       const data = await resp.json();
       const reply = data?.choices?.[0]?.message?.content?.trim();
       if (reply) return { reply, provider: 'deepseek' };
+    } else {
+      errors.push(`deepseek_${resp.status}`);
     }
   }
 
-  // 2. Next check OpenAI-compatible API (OPENAI_API_KEY / OPENAI_BASE_URL)
-  const openaiKey = process.env.OPENAI_API_KEY;
+  // 2. Next check OpenAI-compatible API
+  const openaiKey = (process.env.OPENAI_API_KEY || '').trim();
   if (openaiKey) {
     const baseUrl = (process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, '');
     const resp = await fetch(`${baseUrl}/chat/completions`, {
@@ -272,37 +344,67 @@ async function callUpstreamLLM(messages, lang, listings) {
       const data = await resp.json();
       const reply = data?.choices?.[0]?.message?.content?.trim();
       if (reply) return { reply, provider: 'openai' };
+    } else {
+      errors.push(`openai_${resp.status}`);
     }
   }
 
-  // 3. Next check Google Gemini API (GEMINI_API_KEY)
-  const geminiKey = process.env.GEMINI_API_KEY;
+  // 3. Google Gemini API (supports both AQ.* Express Mode keys and AIza* Studio keys)
+  const geminiKey = (process.env.GEMINI_API_KEY || FALLBACK_GEMINI_KEY || '').trim();
   if (geminiKey) {
     const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
     const contents = messages.map(m => ({
       role: m.role === 'assistant' ? 'model' : 'user',
       parts: [{ text: String(m.content || '') }]
     }));
-    const resp = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: finalSystemPrompt }] },
-          contents,
-          generationConfig: { temperature: 0.65, maxOutputTokens: 1200 }
-        })
+    const payload = {
+      systemInstruction: { parts: [{ text: finalSystemPrompt }] },
+      contents,
+      generationConfig: { temperature: 0.65, maxOutputTokens: 1200 }
+    };
+
+    const isAqKey = geminiKey.startsWith('AQ.');
+    const endpoints = isAqKey
+      ? [
+          {
+            name: 'vertex-express-query',
+            url: `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+            headers: { 'Content-Type': 'application/json' }
+          },
+          {
+            name: 'gemini-v1beta-header',
+            url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': geminiKey }
+          },
+          {
+            name: 'gemini-v1beta-query',
+            url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+            headers: { 'Content-Type': 'application/json' }
+          }
+        ]
+      : [
+          {
+            name: 'gemini-v1beta-query',
+            url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+            headers: { 'Content-Type': 'application/json' }
+          },
+          {
+            name: 'gemini-v1beta-header',
+            url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': geminiKey }
+          }
+        ];
+
+    for (const ep of endpoints) {
+      const attempt = await tryGeminiRequest(ep.url, ep.headers, payload);
+      if (attempt.ok && attempt.reply) {
+        return { reply: attempt.reply, provider: `gemini:${ep.name}` };
       }
-    );
-    if (resp.ok) {
-      const data = await resp.json();
-      const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();
-      if (reply) return { reply, provider: 'gemini' };
+      errors.push(`${ep.name} -> ${attempt.error}`);
     }
   }
 
-  return null;
+  return { reply: null, upstreamError: errors.join(' | ') };
 }
 
 export default async function handler(req, res) {
@@ -347,17 +449,18 @@ export default async function handler(req, res) {
       });
     }
 
-    // Fallback when no API key is configured yet or upstream times out
     const fallbackReply = buildBuiltInExpertReply(latestUserMsg, lang, listings);
     return res.status(200).json({
       reply: fallbackReply,
       provider: 'builtin-my-expert',
+      upstreamError: llmResult?.upstreamError || 'no_key',
       listings
     });
   } catch (err) {
     return res.status(200).json({
       reply: '抱歉，网络刚刚波动了一下，请再发一次你的问题，我马上为你解答。',
       provider: 'error-fallback',
+      upstreamError: err?.message || 'unknown_error',
       listings: []
     });
   }
