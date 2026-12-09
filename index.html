@@ -4239,6 +4239,28 @@ Direktori Tempatan DamaJitong
       const syncBadge = document.getElementById('syncIndicatorBadge');
       if (syncBadge) syncBadge.classList.add('hidden');
 
+      const skeletonGuardTimer = setTimeout(() => {
+        if (!Array.isArray(allPosts) || allPosts.length === 0) {
+          const listEl = document.getElementById('postList');
+          const badgeEl = document.getElementById('postCountBadge');
+          if (badgeEl && (!badgeEl.innerText || badgeEl.innerText === '0')) {
+            badgeEl.innerText = '0';
+          }
+          if (listEl && listEl.querySelector('.skeleton-box')) {
+            listEl.innerHTML = `
+              <div class="col-span-full bg-white rounded-2xl p-6 text-center shadow-xs border border-slate-200/80 space-y-2.5">
+                <div class="text-sm font-black text-slate-800">暂无最新动态或正在连接数据库</div>
+                <div class="text-xs text-slate-500">可点击下方刷新或立即发布第一条本地信息</div>
+                <div class="flex items-center justify-center gap-2 pt-1">
+                  <button type="button" onclick="sessionStorage.removeItem(POSTS_CACHE_KEY); fetchPosts();" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">🔄 重新加载</button>
+                  <button type="button" onclick="openPostModal()" class="px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">📝 免费发帖</button>
+                </div>
+              </div>
+            `;
+          }
+        }
+      }, 4500);
+
       // 1. 优先读取本地秒开缓存，零等待立即渲染首屏
       try {
         const cached = JSON.parse(sessionStorage.getItem(POSTS_CACHE_KEY) || 'null');
@@ -4259,6 +4281,7 @@ Direktori Tempatan DamaJitong
         .range(0, 199);
 
       if (firstErr) {
+        clearTimeout(skeletonGuardTimer);
         console.error('Supabase Error:', firstErr);
         document.getElementById('postList').innerHTML = `
           <div class="bg-white rounded-2xl p-6 text-center shadow-sm">
@@ -4277,6 +4300,7 @@ Direktori Tempatan DamaJitong
         }
       });
 
+      clearTimeout(skeletonGuardTimer);
       totalCloudPostCount = typeof exactCount === 'number' ? exactCount : merged.length;
       allPosts = merged;
       renderPosts();
