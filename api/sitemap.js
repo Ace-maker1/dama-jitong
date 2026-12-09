@@ -1,4 +1,3 @@
-// /api/sitemap.js - CommonJS format matching api/voice.js
 const SUPABASE_URL = 'https://uhgukdqggvyaepkvlugg.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_mJ6eEsaqtRcuikGbQiUEPQ_-tLIRrHU';
 const SITE_URL = 'https://damajitong.com';
