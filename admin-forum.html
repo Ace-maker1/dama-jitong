@@ -7,8 +7,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body class="bg-slate-100 text-slate-900">
-  <div class="max-w-md mx-auto min-h-screen bg-slate-50 flex flex-col shadow-lg">
+<body class="bg-slate-100 text-slate-900 overflow-x-hidden">
+  <div class="max-w-6xl mx-auto min-h-screen bg-slate-50 flex flex-col shadow-lg">
     <!-- 顶部栏 -->
     <header class="bg-slate-900 text-white px-4 py-3 sticky top-0 z-30 shadow-md">
       <div class="flex items-center justify-between gap-2">
@@ -58,7 +58,7 @@
     <div id="toastBar" class="hidden mx-3 mt-2.5 text-xs font-bold px-3 py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200"></div>
 
     <!-- 帖子管理列表 -->
-    <main id="adminList" class="hidden flex-1 p-3 space-y-3 pb-10"></main>
+    <main id="adminList" class="hidden flex-1 p-3 md:p-6 grid grid-cols-1 md:grid-cols-2 gap-3.5 md:gap-4 items-start pb-12"></main>
   </div>
 
   <script>
@@ -128,7 +128,7 @@
         }
 
         if (filtered.length === 0) {
-          listEl.innerHTML = '<div class="bg-white rounded-2xl p-10 text-center border border-slate-100 space-y-1.5">' +
+          listEl.innerHTML = '<div class="col-span-full bg-white rounded-2xl p-10 text-center border border-slate-100 space-y-1.5">' +
             '<div class="text-3xl">🎉</div>' +
             '<p class="text-xs font-bold text-slate-500">当前分类下没有需要处理的帖子</p>' +
             '</div>';
