@@ -208,17 +208,17 @@
           <span class="text-[10px] bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded font-black">VOICE</span>
         </div>
         <div class="flex items-center gap-1.5">
-          <button type="button" id="djVoiceOpenHistory" class="px-2.5 py-1 rounded-full bg-amber-400/20 hover:bg-amber-400/35 text-amber-200 text-xs font-bold transition">📜 记录</button>
-          <button type="button" id="djVoiceClose" class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">退出语音</button>
+          <button type="button" id="djVoiceOpenHistory" class="px-2.5 py-1 rounded-full bg-amber-400/20 hover:bg-amber-400/35 text-amber-200 text-xs font-bold whitespace-nowrap shrink-0 transition">📜 记录</button>
+          <button type="button" id="djVoiceClose" class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold whitespace-nowrap shrink-0 transition">退出语音</button>
         </div>
       </div>
 
       <!-- 语音语种切换条：自动识别三语 / 锁定中文 / 锁定 English / 锁定 BM -->
       <div class="flex items-center justify-center gap-1.5 bg-slate-800/90 border border-slate-700 rounded-full p-1 text-xs font-bold">
-        <button type="button" data-vlang="auto" class="dj-vlang-btn flex-1 py-1.5 px-2.5 rounded-full bg-amber-400 text-slate-950 transition">🌐 自动三语</button>
-        <button type="button" data-vlang="zh" class="dj-vlang-btn flex-1 py-1.5 px-2.5 rounded-full text-slate-300 hover:text-white transition">中文</button>
-        <button type="button" data-vlang="en" class="dj-vlang-btn flex-1 py-1.5 px-2.5 rounded-full text-slate-300 hover:text-white transition">English</button>
-        <button type="button" data-vlang="ms" class="dj-vlang-btn flex-1 py-1.5 px-2.5 rounded-full text-slate-300 hover:text-white transition">BM</button>
+        <button type="button" data-vlang="zh" class="dj-vlang-btn flex-1 py-1.5 px-2 rounded-full whitespace-nowrap bg-amber-400 text-slate-950 transition">中文</button>
+        <button type="button" data-vlang="en" class="dj-vlang-btn flex-1 py-1.5 px-2 rounded-full whitespace-nowrap text-slate-300 hover:text-white transition">English</button>
+        <button type="button" data-vlang="ms" class="dj-vlang-btn flex-1 py-1.5 px-2 rounded-full whitespace-nowrap text-slate-300 hover:text-white transition">BM</button>
+        <button type="button" data-vlang="auto" class="dj-vlang-btn flex-1 py-1.5 px-2 rounded-full whitespace-nowrap text-slate-300 hover:text-white transition">🌐 自动</button>
       </div>
     </div>
 
@@ -227,7 +227,7 @@
       <div id="djVoiceStatus" class="text-sm md:text-base font-extrabold text-amber-300 mb-2 text-center px-2">点击下方“开始说话”提问</div>
       <div id="djVoiceTranscript" class="text-xs text-slate-400 mb-2 min-h-[18px]"></div>
       <div id="djVoiceReplyBox" class="w-full bg-slate-800/95 border border-slate-700 rounded-2xl p-3.5 text-left text-xs md:text-sm text-slate-100 leading-relaxed max-h-48 overflow-y-auto">
-        默认「自动三语」模式：直接说中文、English 或 Bahasa Melayu，小精灵会用同一种语言回复并语音播报；也可在上方手动锁定语言。
+        默认锁定「中文」识别与语音播报（防止背景杂音误判为泰语等小语种）；如需用英语或马来语对话，点上方 English 或 BM 即可切换。
       </div>
     </div>
 
@@ -293,7 +293,7 @@
         voiceModalTitle: '✨ 大马吉通 AI 语音小精灵',
         voiceOpenHistory: '📜 记录',
         voiceExitBtn: '退出语音',
-        voiceLangAuto: '🌐 自动三语',
+        voiceLangAuto: '🌐 自动',
         voiceLangZh: '中文',
         voiceLangEn: 'English',
         voiceLangMs: 'BM',
@@ -301,7 +301,7 @@
         voiceListeningStatus: '嘟～ 正在聆听中... 说错可点“取消”，讲完点“发给小精灵”',
         voiceBusyStatus: '叮咚～ 小精灵正在识别语言并生成回复（可点“取消”）...',
         voiceCancelledStatus: '已取消当前录音与生成，可重新开始说话',
-        voiceWelcomeBox: '默认「自动三语」模式：直接说中文、English 或 Bahasa Melayu，小精灵会用同一种语言回复并语音播报；也可在上方手动锁定语言。',
+        voiceWelcomeBox: '默认锁定「中文」识别与语音播报（防止背景杂音误判为泰语等小语种）；如需用英语或马来语对话，点上方 English 或 BM 即可切换。',
         voiceStartBtn: '🎤 开始说话',
         voiceStopRecordBtn: '⏹️ 说完了，发给小精灵',
         voiceThinkingBtn: '⏳ AI 思考中...',
@@ -346,7 +346,7 @@
         voiceModalTitle: '✨ DamaJitong Voice Elf',
         voiceOpenHistory: '📜 History',
         voiceExitBtn: 'Exit Voice',
-        voiceLangAuto: '🌐 Auto 3-Lang',
+        voiceLangAuto: '🌐 Auto',
         voiceLangZh: '中文',
         voiceLangEn: 'English',
         voiceLangMs: 'BM',
@@ -354,7 +354,7 @@
         voiceListeningStatus: 'Beep~ Listening... Tap "Cancel" if mistaken, or "Done, Send"',
         voiceBusyStatus: 'Ding-dong~ Recognizing speech & generating reply (tap "Cancel" to stop)...',
         voiceCancelledStatus: 'Cancelled current recording/generation. Ready to speak again.',
-        voiceWelcomeBox: 'Default "Auto 3-Lang" mode: speak in Chinese, English, or Bahasa Melayu and Voice Elf replies and speaks back in the same language, or lock a language above.',
+        voiceWelcomeBox: 'Default is locked to Chinese to prevent misdetection. Tap English or BM above anytime to speak and hear replies in English or Bahasa Melayu.',
         voiceStartBtn: '🎤 Start Speaking',
         voiceStopRecordBtn: '⏹️ Done, Send to Elf',
         voiceThinkingBtn: '⏳ AI Thinking...',
@@ -399,7 +399,7 @@
         voiceModalTitle: '✨ Pembantu Suara AI DamaJitong',
         voiceOpenHistory: '📜 Rekod',
         voiceExitBtn: 'Keluar Suara',
-        voiceLangAuto: '🌐 Auto 3 Bahasa',
+        voiceLangAuto: '🌐 Auto',
         voiceLangZh: '中文',
         voiceLangEn: 'English',
         voiceLangMs: 'BM',
@@ -407,7 +407,7 @@
         voiceListeningStatus: 'Tut~ Sedang mendengar... Tekan "Batal" jika silap, atau "Selesai, Hantar"',
         voiceBusyStatus: 'Ding-dong~ Sedang mengecam suara & menjana jawapan (tekan "Batal")...',
         voiceCancelledStatus: 'Rakaman/penjanaan dibatalkan. Sedia untuk bercakap semula.',
-        voiceWelcomeBox: 'Mod lalai "Auto 3 Bahasa": bercakap dalam Bahasa Melayu, English atau Bahasa Cina, dan AI akan membalas serta membaca suara dalam bahasa yang sama.',
+        voiceWelcomeBox: 'Mod lalai dikunci ke Bahasa Cina untuk elak salah pengecaman. Tekan BM atau English di atas bila-bila masa untuk bercakap dan mendengar jawapan dalam bahasa tersebut.',
         voiceStartBtn: '🎤 Mula Bercakap',
         voiceStopRecordBtn: '⏹️ Selesai, Hantar',
         voiceThinkingBtn: '⏳ AI Berfikir...',
@@ -864,7 +864,7 @@
       let maxRecordTimer = null;
       let audioCtx = null;
       let lastVoicePayload = null;
-      let voiceLangMode = 'auto'; // 'auto' | 'zh' | 'en' | 'ms'
+      let voiceLangMode = 'zh'; // 'zh' | 'en' | 'ms' | 'auto'
 
       function setVoiceLangMode(mode) {
         voiceLangMode = ['auto', 'zh', 'en', 'ms'].includes(mode) ? mode : 'auto';
