@@ -15,10 +15,28 @@
     })();
   </script>
 </head>
-<body>
-  <div class="app-shell pb-16">
+<body class="bg-slate-100 text-slate-900 min-h-screen">
+  <!-- 电脑端宽屏顶部导航栏 -->
+  <div class="hidden md:block sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <div class="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-2.5 shrink-0">
+        <img src="/icon.png?v=4" alt="大马吉通" onerror="this.onerror=null;this.src='/icon.png';" class="w-8 h-8 rounded-xl object-cover border border-slate-200 bg-[#F8F6F0]">
+        <span id="pcMerchBrand" class="font-black text-base text-slate-900 tracking-tight">大马吉通 · 商家入驻中心</span>
+      </a>
+      <nav class="flex items-center gap-1 text-xs font-extrabold text-slate-700">
+        <a href="/" id="pcMNavHome" class="px-3 py-1.5 rounded-xl hover:bg-slate-100 transition">🏠 首页</a>
+        <a href="/property.html" id="pcMNavProp" class="px-3 py-1.5 rounded-xl hover:bg-slate-100 transition">🏢 房屋出租</a>
+        <a href="/cars.html" id="pcMNavCars" class="px-3 py-1.5 rounded-xl hover:bg-slate-100 transition">🚗 二手车</a>
+        <a href="/biz.html" id="pcMNavBiz" class="px-3 py-1.5 rounded-xl hover:bg-slate-100 transition">🏪 本地黄页</a>
+        <a href="/promos.html" id="pcMNavPromos" class="px-3 py-1.5 rounded-xl hover:bg-slate-100 text-rose-600 transition">🎟️ 每日神券</a>
+        <a href="/ai.html" id="pcMNavAi" class="px-3 py-1.5 rounded-xl hover:bg-amber-50 text-amber-700 transition">🤖 AI 助手</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="app-shell max-w-4xl mx-auto md:px-6 md:pt-4 pb-20">
     <!-- 顶部尊享黑金商业导航栏 -->
-    <header class="bg-gradient-to-r from-slate-900 via-slate-800 to-amber-900 text-white sticky top-0 z-30 shadow-lg px-3.5 py-3 flex items-center justify-between gap-2">
+    <header class="bg-gradient-to-r from-slate-900 via-slate-800 to-amber-900 text-white sticky top-0 md:top-14 z-30 shadow-lg md:rounded-2xl px-3.5 md:px-5 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <a href="/" id="mBackBtn" class="bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-xl text-xs font-bold transition shrink-0">← 首页</a>
         <div class="min-w-0">
@@ -39,7 +57,7 @@
     </header>
 
     <!-- 商业权益展示横幅 -->
-    <section class="mx-3 mt-3 bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl p-4 text-white shadow-md">
+    <section class="mx-3 md:mx-0 mt-3 md:mt-4 bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl p-4 md:p-6 text-white shadow-md">
       <h2 id="mBannerTitle" class="font-black text-base mb-1">让全马客户直接导航到你店门口！</h2>
       <p id="mBannerDesc" class="text-xs text-amber-50 leading-relaxed mb-3">入驻大马吉通本地商家库，客户可直接在详情页一键唤起「站内语音导航」与「WhatsApp 预约下单」。</p>
       <div class="grid grid-cols-3 gap-2 text-center bg-black/15 rounded-xl p-2 text-[11px]">
@@ -58,8 +76,9 @@
       </div>
     </section>
 
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 md:gap-4 mt-3 md:mt-4 items-start mx-3 md:mx-0">
     <!-- 商家入驻申请表单 -->
-    <section class="mx-3 mt-3 bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+    <section class="lg:col-span-7 bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-gray-100">
       <h3 class="font-extrabold text-sm text-gray-800 mb-3 flex items-center gap-1.5">
         <span class="w-1 h-4 bg-amber-500 rounded-full"></span>
         <span id="mFormHeader">填写店铺 / 服务商入驻资料</span>
@@ -153,7 +172,8 @@
     </section>
 
     <!-- 官方认证与品牌曝光咨询卡片（符合 Google Play 规范，不展示外部收款账号） -->
-    <section id="planCards" class="mx-3 mt-3 vip-card rounded-2xl p-4 space-y-2.5">
+    <div class="lg:col-span-5 space-y-3 md:space-y-4">
+    <section id="planCards" class="vip-card bg-white rounded-2xl p-4 md:p-5 space-y-3 shadow-sm border border-amber-200/70">
       <div class="flex items-center justify-between">
         <span id="mVipTitle" class="font-black text-sm text-amber-900">🏅 门店官方认证与品牌合作</span>
         <span id="mVipBadge" class="text-[11px] text-amber-700 font-bold">专属认证标识</span>
@@ -165,6 +185,18 @@
         💬 联系商务顾问申请认证（WhatsApp）
       </button>
     </section>
+
+    <!-- 网页端入驻优势与快捷入口说明卡 -->
+    <section class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/80 space-y-2.5">
+      <div id="mGuideTitle" class="font-black text-xs md:text-sm text-slate-900">💡 商家入驻与曝光建议</div>
+      <ul id="mGuideList" class="text-xs text-slate-600 space-y-1.5 leading-relaxed list-disc pl-4">
+        <li>上传清晰门头照或环境实拍图后，可点「AI 自动填表」快速生成店铺简介与优惠亮点。</li>
+        <li>填写精准路名或点击「抓当前定位」，方便客户在详情页一键唤起站内导航与 WhatsApp 联系。</li>
+        <li>发布后可在「本地黄页」与「每日神券」频道快速触达马来西亚本地访客。</li>
+      </ul>
+    </section>
+    </div>
+    </div>
   </div>
 
   <script>
@@ -887,6 +919,36 @@
       document.getElementById('mVipBadge').innerText = t.vipBadge;
       document.getElementById('mVipDesc').innerText = t.vipDesc;
       document.getElementById('mConsultBtn').innerText = t.consultBtn;
+
+      const setElTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      if (lang === 'en') {
+        setElTxt('pcMerchBrand', 'DamaJitong · Merchant Portal');
+        setElTxt('pcMNavHome', '🏠 Home');
+        setElTxt('pcMNavProp', '🏢 Property');
+        setElTxt('pcMNavCars', '🚗 Used Cars');
+        setElTxt('pcMNavBiz', '🏪 Directory');
+        setElTxt('pcMNavPromos', '🎟️ Promos');
+        setElTxt('pcMNavAi', '🤖 AI Assistant');
+        setElTxt('mGuideTitle', '💡 Listing & Visibility Tips');
+      } else if (lang === 'ms') {
+        setElTxt('pcMerchBrand', 'DamaJitong · Portal Peniaga');
+        setElTxt('pcMNavHome', '🏠 Utama');
+        setElTxt('pcMNavProp', '🏢 Rumah Sewa');
+        setElTxt('pcMNavCars', '🚗 Kereta');
+        setElTxt('pcMNavBiz', '🏪 Direktori');
+        setElTxt('pcMNavPromos', '🎟️ Baucar');
+        setElTxt('pcMNavAi', '🤖 Pembantu AI');
+        setElTxt('mGuideTitle', '💡 Tip Penyenaraian & Pendedahan');
+      } else {
+        setElTxt('pcMerchBrand', '大马吉通 · 商家入驻中心');
+        setElTxt('pcMNavHome', '🏠 首页');
+        setElTxt('pcMNavProp', '🏢 房屋出租');
+        setElTxt('pcMNavCars', '🚗 二手车');
+        setElTxt('pcMNavBiz', '🏪 本地黄页');
+        setElTxt('pcMNavPromos', '🎟️ 每日神券');
+        setElTxt('pcMNavAi', '🤖 AI 助手');
+        setElTxt('mGuideTitle', '💡 商家入驻与曝光建议');
+      }
 
       renderMerchantGallery();
       populateCities(lang);
