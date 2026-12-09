@@ -237,6 +237,14 @@
         </div>
         <button type="submit" id="searchSubmitBtn" class="theme-accent-btn bg-gradient-to-r from-red-600 to-orange-600 hover:opacity-95 text-white text-xs font-bold px-4 py-2.5 rounded-full shrink-0 shadow-xs transition">搜索</button>
       </form>
+      <div id="smartIntentQuickBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1.5 text-[10px]">
+        <button type="button" onclick="applySearchHistoryTerm('酒店')" class="px-2 py-0.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 font-bold shrink-0 transition">🏨 搜酒店</button>
+        <button type="button" onclick="applySearchHistoryTerm('机票')" class="px-2 py-0.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 font-bold shrink-0 transition">✈️ 搜机票</button>
+        <button type="button" onclick="applySearchHistoryTerm('租房')" class="px-2 py-0.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/80 font-bold shrink-0 transition">🏠 租房</button>
+        <button type="button" onclick="applySearchHistoryTerm('二手车')" class="px-2 py-0.5 rounded-full bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200/80 font-bold shrink-0 transition">🚗 二手车</button>
+        <button type="button" onclick="applySearchHistoryTerm('美食')" class="px-2 py-0.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 font-bold shrink-0 transition">🍜 美食</button>
+        <a href="/travel.html" class="px-2 py-0.5 rounded-full bg-gradient-to-r from-sky-600 to-blue-600 text-white font-black shrink-0 transition">🧳 机酒比价页 ›</a>
+      </div>
     </div>
     <div id="searchHistoryBar" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-1.5 border-b border-gray-100"></div>
     <div id="quickHotSearchBar" class="flex flex-wrap items-center gap-1.5 pt-1 text-[10px]">
@@ -2175,12 +2183,14 @@
       return TYPE_TO_CN_TAG[mType] || '生活服务';
     }
 
-    // 过滤纯门牌号、道路/地段坐标及空壳噪音，只保留真实消费/服务场所
+    // 过滤纯门牌号、道路/地段坐标及空壳噪音，保留真实消费/服务场所（酒店、住宿、机场类放宽门槛）
     function isValidNearbyPlace(name, addr, openNow, rating, phoneDigits) {
       const cleanName = String(name || '').trim();
       if (!cleanName || cleanName.length < 2) return false;
-      const pureStreetNumberRx = /^(no\.?\s*)?\d+[a-zA-Z0-9\/-]*\s+(jalan|lorong|persiaran|lebuh|taman|kampung|bandar|jln|lrg)/i;
+      const pureStreetNumberRx = /^(no\.?\s*)?\d+[a-zA-Z0-9\/-]*\s+(jalan|lorong|persiaran|lebuh|taman|kampung|bandar|jln|lrg) /i;
       if (pureStreetNumberRx.test(cleanName)) return false;
+      const isLodgingOrTransit = /(hotel|resort|homestay|guesthouse|inn|suites|motel|lodging|airport|terminal|station|酒店|宾馆|旅馆|民宿|度假村|客栈|机场|车站)/i.test(`${cleanName} ${addr || ''}`);
+      if (isLodgingOrTransit) return true;
       const hasRating = typeof rating === 'number' && rating > 0;
       const hasOpen = typeof openNow === 'boolean';
       const hasPhone = Boolean(phoneDigits && phoneDigits.length >= 8);
@@ -2287,6 +2297,8 @@
           : 'Malaysia');
 
         const isAllNearbyQuery = /^(附近|周围|周边|附近全部|附近商店|附近店面|附近开着的|nearby|berdekatan)$/i.test(coreQuery);
+        const isHotelQuery = /(酒店|宾馆|旅馆|民宿|度假村|住宿|订房|客栈|hotel|hotels|resort|homestay|guesthouse|stay|accommodation)/i.test(`${coreQuery} ${rawKeyword}`);
+        const isFlightQuery = /(机票|航班|订机票|飞机票|机酒|旅游|旅行|自由行|包车|flight|flights|airfare|airline|travel|ticket|tour)/i.test(`${coreQuery} ${rawKeyword}`);
         const isGenericDiningQuery = /^(吃饭|吃的|找吃的|去吃饭|肚子饿|美食|餐厅|餐馆|food|makan|restaurant)$/i.test(coreQuery);
         const isGenericMartQuery = /^(超市|便利店|杂货店|迷你市场|小超市|买东西|买水|买饮料|mynews|7-eleven|7 eleven|99 speedmart|speedmart|kk|supermarket|convenience store|convenience|grocery)$/i.test(coreQuery);
         const normalizedPlacesQuery = isAllNearbyQuery
@@ -2379,6 +2391,38 @@
         if (seq !== discoverySeq) return;
 
         if (normalizedList.length === 0) {
+          if (isHotelQuery || isFlightQuery) {
+            const travelTitle = isFlightQuery
+              ? (currentLang === 'en' ? 'Flights, Hotels & Travel Deals' : (currentLang === 'ms' ? 'Tiket Penerbangan, Hotel & Perjalanan' : '机票航班 · 酒店住宿比价中心'))
+              : (currentLang === 'en' ? 'Hotels, Resorts & Stays Comparison' : (currentLang === 'ms' ? 'Perbandingan Hotel, Resort & Penginapan' : '酒店住宿 · 民宿度假村比价中心'));
+            const travelSub = isFlightQuery
+              ? (currentLang === 'en' ? `Compare flights & stays for "${coreQuery}" on DamaJitong Travel` : (currentLang === 'ms' ? `Bandingkan tiket & penginapan untuk "${coreQuery}"` : `正在查询「${coreQuery}」相关机酒优惠，点击直达比价专页`))
+              : (currentLang === 'en' ? `Search & compare hotels/stays for "${coreQuery}"` : (currentLang === 'ms' ? `Cari & banding hotel untuk "${coreQuery}"` : `正在查询「${coreQuery}」相关住宿房源，点击直达酒店与机酒比价专页`));
+            if (listEl) {
+              listEl.innerHTML = `
+                <a href="/travel.html?q=${encodeURIComponent(coreQuery)}"
+                   class="block rounded-xl bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 text-white p-3.5 shadow-sm hover:opacity-95 transition">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-[10px] font-black bg-white/20 inline-block px-2 py-0.5 rounded-full mb-1">✈️ ${travelTitle}</div>
+                      <div class="font-black text-xs leading-snug">${travelSub}</div>
+                    </div>
+                    <span class="bg-white text-blue-700 text-xs font-black px-3 py-1.5 rounded-lg shrink-0">
+                      ${currentLang === 'en' ? 'Compare ›' : (currentLang === 'ms' ? 'Banding ›' : '立即比价 ›')}
+                    </span>
+                  </div>
+                </a>
+                <a href="/property.html?q=${encodeURIComponent(coreQuery)}"
+                   class="block rounded-xl bg-blue-50 hover:bg-blue-100/80 border border-blue-200 text-blue-950 p-2.5 transition">
+                  <div class="flex items-center justify-between gap-2 text-xs font-bold">
+                    <span>🏢 ${currentLang === 'en' ? 'Also browse local rentals & rooms' : (currentLang === 'ms' ? 'Lihat juga sewaan rumah & bilik' : '顺便看看本地长短租房源 / 公寓')}</span>
+                    <span class="text-blue-700 shrink-0">›</span>
+                  </div>
+                </a>
+              `;
+            }
+            return;
+          }
           if (listEl) {
             listEl.innerHTML = `<div class="text-center py-3 text-xs text-gray-400">${t.discoveryEmpty}</div>`;
           }
@@ -2408,8 +2452,23 @@
           .slice(0, 10)
           .map((item, reIdx) => ({ ...item, idx: reIdx }));
 
+        const travelTopCard = (isHotelQuery || isFlightQuery) ? `
+          <a href="/travel.html?q=${encodeURIComponent(coreQuery)}"
+             class="block rounded-xl bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 text-white p-3 shadow-xs hover:opacity-95 transition">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] font-black bg-white/20 inline-block px-2 py-0.5 rounded-full mb-0.5">✈️ ${currentLang === 'en' ? 'Flight & Hotel Deals' : (currentLang === 'ms' ? 'Promosi Tiket & Hotel' : '机票酒店比价专页')}</div>
+                <div class="font-black text-xs truncate">${currentLang === 'en' ? `Compare prices for "${coreQuery}"` : (currentLang === 'ms' ? `Banding harga "${coreQuery}"` : `「${coreQuery}」一键进入机票酒店比价中心`)}</div>
+              </div>
+              <span class="bg-white text-blue-700 text-[11px] font-black px-2.5 py-1.5 rounded-lg shrink-0">
+                ${currentLang === 'en' ? 'Go ›' : (currentLang === 'ms' ? 'Pergi ›' : '去比价 ›')}
+              </span>
+            </div>
+          </a>
+        ` : '';
+
         if (listEl) {
-          listEl.innerHTML = window._discoveredPlacesCache.map(item => {
+          listEl.innerHTML = travelTopCard + window._discoveredPlacesCache.map(item => {
             const distBadge = typeof item.distKm === 'number'
               ? `<span class="inline-flex items-center gap-0.5 text-[10px] font-black text-emerald-700 bg-emerald-100/90 border border-emerald-200 px-1.5 py-0.5 rounded-md shrink-0">📍 ${formatShortDist(item.distKm)}</span>`
               : '';
@@ -2689,7 +2748,9 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
       ['学校', '小学', '中学', '独中', '国际学校', '幼儿园', '补习', '学院', '大学', 'school', 'sekolah', 'sjk', 'smk', 'tadika', 'kindergarten', 'tuition', 'college', 'university'],
       ['超市', '便利店', '杂货店', '迷你市场', 'mynews', '7-eleven', '7 eleven', '七十一', '99 speedmart', 'speedmart', 'kk super mart', 'good express', 'supermarket', 'convenience store', 'convenience', 'grocery', 'kedai runcit', 'pasar mini', 'mart'],
       ['医院', '诊所', '药房', '药店', 'hospital', 'clinic', 'klinik', 'pharmacy', 'farmasi', 'watsons', 'guardian', 'caring'],
-      ['签证', 'visa', 'mm2h', '第二家园', '工作准证', '学生签', 'passport', 'pasport', '续签', '移民', 'permit']
+      ['签证', 'visa', 'mm2h', '第二家园', '工作准证', '学生签', 'passport', 'pasport', '续签', '移民', 'permit'],
+      ['酒店', '宾馆', '旅馆', '民宿', '度假村', '住宿', '订房', '客栈', 'hotel', 'hotels', 'resort', 'homestay', 'guesthouse', 'stay', 'accommodation', 'motel', 'suites'],
+      ['机票', '航班', '订机票', '飞机票', '机酒', '旅游', '旅行', '自由行', '包车', 'flight', 'flights', 'airfare', 'airline', 'travel', 'ticket', 'tour']
     ];
 
     function expandSearchTerms(rawKeyword) {
