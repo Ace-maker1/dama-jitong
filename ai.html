@@ -36,6 +36,66 @@
     .ai-md li { margin-bottom: 3px; }
     .ai-md strong { font-weight: 800; color: #0f172a; }
     .ai-md a { color: #dc2626; font-weight: 700; text-decoration: underline; }
+
+    /* 大马吉通 AI 语音小精灵样式 */
+    #dj-voice-fab {
+      position: fixed;
+      right: 18px;
+      bottom: 108px;
+      z-index: 45;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      background: linear-gradient(135deg, #dc2626, #ea580c);
+      color: #fff;
+      font-size: 22px;
+      box-shadow: 0 8px 22px rgba(220, 38, 38, 0.38);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+    #dj-voice-fab:hover { transform: scale(1.06); }
+    #dj-voice-fab:active { transform: scale(0.96); }
+    #dj-voice-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 22px 38px;
+      color: #fff;
+      text-align: center;
+    }
+    #dj-voice-modal.active { display: flex; }
+    .dj-voice-orb {
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fb923c, #dc2626);
+      box-shadow: 0 0 36px rgba(234, 88, 12, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      font-weight: 900;
+      margin: 18px auto;
+      transition: transform 0.2s ease;
+    }
+    .dj-voice-orb.listening {
+      animation: djOrbPulse 1.25s infinite ease-in-out;
+    }
+    @keyframes djOrbPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 32px rgba(251, 146, 60, 0.7); }
+      50% { transform: scale(1.12); box-shadow: 0 0 60px rgba(220, 38, 38, 0.95); }
+    }
   </style>
   <script>
     (function() {
@@ -98,6 +158,43 @@
   <!-- Toast 提示 -->
   <div id="aiToastContainer" class="fixed top-16 inset-x-0 z-[70] flex justify-center pointer-events-none px-4">
     <div id="aiToastMsg" class="hidden bg-slate-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl border border-white/15 backdrop-blur-md"></div>
+  </div>
+
+  <!-- 大马吉通 AI 语音小精灵悬浮按钮 -->
+  <button type="button" id="djVoiceFab" title="大马吉通 AI 语音小精灵">🎙️</button>
+
+  <!-- 大马吉通 AI 语音小精灵全屏对话面板 -->
+  <div id="djVoiceModal" aria-modal="true" role="dialog">
+    <div class="w-full max-w-md flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="font-black text-base tracking-tight">✨ 大马吉通 AI 语音小精灵</span>
+        <span class="text-[10px] bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded font-black">VOICE</span>
+      </div>
+      <button type="button" id="djVoiceClose" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center transition">✕</button>
+    </div>
+
+    <div class="w-full max-w-md my-auto">
+      <div id="djVoiceOrb" class="dj-voice-orb">吉</div>
+      <div id="djVoiceStatus" class="text-base md:text-lg font-extrabold mb-2">点击下方按钮开始说话</div>
+      <div id="djVoiceSub" class="text-xs md:text-sm text-slate-300 leading-relaxed min-h-[72px] px-2">
+        支持中文 / English / Bahasa Melayu 三语混说<br>可语音提问、查商家租房，或说“打开出行导航 / 看神券”
+      </div>
+    </div>
+
+    <div class="w-full max-w-md flex flex-col items-center gap-3">
+      <div class="flex items-center justify-center gap-3">
+        <button type="button" id="djVoiceToggle" class="bg-gradient-to-r from-red-600 to-orange-600 hover:opacity-95 text-white text-sm font-black px-6 py-3 rounded-full shadow-lg transition">
+          🎤 开始说话
+        </button>
+        <button type="button" id="djVoiceStopAudio" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-4 py-3 rounded-full transition">
+          🔇 静音播报
+        </button>
+      </div>
+      <label class="text-xs text-slate-300 flex items-center gap-2 cursor-pointer select-none">
+        <input type="checkbox" id="djVoiceAutoLoop" checked class="rounded accent-orange-500 w-3.5 h-3.5">
+        <span>播报结束后自动开启下一轮聆听</span>
+      </label>
+    </div>
   </div>
 
   <!-- 底部快捷问题胶囊 + 多轮对话输入框 -->
@@ -207,10 +304,10 @@
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
     }
 
     // Safe lightweight Markdown-to-HTML formatter for AI responses
@@ -458,6 +555,179 @@
         inp.focus();
       }
     }
+
+    /* 大马吉通 AI 语音小精灵交互逻辑 */
+    (function initVoiceElf() {
+      const fab = document.getElementById('djVoiceFab');
+      const modal = document.getElementById('djVoiceModal');
+      const closeBtn = document.getElementById('djVoiceClose');
+      const orb = document.getElementById('djVoiceOrb');
+      const statusEl = document.getElementById('djVoiceStatus');
+      const subEl = document.getElementById('djVoiceSub');
+      const toggleBtn = document.getElementById('djVoiceToggle');
+      const stopAudioBtn = document.getElementById('djVoiceStopAudio');
+      const autoLoopEl = document.getElementById('djVoiceAutoLoop');
+
+      if (!fab || !modal) return;
+
+      let mediaRecorder = null;
+      let audioChunks = [];
+      let isRecording = false;
+      let currentAudio = null;
+      let maxRecordTimer = null;
+
+      function stopPlayback() {
+        if (currentAudio) {
+          try { currentAudio.pause(); } catch (_) {}
+          currentAudio = null;
+        }
+      }
+
+      function setRecorderUi(recording) {
+        isRecording = recording;
+        if (recording) {
+          orb.classList.add('listening');
+          statusEl.textContent = '正在聆听中... 请说话';
+          toggleBtn.textContent = '⏹️ 说完了，发送';
+          toggleBtn.className = 'bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-black px-6 py-3 rounded-full shadow-lg transition';
+        } else {
+          orb.classList.remove('listening');
+          toggleBtn.textContent = '🎤 继续说话';
+          toggleBtn.className = 'bg-gradient-to-r from-red-600 to-orange-600 hover:opacity-95 text-white text-sm font-black px-6 py-3 rounded-full shadow-lg transition';
+        }
+      }
+
+      async function startVoiceRecording() {
+        if (isRecording || isRequesting) return;
+        stopPlayback();
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            statusEl.textContent = '当前环境不支持麦克风录音';
+            subEl.textContent = '请在 HTTPS 环境下打开页面或允许麦克风权限';
+            return;
+          }
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4';
+          mediaRecorder = new MediaRecorder(stream, { mimeType });
+          audioChunks = [];
+
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) audioChunks.push(e.data);
+          };
+
+          mediaRecorder.onstop = async () => {
+            stream.getTracks().forEach(t => t.stop());
+            setRecorderUi(false);
+
+            if (audioChunks.length === 0) {
+              statusEl.textContent = '没有录到声音';
+              subEl.textContent = '请点击“继续说话”重新提问';
+              return;
+            }
+
+            statusEl.textContent = '小精灵正在听懂并思考...';
+            subEl.textContent = '正在识别三语语音并检索大马吉通智能回答';
+
+            const blob = new Blob(audioChunks, { type: mimeType });
+            const reader = new FileReader();
+            reader.onloadend = async () => {
+              const base64 = String(reader.result || '').split(',')[1] || '';
+              try {
+                const resp = await fetch('/api/voice', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    audioBase64: base64,
+                    mimeType,
+                    history: conversationHistory.slice(-8),
+                    tts: true
+                  })
+                });
+                const data = await resp.json();
+
+                if (data.error) {
+                  statusEl.textContent = '语音处理遇到一点问题';
+                  subEl.textContent = data.error;
+                  return;
+                }
+
+                if (data.transcript) {
+                  statusEl.textContent = `你：“${data.transcript}”`;
+                  appendUserBubble(data.transcript);
+                  conversationHistory.push({ role: 'user', content: data.transcript });
+                }
+
+                if (data.reply) {
+                  subEl.textContent = data.reply;
+                  appendAiBubble(data.reply, Array.isArray(data.listings) ? data.listings : []);
+                  conversationHistory.push({ role: 'assistant', content: data.reply });
+                }
+
+                if (data.audioBase64) {
+                  currentAudio = new Audio('data:audio/mp3;base64,' + data.audioBase64);
+                  currentAudio.onended = () => {
+                    if (data.navigateTo) {
+                      window.location.href = data.navigateTo;
+                      return;
+                    }
+                    if (autoLoopEl && autoLoopEl.checked && modal.classList.contains('active')) {
+                      startVoiceRecording();
+                    }
+                  };
+                  await currentAudio.play().catch(() => {});
+                } else if (data.navigateTo) {
+                  setTimeout(() => { window.location.href = data.navigateTo; }, 1100);
+                }
+              } catch (err) {
+                statusEl.textContent = '语音网络请求失败';
+                subEl.textContent = '请确认已部署 /api/voice 接口或稍后再试';
+              }
+            };
+            reader.readAsDataURL(blob);
+          };
+
+          mediaRecorder.start();
+          setRecorderUi(true);
+
+          clearTimeout(maxRecordTimer);
+          maxRecordTimer = setTimeout(() => {
+            if (isRecording) stopVoiceRecording();
+          }, 15000);
+        } catch (err) {
+          setRecorderUi(false);
+          statusEl.textContent = '无法启用麦克风';
+          subEl.textContent = '请在浏览器或系统设置中允许使用麦克风';
+        }
+      }
+
+      function stopVoiceRecording() {
+        clearTimeout(maxRecordTimer);
+        if (mediaRecorder && isRecording) {
+          try { mediaRecorder.stop(); } catch (_) {}
+        }
+      }
+
+      fab.addEventListener('click', () => {
+        modal.classList.add('active');
+        startVoiceRecording();
+      });
+
+      closeBtn.addEventListener('click', () => {
+        stopVoiceRecording();
+        stopPlayback();
+        modal.classList.remove('active');
+      });
+
+      toggleBtn.addEventListener('click', () => {
+        if (isRecording) stopVoiceRecording();
+        else startVoiceRecording();
+      });
+
+      stopAudioBtn.addEventListener('click', () => {
+        stopPlayback();
+        showToast('🔇 已停止当前语音播报');
+      });
+    })();
 
     setAiLang(currentLang);
   </script>
