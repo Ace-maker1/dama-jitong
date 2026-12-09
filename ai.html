@@ -37,7 +37,7 @@
     .ai-md strong { font-weight: 800; color: #0f172a; }
     .ai-md a { color: #dc2626; font-weight: 700; text-decoration: underline; }
 
-    /* 大马吉通 AI 语音小精灵样式（不透明深色全屏层，绝不与底层文字重影遮挡） */
+    /* 大马吉通 AI 语音小精灵样式 */
     #djVoiceFab {
       position: fixed;
       right: 18px;
@@ -167,7 +167,6 @@
 
   <!-- 大马吉通 AI 语音小精灵全屏对话面板 -->
   <div id="djVoiceModal" aria-modal="true" role="dialog">
-    <!-- 顶部栏 -->
     <div class="w-full max-w-md mx-auto flex items-center justify-between shrink-0">
       <div class="flex items-center gap-2">
         <span class="font-black text-base tracking-tight">✨ 大马吉通 AI 语音小精灵</span>
@@ -176,7 +175,6 @@
       <button type="button" id="djVoiceClose" class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">退出语音</button>
     </div>
 
-    <!-- 中间状态与完整回复显示框 -->
     <div class="w-full max-w-md mx-auto my-auto flex flex-col items-center">
       <div id="djVoiceOrb" class="dj-voice-orb">吉</div>
       <div id="djVoiceStatus" class="text-sm md:text-base font-extrabold text-amber-300 mb-2">点击下方“开始说话”提问</div>
@@ -186,7 +184,6 @@
       </div>
     </div>
 
-    <!-- 底部操作按钮（始终完整可见，不被遮挡） -->
     <div class="w-full max-w-md mx-auto flex flex-col items-center gap-2.5 shrink-0 pt-2">
       <div class="w-full flex items-center justify-center gap-2.5">
         <button type="button" id="djVoiceToggle" class="flex-1 bg-gradient-to-r from-red-600 to-orange-600 hover:opacity-95 text-white text-sm font-black py-3 px-4 rounded-full shadow-lg transition">
@@ -316,7 +313,6 @@
         .replace(/"/g, '"');
     }
 
-    // Safe lightweight Markdown-to-HTML formatter for AI responses
     function formatAiMarkdown(rawText) {
       const lines = escapeHtml(rawText).split('\n');
       let html = '';
@@ -591,6 +587,77 @@
           } catch (_) {}
           currentAudio = null;
         }
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (_) {}
+        }
+      }
+
+      // 在用户点击按钮时提前解锁媒体播放权限，避免手机端异步请求后被拦截
+      function unlockMobileAudio() {
+        try {
+          if (!currentAudio) {
+            currentAudio = new Audio();
+          }
+          currentAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+          currentAudio.volume = 0.01;
+          currentAudio.play().then(() => {
+            currentAudio.pause();
+            currentAudio.volume = 1.0;
+          }).catch(() => {});
+        } catch (_) {}
+        if ('speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.getVoices();
+          } catch (_) {}
+        }
+      }
+
+      function fallbackBrowserSpeak(text, onDone) {
+        if ('speechSynthesis' in window && text) {
+          try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = currentLang === 'en' ? 'en-US' : (currentLang === 'ms' ? 'ms-MY' : 'zh-CN');
+            utter.rate = 1.0;
+            utter.onend = () => { if (typeof onDone === 'function') onDone(); };
+            utter.onerror = () => { if (typeof onDone === 'function') onDone(); };
+            window.speechSynthesis.speak(utter);
+            return;
+          } catch (_) {}
+        }
+        if (typeof onDone === 'function') {
+          setTimeout(onDone, 900);
+        }
+      }
+
+      async function playAiVoiceReply(data) {
+        const cleanText = String(data.reply || '').replace(/[*#`>\[\]]/g, '').trim();
+        const afterSpeak = () => {
+          if (data.navigateTo) {
+            window.location.href = data.navigateTo;
+            return;
+          }
+          if (autoLoopEl && autoLoopEl.checked && modal.classList.contains('active')) {
+            startVoiceRecording();
+          }
+        };
+
+        if (data.audioBase64) {
+          stopPlayback();
+          currentAudio = new Audio('data:audio/mp3;base64,' + data.audioBase64);
+          currentAudio.volume = 1.0;
+          currentAudio.onended = afterSpeak;
+          currentAudio.onerror = () => fallbackBrowserSpeak(cleanText, afterSpeak);
+          try {
+            await currentAudio.play();
+            return;
+          } catch (_) {
+            fallbackBrowserSpeak(cleanText, afterSpeak);
+            return;
+          }
+        }
+
+        fallbackBrowserSpeak(cleanText, afterSpeak);
       }
 
       function setRecorderUi(recording, busyText) {
@@ -619,6 +686,7 @@
 
       async function startVoiceRecording() {
         if (isRecording || isRequesting) return;
+        unlockMobileAudio();
         stopPlayback();
         try {
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -687,23 +755,7 @@
                   replyBox.scrollTop = replyBox.scrollHeight;
                   appendAiBubble(data.reply, Array.isArray(data.listings) ? data.listings : []);
                   conversationHistory.push({ role: 'assistant', content: data.reply });
-                }
-
-                if (data.audioBase64) {
-                  stopPlayback();
-                  currentAudio = new Audio('data:audio/mp3;base64,' + data.audioBase64);
-                  currentAudio.onended = () => {
-                    if (data.navigateTo) {
-                      window.location.href = data.navigateTo;
-                      return;
-                    }
-                    if (autoLoopEl && autoLoopEl.checked && modal.classList.contains('active')) {
-                      startVoiceRecording();
-                    }
-                  };
-                  await currentAudio.play().catch(() => {});
-                } else if (data.navigateTo) {
-                  setTimeout(() => { window.location.href = data.navigateTo; }, 1000);
+                  await playAiVoiceReply(data);
                 }
               } catch (err) {
                 setRecorderUi(false);
@@ -736,6 +788,7 @@
       }
 
       fab.addEventListener('click', () => {
+        unlockMobileAudio();
         modal.classList.add('active');
         setRecorderUi(false);
       });
@@ -747,6 +800,7 @@
       });
 
       toggleBtn.addEventListener('click', () => {
+        unlockMobileAudio();
         if (isRecording) stopVoiceRecording();
         else startVoiceRecording();
       });
