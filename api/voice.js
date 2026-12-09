@@ -27,7 +27,12 @@ async function fetchQuickListings(queryText) {
 
     const orClauses = tokens
       .map(k => k.replace(/[%_(),]/g, ''))
-      .map(k => `title.ilike.*${encodeURIComponent(k)}*,city.ilike.*${encodeURIComponent(k)}*`) .join(',');  const res = await fetch( `${SUPABASE_URL}/rest/v1/posts?select=id,category,city,title,price&or=(${orClauses})&limit=3`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }
+      .map(k => `title.ilike.*${encodeURIComponent(k)}*,city.ilike.*${encodeURIComponent(k)}*`)
+      .join(',');
+
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/posts?select=id,category,city,title,price&or=(${orClauses})&limit=3`,
+      { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }
     );
     if (!res.ok) return [];
     const rows = await res.json();
@@ -43,9 +48,10 @@ async function synthesizeSpeech(openaiKey, text) {
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 600);
-  if (!cleanInput) return null;
+  if (!cleanInput) return { audioBase64: null, ttsError: 'empty_text' };
 
-  const models = ['gpt-4o-mini-tts', 'tts-1'];
+  const models = ['tts-1', 'gpt-4o-mini-tts'];
+  let lastError = 'tts_failed';
   for (const model of models) {
     try {
       const resp = await fetch('https://api.openai.com/v1/audio/speech', {
@@ -63,11 +69,15 @@ async function synthesizeSpeech(openaiKey, text) {
       });
       if (resp.ok) {
         const arrayBuf = await resp.arrayBuffer();
-        return Buffer.from(arrayBuf).toString('base64');
+        return { audioBase64: Buffer.from(arrayBuf).toString('base64'), ttsError: null };
       }
-    } catch (_) {}
+      const errTxt = await resp.text();
+      lastError = `${model}_${resp.status}: ${errTxt.slice(0, 100)}`;
+    } catch (e) {
+      lastError = `${model}_err: ${e?.message || 'network'}`;
+    }
   }
-  return null;
+  return { audioBase64: null, ttsError: lastError };
 }
 
 module.exports = async function handler(req, res) {
@@ -97,9 +107,14 @@ module.exports = async function handler(req, res) {
 
     const audioBuffer = Buffer.from(audioBase64, 'base64');
     if (audioBuffer.length < 400) {
+      const shortMsg = '录音时间太短或没有收到声音，请再说一遍。';
+      const ttsShort = enableTts ? await synthesizeSpeech(openaiKey, shortMsg) : { audioBase64: null, ttsError: null };
       return res.status(200).json({
         transcript: '',
-        reply: '录音时间太短或没有收到声音，请再说一遍。'
+        reply: shortMsg,
+        audioBase64: ttsShort.audioBase64,
+        ttsError: ttsShort.ttsError,
+        listings: []
       });
     }
 
@@ -129,11 +144,12 @@ module.exports = async function handler(req, res) {
 
     if (!transcript || /^[\s.,!?！？。，、…·]+$/.test(transcript)) {
       const noHearMsg = '没听清您说的中文，请再说一遍。';
-      const audioReplyBase64 = enableTts ? await synthesizeSpeech(openaiKey, noHearMsg) : null;
+      const ttsNoHear = enableTts ? await synthesizeSpeech(openaiKey, noHearMsg) : { audioBase64: null, ttsError: null };
       return res.status(200).json({
         transcript: '',
         reply: noHearMsg,
-        audioBase64: audioReplyBase64,
+        audioBase64: ttsNoHear.audioBase64,
+        ttsError: ttsNoHear.ttsError,
         listings: []
       });
     }
@@ -176,12 +192,13 @@ module.exports = async function handler(req, res) {
       rawReply = rawReply.replace(navMatch[0], '').trim();
     }
 
-    const audioReplyBase64 = enableTts ? await synthesizeSpeech(openaiKey, rawReply) : null;
+    const ttsRes = enableTts ? await synthesizeSpeech(openaiKey, rawReply) : { audioBase64: null, ttsError: null };
 
     return res.status(200).json({
       transcript,
       reply: rawReply,
-      audioBase64: audioReplyBase64,
+      audioBase64: ttsRes.audioBase64,
+      ttsError: ttsRes.ttsError,
       navigateTo,
       listings
     });
