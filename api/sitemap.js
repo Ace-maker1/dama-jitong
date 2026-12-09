@@ -1,4 +1,3 @@
-// /api/sitemap.js - Dynamic XML Sitemap Generator for DamaJitong (damajitong.com)
 const SUPABASE_URL = 'https://uhgukdqggvyaepkvlugg.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_mJ6eEsaqtRcuikGbQiUEPQ_-tLIRrHU';
 const SITE_URL = 'https://damajitong.com';
@@ -27,43 +26,47 @@ function escapeXml(str) {
 }
 
 function buildUrlNode(loc, lastmod, changefreq, priority) {
-  return [
-    '  <url>',
-    '    <loc>' + escapeXml(loc) + '</loc>',
-    '    <lastmod>' + escapeXml(lastmod) + '</lastmod>',
-    '    <changefreq>' + escapeXml(changefreq) + '</changefreq>',
-    '    <priority>' + escapeXml(priority) + '</priority>',
-    '  </url>'
-  ].join('\n');
+  var nl = String.fromCharCode(10);
+  return '  <url>' + nl +
+    '    <loc>' + escapeXml(loc) + '</loc>' + nl +
+    '    <lastmod>' + escapeXml(lastmod) + '</lastmod>' + nl +
+    '    <changefreq>' + escapeXml(changefreq) + '</changefreq>' + nl +
+    '    <priority>' + escapeXml(priority) + '</priority>' + nl +
+    '  </url>';
 }
 
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
+  var nl = String.fromCharCode(10);
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
   res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
 
-  const todayIso = new Date().toISOString().slice(0, 10);
-  const urls = STATIC_ROUTES.map(r =>
-    buildUrlNode(SITE_URL + r.path, todayIso, r.changefreq, r.priority)
-  );
+  var todayIso = new Date().toISOString().slice(0, 10);
+  var nodes = [];
+
+  for (var i = 0; i < STATIC_ROUTES.length; i++) {
+    var r = STATIC_ROUTES[i];
+    nodes.push(buildUrlNode(SITE_URL + r.path, todayIso, r.changefreq, r.priority));
+  }
 
   try {
-    const endpoint = SUPABASE_URL + '/rest/v1/posts?select=id,created_at&order=id.desc&limit=2000';
-    const resp = await fetch(endpoint, {
+    var endpoint = SUPABASE_URL + '/rest/v1/posts?select=id,created_at&order=id.desc&limit=2000';
+    var resp = await fetch(endpoint, {
       headers: {
         apikey: SUPABASE_ANON_KEY,
         Authorization: 'Bearer ' + SUPABASE_ANON_KEY
       }
     });
 
-    if (resp.ok) {
-      const rows = await resp.json();
+    if (resp && resp.ok) {
+      var rows = await resp.json();
       if (Array.isArray(rows)) {
-        for (const row of rows) {
+        for (var j = 0; j < rows.length; j++) {
+          var row = rows[j];
           if (!row || !row.id) continue;
-          const lastmod = row.created_at ? String(row.created_at).slice(0, 10) : todayIso;
-          urls.push(
+          var lastmod = row.created_at ? String(row.created_at).slice(0, 10) : todayIso;
+          nodes.push(
             buildUrlNode(
-              SITE_URL + '/detail.html?id=' + encodeURIComponent(row.id),
+              SITE_URL + '/detail.html?id=' + encodeURIComponent(String(row.id)),
               lastmod,
               'daily',
               '0.7'
@@ -72,14 +75,12 @@ module.exports = async function handler(req, res) {
         }
       }
     }
-  } catch (e) {}
+  } catch (err) {}
 
-  const xml = [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    urls.join('\n'),
-    '</urlset>'
-  ].join('\n');
+  var xml = '<?xml version="1.0" encoding="UTF-8"?>' + nl +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + nl +
+    nodes.join(nl) + nl +
+    '</urlset>';
 
   return res.status(200).send(xml);
-};
+}
