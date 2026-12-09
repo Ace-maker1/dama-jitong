@@ -177,7 +177,7 @@
 
     <div class="w-full max-w-md mx-auto my-auto flex flex-col items-center">
       <div id="djVoiceOrb" class="dj-voice-orb">吉</div>
-      <div id="djVoiceStatus" class="text-sm md:text-base font-extrabold text-amber-300 mb-2">点击下方“开始说话”提问</div>
+      <div id="djVoiceStatus" class="text-sm md:text-base font-extrabold text-amber-300 mb-2 text-center px-2">点击下方“开始说话”提问</div>
       <div id="djVoiceTranscript" class="text-xs text-slate-400 mb-2 min-h-[18px]"></div>
       <div id="djVoiceReplyBox" class="w-full bg-slate-800/95 border border-slate-700 rounded-2xl p-3.5 text-left text-xs md:text-sm text-slate-100 leading-relaxed max-h-48 overflow-y-auto">
         请用中文说一句你的问题（例如：“槟城 Tanjung Tokong 附近有没有麦当劳？”或“交通罚单怎么查？”），说完点“发给小精灵”即可听到清晰回复。
@@ -185,11 +185,14 @@
     </div>
 
     <div class="w-full max-w-md mx-auto flex flex-col items-center gap-2.5 shrink-0 pt-2">
-      <div class="w-full flex items-center justify-center gap-2.5">
+      <div class="w-full flex items-center justify-center gap-2">
         <button type="button" id="djVoiceToggle" class="flex-1 bg-gradient-to-r from-red-600 to-orange-600 hover:opacity-95 text-white text-sm font-black py-3 px-4 rounded-full shadow-lg transition">
           🎤 开始说话
         </button>
-        <button type="button" id="djVoiceStopAudio" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-xs font-bold py-3 px-4 rounded-full transition shrink-0">
+        <button type="button" id="djVoiceReplayBtn" class="bg-slate-700 hover:bg-slate-600 border border-slate-500 text-white text-xs font-bold py-3 px-3.5 rounded-full transition shrink-0">
+          🔊 重播
+        </button>
+        <button type="button" id="djVoiceStopAudio" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-xs font-bold py-3 px-3.5 rounded-full transition shrink-0">
           🔇 停播
         </button>
       </div>
@@ -558,7 +561,7 @@
       }
     }
 
-    /* 大马吉通 AI 语音小精灵交互逻辑（含“嘟”开始音、“叮咚”结束音与防卡死连续播报） */
+    /* 大马吉通 AI 语音小精灵交互逻辑（WebAudio 播放 MP3 + HTML5 Audio + 本机朗读三重保障） */
     (function initVoiceElf() {
       const fab = document.getElementById('djVoiceFab');
       const modal = document.getElementById('djVoiceModal');
@@ -568,6 +571,7 @@
       const transcriptEl = document.getElementById('djVoiceTranscript');
       const replyBox = document.getElementById('djVoiceReplyBox');
       const toggleBtn = document.getElementById('djVoiceToggle');
+      const replayBtn = document.getElementById('djVoiceReplayBtn');
       const stopAudioBtn = document.getElementById('djVoiceStopAudio');
       const autoLoopEl = document.getElementById('djVoiceAutoLoop');
 
@@ -577,8 +581,10 @@
       let audioChunks = [];
       let isRecording = false;
       let currentAudio = null;
+      let currentWebAudioSource = null;
       let maxRecordTimer = null;
       let audioCtx = null;
+      let lastVoicePayload = null;
 
       function getAudioContext() {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -593,6 +599,14 @@
       }
 
       function stopPlayback() {
+        if (currentWebAudioSource) {
+          try {
+            currentWebAudioSource.onended = null;
+            currentWebAudioSource.stop();
+            currentWebAudioSource.disconnect();
+          } catch (_) {}
+          currentWebAudioSource = null;
+        }
         if (currentAudio) {
           try {
             currentAudio.onended = null;
@@ -632,12 +646,10 @@
         } catch (_) {}
       }
 
-      // 播放“嘟”一声（开始录音提示音）
       function playStartBeep() {
         playTone(680, 0, 0.15, 0.22);
       }
 
-      // 播放“叮咚”两声（结束录音提示音）
       function playDingDong() {
         playTone(880, 0, 0.13, 0.22);
         playTone(620, 0.14, 0.18, 0.22);
@@ -648,6 +660,16 @@
         if ('speechSynthesis' in window) {
           try { window.speechSynthesis.getVoices(); } catch (_) {}
         }
+      }
+
+      function base64ToArrayBuffer(b64) {
+        const binaryString = atob(b64);
+        const len = binaryString.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          bytes[i] = binaryString.charCodeAt(i);
+        }
+        return bytes.buffer;
       }
 
       function fallbackBrowserSpeak(text, onDone) {
@@ -682,12 +704,17 @@
       }
 
       async function playAiVoiceReply(data) {
+        if (!data) return;
         const cleanText = String(data.reply || '').replace(/[*#`>\[\]]/g, '').trim();
         let handled = false;
         const afterSpeak = () => {
           if (handled) return;
           handled = true;
           currentAudio = null;
+          currentWebAudioSource = null;
+          if (!isRecording) {
+            statusEl.textContent = '小精灵已回复（可点“重播”再听一遍）';
+          }
           if (data.navigateTo) {
             window.location.href = data.navigateTo;
             return;
@@ -699,7 +726,30 @@
 
         stopPlayback();
 
+        // 优先走已通过“嘟 / 叮咚”验证畅通的 Web AudioContext 解码播放 MP3（完全不受手机异步限制）
         if (data.audioBase64) {
+          try {
+            const ctx = getAudioContext();
+            if (ctx) {
+              if (ctx.state === 'suspended') {
+                await ctx.resume();
+              }
+              const arrayBuf = base64ToArrayBuffer(data.audioBase64);
+              const audioBuffer = await ctx.decodeAudioData(arrayBuf.slice(0));
+              const source = ctx.createBufferSource();
+              source.buffer = audioBuffer;
+              source.connect(ctx.destination);
+              currentWebAudioSource = source;
+              source.onended = afterSpeak;
+              statusEl.textContent = '🔊 小精灵正在说话...';
+              source.start(0);
+              return;
+            }
+          } catch (_) {
+            // 若解码失败则继续尝试 HTML5 Audio
+          }
+
+          // 第二道：HTML5 Audio 播放
           const audioEl = new Audio('data:audio/mp3;base64,' + data.audioBase64);
           currentAudio = audioEl;
           audioEl.volume = 1.0;
@@ -709,6 +759,7 @@
             fallbackBrowserSpeak(cleanText, afterSpeak);
           };
           try {
+            statusEl.textContent = '🔊 小精灵正在说话...';
             await audioEl.play();
             return;
           } catch (_) {
@@ -718,6 +769,10 @@
           }
         }
 
+        // 若后端未返回音频，显示原因并走本机朗读兜底
+        statusEl.textContent = data.ttsError
+          ? `语音提示：${data.ttsError}`
+          : '小精灵已回复（使用本机朗读）';
         fallbackBrowserSpeak(cleanText, afterSpeak);
       }
 
@@ -805,6 +860,8 @@
                   return;
                 }
 
+                lastVoicePayload = data;
+
                 if (data.transcript) {
                   transcriptEl.textContent = `识别到你说：${data.transcript}`;
                   appendUserBubble(data.transcript);
@@ -814,7 +871,6 @@
                 }
 
                 if (data.reply) {
-                  statusEl.textContent = '小精灵已回复';
                   replyBox.textContent = data.reply;
                   replyBox.scrollTop = replyBox.scrollHeight;
                   appendAiBubble(data.reply, Array.isArray(data.listings) ? data.listings : []);
@@ -868,6 +924,17 @@
         if (isRecording) stopVoiceRecording();
         else startVoiceRecording();
       });
+
+      if (replayBtn) {
+        replayBtn.addEventListener('click', () => {
+          unlockMobileAudio();
+          if (lastVoicePayload) {
+            playAiVoiceReply(lastVoicePayload);
+          } else {
+            showToast('暂无可重播的语音');
+          }
+        });
+      }
 
       stopAudioBtn.addEventListener('click', () => {
         stopPlayback();
