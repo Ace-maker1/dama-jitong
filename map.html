@@ -1082,23 +1082,23 @@
       let html = '';
       favs.slice(0, 2).forEach(f => {
         const displayFav = localizeKnownPlaceName(f.name, currentLang);
-        html += `<div onclick="pickSuggestion('${displayFav.replace(/'/g, "\\'")}', ${f.lat}, ${f.lng})" class="px-3.5 py-2.5 hover:bg-amber-50 cursor-pointer flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><span class="w-7 h-7 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-xs shrink-0">⭐</span><span class="text-xs font-bold text-gray-800 truncate">${f.label} · ${displayFav}</span></div><span class="text-[10px] text-amber-600 shrink-0">${i18n[currentLang].savedTag}</span></div>`;
+        html += `<div onclick="pickSuggestion('${displayFav.replace(/'/g, "\\\\'")}', ${f.lat}, ${f.lng})" class="px-3.5 py-2.5 hover:bg-amber-50 cursor-pointer flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><span class="w-7 h-7 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-xs shrink-0">⭐</span><span class="text-xs font-bold text-gray-800 truncate">${f.label} · ${displayFav}</span></div><span class="text-[10px] text-amber-600 shrink-0">${i18n[currentLang].savedTag}</span></div>`;
       });
       cityMatches.forEach(c => {
         const displayName = c[currentLang] || c.en;
         const km = (map.distance([refLat, refLng], [c.lat, c.lng]) / 1000).toFixed(1);
-        html += `<div onclick="pickSuggestion('${displayName.replace(/'/g, "\\'")}', ${c.lat}, ${c.lng})" class="px-3.5 py-2.5 hover:bg-blue-50 cursor-pointer flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><span class="w-7 h-7 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center text-xs shrink-0">🏙️</span><span class="text-xs font-bold text-gray-800 truncate">${displayName}</span></div><span class="text-[10px] font-bold text-[#1a73e8] bg-blue-50 px-2 py-0.5 rounded-full shrink-0">${km} km</span></div>`;
+        html += `<div onclick="pickSuggestion('${displayName.replace(/'/g, "\\\\'")}', ${c.lat}, ${c.lng})" class="px-3.5 py-2.5 hover:bg-blue-50 cursor-pointer flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><span class="w-7 h-7 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center text-xs shrink-0">🏙️</span><span class="text-xs font-bold text-gray-800 truncate">${displayName}</span></div><span class="text-[10px] font-bold text-[#1a73e8] bg-blue-50 px-2 py-0.5 rounded-full shrink-0">${km} km</span></div>`;
       });
       dictMatches.forEach(item => {
         const label = item[currentLang] || item.en;
         const clickCall = item.lat != null
-          ? `pickSuggestion('${label.replace(/'/g, "\\'")}', ${item.lat}, ${item.lng}, '${(item.addr || '').replace(/'/g, "\\'")}')`
-          : `pickSuggestion('${item.query.replace(/'/g, "\\'")}')`;
+          ? `pickSuggestion('${label.replace(/'/g, "\\\\'")}', ${item.lat}, ${item.lng}, '${(item.addr || '').replace(/'/g, "\\\\'")}')`
+          : `pickSuggestion('${item.query.replace(/'/g, "\\\\'")}')`;
         html += `<div onclick="${clickCall}" class="px-3.5 py-2.5 hover:bg-blue-50 cursor-pointer flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><span class="w-7 h-7 rounded-full bg-gray-100 flex items-center justify-center text-xs shrink-0">${item.icon}</span><span class="text-xs font-bold text-gray-800 truncate">${label}</span></div><span class="text-[10px] text-gray-400 shrink-0">↗</span></div>`;
       });
       hist.slice(0, 2).forEach(h => {
         const displayHist = localizeKnownPlaceName(h.name, currentLang);
-        html += `<div onclick="pickSuggestion('${displayHist.replace(/'/g, "\\'")}', ${h.lat}, ${h.lng})" class="px-3.5 py-2.5 hover:bg-gray-50 cursor-pointer flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><span class="w-7 h-7 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center text-xs shrink-0">🕒</span><span class="text-xs text-gray-700 truncate">${displayHist}</span></div></div>`;
+        html += `<div onclick="pickSuggestion('${displayHist.replace(/'/g, "\\\\'")}', ${h.lat}, ${h.lng})" class="px-3.5 py-2.5 hover:bg-gray-50 cursor-pointer flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><span class="w-7 h-7 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center text-xs shrink-0">🕒</span><span class="text-xs text-gray-700 truncate">${displayHist}</span></div></div>`;
       });
 
       if (html) { box.innerHTML = html; box.classList.remove('hidden'); }
@@ -1114,7 +1114,7 @@
             if (gPlaces.length > 0) {
               const gHtml = gPlaces.map(gp => {
                 const distStr = formatMetersOrKm(map.distance([refLat, refLng], [gp.lat, gp.lng]));
-                return `<div onclick="pickSuggestion('${gp.name.replace(/'/g, "\\'")}', ${gp.lat}, ${gp.lng}, '${gp.fullAddr.replace(/'/g, "\\'")}', '${(gp.status?.text || '').replace(/'/g, "\\'")}', '${gp.status?.badgeClass || ''}', '${(gp.phone || '').replace(/'/g, "\\'")}')" class="px-3.5 py-2.5 hover:bg-blue-50 cursor-pointer flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><span class="w-7 h-7 rounded-full bg-blue-50 text-[#1a73e8] flex items-center justify-center text-xs shrink-0">📍</span><div class="min-w-0"><div class="text-xs font-bold text-gray-800 truncate">${gp.name}</div><div class="text-[10px] text-gray-400 truncate">${gp.fullAddr}</div></div></div><span class="text-[10px] font-bold text-[#1a73e8] shrink-0">${distStr}</span></div>`;
+                return `<div onclick="pickSuggestion('${gp.name.replace(/'/g, "\\\\'")}', ${gp.lat}, ${gp.lng}, '${gp.fullAddr.replace(/'/g, "\\\\'")}', '${(gp.status?.text || '').replace(/'/g, "\\\\'")}', '${gp.status?.badgeClass || ''}', '${(gp.phone || '').replace(/'/g, "\\\\'")}')" class="px-3.5 py-2.5 hover:bg-blue-50 cursor-pointer flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><span class="w-7 h-7 rounded-full bg-blue-50 text-[#1a73e8] flex items-center justify-center text-xs shrink-0">📍</span><div class="min-w-0"><div class="text-xs font-bold text-gray-800 truncate">${gp.name}</div><div class="text-[10px] text-gray-400 truncate">${gp.fullAddr}</div></div></div><span class="text-[10px] font-bold text-[#1a73e8] shrink-0">${distStr}</span></div>`;
               }).join('');
               box.innerHTML = html + gHtml;
               box.classList.remove('hidden');
@@ -1136,7 +1136,7 @@
                 const title = p.name || normQ;
                 const sub = [p.street, p.district || p.city, p.state].filter(Boolean).join(', ');
                 const distStr = formatMetersOrKm(map.distance([refLat, refLng], [lat, lng]));
-                return `<div onclick="pickSuggestion('${title.replace(/'/g, "\\'")}', ${lat}, ${lng}, '${sub.replace(/'/g, "\\'")}')" class="px-3.5 py-2.5 hover:bg-blue-50 cursor-pointer flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><span class="w-7 h-7 rounded-full bg-red-50 text-[#ea4335] flex items-center justify-center text-xs shrink-0">📍</span><div class="min-w-0"><div class="text-xs font-bold text-gray-800 truncate">${title}</div><div class="text-[10px] text-gray-400 truncate">${sub || 'Malaysia'}</div></div></div><span class="text-[10px] font-bold text-gray-500 shrink-0">${distStr}</span></div>`;
+                return `<div onclick="pickSuggestion('${title.replace(/'/g, "\\\\'")}', ${lat}, ${lng}, '${sub.replace(/'/g, "\\\\'")}')" class="px-3.5 py-2.5 hover:bg-blue-50 cursor-pointer flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><span class="w-7 h-7 rounded-full bg-red-50 text-[#ea4335] flex items-center justify-center text-xs shrink-0">📍</span><div class="min-w-0"><div class="text-xs font-bold text-gray-800 truncate">${title}</div><div class="text-[10px] text-gray-400 truncate">${sub || 'Malaysia'}</div></div></div><span class="text-[10px] font-bold text-gray-500 shrink-0">${distStr}</span></div>`;
               }).join('');
             if (remoteHtml) { box.innerHTML = html + remoteHtml; box.classList.remove('hidden'); }
           } catch (e) {}
@@ -1359,7 +1359,7 @@
       })).sort((a, b) => Number(a.km) - Number(b.km));
 
       document.getElementById('fallbackChips').innerHTML = extButtons + sortedPopular.map(p => `
-        <button onclick="pickPopularFallback(${p.lat}, ${p.lng}, '${p.name.replace(/'/g, "\\'")}')"
+        <button onclick="pickPopularFallback(${p.lat}, ${p.lng}, '${p.name.replace(/'/g, "\\\\'")}')"
                 class="bg-gray-50 hover:bg-blue-50 border border-gray-200 text-gray-800 text-[11px] font-medium px-2.5 py-1 rounded-full transition">
           📍 ${p.label} <span class="text-[#1a73e8] font-bold">(${p.km}km)</span>
         </button>
@@ -1493,7 +1493,7 @@
             document.getElementById('nearbyResultsTitle').innerText = t.nearbyResultsTitle;
             nearbyBox.classList.remove('hidden');
             nearbyList.innerHTML = matches.map((m, idx) => `
-              <div onclick="selectNearbyCandidate(${m.lat}, ${m.lng}, '${m.name.replace(/'/g, "\\'")}', '${m.fullAddr.replace(/'/g, "\\'")}', '${(m.status?.text || '').replace(/'/g, "\\'")}', '${m.status?.badgeClass || ''}', '${(m.phone || '').replace(/'/g, "\\'")}')"
+              <div onclick="selectNearbyCandidate(${m.lat}, ${m.lng}, '${m.name.replace(/'/g, "\\\\'")}', '${m.fullAddr.replace(/'/g, "\\\\'")}', '${(m.status?.text || '').replace(/'/g, "\\\\'")}', '${m.status?.badgeClass || ''}', '${(m.phone || '').replace(/'/g, "\\\\'")}')"
                    class="py-2 px-1.5 hover:bg-blue-50 rounded-xl cursor-pointer flex items-center justify-between gap-2 transition">
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-1 flex-wrap">
@@ -1722,7 +1722,7 @@
         favBar.classList.remove('hidden');
         favList.innerHTML = favs.map((f, idx) => {
           const displayFav = localizeKnownPlaceName(f.name, currentLang);
-          return `<div onclick="useSavedPlace(${f.lat}, ${f.lng}, '${displayFav.replace(/'/g, "\\'")}')" class="inline-flex items-center gap-1 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-[11px] font-semibold px-2 py-0.5 rounded-full cursor-pointer shrink-0"><span>📌 ${f.label}</span><button onclick="removeFavorite(${idx}, event)" class="text-amber-500 hover:text-rose-600 ml-0.5">×</button></div>`;
+          return `<div onclick="useSavedPlace(${f.lat}, ${f.lng}, '${displayFav.replace(/'/g, "\\\\'")}')" class="inline-flex items-center gap-1 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-[11px] font-semibold px-2 py-0.5 rounded-full cursor-pointer shrink-0"><span>📌 ${f.label}</span><button onclick="removeFavorite(${idx}, event)" class="text-amber-500 hover:text-rose-600 ml-0.5">×</button></div>`;
         }).join('');
       } else {
         favBar.classList.add('hidden');
@@ -1735,7 +1735,7 @@
         histBar.classList.remove('hidden');
         histList.innerHTML = hist.map(h => {
           const displayHist = localizeKnownPlaceName(h.name, currentLang);
-          return `<button onclick="useSavedPlace(${h.lat}, ${h.lng}, '${displayHist.replace(/'/g, "\\'")}')" class="bg-gray-100 hover:bg-gray-200 text-gray-600 text-[11px] px-2 py-0.5 rounded-full shrink-0 max-w-[140px] truncate">${displayHist}</button>`;
+          return `<button onclick="useSavedPlace(${h.lat}, ${h.lng}, '${displayHist.replace(/'/g, "\\\\'")}')" class="bg-gray-100 hover:bg-gray-200 text-gray-600 text-[11px] px-2 py-0.5 rounded-full shrink-0 max-w-[140px] truncate">${displayHist}</button>`;
         }).join('');
       } else {
         histBar.classList.add('hidden');
