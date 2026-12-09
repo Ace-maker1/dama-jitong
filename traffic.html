@@ -27,10 +27,41 @@
     })();
   </script>
 </head>
-<body class="max-w-md mx-auto bg-[#f5f6f8] min-h-screen flex flex-col relative shadow-[0_0_40px_rgba(15,23,42,0.12)]">
+<body class="w-full bg-[#f5f6f8] min-h-screen flex flex-col relative overflow-x-hidden">
+  <!-- 电脑端宽屏顶部导航栏 -->
+  <div class="hidden md:block sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-2.5 shrink-0">
+        <img src="/icon.png?v=4" alt="大马吉通" onerror="this.onerror=null;this.src='/icon.png';" class="w-10 h-10 rounded-xl object-cover border border-slate-200 bg-[#F8F6F0]">
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span id="tfPcBrand" class="font-black text-lg text-slate-900 tracking-tight">大马吉通</span>
+            <span class="text-[10px] font-black bg-amber-600 text-white px-1.5 py-0.5 rounded">LIVE TRAFFIC</span>
+          </div>
+          <div id="tfPcSub" class="text-[11px] text-slate-500">关卡监控与全马路况 · 预计堵车时长 · 一键导航</div>
+        </div>
+      </a>
+      <nav class="flex items-center gap-1 text-xs font-extrabold text-slate-700">
+        <a href="/" id="tfPcNavHome" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">🏠 首页</a>
+        <a href="/traffic.html" id="tfPcNavTraffic" class="px-3 py-2 rounded-xl bg-amber-50 text-amber-800 transition">🚦 关卡路况</a>
+        <a href="/map.html" id="tfPcNavMap" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">🧭 出行导航</a>
+        <a href="/travel.html" id="tfPcNavTravel" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">✈️ 机酒比价</a>
+        <a href="/holidays.html" id="tfPcNavHol" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">📅 公共假期</a>
+        <a href="/promos.html" id="tfPcNavPromos" class="px-3 py-2 rounded-xl hover:bg-slate-100 text-rose-600 transition">🎟️ 每日神券</a>
+      </nav>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="flex items-center bg-slate-100 rounded-full p-0.5 text-[11px] font-bold border border-slate-200">
+          <button type="button" onclick="setTrafficLang('zh')" id="tfPcLang-zh" class="px-2.5 py-1 rounded-full bg-amber-600 text-white transition">CN</button>
+          <button type="button" onclick="setTrafficLang('en')" id="tfPcLang-en" class="px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition">EN</button>
+          <button type="button" onclick="setTrafficLang('ms')" id="tfPcLang-ms" class="px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition">BM</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 
   <!-- 顶部导航横幅 -->
-  <header class="relative bg-gradient-to-br from-slate-950 via-amber-950 to-orange-900 text-white pt-3.5 pb-7 px-4 shadow-md overflow-hidden rounded-b-[26px]">
+  <header class="relative bg-gradient-to-br from-slate-950 via-amber-950 to-orange-900 text-white pt-3.5 pb-7 px-4 md:px-6 shadow-md overflow-hidden rounded-b-[26px] md:rounded-none"><div class="max-w-7xl mx-auto">
     <svg class="absolute right-0 bottom-0 w-44 h-36 opacity-10 pointer-events-none" viewBox="0 0 200 160" fill="none">
       <circle cx="155" cy="40" r="65" fill="white"/>
       <path d="M20 130 L75 65 H125 L180 130 Z" fill="white"/>
@@ -52,7 +83,7 @@
       </div>
 
       <!-- 三语切换 -->
-      <div class="flex items-center bg-black/30 glass-pill rounded-full p-0.5 text-[11px] font-bold shrink-0 border border-white/15">
+      <div class="md:hidden flex items-center bg-black/30 glass-pill rounded-full p-0.5 text-[11px] font-bold shrink-0 border border-white/15">
         <button onclick="setTrafficLang('zh')" id="tLang-zh" class="px-2 py-0.5 rounded-full bg-white text-amber-950 transition">CN</button>
         <button onclick="setTrafficLang('en')" id="tLang-en" class="px-2 py-0.5 rounded-full text-white/85 transition">EN</button>
         <button onclick="setTrafficLang('ms')" id="tLang-ms" class="px-2 py-0.5 rounded-full text-white/85 transition">BM</button>
@@ -68,10 +99,10 @@
         🔄 刷新全部
       </button>
     </div>
-  </header>
+  </div></header>
 
   <!-- 实时通关状态与预计堵车耗时卡片 -->
-  <section class="relative z-20 -mt-4 mx-3 bg-white rounded-2xl shadow-[0_6px_20px_rgba(15,23,42,0.07)] border border-gray-100 p-3 space-y-2.5">
+  <div class="max-w-7xl w-full mx-auto"><section class="relative z-20 -mt-4 mx-3 md:mx-6 bg-white rounded-2xl shadow-[0_6px_20px_rgba(15,23,42,0.07)] border border-gray-100 p-3 md:p-4 space-y-2.5">
     <!-- 通关态势与预计耗时评估 -->
     <div id="borderForecastCard" class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/80 rounded-xl p-2.5 space-y-2">
       <div class="flex items-center justify-between gap-2">
@@ -120,13 +151,13 @@
         <a href="/map.html?dest=Tuas%20Checkpoint%20Second%20Link&lat=1.3490&lng=103.6361" id="navTuasBtn" class="text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-1 rounded-lg">🧭 导航去大士</a>
       </div>
     </div>
-  </section>
+  </section></div>
 
   <!-- 摄像头列表 -->
-  <main id="cameraGrid" class="px-3 mt-3 pb-24 space-y-3 flex-1"></main>
+  <main id="cameraGrid" class="max-w-7xl w-full mx-auto px-3 md:px-6 mt-4 pb-24 md:pb-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 md:gap-4 items-start flex-1"></main>
 
   <!-- 底部快捷导航 -->
-  <nav class="fixed bottom-0 max-w-md w-full bg-white/95 glass-pill border-t border-gray-200 grid grid-cols-3 items-center py-2 z-30 text-center">
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 glass-pill border-t border-gray-200 grid grid-cols-3 items-center py-2 z-30 text-center">
     <a href="/" class="flex flex-col items-center text-gray-500 hover:text-red-600">
       <span class="text-base">🏠</span>
       <span id="tNavHome" class="text-[10px] font-bold mt-0.5">返回首页</span>
@@ -727,6 +758,39 @@
     });
 
     (async function initTrafficPage() {
+      
+    function syncTrafficPcLang(lang) {
+      const d = {
+        zh: {
+          tfPcBrand: '大马吉通', tfPcSub: '关卡监控与全马路况 · 预计堵车时长 · 一键导航',
+          tfPcNavHome: '🏠 首页', tfPcNavTraffic: '🚦 关卡路况', tfPcNavMap: '🧭 出行导航',
+          tfPcNavTravel: '✈️ 机酒比价', tfPcNavHol: '📅 公共假期', tfPcNavPromos: '🎟️ 每日神券'
+        },
+        en: {
+          tfPcBrand: 'DamaJitong', tfPcSub: 'Border & Highway CCTV · Est. Wait Times · 1-Tap Route',
+          tfPcNavHome: '🏠 Home', tfPcNavTraffic: '🚦 Live Traffic', tfPcNavMap: '🧭 Navigate',
+          tfPcNavTravel: '✈️ Travel', tfPcNavHol: '📅 Holidays', tfPcNavPromos: '🎟️ Promos'
+        },
+        ms: {
+          tfPcBrand: 'DamaJitong', tfPcSub: 'CCTV Tambak & Lebuhraya · Anggaran Masa · Navigasi',
+          tfPcNavHome: '🏠 Utama', tfPcNavTraffic: '🚦 Trafik', tfPcNavMap: '🧭 Navigasi',
+          tfPcNavTravel: '✈️ Tiket & Hotel', tfPcNavHol: '📅 Cuti Umum', tfPcNavPromos: '🎟️ Baucar'
+        }
+      }[lang] || {};
+      Object.entries(d).forEach(([k, v]) => { const el = document.getElementById(k); if (el) el.textContent = v; });
+      ['zh', 'en', 'ms'].forEach(l => {
+        const b = document.getElementById('tfPcLang-' + l);
+        if (b) b.className = l === lang
+          ? 'px-2.5 py-1 rounded-full bg-amber-600 text-white transition'
+          : 'px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition';
+      });
+    }
+    const _origSetTrafficLang = setTrafficLang;
+    setTrafficLang = function(lang) {
+      _origSetTrafficLang(lang);
+      syncTrafficPcLang(currentLang);
+    };
+    
       setTrafficLang(currentLang);
       await fetchLiveLtaCameras();
       updateForecastBanner();
