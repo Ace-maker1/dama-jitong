@@ -4,11 +4,11 @@ const SITE_URL = 'https://damajitong.com';
 
 function escapeHtml(str) {
   return String(str || '')
-    .replace(/&/g, '&')
-    .replace(/</g, '<')
-    .replace(/>/g, '>')
-    .replace(/"/g, '"')
-    .replace(/'/g, ''');
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 function cleanText(raw) {
@@ -20,615 +20,284 @@ function cleanText(raw) {
     .trim();
 }
 
-function extractImage(post) {
-  if (post && typeof post.image_url === 'string' && post.image_url.trim()) {
-    return post.image_url.trim();
-  }
-  if (post && Array.isArray(post.images) && post.images.length > 0) {
-    return String(post.images[0] || '').trim();
-  }
-  const blob = (post && (post.description || post.desc_zh || '')) || '';
-  const m = blob.match(/\[\[IMGS:(\[[\s\S]*?\])\]\]/);
-  if (m) {
-    try {
-      const arr = JSON.parse(m[1]);
-      if (Array.isArray(arr) && arr[0]) return String(arr[0]).trim();
-    } catch (e) {}
-  }
-  return SITE_URL + '/icon-512.png';
+function cleanMultilineText(raw) {
+  return String(raw || '')
+    .replace(/\n?\[\[MAP:[^\]]+\]\]/g, '')
+    .replace(/\n?\[\[IMGS:\[[\s\S]*?\]\]\]/g, '')
+    .replace(/\n?\[\[HALAL:[^\]]+\]\]/gi, '')
+    .trim();
 }
 
-function buildFullDetailHtml(seoHead, serverPostId) {
-  const bt = String.fromCharCode(96);
-  const dl = String.fromCharCode(36);
-  const safeId = escapeHtml(serverPostId || '');
+function extractAllPhotos(post) {
+  var list = [];
+  function add(u) {
+    if (typeof u === 'string' && u.trim() && list.indexOf(u.trim()) === -1) {
+      list.push(u.trim());
+    }
+  }
+  add(post && post.image_url);
+  if (post && Array.isArray(post.images)) {
+    for (var i = 0; i < post.images.length; i++) add(post.images[i]);
+  }
+  var blob = (post && (post.description || post.desc_zh || '')) || '';
+  var m = blob.match(/\[\[IMGS:(\[[\s\S]*?\])\]\]/);
+  if (m) {
+    try {
+      var arr = JSON.parse(m[1]);
+      if (Array.isArray(arr)) {
+        for (var j = 0; j < arr.length; j++) add(arr[j]);
+      }
+    } catch (e) {}
+  }
+  return list;
+}
+
+function extractMapInfo(post) {
+  var raw = (post && post.description) || '';
+  var match = raw.match(/\[\[MAP:([^|\]]*)\|([^\]]*)\]\]/);
+  var lat = null;
+  var lng = null;
+  var addr = '';
+  if (match) {
+    var parts = (match[1] || '').split(',');
+    var pLat = parseFloat(parts[0]);
+    var pLng = parseFloat(parts[1]);
+    if (!isNaN(pLat) && !isNaN(pLng)) {
+      lat = pLat;
+      lng = pLng;
+    }
+    addr = (match[2] || '').trim();
+  }
+  return { lat: lat, lng: lng, addr: addr };
+}
+
+function renderWebsitePage(data) {
+  var post = data.post;
+  var related = data.related || [];
+  var id = data.id || '';
+
+  var rawTitle = post ? (cleanText(post.title) || '信息详情') : '信息详情 · 大马吉通';
+  var cityText = post ? (cleanText(post.city) || 'Malaysia') : 'Malaysia';
+  var priceText = post ? (cleanText(post.price) || '面议 / 到店咨询') : '--';
+  var catText = post ? (cleanText(post.category) || '本地信息') : '本地信息';
+  var descText = post ? (cleanMultilineText(post.desc_zh || post.description) || '发布者未填写更多补充说明。') : '该信息可能已下架或不存在。';
+  var dateText = (post && post.created_at) ? String(post.created_at).slice(0, 10) : '';
+
+  var photos = extractAllPhotos(post);
+  var mainImg = photos.length > 0 ? photos[0] : (SITE_URL + '/icon-512.png');
+  var canonicalUrl = SITE_URL + (id ? '/p/' + encodeURIComponent(id) : '/');
+
+  var seoTitle = post
+    ? [rawTitle, cityText, priceText, '大马吉通'].filter(Boolean).join(' · ')
+    : '信息详情 · 大马吉通 DamaJitong.com';
+
+  var metaDesc = post
+    ? (cleanText(descText).slice(0, 155) || [rawTitle, cityText, priceText, '大马吉通马来西亚本地生活信息平台'].join(' - '))
+    : '大马吉通马来西亚本地信息平台';
+
+  var mapInfo = extractMapInfo(post);
+  var pureTitle = rawTitle.replace(/^【[^】]*】\s*/, '').trim();
+  var destQuery = mapInfo.addr || (pureTitle + ' ' + cityText).trim();
+  var inAppMapUrl = '/map.html?dest=' + encodeURIComponent(destQuery) + (mapInfo.lat != null ? '&lat=' + mapInfo.lat + '&lng=' + mapInfo.lng : '');
+  var gmapUrl = mapInfo.lat != null
+    ? 'https://www.google.com/maps/dir/?api=1&destination=' + mapInfo.lat + ',' + mapInfo.lng
+    : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(destQuery);
+  var wazeUrl = mapInfo.lat != null
+    ? 'https://waze.com/ul?ll=' + mapInfo.lat + ',' + mapInfo.lng + '&navigate=yes'
+    : 'https://waze.com/ul?q=' + encodeURIComponent(destQuery) + '&navigate=yes';
+
+  var rawWa = post ? String(post.whatsapp || '').trim() : '';
+  var digits = rawWa === 'NO_PHONE' ? '' : rawWa.replace(/[^0-9]/g, '');
+  if (digits.indexOf('01') === 0) digits = '60' + digits.slice(1);
+  var waUrl = digits
+    ? 'https://wa.me/' + digits + '?text=' + encodeURIComponent('你好，我在【大马吉通】看到贵店信息：' + rawTitle + '，想咨询一下！')
+    : '/merchant.html';
+  var waLabel = digits ? '💬 联系商家 WhatsApp' : '🏪 店主免费认领绑定电话';
+  var waTarget = digits ? ' target="_blank" rel="noopener noreferrer"' : '';
+
+  var adminWa = '601125534643';
+  var claimUrl = 'https://wa.me/' + adminWa + '?text=' + encodeURIComponent('你好，我是【大马吉通】收录店铺「' + rawTitle + '」(ID:' + id + ') 的店主，我想申请免费认领并更新店铺资料。链接：' + canonicalUrl);
+  var removeUrl = 'https://wa.me/' + adminWa + '?text=' + encodeURIComponent('你好，我是「' + rawTitle + '」(ID:' + id + ') 相关负责人，我想申请修改或下架该条收录信息。链接：' + canonicalUrl);
+
+  var jsonLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: seoTitle,
+    description: metaDesc,
+    url: canonicalUrl,
+    image: mainImg,
+    datePublished: (post && post.created_at) || undefined
+  });
+
+  var thumbsHtml = '';
+  if (photos.length > 1) {
+    var thumbItems = [];
+    for (var i = 0; i < photos.length; i++) {
+      var u = escapeHtml(photos[i]);
+      thumbItems.push('<button type="button" onclick="setMainPhoto(\'' + u + '\')" class="w-16 h-16 rounded-xl overflow-hidden border-2 border-slate-200 hover:border-red-500 shrink-0 transition"><img src="' + u + '" alt="" class="w-full h-full object-cover" /></button>');
+    }
+    thumbsHtml = '<div class="flex items-center gap-2.5 overflow-x-auto mt-3 pb-1">' + thumbItems.join('') + '</div>';
+  }
+
+  var relatedHtml = '';
+  if (related.length > 0) {
+    var relCards = [];
+    for (var r = 0; r < related.length; r++) {
+      var item = related[r];
+      var rTitle = escapeHtml(cleanText(item.title) || '本地信息');
+      var rPrice = escapeHtml(cleanText(item.price) || '面议');
+      var rCity = escapeHtml(cleanText(item.city) || 'Malaysia');
+      relCards.push(
+        '<a href="/p/' + encodeURIComponent(String(item.id)) + '" class="block p-3.5 rounded-xl border border-slate-100 hover:border-red-200 hover:bg-red-50/30 transition">' +
+          '<div class="font-bold text-sm text-slate-800 line-clamp-1">' + rTitle + '</div>' +
+          '<div class="flex items-center justify-between mt-1.5 text-xs">' +
+            '<span class="text-slate-400">📍 ' + rCity + '</span>' +
+            '<span class="font-extrabold text-red-600">' + rPrice + '</span>' +
+          '</div>' +
+        '</a>'
+      );
+    }
+    relatedHtml =
+      '<div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">' +
+        '<h3 class="font-extrabold text-base text-slate-900 mb-3 flex items-center gap-2"><span class="w-1 h-4 bg-red-600 rounded-full"></span>同类热门推荐</h3>' +
+        '<div class="space-y-2.5">' + relCards.join('') + '</div>' +
+      '</div>';
+  }
+
+  var mediaSection = photos.length > 0
+    ? '<div class="bg-slate-900 rounded-2xl overflow-hidden p-3 mb-5">' +
+        '<div class="aspect-[16/10] w-full rounded-xl overflow-hidden bg-slate-950 flex items-center justify-center">' +
+          '<img id="mainGalleryImg" src="' + escapeHtml(mainImg) + '" alt="' + escapeHtml(rawTitle) + '" class="max-h-full max-w-full object-contain" />' +
+        '</div>' +
+        thumbsHtml +
+      '</div>'
+    : '';
 
   return [
     '<!DOCTYPE html>',
     '<html lang="zh-CN">',
     '<head>',
     '  <meta charset="UTF-8" />',
-    '  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />',
-    '  ' + seoHead,
+    '  <meta name="viewport" content="width=device-width, initial-scale=1.0" />',
+    '  <title>' + escapeHtml(seoTitle) + '</title>',
+    '  <meta name="description" content="' + escapeHtml(metaDesc) + '" />',
+    '  <link rel="canonical" href="' + escapeHtml(canonicalUrl) + '" />',
+    '  <meta property="og:type" content="article" />',
+    '  <meta property="og:title" content="' + escapeHtml(seoTitle) + '" />',
+    '  <meta property="og:description" content="' + escapeHtml(metaDesc) + '" />',
+    '  <meta property="og:url" content="' + escapeHtml(canonicalUrl) + '" />',
+    '  <meta property="og:image" content="' + escapeHtml(mainImg) + '" />',
+    '  <script type="application/ld+json">' + jsonLd + '</script>',
     '  <script src="https://cdn.tailwindcss.com"></script>',
-    '  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>',
     '  <link rel="stylesheet" href="/style.css" />',
-    '  <script src="/api.js"></script>',
-    '  <script>',
-    '    (function() {',
-    '      var l = localStorage.getItem(\'dama_lang\') || \'zh\';',
-    '      document.documentElement.setAttribute(\'lang\', l === \'ms\' ? \'ms\' : (l === \'en\' ? \'en\' : \'zh-CN\'));',
-    '    })();',
-    '  </script>',
     '</head>',
-    '<body>',
-    '  <div class="app-shell">',
-    '    <header class="bg-gradient-to-r from-red-600 to-orange-600 text-white sticky top-0 z-30 shadow-md px-3.5 py-3 flex items-center justify-between">',
-    '      <div class="flex items-center gap-2">',
-    '        <a href="/" class="bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1">',
-    '          <span>←</span><span id="txtBack">返回首页</span>',
+    '<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">',
+    '  <header class="bg-gradient-to-r from-red-600 to-orange-600 text-white sticky top-0 z-40 shadow-md">',
+    '    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">',
+    '      <div class="flex items-center gap-6">',
+    '        <a href="/" class="flex items-center gap-2 font-black text-lg tracking-tight">',
+    '          <span>🇲🇾 大马吉通</span>',
+    '          <span class="text-xs font-semibold bg-white/20 px-2 py-0.5 rounded-md hidden sm:inline">DamaJitong.com</span>',
     '        </a>',
-    '        <span id="txtHeader" class="font-extrabold text-sm">信息详情</span>',
+    '        <nav class="hidden md:flex items-center gap-4 text-xs font-bold text-white/90">',
+    '          <a href="/" class="hover:text-white">首页</a>',
+    '          <a href="/property.html" class="hover:text-white">找房子</a>',
+    '          <a href="/cars.html" class="hover:text-white">二手车</a>',
+    '          <a href="/biz.html" class="hover:text-white">本地商家</a>',
+    '          <a href="/promos.html" class="hover:text-white">优惠活动</a>',
+    '          <a href="/travel.html" class="hover:text-white">旅游攻略</a>',
+    '          <a href="/map.html" class="hover:text-white">实景地图</a>',
+    '        </nav>',
     '      </div>',
     '      <div class="flex items-center gap-2">',
-    '        <div class="flex items-center bg-black/20 rounded-full p-0.5 text-[11px] font-bold">',
-    '          <button onclick="changeDetailLang(\'zh\')" id="dLang-zh" class="px-2 py-0.5 rounded-full bg-white text-red-600 transition">CN</button>',
-    '          <button onclick="changeDetailLang(\'en\')" id="dLang-en" class="px-2 py-0.5 rounded-full text-white/90 transition">EN</button>',
-    '          <button onclick="changeDetailLang(\'ms\')" id="dLang-ms" class="px-2 py-0.5 rounded-full text-white/90 transition">BM</button>',
-    '        </div>',
-    '        <button onclick="sharePostLink()" id="shareBtn" class="bg-white text-red-600 px-2.5 py-1 rounded-full text-xs font-extrabold shadow-xs active:scale-95 transition">',
-    '          🔗 分享',
-    '        </button>',
+    '        <button type="button" onclick="copyPageUrl()" class="bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-xl text-xs font-bold transition">🔗 分享链接</button>',
+    '        <a href="/" class="bg-white text-red-600 px-3.5 py-1.5 rounded-xl text-xs font-extrabold shadow-xs hover:bg-red-50 transition">返回首页</a>',
     '      </div>',
-    '    </header>',
-    '    <div id="loadingBox" class="p-6 text-center text-gray-400 text-sm py-20">',
-    '      <div class="text-3xl mb-2 animate-bounce">⏳</div>',
-    '      <div id="txtLoading">正在加载详细信息...</div>',
     '    </div>',
-    '    <main id="detailMain" class="hidden flex-1 pb-28">',
-    '      <div id="heroImageBox" class="bg-slate-900 relative hidden p-2.5">',
-    '        <div class="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-slate-950">',
-    '          <img id="heroImg" src="" alt="" onclick="openDetailLightbox()" class="w-full h-full object-contain mx-auto cursor-zoom-in transition" />',
-    '          <span id="heroPhotoCounter" class="hidden absolute top-2.5 left-2.5 bg-black/70 text-white text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full backdrop-blur-xs">1 / 1</span>',
-    '          <span id="heroZoomHint" class="absolute bottom-2.5 right-2.5 bg-black/65 text-white text-[10px] font-bold px-2 py-1 rounded-full">🔍 点击放大</span>',
-    '          <button type="button" id="heroPrevBtn" onclick="shiftHeroPhoto(-1)" class="hidden absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/60 hover:bg-black/80 text-white font-bold flex items-center justify-center">‹</button>',
-    '          <button type="button" id="heroNextBtn" onclick="shiftHeroPhoto(1)" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/60 hover:bg-black/80 text-white font-bold flex items-center justify-center">›</button>',
-    '        </div>',
-    '        <div id="heroThumbStrip" class="hidden flex items-center gap-2 overflow-x-auto no-scrollbar mt-2 pb-0.5"></div>',
+    '  </header>',
+    '  <div class="max-w-6xl w-full mx-auto px-4 pt-4">',
+    '    <nav class="text-xs text-slate-400 flex items-center gap-2 flex-wrap">',
+    '      <a href="/" class="hover:text-red-600">大马吉通首页</a>',
+    '      <span>/</span>',
+    '      <span>' + escapeHtml(catText) + '</span>',
+    '      <span>/</span>',
+    '      <span>' + escapeHtml(cityText) + '</span>',
+    '      <span>/</span>',
+    '      <span class="text-slate-600 font-semibold truncate max-w-xs">' + escapeHtml(rawTitle) + '</span>',
+    '    </nav>',
+    '  </div>',
+    '  <main class="max-w-6xl w-full mx-auto px-4 py-5 flex-1">',
+    '    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">',
+    '      <div class="lg:col-span-2 space-y-5">',
+    '        <article class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs">',
+    '          <div class="flex items-center gap-2 flex-wrap mb-3">',
+    '            <span class="bg-red-50 text-red-600 text-xs font-extrabold px-2.5 py-1 rounded-lg">' + escapeHtml(catText) + '</span>',
+    '            <span class="bg-slate-100 text-slate-600 text-xs font-semibold px-2.5 py-1 rounded-lg">📍 ' + escapeHtml(cityText) + '</span>',
+    (dateText ? '            <span class="text-xs text-slate-400 ml-auto">发布于 ' + escapeHtml(dateText) + '</span>' : ''),
+    '          </div>',
+    '          <h1 class="text-xl sm:text-2xl font-black text-slate-900 leading-snug mb-3">' + escapeHtml(rawTitle) + '</h1>',
+    '          <div class="text-2xl sm:text-3xl font-black text-red-600 mb-5">' + escapeHtml(priceText) + '</div>',
+    mediaSection,
+    '          <div class="border-t border-slate-100 pt-5">',
+    '            <h2 class="text-sm font-extrabold text-slate-900 mb-3">详细信息说明</h2>',
+    '            <div class="text-sm sm:text-base text-slate-700 leading-relaxed whitespace-pre-line">' + escapeHtml(descText) + '</div>',
+    '          </div>',
+    '        </article>',
+    '        <section class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-2.5">',
+    '          <div class="flex items-center justify-between">',
+    '            <h3 class="font-extrabold text-sm text-slate-800">🏪 信息说明与店主权益</h3>',
+    '            <span class="text-[11px] bg-emerald-100 text-emerald-700 font-bold px-2.5 py-0.5 rounded-full">免费认证</span>',
+    '          </div>',
+    '          <p class="text-xs text-slate-500 leading-relaxed">本页基础信息由公开商业资料或用户发布整理收录，旨在方便马来西亚本地用户检索与导航。若您是本店负责人，欢迎免费认领店铺、更新营业时间与招牌优惠；如需修改联系方式或申请下架，请联系平台客服处理。</p>',
+    '          <div class="flex items-center gap-3 pt-1 flex-wrap">',
+    '            <a href="' + escapeHtml(claimUrl) + '" target="_blank" rel="noopener noreferrer" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-xl transition">✅ 我是店主 · 免费认领</a>',
+    '            <a href="' + escapeHtml(removeUrl) + '" target="_blank" rel="noopener noreferrer" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2 rounded-xl transition">✏️ 纠错 / 申请下架</a>',
+    '          </div>',
+    '        </section>',
     '      </div>',
-    '      <div id="detailLightbox" onclick="closeDetailLightbox()" class="fixed inset-0 bg-black/95 z-50 hidden flex flex-col items-center justify-center p-3">',
-    '        <button type="button" onclick="closeDetailLightbox()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/15 text-white font-bold flex items-center justify-center">✕</button>',
-    '        <div id="detailLightboxCounter" class="text-white/80 text-xs font-mono mb-2">1 / 1</div>',
-    '        <img id="detailLightboxImg" src="" onclick="event.stopPropagation(); shiftHeroPhoto(1);" class="max-w-full max-h-[78vh] object-contain rounded-xl shadow-2xl cursor-pointer" />',
-    '        <div id="detailLightboxNav" class="hidden flex items-center gap-4 mt-4">',
-    '          <button type="button" id="lbPrevTxt" onclick="event.stopPropagation(); shiftHeroPhoto(-1);" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-4 py-2 rounded-full">‹ 上一张</button>',
-    '          <button type="button" id="lbNextTxt" onclick="event.stopPropagation(); shiftHeroPhoto(1);" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-4 py-2 rounded-full">下一张 ›</button>',
+    '      <aside class="space-y-5 lg:sticky lg:top-20">',
+    '        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-3">',
+    '          <div class="text-xs text-slate-400 font-bold">参考价格 / 优惠</div>',
+    '          <div class="text-2xl font-black text-red-600">' + escapeHtml(priceText) + '</div>',
+    '          <a href="' + escapeHtml(waUrl) + '"' + waTarget + ' class="block w-full text-center bg-gradient-to-r from-green-600 to-emerald-600 hover:opacity-95 text-white font-extrabold text-sm py-3.5 rounded-xl shadow-sm transition">' + escapeHtml(waLabel) + '</a>',
+    '          <button type="button" onclick="copyPageUrl()" class="block w-full text-center bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-xl transition">🔗 复制本页链接分享给好友</button>',
     '        </div>',
-    '      </div>',
-    '      <section class="bg-white p-4 shadow-xs border-b border-gray-100">',
-    '        <div class="flex items-center justify-between gap-2 mb-2.5">',
-    '          <div class="flex items-center gap-1.5 flex-wrap">',
-    '            <span id="pinBadge" class="hidden vip-badge text-[10px] px-2 py-0.5 rounded-md">🔥 置顶推荐</span>',
-    '            <span id="catBadge" class="bg-red-50 text-red-600 text-xs font-bold px-2.5 py-0.5 rounded-md">--</span>',
-    '            <span id="cityBadge" class="bg-slate-100 text-slate-600 text-xs font-medium px-2.5 py-0.5 rounded-md">📍 --</span>',
+    '        <div class="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-2xl p-5 text-white shadow-sm space-y-3">',
+    '          <div class="text-xs text-emerald-100 font-semibold">大马吉通实景地图 · 一键导航</div>',
+    '          <div class="font-extrabold text-sm">📍 ' + escapeHtml(mapInfo.addr || (cityText + ' · ' + pureTitle)) + '</div>',
+    '          <a href="' + escapeHtml(inAppMapUrl) + '" class="block w-full text-center bg-white text-emerald-700 hover:bg-emerald-50 font-black text-xs py-2.5 rounded-xl transition">🧭 打开站内地图导航</a>',
+    '          <div class="grid grid-cols-2 gap-2 pt-1 text-xs font-bold text-center">',
+    '            <a href="' + escapeHtml(gmapUrl) + '" target="_blank" rel="noopener noreferrer" class="bg-white/15 hover:bg-white/25 py-2 rounded-xl transition">🗺️ Google Maps</a>',
+    '            <a href="' + escapeHtml(wazeUrl) + '" target="_blank" rel="noopener noreferrer" class="bg-white/15 hover:bg-white/25 py-2 rounded-xl transition">🚗 Waze 导航</a>',
     '          </div>',
-    '          <button id="transBtn" onclick="handleTranslate()" class="text-[11px] bg-blue-50 hover:bg-blue-100 text-blue-600 font-bold px-2.5 py-1 rounded-full transition shrink-0">',
-    '            🌐 翻译',
-    '          </button>',
     '        </div>',
-    '        <div id="transTag" class="hidden text-[11px] text-blue-600 font-semibold mb-1"></div>',
-    '        <h1 id="postTitle" class="text-lg font-black text-gray-900 leading-snug mb-2">--</h1>',
-    '        <div class="flex items-baseline justify-between">',
-    '          <div id="postPrice" class="text-2xl font-black text-red-600">--</div>',
-    '          <div id="postDate" class="text-xs text-gray-400">--</div>',
+    '        <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-4 text-xs text-amber-800 space-y-1">',
+    '          <div class="font-bold">🛡️ 安全交易提醒</div>',
+    '          <p class="text-[11px] leading-relaxed text-amber-700">线下看房、面试或二手面交请选择公共场所，核实对方身份与物品状况后再付款，切勿提前转账定金。</p>',
     '        </div>',
-    '      </section>',
-    '      <section class="mx-3 mt-3 bg-gradient-to-r from-emerald-600 to-teal-700 rounded-2xl p-3.5 text-white shadow-md">',
-    '        <div class="flex items-center justify-between gap-3">',
-    '          <div class="min-w-0">',
-    '            <div class="text-[11px] text-emerald-100 font-semibold" id="txtNavSub">大马吉通站内实景地图 · 语音带路</div>',
-    '            <div id="navLocationLabel" class="font-extrabold text-sm truncate mt-0.5">📍 前往该区域查看周边与路线</div>',
-    '          </div>',
-    '          <a id="goMapBtn" href="/map.html" class="bg-white text-emerald-700 hover:bg-emerald-50 px-3.5 py-2 rounded-xl text-xs font-black shadow shrink-0 active:scale-95 transition">',
-    '            🧭 站内导航',
-    '          </a>',
-    '        </div>',
-    '        <div class="mt-2.5 pt-2.5 border-t border-white/15 flex items-center gap-2 text-[11px] font-bold">',
-    '          <span id="txtExtNav" class="text-emerald-100 shrink-0">外部App直达：</span>',
-    '          <a id="gmapExtBtn" href="#" target="_blank" rel="noopener noreferrer" class="bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg transition">🗺️ Google Maps</a>',
-    '          <a id="wazeExtBtn" href="#" target="_blank" rel="noopener noreferrer" class="bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg transition">🚗 Waze</a>',
-    '        </div>',
-    '      </section>',
-    '      <section class="mx-3 mt-3 bg-white rounded-2xl p-4 shadow-xs border border-gray-100">',
-    '        <h2 id="txtDescTitle" class="text-xs font-extrabold text-gray-400 uppercase tracking-wider mb-2">详细信息说明</h2>',
-    '        <div id="postDesc" class="text-sm text-gray-700 leading-relaxed whitespace-pre-line">--</div>',
-    '      </section>',
-    '      <section class="mx-3 mt-3 bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs text-slate-700 space-y-2">',
-    '        <div class="flex items-center justify-between gap-2">',
-    '          <div class="font-extrabold text-slate-800 flex items-center gap-1">',
-    '            <span>🏪</span><span id="txtOwnerTitle">信息说明与店主权益</span>',
-    '          </div>',
-    '          <span class="text-[10px] bg-emerald-100 text-emerald-700 font-bold px-2 py-0.5 rounded-full" id="txtFreeBadge">免费认证</span>',
-    '        </div>',
-    '        <p id="txtOwnerBody" class="text-[11px] leading-relaxed text-slate-600">',
-    '          本页门店基础信息由公开商业资料整理收录，旨在方便本地用户检索与导航。若您是本店负责人，欢迎免费认领店铺、更新营业时间与招牌优惠；如需修改联系方式或申请下架，请联系平台客服立即处理。',
-    '        </p>',
-    '        <div class="flex items-center gap-2 pt-0.5">',
-    '          <a id="claimOwnerBtn" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 text-center bg-slate-900 hover:bg-slate-800 text-white font-bold text-[11px] py-2 px-3 rounded-xl transition">✅ 我是店主 · 免费认领</a>',
-    '          <a id="removeOwnerBtn" href="#" target="_blank" rel="noopener noreferrer" class="text-center bg-white hover:bg-gray-100 text-slate-600 border border-slate-300 font-bold text-[11px] py-2 px-3 rounded-xl transition">✏️ 纠错 / 申请下架</a>',
-    '        </div>',
-    '      </section>',
-    '      <section class="mx-3 mt-3 bg-amber-50/80 border border-amber-200/80 rounded-2xl p-3.5 text-xs text-amber-800 space-y-1">',
-    '        <div class="font-bold flex items-center gap-1"><span>🛡️</span><span id="txtSafeTitle">大马吉通安全交易提醒</span></div>',
-    '        <p id="txtSafeBody" class="text-[11px] leading-relaxed text-amber-700">线下看房、面试或二手面交请尽量选择公共场所，核实对方身份与物品状况后再付款，切勿提前转账定金。</p>',
-    '      </section>',
-    '      <section id="relatedSection" class="mx-3 mt-4 hidden">',
-    '        <div class="flex items-center gap-2 mb-2.5 px-1">',
-    '          <span class="w-1 h-4 bg-red-600 rounded-full"></span>',
-    '          <h3 id="txtRelatedTitle" class="font-extrabold text-sm text-gray-800">同类热门推荐</h3>',
-    '        </div>',
-    '        <div id="relatedList" class="space-y-2"></div>',
-    '      </section>',
-    '      <footer class="mx-3 mt-6 pt-4 border-t border-gray-200/80 text-center text-[11px] text-slate-400 space-y-1.5">',
-    '        <div class="flex items-center justify-center gap-3 flex-wrap">',
-    '          <a href="/legal.html#privacy" id="txtFooterPrivacy" class="hover:text-gray-600 underline">隐私政策 (PDPA)</a>',
-    '          <span>·</span>',
-    '          <a href="/legal.html#terms" id="txtFooterTerms" class="hover:text-gray-600 underline">免责声明与协议</a>',
-    '          <span>·</span>',
-    '          <a id="footerContactBtn" href="#" target="_blank" rel="noopener noreferrer" class="hover:text-gray-600 underline">联系与删改通道</a>',
-    '        </div>',
-    '        <div id="txtCopyright">© 2026 大马吉通 DamaJitong.com · 马来西亚本地生活目录</div>',
-    '      </footer>',
-    '    </main>',
-    '    <div id="bottomActionBar" class="hidden fixed bottom-0 max-w-md w-full bg-white/95 backdrop-blur border-t border-gray-200 px-3 pt-2.5 bottom-safe-bar z-40 flex items-center gap-2 shadow-[0_-4px_15px_rgba(0,0,0,0.05)]">',
-    '      <button onclick="toggleDetailFav()" id="favBtn" class="px-3.5 py-3 rounded-xl border border-gray-200 font-bold text-xs text-gray-700 flex flex-col items-center justify-center shrink-0">',
-    '        <span>☆ 收藏</span>',
-    '      </button>',
-    '      <a id="bottomMapBtn" href="/map.html" class="px-3.5 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-xs flex items-center justify-center gap-1 shrink-0">',
-    '        <span>🧭</span><span id="txtBottomNav">导航</span>',
-    '      </a>',
-    '      <a id="waBtn" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 bg-gradient-to-r from-green-600 to-emerald-600 text-white font-extrabold text-sm py-3 rounded-xl shadow-md hover:opacity-95 transition flex items-center justify-center gap-1.5">',
-    '        <span>💬</span><span id="txtWaBtn">联系 WhatsApp</span>',
-    '      </a>',
+    relatedHtml,
+    '      </aside>',
     '    </div>',
-    '  </div>',
-    '  <div id="detailToastBox" class="fixed top-16 inset-x-0 z-[70] flex justify-center pointer-events-none px-4">',
-    '    <div id="detailToastMsg" class="hidden bg-slate-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl border border-white/15 backdrop-blur-md transition-all"></div>',
-    '  </div>',
+    '  </main>',
+    '  <footer class="bg-white border-t border-slate-200/80 mt-10 py-6 text-center text-xs text-slate-400 space-y-2">',
+    '    <div class="flex items-center justify-center gap-4 flex-wrap">',
+    '      <a href="/" class="hover:text-slate-600">网站首页</a>',
+    '      <a href="/legal.html#privacy" class="hover:text-slate-600">隐私政策 (PDPA)</a>',
+    '      <a href="/legal.html#terms" class="hover:text-slate-600">免责声明与协议</a>',
+    '      <a href="' + escapeHtml(removeUrl) + '" target="_blank" rel="noopener noreferrer" class="hover:text-slate-600">联系与删改通道</a>',
+    '    </div>',
+    '    <div>© 2026 大马吉通 DamaJitong.com · 马来西亚本地生活分类信息平台</div>',
+    '  </footer>',
     '  <script>',
-    '    const ADMIN_WA = \'601125534643\';',
-    '    const SERVER_POST_ID = ' + bt + safeId + bt + ';',
-    '    const DETAIL_I18N = {',
-    '      zh: {',
-    '        back: \'返回首页\', header: \'信息详情\', share: \'🔗 分享\', sharedAlert: \'已复制分享链接！可直接粘贴发给好友或 WhatsApp 群聊。\',',
-    '        loading: \'正在加载详细信息...\', pin: \'🔥 置顶推荐\', transBtn: \'🌐 翻译成中文\', origBtn: \'↩ 显示原文\',',
-    '        zoomHint: \'🔍 点击放大\', lbPrev: \'‹ 上一张\', lbNext: \'下一张 ›\',',
-    '        transDone: \'已自动翻译为中文\', navSub: \'大马吉通站内实景地图 · 语音带路\', navGo: \'🧭 站内导航\',',
-    '        extNav: \'外部App直达：\', addrPrefix: \'📍 地址：\',',
-    '        autoDirNote: \'由用户搜索自动收录至大马吉通本地目录\',',
-    '        descTitle: \'详细信息说明\', noDesc: \'发布者未填写更多补充说明。\',',
-    '        ownerTitle: \'信息说明与店主权益\', freeBadge: \'免费认证\',',
-    '        ownerBody: \'本页门店基础信息由公开商业资料整理收录，旨在方便本地用户检索与导航。若您是本店负责人，欢迎免费认领店铺、更新营业时间与招牌优惠；如需修改联系方式或申请下架，请联系平台客服立即处理。\',',
-    '        claimBtn: \'✅ 我是店主 · 免费认领\', removeBtn: \'✏️ 纠错 / 申请下架\',',
-    '        claimWaMsg: (id, title, url) => \'你好，我是【大马吉通】收录店铺「\' + title + \'」(ID:\' + id + \') 的店主，我想申请免费认领并更新店铺资料。链接：\' + url,',
-    '        removeWaMsg: (id, title, url) => \'你好，我是「\' + title + \'」(ID:\' + id + \') 相关负责人，我想申请修改或下架该条收录信息。链接：\' + url,',
-    '        safeTitle: \'大马吉通安全交易提醒\', safeBody: \'线下看房、面试或二手面交请尽量选择公共场所，核实对方身份与物品状况后再付款，切勿提前转账定金。\',',
-    '        relatedTitle: \'同类热门推荐\', fav: \'☆ 收藏\', faved: \'⭐ 已收藏\', bottomNav: \'导航\', waBtn: \'联系 WhatsApp\',',
-    '        footerPrivacy: \'隐私政策 (PDPA)\', footerTerms: \'免责声明与协议\', footerContact: \'联系与删改通道\',',
-    '        copyright: \'© 2026 大马吉通 DamaJitong.com · 马来西亚本地生活目录\',',
-    '        waHello: (title) => \'你好，我在【大马吉通】看到贵店信息：\' + title + \'，想咨询一下！\',',
-    '        cats: { \'找房子\': \'找房子\', \'找工作\': \'找工作\', \'二手闲置\': \'二手闲置\', \'本地优惠\': \'本地商家\' }',
-    '      },',
-    '      en: {',
-    '        back: \'Home\', header: \'Listing Details\', share: \'🔗 Share\', sharedAlert: \'Link copied! You can paste and share it on WhatsApp now.\',',
-    '        loading: \'Loading details...\', pin: \'🔥 Featured\', transBtn: \'🌐 Translate to English\', origBtn: \'↩ Original\',',
-    '        zoomHint: \'🔍 Tap to Zoom\', lbPrev: \'‹ Prev\', lbNext: \'Next ›\',',
-    '        transDone: \'Auto-translated to English\', navSub: \'In-App Navigation & Voice Guidance\', navGo: \'🧭 In-App Map\',',
-    '        extNav: \'Open in App:\', addrPrefix: \'📍 Address: \',',
-    '        autoDirNote: \'Added to DamaJitong Local Directory via search · Tap to navigate\',',
-    '        descTitle: \'Description\', noDesc: \'No additional description provided.\',',
-    '        ownerTitle: \'Listing Notice & Owner Rights\', freeBadge: \'Free Claim\',',
-    '        ownerBody: \'Basic business details are compiled from publicly available sources to help local users navigate. If you are the owner, claim your listing for free to update hours or promos, or contact us anytime for edits/removal.\',',
-    '        claimBtn: \'✅ Owner · Claim Free\', removeBtn: \'✏️ Edit / Remove\',',
-    '        claimWaMsg: (id, title, url) => \'Hi DamaJitong, I am the owner of "\' + title + \'" (ID:\' + id + \') and would like to claim & update my listing. Link: \' + url,',
-    '        removeWaMsg: (id, title, url) => \'Hi DamaJitong, I am requesting an edit or removal for "\' + title + \'" (ID:\' + id + \'). Link: \' + url,',
-    '        safeTitle: \'Safety Reminder\', safeBody: \'Meet in public places and verify details before making any advance payment or deposit.\',',
-    '        relatedTitle: \'Similar Listings\', fav: \'☆ Save\', faved: \'⭐ Saved\', bottomNav: \'Map\', waBtn: \'WhatsApp Now\',',
-    '        footerPrivacy: \'Privacy Policy (PDPA)\', footerTerms: \'Disclaimer & Terms\', footerContact: \'Contact / Removal\',',
-    '        copyright: \'© 2026 DamaJitong.com · Malaysia Local Directory\',',
-    '        waHello: (title) => \'Hi, I found your business "\' + title + \'" on DamaJitong and would like to inquire!\',',
-    '        cats: { \'找房子\': \'Property\', \'找工作\': \'Jobs\', \'二手闲置\': \'Preloved\', \'本地优惠\': \'Local Biz\' }',
-    '      },',
-    '      ms: {',
-    '        back: \'Utama\', header: \'Butiran Iklan\', share: \'🔗 Kongsi\', sharedAlert: \'Pautan disalin! Sedia untuk dikongsi ke WhatsApp.\',',
-    '        loading: \'Memuatkan butiran...\', pin: \'🔥 Pilihan\', transBtn: \'🌐 Terjemah ke BM\', origBtn: \'↩ Teks Asal\',',
-    '        zoomHint: \'🔍 Tekan Besarkan\', lbPrev: \'‹ Sebelum\', lbNext: \'Seterusnya ›\',',
-    '        transDone: \'Diterjemah ke Bahasa Melayu\', navSub: \'Navigasi Terus & Panduan Suara\', navGo: \'🧭 Peta Dalam App\',',
-    '        extNav: \'Buka di App:\', addrPrefix: \'📍 Alamat: \',',
-    '        autoDirNote: \'Ditambah ke Direktori Tempatan DamaJitong melalui carian · Tekan untuk navigasi\',',
-    '        descTitle: \'Keterangan Lanjut\', noDesc: \'Tiada maklumat tambahan dinyatakan.\',',
-    '        ownerTitle: \'Notis Penyenaraian & Hak Pemilik\', freeBadge: \'Tuntutan Percuma\',',
-    '        ownerBody: \'Maklumat asas perniagaan dikumpulkan daripada sumber terbuka untuk memudahkan navigasi pengguna. Jika anda pemilik premis, tuntut profil secara percuma atau hubungi kami untuk pindaan/pemadaman.\',',
-    '        claimBtn: \'✅ Pemilik · Tuntut Percuma\', removeBtn: \'✏️ Pinda / Padam\',',
-    '        claimWaMsg: (id, title, url) => \'Salam DamaJitong, saya pemilik "\' + title + \'" (ID:\' + id + \') dan ingin menuntut profil perniagaan saya secara percuma. Pautan: \' + url,',
-    '        removeWaMsg: (id, title, url) => \'Salam DamaJitong, saya ingin memohon pindaan atau pemadaman maklumat bagi "\' + title + \'" (ID:\' + id + \'). Pautan: \' + url,',
-    '        safeTitle: \'Tip Keselamatan\', safeBody: \'Sila berjumpa di tempat awam dan sahkan maklumat sebelum membuat sebarang bayaran pendahuluan.\',',
-    '        relatedTitle: \'Iklan Berkaitan\', fav: \'☆ Simpan\', faved: \'⭐ Disimpan\', bottomNav: \'Peta\', waBtn: \'Hubungi WhatsApp\',',
-    '        footerPrivacy: \'Dasar Privasi (PDPA)\', footerTerms: \'Penafian & Terma\', footerContact: \'Hubungi / Padam Data\',',
-    '        copyright: \'© 2026 DamaJitong.com · Direktori Tempatan Malaysia\',',
-    '        waHello: (title) => \'Salam, saya jumpa kedai anda "\' + title + \'" di DamaJitong. Boleh saya bertanya?\',',
-    '        cats: { \'找房子\': \'Rumah Sewa\', \'找工作\': \'Kerja Kosong\', \'二手闲置\': \'Terpakai\', \'本地优惠\': \'Perniagaan\' }',
-    '      }',
-    '    };',
-    '    const TAG_TRANSLATIONS = {',
-    '      \'本地美食\': { zh: \'本地美食\', en: \'Food & Dining\', ms: \'Makanan\' },',
-    '      \'生活服务\': { zh: \'生活服务\', en: \'Services\', ms: \'Servis\' },',
-    '      \'便民医疗\': { zh: \'便民医疗\', en: \'Clinic & Health\', ms: \'Klinik & Kesihatan\' },',
-    '      \'美容美发\': { zh: \'美容美发\', en: \'Beauty & Spa\', ms: \'Kecantikan\' },',
-    '      \'汽车服务\': { zh: \'汽车服务\', en: \'Auto Care\', ms: \'Bengkel Kereta\' },',
-    '      \'收录商户\': { zh: \'收录商户\', en: \'Directory\', ms: \'Direktori\' }',
-    '    };',
-    '    function showDetailToast(msg) {',
-    '      var el = document.getElementById(\'detailToastMsg\');',
-    '      if (!el || !msg) return;',
-    '      el.textContent = msg;',
-    '      el.classList.remove(\'hidden\');',
-    '      clearTimeout(window._detToastTimer);',
-    '      window._detToastTimer = setTimeout(function() { el.classList.add(\'hidden\'); }, 2200);',
+    '    function setMainPhoto(src) {',
+    '      var img = document.getElementById("mainGalleryImg");',
+    '      if (img && src) img.src = src;',
     '    }',
-    '    function localizeTitleString(rawTitle, lang) {',
-    '      var s = String(rawTitle || \'\').trim();',
-    '      if (!s) return \'\';',
-    '      if (lang !== \'zh\') {',
-    '        s = s.replace(/【([^】]+)】/g, function(_, inner) {',
-    '          var parts = inner.split(/[·・/]/).map(function(x) { return x.trim(); }).filter(Boolean);',
-    '          var mapped = parts.map(function(p) {',
-    '            if (TAG_TRANSLATIONS[p]) return TAG_TRANSLATIONS[p][lang] || TAG_TRANSLATIONS[p].en;',
-    '            if (/[一-龥]/.test(p)) return lang === \'ms\' ? \'Direktori\' : \'Directory\';',
-    '            return p;',
-    '          });',
-    '          return \'[\' + mapped.join(\' · \') + \'] \';',
-    '        });',
-    '        s = s.replace(/·[一-龥]+/g, function(m) {',
-    '          var word = m.slice(1);',
-    '          if (TAG_TRANSLATIONS[word]) return \' · \' + (TAG_TRANSLATIONS[word][lang] || TAG_TRANSLATIONS[word].en);',
-    '          return \'\';',
-    '        });',
-    '      }',
-    '      return s.replace(/\\s{2,}/g, \' \').trim();',
-    '    }',
-    '    function localizeDescriptionString(rawDesc, lang) {',
-    '      var t = DETAIL_I18N[lang] || DETAIL_I18N.zh;',
-    '      var d = String(rawDesc || \'\')',
-    '        .replace(/\\n?\\[\\[MAP:[^\\]]+\\]\\]/g, \'\')',
-    '        .replace(/\\n?\\[\\[IMGS:\\[[\\s\\S]*?\\]\\]\\]/g, \'\')',
-    '        .replace(/\\n?\\[\\[HALAL:[^\\]]+\\]\\]/gi, \'\')',
-    '        .trim();',
-    '      if (!d) return t.noDesc;',
-    '      if (lang !== \'zh\') {',
-    '        d = d.replace(/📍\\s*地址[：:]\\s*/g, t.addrPrefix);',
-    '        d = d.replace(/由用户搜索自动收录至大马吉通本地目录/g, t.autoDirNote);',
-    '        d = d.replace(/[一-龥]{2,}[：:]\\s*/g, \'\');',
-    '      }',
-    '      return d.replace(/\\n{3,}/g, \'\\n\\n\').trim() || t.noDesc;',
-    '    }',
-    '    const DETAIL_TRANS_CACHE_KEY = \'dama_trans_cache_v1\';',
-    '    let detailTransCache = {};',
-    '    try { detailTransCache = JSON.parse(localStorage.getItem(DETAIL_TRANS_CACHE_KEY) || \'{}\'); } catch (e) {}',
-    '    let heroPhotos = [];',
-    '    let heroPhotoIndex = 0;',
-    '    let currentPost = null;',
-    '    let relatedPostsCache = [];',
-    '    let isTranslated = false;',
-    '    function extractAllPostPhotos(post) {',
-    '      var list = [];',
-    '      var add = function(u) { if (typeof u === \'string\' && u.trim() && list.indexOf(u.trim()) === -1) list.push(u.trim()); };',
-    '      add(post && post.image_url);',
-    '      if (post && Array.isArray(post.images)) post.images.forEach(add);',
-    '      var blob = ((post && (post.description || post.desc_zh || post.desc_en || post.desc_ms)) || \'\');',
-    '      var m = blob.match(/\\[\\[IMGS:(\\[[\\s\\S]*?\\])\\]\\]/);',
-    '      if (m) { try { var parsed = JSON.parse(m[1]); if (Array.isArray(parsed)) parsed.forEach(add); } catch (_) {} }',
-    '      return list;',
-    '    }',
-    '    function renderHeroGallery(photos, startIdx) {',
-    '      if (typeof startIdx === \'undefined\') startIdx = 0;',
-    '      var box = document.getElementById(\'heroImageBox\');',
-    '      var img = document.getElementById(\'heroImg\');',
-    '      var counter = document.getElementById(\'heroPhotoCounter\');',
-    '      var prevBtn = document.getElementById(\'heroPrevBtn\');',
-    '      var nextBtn = document.getElementById(\'heroNextBtn\');',
-    '      var thumbStrip = document.getElementById(\'heroThumbStrip\');',
-    '      if (!photos || photos.length === 0) { box.classList.add(\'hidden\'); return; }',
-    '      heroPhotos = photos;',
-    '      heroPhotoIndex = ((startIdx % photos.length) + photos.length) % photos.length;',
-    '      box.classList.remove(\'hidden\');',
-    '      img.src = heroPhotos[heroPhotoIndex];',
-    '      if (photos.length > 1) {',
-    '        counter.innerText = (heroPhotoIndex + 1) + \' / \' + photos.length;',
-    '        counter.classList.remove(\'hidden\');',
-    '        prevBtn.classList.remove(\'hidden\');',
-    '        nextBtn.classList.remove(\'hidden\');',
-    '        thumbStrip.classList.remove(\'hidden\');',
-    '        thumbStrip.innerHTML = heroPhotos.map(function(u, idx) {',
-    '          return \'<button type="button" onclick="selectHeroPhoto(\' + idx + \')" class="w-14 h-14 rounded-xl overflow-hidden shrink-0 border-2 transition \' + (idx === heroPhotoIndex ? \'border-amber-400\' : \'border-transparent opacity-65 hover:opacity-100\') + \'"><img src="\' + u + \'" class="w-full h-full object-cover" /></button>\';',
-    '        }).join(\'\');',
-    '      } else {',
-    '        counter.classList.add(\'hidden\'); prevBtn.classList.add(\'hidden\'); nextBtn.classList.add(\'hidden\'); thumbStrip.classList.add(\'hidden\');',
-    '      }',
-    '      var lb = document.getElementById(\'detailLightbox\');',
-    '      if (lb && !lb.classList.contains(\'hidden\')) {',
-    '        document.getElementById(\'detailLightboxImg\').src = heroPhotos[heroPhotoIndex];',
-    '        document.getElementById(\'detailLightboxCounter\').innerText = (heroPhotoIndex + 1) + \' / \' + heroPhotos.length;',
+    '    function copyPageUrl() {',
+    '      if (navigator.clipboard) {',
+    '        navigator.clipboard.writeText(window.location.href).then(function() { alert("已复制本页链接！"); });',
     '      }',
     '    }',
-    '    function selectHeroPhoto(idx) { if (heroPhotos.length) renderHeroGallery(heroPhotos, idx); }',
-    '    function shiftHeroPhoto(delta) { if (heroPhotos.length) renderHeroGallery(heroPhotos, heroPhotoIndex + delta); }',
-    '    function openDetailLightbox() {',
-    '      if (!heroPhotos.length) return;',
-    '      var lb = document.getElementById(\'detailLightbox\');',
-    '      document.getElementById(\'detailLightboxImg\').src = heroPhotos[heroPhotoIndex];',
-    '      document.getElementById(\'detailLightboxCounter\').innerText = (heroPhotoIndex + 1) + \' / \' + heroPhotos.length;',
-    '      var nav = document.getElementById(\'detailLightboxNav\');',
-    '      if (heroPhotos.length > 1) nav.classList.remove(\'hidden\'); else nav.classList.add(\'hidden\');',
-    '      lb.classList.remove(\'hidden\');',
-    '    }',
-    '    function closeDetailLightbox() { document.getElementById(\'detailLightbox\').classList.add(\'hidden\'); }',
-    '    function cleanMapText(str) {',
-    '      return String(str || \'\').replace(/[()（）\\[\\]]/g, \' \').replace(/\\s*,\\s*,+/g, \',\').replace(/^[\\s,·-]+|[\\s,·-]+$/g, \'\').replace(/\\s{2,}/g, \' \').trim();',
-    '    }',
-    '    function extractMapMeta(post) {',
-    '      var raw = (post && post.description) || \'\';',
-    '      var match = raw.match(/\\[\\[MAP:([^|\\]]*)\\|([^\\]]*)\\]\\]/);',
-    '      var lat = null, lng = null, addr = \'\';',
-    '      if (match) {',
-    '        var parts = (match[1] || \'\').split(\',\');',
-    '        var pLat = parseFloat(parts[0]), pLng = parseFloat(parts[1]);',
-    '        if (!Number.isNaN(pLat) && !Number.isNaN(pLng)) { lat = pLat; lng = pLng; }',
-    '        addr = cleanMapText(match[2] || \'\');',
-    '      }',
-    '      var cleanDesc = raw.replace(/\\n?\\[\\[MAP:[^\\]]+\\]\\]/g, \'\').replace(/\\n?\\[\\[IMGS:\\[[\\s\\S]*?\\]\\]\\]/g, \'\').trim();',
-    '      var pureTitle = cleanMapText(String((post && post.title) || \'\').replace(/^【[^】]*】\\s*/, \'\'));',
-    '      var cityPart = cleanMapText((post && post.city) || \'\');',
-    '      var destQuery = addr || (pureTitle ? (pureTitle + \' \' + cityPart).trim() : cleanMapText((post && post.title) || \'\'));',
-    '      return { lat: lat, lng: lng, addr: addr, cleanDesc: cleanDesc, destQuery: destQuery, pureTitle: pureTitle, cityPart: cityPart };',
-    '    }',
-    '    function getLocalizedField(post, baseField, lang) {',
-    '      if (!post) return \'\';',
-    '      var val = \'\';',
-    '      if (lang === \'en\') val = post[baseField + \'_en\'] || post[baseField] || \'\';',
-    '      else if (lang === \'ms\') val = post[baseField + \'_ms\'] || post[baseField] || \'\';',
-    '      else val = post[baseField + \'_zh\'] || post[baseField] || \'\';',
-    '      if (baseField === \'title\') return localizeTitleString(val, lang);',
-    '      return val;',
-    '    }',
-    '    function detectDetailTextLang(text) {',
-    '      if (!text) return \'en\';',
-    '      if (/[一-龥]/.test(text)) return \'zh-CN\';',
-    '      if (/\\b(dan|yang|untuk|dengan|di|ke|dari|ini|itu|bilik|sewa|kerja|murah|jual|beli|rumah|kereta)\\b/i.test(text)) return \'ms\';',
-    '      return \'en\';',
-    '    }',
-    '    async function translateDetailText(text, targetLang) {',
-    '      if (!text || !text.trim()) return text;',
-    '      var tl = targetLang === \'zh\' ? \'zh-CN\' : (targetLang === \'ms\' ? \'ms\' : \'en\');',
-    '      if (detectDetailTextLang(text) === tl) return text;',
-    '      var cacheKey = tl + \'::\' + text.slice(0, 120);',
-    '      if (detailTransCache[cacheKey]) return detailTransCache[cacheKey];',
-    '      var url = \'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=\' + tl + \'&dt=t&q=\' + encodeURIComponent(text.slice(0, 2000));',
-    '      var res = await fetch(url);',
-    '      if (!res.ok) throw new Error(\'HTTP \' + res.status);',
-    '      var json = await res.json();',
-    '      var translated = (json[0] || []).map(function(item) { return item[0]; }).join(\'\');',
-    '      if (translated) {',
-    '        detailTransCache[cacheKey] = translated;',
-    '        try { localStorage.setItem(DETAIL_TRANS_CACHE_KEY, JSON.stringify(detailTransCache)); } catch (e) {}',
-    '        return translated;',
-    '      }',
-    '      return text;',
-    '    }',
-    '    function changeDetailLang(lang) {',
-    '      localStorage.setItem(\'dama_lang\', lang);',
-    '      if (typeof DMJT_API !== \'undefined\' && DMJT_API.setLang) DMJT_API.setLang(lang);',
-    '      [\'zh\', \'en\', \'ms\'].forEach(function(l) {',
-    '        var b = document.getElementById(\'dLang-\' + l);',
-    '        if (b) b.className = l === lang ? \'px-2 py-0.5 rounded-full bg-white text-red-600 transition\' : \'px-2 py-0.5 rounded-full text-white/90 transition\';',
-    '      });',
-    '      if (currentPost) renderDetailPage();',
-    '      if (relatedPostsCache.length > 0) renderRelated(relatedPostsCache);',
-    '    }',
-    '    async function initDetail() {',
-    '      var params = new URLSearchParams(window.location.search);',
-    '      var postId = SERVER_POST_ID || params.get(\'id\');',
-    '      if (!postId) {',
-    '        var m = window.location.pathname.match(/\\/p\\/([^/?#]+)/);',
-    '        if (m) postId = decodeURIComponent(m[1]);',
-    '      }',
-    '      var savedLang = localStorage.getItem(\'dama_lang\') || (typeof DMJT_API !== \'undefined\' && DMJT_API.getLang ? DMJT_API.getLang() : \'zh\');',
-    '      changeDetailLang(savedLang);',
-    '      if (!postId) { window.location.href = \'/\'; return; }',
-    '      try {',
-    '        currentPost = await DMJT_API.getPostById(postId);',
-    '        renderDetailPage();',
-    '        relatedPostsCache = await DMJT_API.getRelatedPosts(currentPost.category, currentPost.id, 4);',
-    '        renderRelated(relatedPostsCache);',
-    '      } catch (err) {',
-    '        document.getElementById(\'loadingBox\').innerHTML = \'<div class="text-red-500 font-bold mb-2">该信息已下架或不存在</div><a href="/" class="inline-block bg-red-600 text-white px-4 py-2 rounded-xl text-xs font-bold">返回首页浏览其他信息</a>\';',
-    '      }',
-    '    }',
-    '    function renderDetailPage() {',
-    '      var lang = localStorage.getItem(\'dama_lang\') || \'zh\';',
-    '      var t = DETAIL_I18N[lang] || DETAIL_I18N.zh;',
-    '      var p = currentPost;',
-    '      var mapMeta = extractMapMeta(p);',
-    '      var localizedTitle = getLocalizedField(p, \'title\', lang);',
-    '      var localizedPrice = getLocalizedField(p, \'price\', lang);',
-    '      var rawLocalizedDesc = (lang === \'en\' && p.desc_en) ? p.desc_en : ((lang === \'ms\' && p.desc_ms) ? p.desc_ms : (p.desc_zh || mapMeta.cleanDesc));',
-    '      var baseDesc = localizeDescriptionString(rawLocalizedDesc, lang);',
-    '      document.title = localizedTitle + \' - DamaJitong MY\';',
-    '      document.getElementById(\'txtBack\').innerText = t.back;',
-    '      document.getElementById(\'txtHeader\').innerText = t.header;',
-    '      document.getElementById(\'shareBtn\').innerText = t.share;',
-    '      document.getElementById(\'pinBadge\').innerText = t.pin;',
-    '      document.getElementById(\'heroZoomHint\').innerText = t.zoomHint;',
-    '      document.getElementById(\'lbPrevTxt\').innerText = t.lbPrev;',
-    '      document.getElementById(\'lbNextTxt\').innerText = t.lbNext;',
-    '      document.getElementById(\'txtNavSub\').innerText = t.navSub;',
-    '      document.getElementById(\'goMapBtn\').innerText = t.navGo;',
-    '      document.getElementById(\'txtExtNav\').innerText = t.extNav;',
-    '      document.getElementById(\'txtDescTitle\').innerText = t.descTitle;',
-    '      document.getElementById(\'txtOwnerTitle\').innerText = t.ownerTitle;',
-    '      document.getElementById(\'txtFreeBadge\').innerText = t.freeBadge;',
-    '      document.getElementById(\'txtOwnerBody\').innerText = t.ownerBody;',
-    '      document.getElementById(\'claimOwnerBtn\').innerText = t.claimBtn;',
-    '      document.getElementById(\'removeOwnerBtn\').innerText = t.removeBtn;',
-    '      document.getElementById(\'txtSafeTitle\').innerText = t.safeTitle;',
-    '      document.getElementById(\'txtSafeBody\').innerText = t.safeBody;',
-    '      document.getElementById(\'txtRelatedTitle\').innerText = t.relatedTitle;',
-    '      document.getElementById(\'txtBottomNav\').innerText = t.bottomNav;',
-    '      document.getElementById(\'txtFooterPrivacy\').innerText = t.footerPrivacy;',
-    '      document.getElementById(\'txtFooterTerms\').innerText = t.footerTerms;',
-    '      document.getElementById(\'footerContactBtn\').innerText = t.footerContact;',
-    '      document.getElementById(\'txtCopyright\').innerText = t.copyright;',
-    '      renderHeroGallery(extractAllPostPhotos(p), 0);',
-    '      if (p.is_pinned) document.getElementById(\'pinBadge\').classList.remove(\'hidden\');',
-    '      document.getElementById(\'catBadge\').innerText = t.cats[p.category] || p.category;',
-    '      var cityLabel = (typeof DMJT_API !== \'undefined\' && DMJT_API.getRegionLabel) ? DMJT_API.getRegionLabel(p.city, lang) : (p.city || \'Malaysia\');',
-    '      document.getElementById(\'cityBadge\').innerText = \'📍 \' + cityLabel;',
-    '      document.getElementById(\'navLocationLabel\').innerText = mapMeta.addr ? (\'📍 \' + mapMeta.addr) : (\'📍 \' + cityLabel + \' · \' + (mapMeta.pureTitle || localizedTitle));',
-    '      var regionInfo = (typeof DMJT_API !== \'undefined\' && DMJT_API.getRegionInfo) ? DMJT_API.getRegionInfo(p.city) : { lat: 5.4141, lng: 100.3288 };',
-    '      var targetLat = mapMeta.lat != null ? mapMeta.lat : regionInfo.lat;',
-    '      var targetLng = mapMeta.lng != null ? mapMeta.lng : regionInfo.lng;',
-    '      var cleanShopTitle = cleanMapText(localizedTitle.replace(/^【[^】]*】\\s*/, \'\'));',
-    '      var combinedDest = mapMeta.addr ? (mapMeta.addr.toLowerCase().indexOf(cleanShopTitle.toLowerCase()) !== -1 ? mapMeta.addr : (cleanShopTitle + \', \' + mapMeta.addr)) : (cleanShopTitle ? (cleanShopTitle + \' \' + mapMeta.cityPart).trim() : mapMeta.destQuery);',
-    '      var mapUrl = \'/map.html?dest=\' + encodeURIComponent(cleanMapText(combinedDest)) + \'&lat=\' + targetLat + \'&lng=\' + targetLng;',
-    '      document.getElementById(\'goMapBtn\').href = mapUrl;',
-    '      document.getElementById(\'bottomMapBtn\').href = mapUrl;',
-    '      document.getElementById(\'gmapExtBtn\').href = mapMeta.lat != null ? (\'https://www.google.com/maps/dir/?api=1&destination=\' + targetLat + \',\' + targetLng) : (\'https://www.google.com/maps/search/?api=1&query=\' + encodeURIComponent(cleanMapText(combinedDest)));',
-    '      document.getElementById(\'wazeExtBtn\').href = mapMeta.lat != null ? (\'https://waze.com/ul?ll=\' + targetLat + \',\' + targetLng + \'&navigate=yes\') : (\'https://waze.com/ul?q=\' + encodeURIComponent(cleanMapText(combinedDest)) + \'&navigate=yes\');',
-    '      var pageUrl = window.location.href;',
-    '      var cleanAdminWa = ADMIN_WA.replace(/[^0-9]/g, \'\');',
-    '      document.getElementById(\'claimOwnerBtn\').href = \'https://wa.me/\' + cleanAdminWa + \'?text=\' + encodeURIComponent(t.claimWaMsg(p.id, localizedTitle, pageUrl));',
-    '      var removeHref = \'https://wa.me/\' + cleanAdminWa + \'?text=\' + encodeURIComponent(t.removeWaMsg(p.id, localizedTitle, pageUrl));',
-    '      document.getElementById(\'removeOwnerBtn\').href = removeHref;',
-    '      document.getElementById(\'footerContactBtn\').href = removeHref;',
-    '      isTranslated = false;',
-    '      document.getElementById(\'transTag\').classList.add(\'hidden\');',
-    '      document.getElementById(\'transBtn\').innerText = t.transBtn;',
-    '      document.getElementById(\'postTitle\').innerText = localizedTitle;',
-    '      document.getElementById(\'postPrice\').innerText = localizedPrice;',
-    '      document.getElementById(\'postDesc\').innerText = baseDesc;',
-    '      document.getElementById(\'postDate\').innerText = new Date(p.created_at).toLocaleDateString(\'en-GB\');',
-    '      var isFav = DMJT_API.getFavIds().indexOf(Number(p.id)) !== -1;',
-    '      var favBtn = document.getElementById(\'favBtn\');',
-    '      favBtn.innerHTML = \'<span>\' + (isFav ? t.faved : t.fav) + \'</span>\';',
-    '      favBtn.className = isFav ? \'px-3.5 py-3 rounded-xl border border-amber-300 bg-amber-50 font-bold text-xs text-amber-700 shrink-0\' : \'px-3.5 py-3 rounded-xl border border-gray-200 font-bold text-xs text-gray-700 shrink-0\';',
-    '      var rawWa = String(p.whatsapp || \'\').trim();',
-    '      var digits = rawWa === \'NO_PHONE\' ? \'\' : rawWa.replace(/[^0-9]/g, \'\');',
-    '      if (digits.indexOf(\'01\') === 0) digits = \'60\' + digits.slice(1);',
-    '      var waBtn = document.getElementById(\'waBtn\');',
-    '      if (!digits) {',
-    '        waBtn.href = \'/merchant.html\';',
-    '        waBtn.removeAttribute(\'target\');',
-    '        document.getElementById(\'txtWaBtn\').textContent = lang === \'en\' ? \'🏪 Owner Claim & Add Phone\' : (lang === \'ms\' ? \'🏪 Tuntut Kedai & Tambah Nombor\' : \'🏪 店主免费认领绑定电话\');',
-    '      } else {',
-    '        waBtn.setAttribute(\'target\', \'_blank\');',
-    '        waBtn.href = \'https://wa.me/\' + digits + \'?text=\' + encodeURIComponent(t.waHello(localizedTitle));',
-    '        document.getElementById(\'txtWaBtn\').textContent = t.waBtn;',
-    '      }',
-    '      document.getElementById(\'loadingBox\').classList.add(\'hidden\');',
-    '      document.getElementById(\'detailMain\').classList.remove(\'hidden\');',
-    '      document.getElementById(\'bottomActionBar\').classList.remove(\'hidden\');',
-    '    }',
-    '    async function handleTranslate(isAuto) {',
-    '      if (typeof isAuto === \'undefined\') isAuto = false;',
-    '      if (!currentPost) return;',
-    '      var lang = localStorage.getItem(\'dama_lang\') || \'zh\';',
-    '      var t = DETAIL_I18N[lang] || DETAIL_I18N.zh;',
-    '      var btn = document.getElementById(\'transBtn\');',
-    '      var mapMeta = extractMapMeta(currentPost);',
-    '      var cleanOrigDesc = localizeDescriptionString(mapMeta.cleanDesc || currentPost.description || t.noDesc, lang);',
-    '      if (!isAuto && isTranslated) {',
-    '        document.getElementById(\'postTitle\').innerText = localizeTitleString(currentPost.title, lang);',
-    '        document.getElementById(\'postDesc\').innerText = cleanOrigDesc;',
-    '        document.getElementById(\'transTag\').classList.add(\'hidden\');',
-    '        btn.innerText = t.transBtn;',
-    '        isTranslated = false;',
-    '        return;',
-    '      }',
-    '      btn.disabled = true;',
-    '      btn.innerText = \'⏳...\';',
-    '      try {',
-    '        var results = await Promise.all([',
-    '          translateDetailText(localizeTitleString(currentPost.title, lang), lang),',
-    '          mapMeta.cleanDesc ? translateDetailText(cleanOrigDesc, lang) : Promise.resolve(t.noDesc)',
-    '        ]);',
-    '        document.getElementById(\'postTitle\').innerText = localizeTitleString(results[0], lang);',
-    '        document.getElementById(\'postDesc\').innerText = localizeDescriptionString(results[1], lang);',
-    '        var tag = document.getElementById(\'transTag\');',
-    '        tag.innerText = t.transDone;',
-    '        tag.classList.remove(\'hidden\');',
-    '        btn.innerText = t.origBtn;',
-    '        isTranslated = true;',
-    '      } catch (e) {',
-    '        if (!isAuto) alert(\'Translation failed, please try again.\');',
-    '        btn.innerText = t.transBtn;',
-    '      } finally {',
-    '        btn.disabled = false;',
-    '      }',
-    '    }',
-    '    function toggleDetailFav() {',
-    '      if (!currentPost) return;',
-    '      var before = DMJT_API.getFavIds().indexOf(Number(currentPost.id)) !== -1;',
-    '      DMJT_API.toggleFavId(currentPost.id);',
-    '      renderDetailPage();',
-    '      var lang = localStorage.getItem(\'dama_lang\') || \'zh\';',
-    '      showDetailToast(before ? (lang === \'en\' ? \'Removed from favourites\' : (lang === \'ms\' ? \'Dibuang daripada simpanan\' : \'已取消收藏\')) : (lang === \'en\' ? \'⭐ Saved to favourites\' : (lang === \'ms\' ? \'⭐ Disimpan ke senarai simpanan\' : \'⭐ 已加入我的收藏\')));',
-    '    }',
-    '    function sharePostLink() {',
-    '      var lang = localStorage.getItem(\'dama_lang\') || \'zh\';',
-    '      var localizedTitle = getLocalizedField(currentPost, \'title\', lang);',
-    '      var shareUrl = window.location.href;',
-    '      if (navigator.share) { navigator.share({ title: localizedTitle, url: shareUrl }).catch(function(){}); }',
-    '      else if (navigator.clipboard) { navigator.clipboard.writeText(shareUrl); }',
-    '      showDetailToast(lang === \'en\' ? \'🔗 Link copied to clipboard\' : (lang === \'ms\' ? \'🔗 Pautan berjaya disalin\' : \'🔗 详情链接已复制，可直接发给好友/家人\'));',
-    '    }',
-    '    function renderRelated(list) {',
-    '      if (!list || list.length === 0) return;',
-    '      var lang = localStorage.getItem(\'dama_lang\') || \'zh\';',
-    '      document.getElementById(\'relatedSection\').classList.remove(\'hidden\');',
-    '      document.getElementById(\'relatedList\').innerHTML = list.map(function(item) {',
-    '        var itemTitle = getLocalizedField(item, \'title\', lang);',
-    '        var itemPrice = getLocalizedField(item, \'price\', lang);',
-    '        var cityTxt = (typeof DMJT_API !== \'undefined\' && DMJT_API.getRegionLabel) ? DMJT_API.getRegionLabel(item.city, lang) : (item.city || \'\');',
-    '        return \'<a href="/p/\' + item.id + \'" class="block bg-white rounded-xl p-3 border border-gray-100 shadow-2xs card-hover"><div class="flex items-center justify-between gap-2"><div class="min-w-0"><div class="text-xs font-bold text-gray-800 truncate">\' + itemTitle + \'</div><div class="text-[11px] text-gray-400 mt-0.5">📍 \' + cityTxt + \'</div></div><div class="text-xs font-extrabold text-red-600 shrink-0">\' + itemPrice + \'</div></div></a>\';',
-    '      }).join(\'\');',
-    '    }',
-    '    if (typeof window.DMJT_API === \'undefined\' && window.supabase) {',
-    '      var sbFallback = window.supabase.createClient(' + bt + SUPABASE_URL + bt + ', ' + bt + SUPABASE_ANON_KEY + bt + ');',
-    '      window.DMJT_API = {',
-    '        getLang: function() { return localStorage.getItem(\'dama_lang\') || \'zh\'; },',
-    '        setLang: function(l) { localStorage.setItem(\'dama_lang\', l); },',
-    '        getFavIds: function() { try { return JSON.parse(localStorage.getItem(\'dama_favs\') || \'[]\'); } catch (_) { return []; } },',
-    '        toggleFavId: function(id) {',
-    '          var ids = window.DMJT_API.getFavIds();',
-    '          ids = ids.indexOf(Number(id)) !== -1 ? ids.filter(function(x) { return x !== Number(id); }) : [Number(id)].concat(ids);',
-    '          localStorage.setItem(\'dama_favs\', JSON.stringify(ids));',
-    '        },',
-    '        getRegionLabel: function(c) { return c || \'Malaysia\'; },',
-    '        getRegionInfo: function() { return { lat: 5.4141, lng: 100.3288 }; },',
-    '        getPostById: async function(id) {',
-    '          var r = await sbFallback.from(\'posts\').select(\'*\').eq(\'id\', id).single();',
-    '          if (r.error || !r.data) throw r.error || new Error(\'Not found\');',
-    '          return r.data;',
-    '        },',
-    '        getRelatedPosts: async function(cat, excludeId, limit) {',
-    '          if (typeof limit === \'undefined\') limit = 4;',
-    '          var r = await sbFallback.from(\'posts\').select(\'*\').eq(\'category\', cat).neq(\'id\', excludeId).limit(limit);',
-    '          return r.data || [];',
-    '        }',
-    '      };',
-    '    }',
-    '    document.addEventListener(\'keydown\', function(ev) { if (ev.key === \'Escape\' && typeof closeDetailLightbox === \'function\') closeDetailLightbox(); });',
-    '    initDetail();',
     '  </script>',
     '</body>',
     '</html>'
@@ -636,35 +305,31 @@ function buildFullDetailHtml(seoHead, serverPostId) {
 }
 
 async function handler(req, res) {
-  let id = '';
-  let seoTitle = '信息详情 · 大马吉通 MY';
-  let metaDesc = '大马吉通马来西亚本地信息平台';
-  let canonicalUrl = SITE_URL + '/';
-  let imgUrl = SITE_URL + '/icon-512.png';
-  let createdAt = undefined;
+  var id = '';
+  var post = null;
+  var related = [];
 
   try {
     if (req && req.query && req.query.id) {
       id = String(req.query.id).trim();
     }
     if (!id && req && req.url) {
-      const u = new URL(req.url, SITE_URL);
+      var u = new URL(req.url, SITE_URL);
       id = (u.searchParams.get('id') || '').trim();
       if (!id) {
-        const m = u.pathname.match(/\/p\/([^/?#]+)/);
+        var m = u.pathname.match(/\/p\/([^/?#]+)/);
         if (m) id = decodeURIComponent(m[1]).trim();
       }
     }
 
     if (id) {
-      canonicalUrl = SITE_URL + '/p/' + encodeURIComponent(id);
-      const queryUrl =
+      var queryUrl =
         SUPABASE_URL +
         '/rest/v1/posts?id=eq.' +
         encodeURIComponent(id) +
-        '&select=id,title,price,city,category,description,desc_zh,image_url,images,created_at&limit=1';
+        '&select=id,title,price,city,category,description,desc_zh,image_url,images,whatsapp,created_at&limit=1';
 
-      const resp = await fetch(queryUrl, {
+      var resp = await fetch(queryUrl, {
         headers: {
           apikey: SUPABASE_ANON_KEY,
           Authorization: 'Bearer ' + SUPABASE_ANON_KEY
@@ -672,59 +337,45 @@ async function handler(req, res) {
       });
 
       if (resp && resp.ok) {
-        const rows = await resp.json();
+        var rows = await resp.json();
         if (Array.isArray(rows) && rows.length > 0) {
-          const post = rows[0];
-          const rawTitle = cleanText(post.title) || '信息详情';
-          const cityText = cleanText(post.city);
-          const priceText = cleanText(post.price);
-          const descText = cleanText(post.desc_zh || post.description).slice(0, 160);
-          imgUrl = extractImage(post);
-          canonicalUrl = SITE_URL + '/p/' + encodeURIComponent(String(post.id));
-          createdAt = post.created_at || undefined;
-
-          const parts = [rawTitle];
-          if (cityText) parts.push(cityText);
-          if (priceText) parts.push(priceText);
-          parts.push('大马吉通');
-          seoTitle = parts.join(' · ');
-
-          metaDesc =
-            descText ||
-            [rawTitle, cityText, priceText, '大马吉通马来西亚本地信息平台']
-              .filter(Boolean)
-              .join(' - ');
+          post = rows[0];
+          if (post.category) {
+            var relUrl =
+              SUPABASE_URL +
+              '/rest/v1/posts?category=eq.' +
+              encodeURIComponent(post.category) +
+              '&id=neq.' +
+              encodeURIComponent(String(post.id)) +
+              '&select=id,title,price,city&order=id.desc&limit=5';
+            var relResp = await fetch(relUrl, {
+              headers: {
+                apikey: SUPABASE_ANON_KEY,
+                Authorization: 'Bearer ' + SUPABASE_ANON_KEY
+              }
+            });
+            if (relResp && relResp.ok) {
+              var relRows = await relResp.json();
+              if (Array.isArray(relRows)) {
+                related = relRows;
+              }
+            }
+          }
         }
       }
     }
   } catch (e) {}
 
-  const jsonLd = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: seoTitle,
-    description: metaDesc,
-    url: canonicalUrl,
-    image: imgUrl,
-    datePublished: createdAt
+  var html = renderWebsitePage({
+    id: id,
+    post: post,
+    related: related
   });
-
-  const seoHead = [
-    '<title>' + escapeHtml(seoTitle) + '</title>',
-    '<meta name="description" content="' + escapeHtml(metaDesc) + '" />',
-    '<link rel="canonical" href="' + escapeHtml(canonicalUrl) + '" />',
-    '<meta property="og:type" content="article" />',
-    '<meta property="og:title" content="' + escapeHtml(seoTitle) + '" />',
-    '<meta property="og:description" content="' + escapeHtml(metaDesc) + '" />',
-    '<meta property="og:url" content="' + escapeHtml(canonicalUrl) + '" />',
-    '<meta property="og:image" content="' + escapeHtml(imgUrl) + '" />',
-    '<script type="application/ld+json">' + jsonLd + '</script>'
-  ].join('\n  ');
 
   res.statusCode = 200;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=86400');
-  return res.end(buildFullDetailHtml(seoHead, id));
+  return res.end(html);
 }
 
 module.exports = handler;
