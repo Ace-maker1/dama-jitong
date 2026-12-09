@@ -5,14 +5,8 @@
       "destination": "/api/sitemap"
     },
     {
-      "source": "/detail.html",
-      "has": [
-        {
-          "type": "query",
-          "key": "id"
-        }
-      ],
-      "destination": "/api/detail"
+      "source": "/p/:id",
+      "destination": "/api/detail?id=:id"
     }
   ]
 }
