@@ -692,6 +692,73 @@
       };
     }
 
+    const BIZ_TAG_I18N = {
+      '美食餐饮': { en: 'Food & Dining', ms: 'Makanan' },
+      '本地美食': { en: 'Food & Dining', ms: 'Makanan' },
+      '茶室咖啡店': { en: 'Kopitiam', ms: 'Kopitiam' },
+      '小贩中心大排档': { en: 'Hawker', ms: 'Medan Selera' },
+      '中餐酒楼海鲜': { en: 'Chinese & Seafood', ms: 'Restoran Cina' },
+      '扁担饭嘛嘛档': { en: 'Nasi Kandar', ms: 'Nasi Kandar' },
+      '西餐精品咖啡馆': { en: 'Cafe & Western', ms: 'Kafe & Barat' },
+      '日韩泰异国料理': { en: 'Japanese/Korean/Thai', ms: 'Jepun/Korea/Thai' },
+      '火锅烧烤店': { en: 'Steamboat & BBQ', ms: 'Steamboat & BBQ' },
+      '奶茶甜品面包饼家': { en: 'Tea & Bakery', ms: 'Minuman & Kek' },
+      '清吧酒馆Livehouse': { en: 'Bar & Bistro', ms: 'Bar & Bistro' },
+      '素食馆': { en: 'Vegetarian', ms: 'Vegetarian' },
+      '汽车维修': { en: 'Auto Care', ms: 'Bengkel Kereta' },
+      '汽车冷气': { en: 'Car Aircond', ms: 'Aircond Kereta' },
+      '综合修车厂': { en: 'Car Workshop', ms: 'Bengkel Kereta' },
+      '汽车冷气维修': { en: 'Car Aircond', ms: 'Aircond Kereta' },
+      '轮胎定位电箱': { en: 'Tyre & Alignment', ms: 'Kedai Tayar' },
+      '汽车喷漆钣金': { en: 'Spray & Body', ms: 'Cat & Ketuk' },
+      '洗车镀膜隔热膜': { en: 'Car Wash & Tint', ms: 'Cuci & Tinted' },
+      '摩托车维修买卖': { en: 'Motorcycle', ms: 'Motosikal' },
+      '生活服务': { en: 'Services', ms: 'Servis' },
+      '居家维修': { en: 'Home Repair', ms: 'Baik Pulih' },
+      '冷气水电': { en: 'Aircond & Fix', ms: 'Baik Pulih' },
+      '家用空调清洗安装': { en: 'Home Aircond', ms: 'Aircond Rumah' },
+      '水电维修与开锁': { en: 'Plumber & Elec', ms: 'Paip & Elektrik' },
+      '装修建材': { en: 'Renovation', ms: 'Ubah Suai' },
+      '室内设计与装修工程': { en: 'Renovation', ms: 'Ubah Suai' },
+      '清洁服务': { en: 'Cleaning', ms: 'Cuci' },
+      '便民医疗': { en: 'Clinic & Health', ms: 'Klinik & Kesihatan' },
+      '医疗健康': { en: 'Clinic & Health', ms: 'Klinik & Kesihatan' },
+      '全科社区诊所': { en: 'Medical Clinic', ms: 'Klinik' },
+      '牙科诊所': { en: 'Dental Clinic', ms: 'Klinik Pergigian' },
+      '西药房药剂行': { en: 'Pharmacy', ms: 'Farmasi' },
+      '美容美发': { en: 'Beauty & Spa', ms: 'Kecantikan' },
+      '丽人美业': { en: 'Beauty & Spa', ms: 'Kecantikan' },
+      '理发店与造型发廊': { en: 'Hair & Barber', ms: 'Salun Rambut' },
+      '签证办理': { en: 'Visa Services', ms: 'Perkhidmatan Visa' },
+      '学校教育': { en: 'Education & School', ms: 'Sekolah & Pendidikan' },
+      '教育培训': { en: 'Education', ms: 'Pendidikan' },
+      '超市便利': { en: 'Grocery & Mart', ms: 'Pasar & Kedai' },
+      '购物商超': { en: 'Retail & Mart', ms: 'Pasar & Kedai' },
+      '专业商务': { en: 'Business & Legal', ms: 'Profesional' },
+      '本地商户': { en: 'Local Biz', ms: 'Perniagaan' },
+      '收录商户': { en: 'Directory', ms: 'Direktori' }
+    };
+
+    function translateBizTagLabel(rawTag, lang = currentLang) {
+      const s = String(rawTag || '').trim();
+      if (!s || lang === 'zh') return s;
+      if (BIZ_TAG_I18N[s]) return BIZ_TAG_I18N[s][lang] || BIZ_TAG_I18N[s].en;
+      if (s.includes('·')) {
+        const parts = s.split('·').map(p => p.trim()).filter(Boolean);
+        return parts.map(p => BIZ_TAG_I18N[p]?.[lang] || BIZ_TAG_I18N[p]?.en || (/[一-龥]/.test(p) ? (lang === 'ms' ? 'Direktori' : 'Directory') : p)).join(' · ');
+      }
+      if (/[一-龥]/.test(s)) {
+        return lang === 'ms' ? 'Direktori' : 'Directory';
+      }
+      return s;
+    }
+
+    function translateBizIntentLabel(rawLabel, lang = currentLang) {
+      const s = String(rawLabel || '').trim();
+      if (!s || lang === 'zh') return s;
+      return translateBizTagLabel(s, lang);
+    }
+
     function updateSmartIntentBar(kw) {
       const bar = document.getElementById('smartIntentBar');
       const badge = document.getElementById('smartIntentBadge');
@@ -709,7 +776,14 @@
       bar.classList.remove('hidden');
       badge.textContent = ui.intentBadge;
       applyBtn.textContent = ui.intentApply;
-      desc.textContent = ui.intentFmt(kw.trim(), intent.label);
+      const dispLbl = translateBizIntentLabel(intent.label, currentLang);
+      if (currentLang === 'zh') {
+        desc.textContent = ui.intentFmt(kw.trim(), dispLbl);
+      } else if (currentLang === 'en') {
+        desc.textContent = `Search "${kw.trim()}" → Matched [${dispLbl}]`;
+      } else {
+        desc.textContent = `Carian "${kw.trim()}" → Sepadan [${dispLbl}]`;
+      }
       if (intent.ch && currentType !== intent.ch) {
         applyBtn.classList.remove('hidden');
       } else {
@@ -746,7 +820,8 @@
       const tagBtns = sortedTags.map(([tg, cnt]) => {
         const active = activeExactTag === tg;
         const safeTg = tg.replace(/'/g, "\\'");
-        return `<button type="button" onclick="pickExactTag('${safeTg}')" class="px-2.5 py-0.5 rounded-full font-semibold shrink-0 transition ${active ? 'bg-red-600 text-white shadow-2xs' : 'bg-slate-100 text-slate-700 hover:bg-red-50 hover:text-red-700'}">${tg} (${cnt})</button>`;
+        const dispTag = translateBizTagLabel(tg, currentLang);
+        return `<button type="button" onclick="pickExactTag('${safeTg}')" class="px-2.5 py-0.5 rounded-full font-semibold shrink-0 transition ${active ? 'bg-red-600 text-white shadow-2xs' : 'bg-slate-100 text-slate-700 hover:bg-red-50 hover:text-red-700'}">${dispTag} (${cnt})</button>`;
       }).join('');
       rowEl.innerHTML = allBtn + tagBtns;
     }
@@ -1576,7 +1651,10 @@
 
       box.innerHTML = slice.map(p => {
         const imgs = p._imgs || extractImages(p);
-        const title = (currentLang === 'en' ? p.title_en : (currentLang === 'ms' ? p.title_ms : p.title_zh)) || p.title || '';
+        let title = (currentLang === 'en' ? p.title_en : (currentLang === 'ms' ? p.title_ms : p.title_zh)) || p.title || '';
+        if (currentLang !== 'zh' && title) {
+          title = title.replace(/【([^】]+)】/g, (_, inner) => `[${translateBizTagLabel(inner, currentLang)}] `).replace(/\[([^\]]+)\]/g, (_, inner) => `[${translateBizTagLabel(inner, currentLang)}]`).replace(/\s{2,}/g, ' ').trim();
+        }
         const price = (currentLang === 'en' ? p.price_en : (currentLang === 'ms' ? p.price_ms : p.price_zh)) || p.price || '';
         let descClean = currentLang === 'en' ? p._descCleanEn : (currentLang === 'ms' ? p._descCleanMs : p._descCleanZh);
         if (descClean === undefined) {
@@ -1585,7 +1663,10 @@
           if (currentLang === 'en') descClean = descClean.replace(/📍\s*地址[：:]\s*/g, '📍 Address: ');
           if (currentLang === 'ms') descClean = descClean.replace(/📍\s*地址[：:]\s*/g, '📍 Alamat: ');
         }
-        const cityLabel = getLocalizedStateName(p._displayCity || p.city || '全马', currentLang);
+        let cityLabel = getLocalizedStateName(p._displayCity || p.city || '全马', currentLang);
+        if (currentLang !== 'zh' && cityLabel.includes('槟城/威南')) {
+          cityLabel = currentLang === 'ms' ? 'Pulau Pinang / Seberang Selatan' : 'Penang / South Seberang Perai';
+        }
 
         let hoursBadge = '';
         if (p._hours) {
