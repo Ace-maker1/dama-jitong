@@ -1,8 +1,8 @@
 {
-  "crons": [
+  "rewrites": [
     {
-      "path": "/api/4d",
-      "schedule": "30 12 * * *"
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
     }
   ]
 }
