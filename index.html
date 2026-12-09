@@ -2749,8 +2749,7 @@ Direktori Tempatan DamaJitong
       const lines = [];
       if (addrPart) lines.push(`📍 地址：${addrPart}`);
       if (cleanDesc) lines.push(cleanDesc);
-      let bodyText = lines.join('
-');
+      let bodyText = lines.join('\n');
       if (coords && typeof coords.lat === 'number' && typeof coords.lng === 'number') {
         bodyText = `${bodyText}
 [[MAP:${coords.lat},${coords.lng}|${addrPart.replace(/\|/g, ' ')}]]`.trim();
