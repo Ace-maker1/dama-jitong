@@ -106,10 +106,10 @@
         <!-- 外部常用导航快捷入口 -->
         <div class="mt-2.5 pt-2.5 border-t border-white/15 flex items-center gap-2 text-[11px] font-bold">
           <span id="txtExtNav" class="text-emerald-100 shrink-0">外部App直达：</span>
-          <a id="gmapExtBtn" href="#" target="_blank" rel="noopener" class="bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg transition">
+          <a id="gmapExtBtn" href="#" target="_blank" rel="noopener noreferrer" class="bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg transition">
             🗺️ Google Maps
           </a>
-          <a id="wazeExtBtn" href="#" target="_blank" rel="noopener" class="bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg transition">
+          <a id="wazeExtBtn" href="#" target="_blank" rel="noopener noreferrer" class="bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg transition">
             🚗 Waze
           </a>
         </div>
@@ -133,10 +133,10 @@
           本页门店基础信息由公开商业资料整理收录，旨在方便本地用户检索与导航。若您是本店负责人，欢迎免费认领店铺、更新营业时间与招牌优惠；如需修改联系方式或申请下架，请联系平台客服立即处理。
         </p>
         <div class="flex items-center gap-2 pt-0.5">
-          <a id="claimOwnerBtn" href="#" target="_blank" rel="noopener" class="flex-1 text-center bg-slate-900 hover:bg-slate-800 text-white font-bold text-[11px] py-2 px-3 rounded-xl transition">
+          <a id="claimOwnerBtn" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 text-center bg-slate-900 hover:bg-slate-800 text-white font-bold text-[11px] py-2 px-3 rounded-xl transition">
             ✅ 我是店主 · 免费认领
           </a>
-          <a id="removeOwnerBtn" href="#" target="_blank" rel="noopener" class="text-center bg-white hover:bg-gray-100 text-slate-600 border border-slate-300 font-bold text-[11px] py-2 px-3 rounded-xl transition">
+          <a id="removeOwnerBtn" href="#" target="_blank" rel="noopener noreferrer" class="text-center bg-white hover:bg-gray-100 text-slate-600 border border-slate-300 font-bold text-[11px] py-2 px-3 rounded-xl transition">
             ✏️ 纠错 / 申请下架
           </a>
         </div>
@@ -160,11 +160,11 @@
       <!-- 底部合规链接栏 -->
       <footer class="mx-3 mt-6 pt-4 border-t border-gray-200/80 text-center text-[11px] text-slate-400 space-y-1.5">
         <div class="flex items-center justify-center gap-3 flex-wrap">
-          <a href="/privacy.html" id="txtFooterPrivacy" class="hover:text-gray-600 underline">隐私政策 (PDPA)</a>
+          <a href="/legal.html#privacy" id="txtFooterPrivacy" class="hover:text-gray-600 underline">隐私政策 (PDPA)</a>
           <span>·</span>
-          <a href="/terms.html" id="txtFooterTerms" class="hover:text-gray-600 underline">免责声明与协议</a>
+          <a href="/legal.html#terms" id="txtFooterTerms" class="hover:text-gray-600 underline">免责声明与协议</a>
           <span>·</span>
-          <a id="footerContactBtn" href="#" target="_blank" rel="noopener" class="hover:text-gray-600 underline">联系与删改通道</a>
+          <a id="footerContactBtn" href="#" target="_blank" rel="noopener noreferrer" class="hover:text-gray-600 underline">联系与删改通道</a>
         </div>
         <div id="txtCopyright">© 2026 大马吉通 DamaJitong.com · 马来西亚本地生活目录</div>
       </footer>
@@ -178,7 +178,7 @@
       <a id="bottomMapBtn" href="/map.html" class="px-3.5 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-xs flex items-center justify-center gap-1 shrink-0">
         <span>🧭</span><span id="txtBottomNav">导航</span>
       </a>
-      <a id="waBtn" href="#" target="_blank" class="flex-1 bg-gradient-to-r from-green-600 to-emerald-600 text-white font-extrabold text-sm py-3 rounded-xl shadow-md hover:opacity-95 transition flex items-center justify-center gap-1.5">
+      <a id="waBtn" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 bg-gradient-to-r from-green-600 to-emerald-600 text-white font-extrabold text-sm py-3 rounded-xl shadow-md hover:opacity-95 transition flex items-center justify-center gap-1.5">
         <span>💬</span><span id="txtWaBtn">联系 WhatsApp</span>
       </a>
     </div>
@@ -262,7 +262,6 @@
       '收录商户': { zh: '收录商户', en: 'Directory', ms: 'Direktori' }
     };
 
-    // 按当前语言清洗标题前缀里的中文词句
     function localizeTitleString(rawTitle, lang) {
       let s = String(rawTitle || '').trim();
       if (!s) return '';
@@ -288,7 +287,6 @@
           return `[${mapped.join(' · ')}]`;
         });
 
-        // 兜底清除任何残留的纯中文中括号或“·中文”片段
         s = s.replace(/·[一-龥]+/g, (m) => {
           const word = m.slice(1);
           if (TAG_TRANSLATIONS[word]) return ` · ${TAG_TRANSLATIONS[word][lang] || TAG_TRANSLATIONS[word].en}`;
@@ -299,13 +297,15 @@
       return s.replace(/\s{2,}/g, ' ').trim();
     }
 
-    // 按当前语言清洗描述正文里的中文前缀与固定句
     function localizeDescriptionString(rawDesc, lang) {
       const t = DETAIL_I18N[lang] || DETAIL_I18N.zh;
       let d = String(rawDesc || '')
-        .replace(/\n?\[\[MAP:[^\]]+\]\]/g, '')
-        .replace(/\n?\[\[IMGS:[\s\S]*?\]\]/g, '')
-        .replace(/\n?\[\[HALAL:[^\]]+\]\]/gi, '')
+        .replace(/
+?\[\[MAP:[^\]]+\]\]/g, '')
+        .replace(/
+?\[\[IMGS:[\s\S]*?\]\]/g, '')
+        .replace(/
+?\[\[HALAL:[^\]]+\]\]/gi, '')
         .trim();
 
       if (!d) return t.noDesc;
@@ -317,7 +317,10 @@
         d = d.replace(/[一-龥]{2,}[：:]\s*/g, '');
       }
 
-      return d.replace(/\n{3,}/g, '\n\n').trim() || t.noDesc;
+      return d.replace(/
+{3,}/g, '
+
+').trim() || t.noDesc;
     }
 
     const DETAIL_TRANS_CACHE_KEY = 'dama_trans_cache_v1';
@@ -342,7 +345,7 @@
       if (m) {
         try {
           const parsed = JSON.parse(m[1]);
-          if (Array.isArray(parsed)) arr.forEach(add);
+          if (Array.isArray(parsed)) parsed.forEach(add);
         } catch (_) {}
       }
       return list;
@@ -442,12 +445,15 @@
         addr = cleanMapText(match[2] || '');
       }
       if (!addr) {
-        const addrLine = raw.match(/📍\s*(?:地址|Address|Alamat)[：:]\s*([^\n\[]+)/i);
+        const addrLine = raw.match(/📍\s*(?:地址|Address|Alamat)[：:]\s*([^
+\[]+)/i);
         if (addrLine) addr = cleanMapText(addrLine[1]);
       }
       const cleanDesc = raw
-        .replace(/\n?\[\[MAP:[^\]]+\]\]/g, '')
-        .replace(/\n?\[\[IMGS:[\s\S]*?\]\]/g, '')
+        .replace(/
+?\[\[MAP:[^\]]+\]\]/g, '')
+        .replace(/
+?\[\[IMGS:[\s\S]*?\]\]/g, '')
         .trim();
       const pureTitle = cleanMapText(
         (post?.title || '')
@@ -475,7 +481,7 @@
     function detectDetailTextLang(text) {
       if (!text) return 'en';
       if (/[一-龥]/.test(text)) return 'zh-CN';
-      if (/\b(dan|yang|untuk|dengan|di|ke|dari|ini|itu|bilik|sewa|kerja|murah|jual|beli|rumah|kereta)\b/i.test(text)) return 'ms';
+      if (/(dan|yang|untuk|dengan|di|ke|dari|ini|itu|bilik|sewa|kerja|murah|jual|beli|rumah|kereta)/i.test(text)) return 'ms';
       return 'en';
     }
 
@@ -732,14 +738,6 @@
     initDetail();
   </script>
 
-  <!-- =====================================================================
-       [DamaJitong Detail Page Ultra-Polish Layer v3.0]
-- Strictly additive: zero deletion of existing lines
-- Adds fallback Supabase lookup if /api.js is slow/unavailable,
-         fixes /privacy.html & /terms.html footer anchors to /legal.html,
-         normalizes Malaysia WhatsApp numbers (01x -> 601x), adds Toast
-         notifications & ESC key lightbox closing
-       ===================================================================== -->
   <div id="detailToastBox" class="fixed top-16 inset-x-0 z-[70] flex justify-center pointer-events-none px-4">
     <div id="detailToastMsg" class="hidden bg-slate-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl border border-white/15 backdrop-blur-md transition-all"></div>
   </div>
@@ -782,13 +780,11 @@
         window._detToastTimer = setTimeout(() => { el.classList.add('hidden'); }, 2200);
       };
 
-      // Point footer privacy/terms links to /legal.html anchors so they never 404
       const privLink = document.getElementById('txtFooterPrivacy');
       const termLink = document.getElementById('txtFooterTerms');
       if (privLink) privLink.href = '/legal.html#privacy';
       if (termLink) termLink.href = '/legal.html#terms';
 
-      // Fallback DMJT_API shim if /api.js failed to load on slow mobile networks
       if (typeof window.DMJT_API === 'undefined' && window.supabase) {
         const sbFallback = window.supabase.createClient(
           'https://uhgukdqggvyaepkvlugg.supabase.co',
@@ -874,4 +870,3 @@
   </script>
 </body>
 </html>
-
