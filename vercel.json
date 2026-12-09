@@ -3,6 +3,10 @@
     {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"
+    },
+    {
+      "source": "/detail.html",
+      "destination": "/api/detail"
     }
   ]
 }
