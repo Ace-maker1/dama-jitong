@@ -47,7 +47,7 @@ module.exports = async function handler(req, res) {
           var lastmod = row.created_at ? String(row.created_at).slice(0, 10) : today;
           urls.push(
             '  <url>' + nl +
-            '    <loc>' + siteUrl + '/detail.html?id=' + encodeURIComponent(String(row.id)) + '</loc>' + nl +
+            '    <loc>' + siteUrl + '/p/' + encodeURIComponent(String(row.id)) + '</loc>' + nl +
             '    <lastmod>' + lastmod + '</lastmod>' + nl +
             '  </url>'
           );
