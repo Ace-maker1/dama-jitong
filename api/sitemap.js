@@ -1,3 +1,4 @@
+// /api/sitemap.js - CommonJS format matching api/voice.js
 const SUPABASE_URL = 'https://uhgukdqggvyaepkvlugg.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_mJ6eEsaqtRcuikGbQiUEPQ_-tLIRrHU';
 const SITE_URL = 'https://damajitong.com';
@@ -35,7 +36,7 @@ function buildUrlNode(loc, lastmod, changefreq, priority) {
     '  </url>';
 }
 
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
   var nl = String.fromCharCode(10);
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
   res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
@@ -83,4 +84,4 @@ export default async function handler(req, res) {
     '</urlset>';
 
   return res.status(200).send(xml);
-}
+};
