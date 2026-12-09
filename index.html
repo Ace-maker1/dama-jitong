@@ -238,12 +238,12 @@
         <button type="submit" id="searchSubmitBtn" class="theme-accent-btn bg-gradient-to-r from-red-600 to-orange-600 hover:opacity-95 text-white text-xs font-bold px-4 py-2.5 rounded-full shrink-0 shadow-xs transition">搜索</button>
       </form>
       <div id="smartIntentQuickBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1.5 text-[10px]">
-        <button type="button" onclick="applySearchHistoryTerm('酒店')" class="px-2 py-0.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 font-bold shrink-0 transition">🏨 搜酒店</button>
-        <button type="button" onclick="applySearchHistoryTerm('机票')" class="px-2 py-0.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 font-bold shrink-0 transition">✈️ 搜机票</button>
-        <button type="button" onclick="applySearchHistoryTerm('租房')" class="px-2 py-0.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/80 font-bold shrink-0 transition">🏠 租房</button>
-        <button type="button" onclick="applySearchHistoryTerm('二手车')" class="px-2 py-0.5 rounded-full bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200/80 font-bold shrink-0 transition">🚗 二手车</button>
-        <button type="button" onclick="applySearchHistoryTerm('美食')" class="px-2 py-0.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 font-bold shrink-0 transition">🍜 美食</button>
-        <a href="/travel.html" class="px-2 py-0.5 rounded-full bg-gradient-to-r from-sky-600 to-blue-600 text-white font-black shrink-0 transition">🧳 机酒比价页 ›</a>
+        <button type="button" id="quickIntentHotel" onclick="applySearchHistoryTerm(I18N[currentLang].quickIntentHotelQ || '酒店')" class="px-2 py-0.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 font-bold shrink-0 transition">🏨 搜酒店</button>
+        <button type="button" id="quickIntentFlight" onclick="applySearchHistoryTerm(I18N[currentLang].quickIntentFlightQ || '机票')" class="px-2 py-0.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 font-bold shrink-0 transition">✈️ 搜机票</button>
+        <button type="button" id="quickIntentRent" onclick="applySearchHistoryTerm(I18N[currentLang].quickIntentRentQ || '租房')" class="px-2 py-0.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/80 font-bold shrink-0 transition">🏠 租房</button>
+        <button type="button" id="quickIntentCar" onclick="applySearchHistoryTerm(I18N[currentLang].quickIntentCarQ || '二手车')" class="px-2 py-0.5 rounded-full bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200/80 font-bold shrink-0 transition">🚗 二手车</button>
+        <button type="button" id="quickIntentFood" onclick="applySearchHistoryTerm(I18N[currentLang].quickIntentFoodQ || '美食')" class="px-2 py-0.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 font-bold shrink-0 transition">🍜 美食</button>
+        <a href="/travel.html" id="quickIntentTravelPage" class="px-2 py-0.5 rounded-full bg-gradient-to-r from-sky-600 to-blue-600 text-white font-black shrink-0 transition">🧳 机酒比价页 ›</a>
       </div>
     </div>
     <div id="searchHistoryBar" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-1.5 border-b border-gray-100"></div>
@@ -3064,6 +3064,7 @@ Direktori Tempatan DamaJitong
         brandTitle: '大马吉通',
         autoLocBtn: '📍定位', calibrateBtn: '🎯校准', locUnset: '⚠️ 未获取到精确定位 · 点此校准位置', hotRankLabel: '探索榜', hotPtsUnit: '分',
         hotNearbyAll: '✨ 附近好店', hotNearbyAllQ: '附近', hotFood: '🍜 附近美食', hotFoodQ: '附近吃饭',
+        quickIntentHotel: '🏨 搜酒店', quickIntentHotelQ: '酒店', quickIntentFlight: '✈️ 搜机票', quickIntentFlightQ: '机票', quickIntentRent: '🏠 租房', quickIntentRentQ: '租房', quickIntentCar: '🚗 二手车', quickIntentCarQ: '二手车', quickIntentFood: '🍜 美食', quickIntentFoodQ: '美食', quickIntentTravelPage: '🧳 机酒比价页 ›',
         hotMart: '🛒 便利店/myNEWS', hotMartQ: '便利店', hotClinic: '🏥 医院药房', hotClinicQ: '诊所药房', hotSchool: '🎓 学校', hotSchoolQ: '学校',
         heroHeadline: '全马华人本地生活 · 租房求职商家直通',
         heroSub: '零佣金免费发布 · 一键导航到店 · WhatsApp 直聊',
@@ -3269,6 +3270,7 @@ Direktori Tempatan DamaJitong
         brandTitle: 'DamaJitong',
         autoLocBtn: '📍GPS', calibrateBtn: '🎯Pin', locUnset: '⚠️ Location unset · Tap to calibrate', hotRankLabel: 'Rank', hotPtsUnit: 'pts',
         hotNearbyAll: '✨ Nearby Picks', hotNearbyAllQ: 'nearby', hotFood: '🍜 Food Nearby', hotFoodQ: 'food',
+        quickIntentHotel: '🏨 Hotels', quickIntentHotelQ: 'hotel', quickIntentFlight: '✈️ Flights', quickIntentFlightQ: 'flight', quickIntentRent: '🏠 Rentals', quickIntentRentQ: 'rent', quickIntentCar: '🚗 Used Cars', quickIntentCarQ: 'car', quickIntentFood: '🍜 Food', quickIntentFoodQ: 'food', quickIntentTravelPage: '🧳 Flight & Hotel ›',
         hotMart: '🛒 Mart / myNEWS', hotMartQ: 'convenience store', hotClinic: '🏥 Clinic & Pharmacy', hotClinicQ: 'clinic pharmacy', hotSchool: '🎓 Schools', hotSchoolQ: 'school',
         heroHeadline: 'Malaysia Local Life · Rentals, Jobs & Merchants',
         heroSub: '0% Commission · Direct Navigation · Instant WhatsApp',
@@ -3474,6 +3476,7 @@ Direktori Tempatan DamaJitong
         brandTitle: 'DamaJitong',
         autoLocBtn: '📍GPS', calibrateBtn: '🎯Pin', locUnset: '⚠️ Lokasi belum ditetapkan · Tekan untuk laras', hotRankLabel: 'Carta', hotPtsUnit: 'mata',
         hotNearbyAll: '✨ Berdekatan', hotNearbyAllQ: 'nearby', hotFood: '🍜 Makan Berdekatan', hotFoodQ: 'food',
+        quickIntentHotel: '🏨 Hotel', quickIntentHotelQ: 'hotel', quickIntentFlight: '✈️ Tiket', quickIntentFlightQ: 'flight', quickIntentRent: '🏠 Sewa', quickIntentRentQ: 'sewa', quickIntentCar: '🚗 Kereta', quickIntentCarQ: 'kereta', quickIntentFood: '🍜 Makanan', quickIntentFoodQ: 'makanan', quickIntentTravelPage: '🧳 Tiket & Hotel ›',
         hotMart: '🛒 Pasar Mini / myNEWS', hotMartQ: 'convenience store', hotClinic: '🏥 Klinik & Farmasi', hotClinicQ: 'clinic pharmacy', hotSchool: '🎓 Sekolah', hotSchoolQ: 'school',
         heroHeadline: 'Komuniti Tempatan MY · Sewa, Kerja & Peniaga',
         heroSub: '0% Komisen · Navigasi Terus · WhatsApp Pantas',
@@ -3938,6 +3941,12 @@ Direktori Tempatan DamaJitong
       if (document.getElementById('hotChipMart')) document.getElementById('hotChipMart').innerText = t.hotMart;
       if (document.getElementById('hotChipClinic')) document.getElementById('hotChipClinic').innerText = t.hotClinic;
       if (document.getElementById('hotChipSchool')) document.getElementById('hotChipSchool').innerText = t.hotSchool;
+      if (document.getElementById('quickIntentHotel')) document.getElementById('quickIntentHotel').innerText = t.quickIntentHotel;
+      if (document.getElementById('quickIntentFlight')) document.getElementById('quickIntentFlight').innerText = t.quickIntentFlight;
+      if (document.getElementById('quickIntentRent')) document.getElementById('quickIntentRent').innerText = t.quickIntentRent;
+      if (document.getElementById('quickIntentCar')) document.getElementById('quickIntentCar').innerText = t.quickIntentCar;
+      if (document.getElementById('quickIntentFood')) document.getElementById('quickIntentFood').innerText = t.quickIntentFood;
+      if (document.getElementById('quickIntentTravelPage')) document.getElementById('quickIntentTravelPage').innerText = t.quickIntentTravelPage;
       refreshExplorerPointsBadge();
 
       const hotLabel = document.getElementById('hotCityLabel');
@@ -3961,6 +3970,7 @@ Direktori Tempatan DamaJitong
       if (document.getElementById('favBackHomeBtn')) document.getElementById('favBackHomeBtn').innerText = t.backHomeBtn;
       if (document.getElementById('navNewsText')) document.getElementById('navNewsText').textContent = t.navNews;
       if (document.getElementById('fabAiText')) document.getElementById('fabAiText').textContent = t.fabAiText;
+      if (document.getElementById('fabMapText')) document.getElementById('fabMapText').textContent = t.fabMapText;
       if (document.getElementById('fabMapText')) document.getElementById('fabMapText').textContent = t.fabMapText;
 
       if (document.getElementById('footerAbout')) document.getElementById('footerAbout').innerText = t.footerAbout;
