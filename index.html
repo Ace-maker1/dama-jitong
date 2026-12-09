@@ -1287,7 +1287,7 @@
         return 'clinic';
       }
 
-      if (/(visa|mm2h|passport|pasport|permit|immigration|imigresen)/.test(cleaned) || /(签证|第二家园|工作准证|学生签|旅游签|护照|续签|移民代办)/.test(cleaned)) {
+      if (/ (visa|mm2h|passport|pasport|permit|immigration|imigresen) /.test(cleaned) || /(签证|第二家园|工作准证|学生签|旅游签|护照|续签|移民代办)/.test(cleaned)) {
         return 'visa';
       }
 
@@ -1321,11 +1321,11 @@
         return 'beauty';
       }
 
-      if (/(school|sekolah|sjk|smk|sk|tadika|taska|kindergarten|preschool|montessori|academy|tuition|college|university|universiti|学校|小学|中学|独中|国际学校|幼儿园|托儿所|补习|学院|大学)/.test(cleaned)) {
+      if (/( school | sekolah | sjk | smk | sk |tadika|taska|kindergarten|preschool|montessori|academy|tuition|college|university|universiti|学校|小学|中学|独中|国际学校|幼儿园|托儿所|补习|学院|大学)/.test(cleaned)) {
         return 'education';
       }
 
-      if (/(mynews|7-eleven|7\s*eleven|七十一|kk\s*super\s*mart|99\s*speedmart|speedmart|good\s*express|lotus'?s|aeon|jaya\s*grocer|village\s*grocer|supermarket|convenience\s*store|convenience|grocery|pasar\s*mini|kedai\s*runcit|mart|超市|便利店|杂货店|百货|迷你市场|金店|珠宝|花店|宠物)/.test(cleaned)) {
+      if (/(mynews|7-eleven|7\s*eleven|七十一|kk\s*super\s*mart|99\s*speedmart|speedmart|good\s*express|lotus'?s|aeon|jaya\s*grocer|village\s*grocer|supermarket|convenience\s*store|convenience|grocery|pasar\s*mini|kedai\s*runcit|mart |超市|便利店|杂货店|百货|迷你市场|金店|珠宝|花店|宠物)/.test(cleaned)) {
         return 'mart';
       }
 
@@ -1444,7 +1444,7 @@
       if (explicitMatch) return explicitMatch[1].toLowerCase();
 
       const text = `${post.title || ''} ${post.title_zh || ''} ${post.title_en || ''} ${post.title_ms || ''} ${post.description || ''} ${post.desc_zh || ''}`.toLowerCase();
-      if (/烧腊|猪肉|肉骨茶|bak kut teh|char siew|siew yuk|pork|babi|non-halal|非清真|beer|pub|bar|酒馆/.test(text)) {
+      if (/烧腊|猪肉|肉骨茶|bak kut teh|char siew|siew yuk|pork|babi|non-halal|非清真|beer|pub|bar |酒馆/.test(text)) {
         return 'non-halal';
       }
       if (/jakim|halal certified|清真认证/.test(text)) {
@@ -1474,7 +1474,7 @@
       return String(rawTitle || '')
         .replace(/^【[^】]+】/g, '')
         .replace(/\[[^\]]+\]/g, '')
-        .replace(/(sdn bhd|bhd|enterprise|trading|malaysia|penang|kl|johor|ipoh)/gi, '')
+        .replace(/ (sdn bhd|bhd|enterprise|trading|malaysia|penang|kl|johor|ipoh) /gi, '')
         .replace(/[^一-龥a-z0-9]/gi, '')
         .toLowerCase()
         .trim();
@@ -1543,9 +1543,9 @@
       renderPosts(true);
       const bar = document.getElementById('searchHistoryBar');
       if (bar) bar.classList.add('hidden');
-      const disc = document.getElementById('smartDiscoverySection');
-      if (disc && !disc.classList.contains('hidden')) {
-        disc.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const targetScroll = document.getElementById('searchIntentBannerStrip') || document.getElementById('feedAnchor');
+      if (targetScroll) {
+        targetScroll.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
 
@@ -1736,11 +1736,11 @@
       const s = String(text || '').toLowerCase();
       if (!s.trim()) return null;
       if (/penang|pulau pinang|georgetown|gurney|tanjung tokong|bayan lepas|butterworth|bukit mertajam|nibong tebal|sungai bakap|batu kawan|槟城|威省|北海|大山脚|威南/.test(s)) return '槟城';
-      if (/kuala lumpur|kl|bukit bintang|mont kiara|cheras|kepong|setapak|吉隆坡/.test(s)) return '吉隆坡';
+      if (/kuala lumpur| kl |bukit bintang|mont kiara|cheras|kepong|setapak|吉隆坡/.test(s)) return '吉隆坡';
       if (/putrajaya|布城/.test(s)) return '布城';
       if (/labuan|纳闽/.test(s)) return '纳闽';
-      if (/selangor|petaling jaya|pj|subang|puchong|shah alam|klang|kajang|雪兰莪/.test(s)) return '雪兰莪';
-      if (/johor|jb|johor bahru|skudai|mount austin|bukit indah|柔佛|新山/.test(s)) return '柔佛';
+      if (/selangor|petaling jaya| pj |subang|puchong|shah alam|klang|kajang|雪兰莪/.test(s)) return '雪兰莪';
+      if (/johor| jb |johor bahru|skudai|mount austin|bukit indah|柔佛|新山/.test(s)) return '柔佛';
       if (/perak|ipoh|kampar|taiping|霹雳|怡保/.test(s)) return '霹雳';
       if (/kedah|alor setar|langkawi|sungai petani|吉打/.test(s)) return '吉打';
       if (/melaka|malacca|马六甲/.test(s)) return '马六甲';
@@ -2267,7 +2267,8 @@
 
       const coreQuery = cleanSearchIntent(rawKeyword);
       const effectiveNearCount = nearbyUserCoords ? nearLocalCount : localMatchCount;
-      if (!coreQuery || coreQuery.length < 1 || effectiveNearCount >= 4) {
+      const isTravelOrHotelOrNearbyKw = /(酒店|宾馆|旅馆|民宿|度假村|住宿|订房|客栈|机票|航班|订机票|飞机票|机酒|旅游|旅行|自由行|包车|附近|周围|周边|吃饭|吃的|美食|hotel|hotels|resort|homestay|guesthouse|stay|accommodation|flight|flights|airfare|airline|travel|ticket|tour|nearby|berdekatan|food|makan)/i.test(`${coreQuery} ${rawKeyword}`);
+      if (!coreQuery || coreQuery.length < 1 || (effectiveNearCount >= 4 && !isTravelOrHotelOrNearbyKw)) {
         if (sec) sec.classList.add('hidden');
         return;
       }
@@ -2284,7 +2285,7 @@
         const activeCoords = nearbyUserCoords || (MY_REGIONS.find(r => r.value === cityVal && r.lat && r.lng) ? {
           lat: MY_REGIONS.find(r => r.value === cityVal).lat,
           lng: MY_REGIONS.find(r => r.value === cityVal).lng
-        } : null);
+        } : { lat: 5.4141, lng: 100.3288 });
 
         const inferredFromGps = activeCoords ? inferStateFromCoords(activeCoords.lat, activeCoords.lng) : null;
         const effectiveCity = (cityVal && cityVal !== '全马')
@@ -2390,6 +2391,36 @@
 
         if (seq !== discoverySeq) return;
 
+        if (effectiveNearCount >= 4 && isTravelOrHotelOrNearbyKw) {
+          if (listEl) {
+            const qEnc = encodeURIComponent(coreQuery);
+            if (isHotelQuery || isFlightQuery) {
+              listEl.innerHTML = `
+                <a href="/travel.html?q=${qEnc}"
+                   class="block rounded-xl bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 text-white p-3.5 shadow-xs hover:opacity-95 transition">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-[10px] font-black bg-white/20 inline-block px-2 py-0.5 rounded-full mb-1">✈️ 机票 · 酒店比价专页</div>
+                      <div class="font-black text-xs leading-snug">已为您筛出下方「${coreQuery}」相关匹配信息，也可点此直达机酒比价页</div>
+                    </div>
+                    <span class="bg-white text-blue-700 text-xs font-black px-3 py-1.5 rounded-lg shrink-0">去比价 ›</span>
+                  </div>
+                </a>
+              `;
+            } else {
+              listEl.innerHTML = `
+                <div class="rounded-xl bg-amber-50/90 border border-amber-200 px-3 py-2.5 flex items-center justify-between gap-2 text-xs">
+                  <div class="text-amber-950 font-bold truncate">
+                    ✅ 已为您在下方列出「${coreQuery}」相关结果（共 ${localMatchCount} 条）
+                  </div>
+                  <a href="/map.html?q=${qEnc}" class="bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shrink-0">🗺️ 地图查路线</a>
+                </div>
+              `;
+            }
+          }
+          return;
+        }
+
         if (normalizedList.length === 0) {
           if (isHotelQuery || isFlightQuery) {
             const travelTitle = isFlightQuery
@@ -2448,7 +2479,15 @@
           };
         });
 
-        window._discoveredPlacesCache = sortNearbyRecommendations(mappedWithDist)
+        const sortedDisc = sortNearbyRecommendations(mappedWithDist);
+        if (!nearbyUserCoords && (!cityVal || cityVal === '全马')) {
+          sortedDisc.sort((a, b) => {
+            const aPen = (a.city === '槟城' || /penang|georgetown|gurney|butterworth|bukit mertajam|bayan lepas|tanjung tokong/i.test(`${a.name} ${a.addr}`)) ? 0 : 1;
+            const bPen = (b.city === '槟城' || /penang|georgetown|gurney|butterworth|bukit mertajam|bayan lepas|tanjung tokong/i.test(`${b.name} ${b.addr}`)) ? 0 : 1;
+            return aPen - bPen;
+          });
+        }
+        window._discoveredPlacesCache = sortedDisc
           .slice(0, 10)
           .map((item, reIdx) => ({ ...item, idx: reIdx }));
 
@@ -2510,7 +2549,7 @@
           }).join('');
         }
 
-        if (localMatchCount === 0 && window._discoveredPlacesCache.length > 0) {
+        if (localMatchCount === 0 && window._discoveredPlacesCache.length > 0 && !(isHotelQuery || isFlightQuery)) {
           const mainFeedEl = document.getElementById('postList');
           const countBadgeEl = document.getElementById('postCountBadge');
           if (countBadgeEl) countBadgeEl.innerText = `${window._discoveredPlacesCache.length} ${t.countUnit}`;
@@ -2577,7 +2616,8 @@
         const msTag = TITLE_TAG_MAP[indTag]?.ms || 'Servis';
         const fullTitle = `【${indTag}】${item.name}`;
         const packedDesc = `📍 地址：${item.addr}
-全马本地生活目录收录，支持一键导航到店\n[[MAP:${item.lat},${item.lng}|${item.addr.replace(/\|/g, ' ')}]]`;
+全马本地生活目录收录，支持一键导航到店
+[[MAP:${item.lat},${item.lng}|${item.addr.replace(/\|/g, ' ')}]]`;
 
         const payload = {
           category: '本地优惠',
@@ -2594,9 +2634,11 @@
           description: packedDesc,
           desc_zh: packedDesc,
           desc_en: `📍 Address: ${item.addr}
-DamaJitong Local Directory\n[[MAP:${item.lat},${item.lng}|${item.addr.replace(/\|/g, ' ')}]]`,
+DamaJitong Local Directory
+[[MAP:${item.lat},${item.lng}|${item.addr.replace(/\|/g, ' ')}]]`,
           desc_ms: `📍 Alamat: ${item.addr}
-Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace(/\|/g, ' ')}]]`,
+Direktori Tempatan DamaJitong
+[[MAP:${item.lat},${item.lng}|${item.addr.replace(/\|/g, ' ')}]]`,
           image_url: null,
           is_pinned: false
         };
@@ -2707,7 +2749,8 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
       const lines = [];
       if (addrPart) lines.push(`📍 地址：${addrPart}`);
       if (cleanDesc) lines.push(cleanDesc);
-      let bodyText = lines.join('\n');
+      let bodyText = lines.join('
+');
       if (coords && typeof coords.lat === 'number' && typeof coords.lng === 'number') {
         bodyText = `${bodyText}
 [[MAP:${coords.lat},${coords.lng}|${addrPart.replace(/\|/g, ' ')}]]`.trim();
@@ -2753,17 +2796,78 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
       ['机票', '航班', '订机票', '飞机票', '机酒', '旅游', '旅行', '自由行', '包车', 'flight', 'flights', 'airfare', 'airline', 'travel', 'ticket', 'tour']
     ];
 
-    function expandSearchTerms(rawKeyword) {
+    function buildQueryMatchPlan(rawKeyword) {
       const cleaned = cleanSearchIntent(rawKeyword);
+      const rawLower = String(rawKeyword || '').trim().toLowerCase();
       const kw = (cleaned || rawKeyword || '').trim().toLowerCase();
-      if (!kw) return [];
-      const terms = new Set([kw]);
-      for (const group of SEARCH_SYNONYM_GROUPS) {
-        if (group.some(item => item.includes(kw) || kw.includes(item))) {
-          group.forEach(item => terms.add(item));
+      if (!kw && !rawLower) return { primary: [], synonyms: [] };
+
+      const primary = Array.from(new Set([kw, rawLower].filter(Boolean)));
+      const synonyms = new Set();
+
+      const allowSyn = kw.length >= 2 || /^[一-龥]$/.test(kw);
+      if (allowSyn) {
+        for (const group of SEARCH_SYNONYM_GROUPS) {
+          const hitExactOrContain = group.some(item => item === kw || (kw.length >= 2 && item.includes(kw)));
+          if (hitExactOrContain) {
+            group.forEach(item => {
+              if (!primary.includes(item)) synonyms.add(item);
+            });
+          }
         }
       }
-      return Array.from(terms);
+
+      return { primary, synonyms: Array.from(synonyms) };
+    }
+
+    function scorePostAgainstQuery(post, searchBlob, titleBlob, queryPlan) {
+      const primaryList = queryPlan?.primary || [];
+      const synList = queryPlan?.synonyms || [];
+      if (primaryList.length === 0 && synList.length === 0) {
+        return { matched: true, score: 0 };
+      }
+
+      const matchTerm = (term, blob) => {
+        if (!term) return false;
+        if (/^[a-z0-9]+$/i.test(term)) {
+          if (term.length <= 2) {
+            return new RegExp(`(^|[^a-z0-9])${term}([^a-z0-9]|$)`, 'i').test(blob);
+          }
+          return blob.includes(term);
+        }
+        return blob.includes(term);
+      };
+
+      let score = 0;
+      let hitPrimary = false;
+
+      for (const term of primaryList) {
+        const inTitle = matchTerm(term, titleBlob);
+        const inBody = matchTerm(term, searchBlob);
+        if (inTitle) {
+          hitPrimary = true;
+          score += 120;
+        } else if (inBody) {
+          hitPrimary = true;
+          score += 65;
+        }
+      }
+
+      if (hitPrimary) {
+        return { matched: true, score };
+      }
+
+      for (const syn of synList) {
+        const inTitle = matchTerm(syn, titleBlob);
+        const inBody = matchTerm(syn, searchBlob);
+        if (inTitle) {
+          score += 25;
+        } else if (inBody) {
+          score += 10;
+        }
+      }
+
+      return { matched: score >= 10, score };
     }
 
     function containsSpamContent(text) {
@@ -2878,9 +2982,9 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
       if (inp) inp.blur();
       document.getElementById('searchHistoryBar')?.classList.add('hidden');
       renderPosts(true);
-      const disc = document.getElementById('smartDiscoverySection');
-      if (disc && !disc.classList.contains('hidden')) {
-        disc.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const targetScroll = document.getElementById('searchIntentBannerStrip') || document.getElementById('feedAnchor');
+      if (targetScroll) {
+        targetScroll.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
 
@@ -4562,13 +4666,51 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
       const t = I18N[currentLang];
       const city = document.getElementById('cityFilter').value;
       const rawKeyword = document.getElementById('searchInput').value.trim();
-      const searchTerms = expandSearchTerms(rawKeyword);
+      const queryPlan = buildQueryMatchPlan(rawKeyword);
       const listEl = document.getElementById('postList');
       const loadMoreWrap = document.getElementById('loadMoreWrap');
       const hiddenIds = getHiddenPostIds();
       const reportCounts = getReportCounts();
 
       const hasFilter = (city !== '全马') || (activePortalKey !== 'all') || Boolean(activeSubIndustry) || Boolean(activePenangDistrict) || (currentCategory !== '全部') || Boolean(rawKeyword) || Boolean(activeHalalFilter);
+      const isTravelIntentGlobal = /(酒店|宾馆|旅馆|民宿|度假村|住宿|订房|客栈|机票|航班|订机票|飞机票|机酒|旅游|旅行|自由行|包车|hotel|hotels|resort|homestay|guesthouse|stay|accommodation|flight|flights|airfare|airline|travel|ticket|tour)/i.test(rawKeyword);
+      const existingBanner = document.getElementById('searchIntentBannerStrip');
+      if (rawKeyword) {
+        let stripEl = existingBanner;
+        if (!stripEl) {
+          stripEl = document.createElement('div');
+          stripEl.id = 'searchIntentBannerStrip';
+          stripEl.className = 'mx-3 mb-3';
+          const feedAnchorEl = document.getElementById('feedAnchor');
+          if (feedAnchorEl && feedAnchorEl.parentNode) {
+            feedAnchorEl.parentNode.insertBefore(stripEl, feedAnchorEl);
+          }
+        }
+        stripEl.classList.remove('hidden');
+        stripEl.innerHTML = isTravelIntentGlobal
+          ? `
+            <div class="rounded-2xl bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 text-white p-3.5 shadow-sm flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] font-black bg-white/20 inline-block px-2 py-0.5 rounded-full mb-1">✈️ 机票 · 酒店比价专页</div>
+                <div class="font-black text-xs sm:text-sm truncate">正在搜索「${rawKeyword}」— 可直接进入机票酒店比价中心或浏览下方匹配结果</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <a href="/travel.html?q=${encodeURIComponent(rawKeyword)}" class="bg-white text-blue-700 text-xs font-black px-3 py-1.5 rounded-xl">去比价 ›</a>
+                <a href="/property.html?q=${encodeURIComponent(rawKeyword)}" class="bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl">房源</a>
+              </div>
+            </div>
+          `
+          : `
+            <div class="rounded-2xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0 text-amber-950 font-bold truncate">
+                🔍 当前搜索「<span class="text-red-600 font-black">${rawKeyword}</span>」${nearbyUserCoords ? ` · 已结合当前定位 (${liveAreaLabel || '已定位'}) 优先排序` : ' · 点左上方「🎯校准」可按所在街区精准排序'}
+              </div>
+              <button type="button" onclick="clearSearchInput()" class="text-[11px] font-black text-red-600 bg-white border border-red-200 px-2.5 py-1 rounded-full shrink-0">清除</button>
+            </div>
+          `;
+      } else if (existingBanner) {
+        existingBanner.classList.add('hidden');
+      }
       const resetBtn = document.getElementById('resetFilterBtn');
       if (resetBtn) resetBtn.classList.toggle('hidden', !hasFilter);
 
@@ -4604,7 +4746,8 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
           : (isSameCity || (Boolean(rawKeyword) && typeof p._distKm === 'number' && p._distKm <= 25));
         if (!matchCity) return false;
 
-        const searchBlob = `${p.title || ''} ${p.title_en || ''} ${p.title_ms || ''} ${p.description || ''} ${p.desc_en || ''} ${p.desc_ms || ''} ${p.price || ''} ${p.city || ''}`.toLowerCase();
+        const titleBlob = `${p.title || ''} ${p.title_zh || ''} ${p.title_en || ''} ${p.title_ms || ''}`.toLowerCase();
+        const searchBlob = `${titleBlob} ${p.description || ''} ${p.desc_zh || ''} ${p.desc_en || ''} ${p.desc_ms || ''} ${p.price || ''} ${p.city || ''}`.toLowerCase();
         const mType = resolveMerchantType(searchBlob);
 
         if (activePortalKey === 'food') {
@@ -4637,13 +4780,9 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
           return false;
         }
 
-        const matchKey = searchTerms.length === 0 || searchTerms.some(term => {
-          if (/^[a-z0-9]+$/i.test(term)) {
-            return new RegExp(`\\b${term}\\b`, 'i').test(searchBlob);
-          }
-          return searchBlob.includes(term);
-        });
-        if (!matchKey) return false;
+        const qRes = scorePostAgainstQuery(p, searchBlob, titleBlob, queryPlan);
+        if (!qRes.matched) return false;
+        p._relScore = qRes.score;
 
         if (activeHalalFilter) {
           if (detectHalalStatus(p) !== activeHalalFilter) return false;
@@ -4744,6 +4883,14 @@ Direktori Tempatan DamaJitong\n[[MAP:${item.lat},${item.lng}|${item.addr.replace
       const hasKnownCoords = filtered.some(x => typeof x._distKm === 'number');
 
       filtered.sort((a, b) => {
+        if (rawKeyword) {
+          const sa = typeof a._relScore === 'number' ? a._relScore : 0;
+          const sb = typeof b._relScore === 'number' ? b._relScore : 0;
+          const tierA = sa >= 65 ? 1 : 0;
+          const tierB = sb >= 65 ? 1 : 0;
+          if (tierB !== tierA) return tierB - tierA;
+          if (Math.abs(sb - sa) >= 40) return sb - sa;
+        }
         if (currentCategory === '全部') {
           const sortBy = document.getElementById('allSortBy')?.value || 'default';
           const pa = parseNumberFromText(a.price);
