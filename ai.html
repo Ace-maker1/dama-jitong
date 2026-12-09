@@ -307,10 +307,10 @@
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function formatAiMarkdown(rawText) {
@@ -558,7 +558,7 @@
       }
     }
 
-    /* 大马吉通 AI 语音小精灵交互逻辑（含“嘟”开始音与“叮咚”结束音） */
+    /* 大马吉通 AI 语音小精灵交互逻辑（含“嘟”开始音、“叮咚”结束音与防卡死连续播报） */
     (function initVoiceElf() {
       const fab = document.getElementById('djVoiceFab');
       const modal = document.getElementById('djVoiceModal');
@@ -592,65 +592,13 @@
         return audioCtx;
       }
 
-      // 播放“嘟”一声（开始录音提示音）
-      function playStartBeep() {
-        try {
-          const ctx = getAudioContext();
-          if (!ctx) return;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(680, ctx.currentTime);
-          gain.gain.setValueAtTime(0.001, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(ctx.currentTime);
-          osc.stop(ctx.currentTime + 0.17);
-        } catch (_) {}
-      }
-
-      // 播放“叮咚”两声（结束录音提示音）
-      function playDingDong() {
-        try {
-          const ctx = getAudioContext();
-          if (!ctx) return;
-          const now = ctx.currentTime;
-
-          // “叮”
-          const osc1 = ctx.createOscillator();
-          const gain1 = ctx.createGain();
-          osc1.type = 'sine';
-          osc1.frequency.setValueAtTime(880, now);
-          gain1.gain.setValueAtTime(0.001, now);
-          gain1.gain.exponentialRampToValueAtTime(0.22, now + 0.015);
-          gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-          osc1.connect(gain1);
-          gain1.connect(ctx.destination);
-          osc1.start(now);
-          osc1.stop(now + 0.15);
-
-          // “咚”
-          const osc2 = ctx.createOscillator();
-          const gain2 = ctx.createGain();
-          osc2.type = 'sine';
-          osc2.frequency.setValueAtTime(620, now + 0.14);
-          gain2.gain.setValueAtTime(0.001, now + 0.14);
-          gain2.gain.exponentialRampToValueAtTime(0.22, now + 0.16);
-          gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
-          osc2.connect(gain2);
-          gain2.connect(ctx.destination);
-          osc2.start(now + 0.14);
-          osc2.stop(now + 0.35);
-        } catch (_) {}
-      }
-
       function stopPlayback() {
         if (currentAudio) {
           try {
+            currentAudio.onended = null;
+            currentAudio.onerror = null;
             currentAudio.pause();
-            currentAudio.currentTime = 0;
+            currentAudio.src = '';
           } catch (_) {}
           currentAudio = null;
         }
@@ -659,19 +607,44 @@
         }
       }
 
+      function playTone(freq, startOffset, duration, peakGain) {
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const t0 = ctx.currentTime + (startOffset || 0);
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t0);
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.exponentialRampToValueAtTime(peakGain || 0.22, t0 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + duration + 0.02);
+          osc.onended = () => {
+            try {
+              osc.disconnect();
+              gain.disconnect();
+            } catch (_) {}
+          };
+        } catch (_) {}
+      }
+
+      // 播放“嘟”一声（开始录音提示音）
+      function playStartBeep() {
+        playTone(680, 0, 0.15, 0.22);
+      }
+
+      // 播放“叮咚”两声（结束录音提示音）
+      function playDingDong() {
+        playTone(880, 0, 0.13, 0.22);
+        playTone(620, 0.14, 0.18, 0.22);
+      }
+
       function unlockMobileAudio() {
         getAudioContext();
-        try {
-          if (!currentAudio) {
-            currentAudio = new Audio();
-          }
-          currentAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
-          currentAudio.volume = 0.01;
-          currentAudio.play().then(() => {
-            currentAudio.pause();
-            currentAudio.volume = 1.0;
-          }).catch(() => {});
-        } catch (_) {}
         if ('speechSynthesis' in window) {
           try { window.speechSynthesis.getVoices(); } catch (_) {}
         }
@@ -681,12 +654,25 @@
         if ('speechSynthesis' in window && text) {
           try {
             window.speechSynthesis.cancel();
-            const utter = new SpeechSynthesisUtterance(text);
-            utter.lang = currentLang === 'en' ? 'en-US' : (currentLang === 'ms' ? 'ms-MY' : 'zh-CN');
-            utter.rate = 1.0;
-            utter.onend = () => { if (typeof onDone === 'function') onDone(); };
-            utter.onerror = () => { if (typeof onDone === 'function') onDone(); };
-            window.speechSynthesis.speak(utter);
+            setTimeout(() => {
+              try {
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = currentLang === 'en' ? 'en-US' : (currentLang === 'ms' ? 'ms-MY' : 'zh-CN');
+                utter.rate = 1.0;
+                let finished = false;
+                const doneOnce = () => {
+                  if (finished) return;
+                  finished = true;
+                  if (typeof onDone === 'function') onDone();
+                };
+                utter.onend = doneOnce;
+                utter.onerror = doneOnce;
+                window.speechSynthesis.speak(utter);
+                setTimeout(doneOnce, Math.max(2500, text.length * 220));
+              } catch (_) {
+                if (typeof onDone === 'function') onDone();
+              }
+            }, 80);
             return;
           } catch (_) {}
         }
@@ -697,7 +683,11 @@
 
       async function playAiVoiceReply(data) {
         const cleanText = String(data.reply || '').replace(/[*#`>\[\]]/g, '').trim();
+        let handled = false;
         const afterSpeak = () => {
+          if (handled) return;
+          handled = true;
+          currentAudio = null;
           if (data.navigateTo) {
             window.location.href = data.navigateTo;
             return;
@@ -707,16 +697,22 @@
           }
         };
 
+        stopPlayback();
+
         if (data.audioBase64) {
-          stopPlayback();
-          currentAudio = new Audio('data:audio/mp3;base64,' + data.audioBase64);
-          currentAudio.volume = 1.0;
-          currentAudio.onended = afterSpeak;
-          currentAudio.onerror = () => fallbackBrowserSpeak(cleanText, afterSpeak);
+          const audioEl = new Audio('data:audio/mp3;base64,' + data.audioBase64);
+          currentAudio = audioEl;
+          audioEl.volume = 1.0;
+          audioEl.onended = afterSpeak;
+          audioEl.onerror = () => {
+            currentAudio = null;
+            fallbackBrowserSpeak(cleanText, afterSpeak);
+          };
           try {
-            await currentAudio.play();
+            await audioEl.play();
             return;
           } catch (_) {
+            currentAudio = null;
             fallbackBrowserSpeak(cleanText, afterSpeak);
             return;
           }
