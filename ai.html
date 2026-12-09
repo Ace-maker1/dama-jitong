@@ -236,6 +236,9 @@
         <button type="button" id="djVoiceToggle" class="flex-1 bg-gradient-to-r from-red-600 to-orange-600 hover:opacity-95 text-white text-sm font-black py-3 px-4 rounded-full shadow-lg transition">
           🎤 开始说话
         </button>
+        <button type="button" id="djVoiceCancelBtn" class="hidden bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-extrabold py-3 px-3.5 rounded-full transition shrink-0">
+          ✕ 取消
+        </button>
         <button type="button" id="djVoiceReplayBtn" class="bg-slate-700 hover:bg-slate-600 border border-slate-500 text-white text-xs font-bold py-3 px-3.5 rounded-full transition shrink-0">
           🔊 重播
         </button>
@@ -717,11 +720,8 @@
       const modal = document.getElementById('djVoiceModal');
       const closeBtn = document.getElementById('djVoiceClose');
       const openHistoryInVoiceBtn = document.getElementById('djVoiceOpenHistory');
-      const orb = document.getElementById('djVoiceOrb');
-      const statusEl = document.getElementById('djVoiceStatus');
-      const transcriptEl = document.getElementById('djVoiceTranscript');
-      const replyBox = document.getElementById('djVoiceReplyBox');
-      const toggleBtn = document.getElementById('djVoiceToggle');
+      const orb = dconst toggleBtn = document.getElementById('djVoiceToggle');
+      const cancelBtn = document.getElementById('djVoiceCancelBtn');
       const replayBtn = document.getElementById('djVoiceReplayBtn');
       const stopAudioBtn = document.getElementById('djVoiceStopAudio');
       const autoLoopEl = document.getElementById('djVoiceAutoLoop');
@@ -730,8 +730,13 @@
       if (!fab || !modal) return;
 
       let mediaRecorder = null;
+      let activeStream = null;
       let audioChunks = [];
       let isRecording = false;
+      let isProcessingVoice = false;
+      let discardCurrentRecording = false;
+      let voiceRequestToken = 0;
+      let voiceAbortController = null;
       let currentAudio = null;
       let currentWebAudioSource = null;
       let maxRecordTimer = null;
@@ -846,8 +851,8 @@
         if (code.startsWith('en')) return 'en-US';
         if (code.startsWith('ms') || code.startsWith('bm')) return 'ms-MY';
         if (code.startsWith('zh')) return 'zh-CN';
-        if (/[\u4e00-\u9fff]/.test(text)) return 'zh-CN';
-        if (/\b(yang|boleh|saya|ada|mana|berapa|kereta|rumah|saman|makan|dekat)\b/i.test(text)) return 'ms-MY';
+        if (/[一-鿿]/.test(text)) return 'zh-CN';
+        if (/(yang|boleh|saya|ada|mana|berapa|kereta|rumah|saman|makan|dekat)/i.test(text)) return 'ms-MY';
         return 'en-US';
       }
 
@@ -882,8 +887,9 @@
         }
       }
 
-      async function playAiVoiceReply(data) {
+      async function playAiVoiceReply(data, expectedToken) {
         if (!data) return;
+        if (typeof expectedToken === 'number' && expectedToken !== voiceRequestToken) return;
         const cleanText = String(data.reply || '').replace(/[*#`>\[\]]/g, '').trim();
         let handled = false;
         const afterSpeak = () => {
@@ -891,14 +897,14 @@
           handled = true;
           currentAudio = null;
           currentWebAudioSource = null;
-          if (!isRecording) {
+          if (!isRecording && !isProcessingVoice) {
             statusEl.textContent = '小精灵已回复（可点“重播”再听一遍）';
           }
           if (data.navigateTo) {
             window.location.href = data.navigateTo;
             return;
           }
-          if (autoLoopEl && autoLoopEl.checked && modal.classList.contains('active')) {
+          if (autoLoopEl && autoLoopEl.checked && modal.classList.contains('active') && !isProcessingVoice) {
             startVoiceRecording();
           }
         };
@@ -912,8 +918,10 @@
               if (ctx.state === 'suspended') {
                 await ctx.resume();
               }
+              if (typeof expectedToken === 'number' && expectedToken !== voiceRequestToken) return;
               const arrayBuf = base64ToArrayBuffer(data.audioBase64);
               const audioBuffer = await ctx.decodeAudioData(arrayBuf.slice(0));
+              if (typeof expectedToken === 'number' && expectedToken !== voiceRequestToken) return;
               const source = ctx.createBufferSource();
               source.buffer = audioBuffer;
               source.connect(ctx.destination);
@@ -925,6 +933,7 @@
             }
           } catch (_) {}
 
+          if (typeof expectedToken === 'number' && expectedToken !== voiceRequestToken) return;
           const audioEl = new Audio('data:audio/mp3;base64,' + data.audioBase64);
           currentAudio = audioEl;
           audioEl.volume = 1.0;
@@ -952,33 +961,74 @@
 
       function setRecorderUi(recording, busyText) {
         isRecording = recording;
+        isProcessingVoice = Boolean(busyText);
+
         if (busyText) {
           orb.classList.remove('listening');
           statusEl.textContent = busyText;
           toggleBtn.disabled = true;
-          toggleBtn.textContent = '⏳ 处理中...';
+          toggleBtn.textContent = '⏳ AI 思考中...';
           toggleBtn.className = 'flex-1 bg-slate-600 text-slate-200 text-sm font-black py-3 px-4 rounded-full cursor-not-allowed';
+          if (cancelBtn) cancelBtn.classList.remove('hidden');
           return;
         }
+
         toggleBtn.disabled = false;
         if (recording) {
           orb.classList.add('listening');
-          statusEl.textContent = '嘟～ 正在聆听中... 讲完点“发给小精灵”';
+          statusEl.textContent = '嘟～ 正在聆听中... 说错可点“取消”，讲完点“发给小精灵”';
           toggleBtn.textContent = '⏹️ 说完了，发给小精灵';
           toggleBtn.className = 'flex-1 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-black py-3 px-4 rounded-full shadow-lg transition';
+          if (cancelBtn) cancelBtn.classList.remove('hidden');
         } else {
           orb.classList.remove('listening');
           statusEl.textContent = '点击下方按钮开始说话';
           toggleBtn.textContent = '🎤 开始说话';
           toggleBtn.className = 'flex-1 bg-gradient-to-r from-red-600 to-orange-600 hover:opacity-95 text-white text-sm font-black py-3 px-4 rounded-full shadow-lg transition';
+          if (cancelBtn) cancelBtn.classList.add('hidden');
         }
       }
 
+      function cancelVoiceAction() {
+        clearTimeout(maxRecordTimer);
+        voiceRequestToken += 1;
+        discardCurrentRecording = true;
+
+        if (voiceAbortController) {
+          try { voiceAbortController.abort(); } catch (_) {}
+          voiceAbortController = null;
+        }
+
+        if (mediaRecorder) {
+          try {
+            if (mediaRecorder.state && mediaRecorder.state !== 'inactive') {
+              mediaRecorder.stop();
+            }
+          } catch (_) {}
+          mediaRecorder = null;
+        }
+
+        if (activeStream) {
+          try { activeStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+          activeStream = null;
+        }
+
+        audioChunks = [];
+        stopPlayback();
+        setRecorderUi(false);
+        statusEl.textContent = '已取消当前录音与生成，可重新开始说话';
+        transcriptEl.textContent = '';
+        showToast('✕ 已取消本轮语音与播报');
+      }
+
       async function startVoiceRecording() {
-        if (isRecording || isRequesting) return;
+        if (isRecording || isRequesting || isProcessingVoice) return;
         unlockMobileAudio();
         stopPlayback();
         playStartBeep();
+        discardCurrentRecording = false;
+        voiceRequestToken += 1;
+        const myToken = voiceRequestToken;
 
         try {
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -987,6 +1037,7 @@
             return;
           }
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          activeStream = stream;
           const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
             ? 'audio/webm;codecs=opus'
             : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4');
@@ -999,9 +1050,17 @@
           };
 
           mediaRecorder.onstop = async () => {
-            stream.getTracks().forEach(t => t.stop());
+            try { stream.getTracks().forEach(t => t.stop()); } catch (_) {}
+            if (activeStream === stream) activeStream = null;
+
+            if (discardCurrentRecording || myToken !== voiceRequestToken) {
+              discardCurrentRecording = false;
+              audioChunks = [];
+              return;
+            }
+
             playDingDong();
-            setRecorderUi(false, '叮咚～ 小精灵正在识别语言并生成回复...');
+            setRecorderUi(false, '叮咚～ 小精灵正在识别语言并生成回复（可点“取消”）...');
 
             if (audioChunks.length === 0) {
               setRecorderUi(false);
@@ -1012,7 +1071,11 @@
             const blob = new Blob(audioChunks, { type: mimeType });
             const reader = new FileReader();
             reader.onloadend = async () => {
+              if (discardCurrentRecording || myToken !== voiceRequestToken) return;
               const base64 = String(reader.result || '').split(',')[1] || '';
+              const controller = new AbortController();
+              voiceAbortController = controller;
+
               try {
                 const resp = await fetch('/api/voice', {
                   method: 'POST',
@@ -1024,9 +1087,17 @@
                     lang: currentLang,
                     history: conversationHistory.slice(-6),
                     tts: true
-                  })
+                  }),
+                  signal: controller.signal
                 });
                 const data = await resp.json();
+
+                if (discardCurrentRecording || myToken !== voiceRequestToken) {
+                  setRecorderUi(false);
+                  return;
+                }
+
+                voiceAbortController = null;
                 setRecorderUi(false);
 
                 if (data.error) {
@@ -1050,10 +1121,15 @@
                   replyBox.scrollTop = replyBox.scrollHeight;
                   appendAiBubble(data.reply, Array.isArray(data.listings) ? data.listings : [], 'voice');
                   conversationHistory.push({ role: 'assistant', content: data.reply });
-                  await playAiVoiceReply(data);
+                  await playAiVoiceReply(data, myToken);
                 }
               } catch (err) {
+                voiceAbortController = null;
                 setRecorderUi(false);
+                if (err && err.name === 'AbortError') {
+                  statusEl.textContent = '已取消生成与播报';
+                  return;
+                }
                 statusEl.textContent = '语音请求失败';
                 replyBox.textContent = '请检查 /api/voice 接口是否已正常部署。';
               }
@@ -1078,7 +1154,11 @@
       function stopVoiceRecording() {
         clearTimeout(maxRecordTimer);
         if (mediaRecorder && isRecording) {
-          try { mediaRecorder.stop(); } catch (_) {}
+          try {
+            if (mediaRecorder.state && mediaRecorder.state !== 'inactive') {
+              mediaRecorder.stop();
+            }
+          } catch (_) {}
         }
       }
 
@@ -1095,22 +1175,45 @@
       }
 
       closeBtn.addEventListener('click', () => {
-        stopVoiceRecording();
-        stopPlayback();
+        cancelVoiceAction();
         modal.classList.remove('active');
       });
 
       toggleBtn.addEventListener('click', () => {
         unlockMobileAudio();
         if (isRecording) stopVoiceRecording();
-        else startVoiceRecording();
+        else if (!isProcessingVoice) startVoiceRecording();
       });
+
+      if (cancelBtn) {
+        cancelBtn.addEventListener('click', () => {
+          cancelVoiceAction();
+        });
+      }
 
       if (replayBtn) {
         replayBtn.addEventListener('click', () => {
           unlockMobileAudio();
           if (lastVoicePayload) {
-            playAiVoiceReply(lastVoicePayload);
+            voiceRequestToken += 1;
+            playAiVoiceReply(lastVoicePayload, voiceRequestToken);
+          } else {
+            showToast('暂无可重播的语音');
+          }
+        });
+      }
+
+      stopAudioBtn.addEventListener('click', () => {
+        voiceRequestToken += 1;
+        stopPlayback();
+        if (!isRecording && !isProcessingVoice) {
+          statusEl.textContent = '已停止语音播报';
+        }
+        showToast('🔇 已停止语音播报');
+      });
+    })();
+
+       playAiVoiceReply(lastVoicePayload);
           } else {
             showToast('暂无可重播的语音');
           }
