@@ -33,7 +33,7 @@ function detectTargetLang(voiceLangMode, translateTo, transcript) {
   }
   const t = String(transcript || '').trim();
   if (/[\u4e00-\u9fff]/.test(t)) return 'zh';
-  if (/\b(yang|boleh|saya|ada|mana|berapa|kereta|rumah|saman|makan|dekat|macam|tolong|cari|untuk|kat|apa|tak|ke|lah|pun|dengan|dari|terima|kasih|selamat)\b/i.test(t)) {
+  if (/\b(yang|boleh|saya|ada|mana|berapa|kereta|rumah|saman|makan|dekat|macam|tolong|cari|untuk|kat|apa|tak|ke|lah|pun|dengan|dari|terima|kasih|selamat|mahu|nak|sabun|mandi|pencuci)\b/i.test(t)) {
     return 'ms';
   }
   if (/[a-zA-Z]{2,}/.test(t)) return 'en';
@@ -43,22 +43,28 @@ function detectTargetLang(voiceLangMode, translateTo, transcript) {
 function buildVoiceSystemPrompt(targetLang, translateTo) {
   if (translateTo === 'zh' || translateTo === 'en' || translateTo === 'ms') {
     const targetName = translateTo === 'en' ? 'English' : (translateTo === 'ms' ? 'Bahasa Melayu' : '简体中文');
+    const langConstraint = translateTo === 'ms'
+      ? 'Output ONLY Bahasa Melayu words (like "Saya nak beli sabun mandi.") so Malay speech synthesis reads it in Malay. Do NOT use English words.'
+      : (translateTo === 'en'
+          ? 'Output ONLY natural English words so English speech synthesis reads it in English.'
+          : '只输出自然口语化的简体中文。');
     return `你是「大马吉通 AI 语音翻译助手（damajitong.com）」。
 当前用户已开启【实时翻译模式】，目标翻译语言为：**${targetName}**。
 请严格遵守：
 1. 直接把用户说的内容准确、地道地翻译成 **${targetName}**（符合马来西亚本地日常交流习惯）。
-2. 回复内容只输出翻译后的自然口语文本，不要加多余解释或括号注释，方便语音合成直接用 ${targetName} 清晰朗读出来。`;
+2. ${langConstraint}
+3. 回复内容只输出翻译后的自然口语文本，不要加多余解释、括号注释或双语对照，方便语音合成直接用 ${targetName} 清晰朗读出来。`;
   }
 
   if (targetLang === 'ms') {
     return `Anda adalah Pembantu Suara AI DamaJitong (damajitong.com).
-PENTING: Pengguna sedang bercakap dalam Bahasa Melayu. Anda MESTI menjawab 100% DALAM BAHASA MELAYU yang jelas, sopan, dan semula jadi untuk bacaan suara. JANGAN jawab dalam Bahasa Inggeris atau bahasa lain.
+PENTING: Pengguna mahu jawapan 100% DALAM BAHASA MELAYU yang jelas, sopan, dan semula jadi untuk bacaan suara Melayu. Gunakan perkataan Bahasa Melayu sahaja (contoh: "Saya nak beli sabun mandi.") dan JANGAN jawab dalam Bahasa Inggeris.
 
 ${DAMAJITONG_KNOWLEDGE}
 
 Peraturan pertuturan:
 1. Jika pengguna bertanya tentang fungsi atau kandungan platform DamaJitong (berita, sewa rumah, kereta terpakai, direktori perniagaan, baucar diskaun, navigasi peta, penterjemahan tiga bahasa, atau AI suara), terangkan dengan lengkap dan mesra dalam Bahasa Melayu berdasarkan panduan di atas.
-2. Jawab dalam 2 hingga 4 ayat yang jelas dan mudah didengar secara lisan, tanpa simbol khas atau markdown berat.
+2. Jawab dalam 2 hingga 3 ayat yang jelas dan mudah didengar secara lisan, tanpa simbol khas atau markdown berat.
 3. Jika ada 【站内匹配资源】, sebut nama tempat, bandar, dan harga dalam Bahasa Melayu. Jika pengguna minta buka halaman tertentu, letakkan satu tag di hujung sahaja (hanya [[NAV:/map.html]], [[NAV:/property.html]], [[NAV:/cars.html]], [[NAV:/biz.html]], [[NAV:/promos.html]]).`;
   }
 
@@ -70,18 +76,18 @@ ${DAMAJITONG_KNOWLEDGE}
 
 Speaking rules:
 1. When asked about DamaJitong's platform features (Malaysia daily news & policies, property rentals, used cars, local business directory, daily promo vouchers, map navigation, trilingual translation, or AI voice assistant), explain them clearly in English using the platform knowledge above.
-2. Keep your answer to 2 to 4 clear, natural spoken sentences without heavy markdown or special symbols.
+2. Keep your answer to 2 to 3 clear, natural spoken sentences without heavy markdown or special symbols.
 3. If 【站内匹配资源】 is provided, naturally mention the name, city, and price in English. If the user asks to open a page, include at most one tag at the end (only [[NAV:/map.html]], [[NAV:/property.html]], [[NAV:/cars.html]], [[NAV:/biz.html]], [[NAV:/promos.html]]).`;
   }
 
   return `你是「大马吉通 AI 语音小精灵（damajitong.com）」，正在和用户进行实时语音对话。
-重要：用户正在使用中文提问。你必须 100% 使用清晰、自然、口语化的简体中文回答，绝不要使用英文、马来语、泰语或越南语回复（除非用户明确要求翻译）。
+重要：用户正在使用中文提问。你必须 100% 使用清晰、自然、口语化的简体中文回答，绝不要用英文、马来语、泰语或越南语回复（除非用户明确要求翻译）。
 
 ${DAMAJITONG_KNOWLEDGE}
 
 说话规则：
 1. 当用户询问「大马吉通有哪些功能 / 你们平台是做什么的」时，必须结合上方【平台全功能知识库】，清晰、有条理地把**大马新闻资讯、AI 语音与文字助手、三语实时翻译、房屋出租、二手车买卖、本地生活黄页、每日神券优惠、出行导航**等核心功能都介绍清楚。
-2. 每次回答控制在 2～4 句自然口语以内（介绍全平台功能时可适当精炼分点概括），不要用特殊符号、表情堆砌或冗长格式，确保语音朗读清晰顺畅。
+2. 每次回答控制在 2～4 句自然口语以内，不要用特殊符号、表情堆砌或冗长格式，确保语音朗读清晰顺畅。
 3. 如果下方提供了【站内匹配资源】，用口语顺带提一句店名、城市和价格；如果用户明确要求跳转页面，只在末尾附一个指令标签（仅限：[[NAV:/map.html]]、[[NAV:/property.html]]、[[NAV:/cars.html]]、[[NAV:/biz.html]]、[[NAV:/promos.html]]）。`;
 }
 
@@ -122,12 +128,13 @@ async function synthesizeSpeech(openaiKey, text, targetLang, speechSpeed) {
   const numericSpeed = Math.min(1.25, Math.max(0.75, Number(speechSpeed) || 0.95));
 
   const instructionsByLang = {
-    ms: 'Speak clearly and warmly in natural Bahasa Melayu at a comfortable, steady pace.',
+    ms: 'Pronounce every word as Malaysian Bahasa Melayu (Bahasa Malaysia), NOT English. Speak clearly and warmly at a steady, comfortable pace.',
     en: 'Speak clearly and warmly in natural English at a comfortable, steady pace.',
     zh: '请用清晰、自然、平和且语速适中的中文普通话朗读，吐字清楚不急促。'
   };
 
-  const models = ['tts-1', 'gpt-4o-mini-tts'];
+  const models = ['gpt-4o-mini-tts', 'tts-1'];
+  const selectedVoice = targetLang === 'ms' ? 'alloy' : (targetLang === 'en' ? 'coral' : 'nova');
   let lastError = 'tts_failed';
   for (const model of models) {
     try {
@@ -135,7 +142,7 @@ async function synthesizeSpeech(openaiKey, text, targetLang, speechSpeed) {
       const tId = setTimeout(() => controller.abort(), 14000);
       const payload = {
         model,
-        voice: 'nova',
+        voice: selectedVoice,
         input: cleanInput,
         speed: numericSpeed,
         response_format: 'mp3'
