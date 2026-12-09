@@ -41,10 +41,42 @@
     })();
   </script>
 </head>
-<body class="max-w-md mx-auto bg-[#f5f6f8] min-h-screen flex flex-col relative shadow-[0_0_40px_rgba(15,23,42,0.12)]">
+<body class="w-full bg-[#f5f6f8] min-h-screen flex flex-col relative overflow-x-hidden">
+  <!-- 电脑端宽屏顶部导航栏 -->
+  <div class="hidden md:block sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-2.5 shrink-0">
+        <img src="/icon.png?v=4" alt="大马吉通" onerror="this.onerror=null;this.src='/icon.png';" class="w-10 h-10 rounded-xl object-cover border border-slate-200 bg-[#F8F6F0]">
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span id="promoPcBrand" class="font-black text-lg text-slate-900 tracking-tight">大马吉通</span>
+            <span class="text-[10px] font-black bg-rose-600 text-white px-1.5 py-0.5 rounded">PROMOS & DEALS</span>
+          </div>
+          <div id="promoPcSub" class="text-[11px] text-slate-500">每日神券中心 · 50+ 国际与大马官方平台</div>
+        </div>
+      </a>
+      <nav class="flex items-center gap-1 text-xs font-extrabold text-slate-700">
+        <a href="/" id="promoPcNavHome" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">🏠 首页</a>
+        <a href="/promos.html" id="promoPcNavPromos" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-600 transition">🎟️ 每日神券</a>
+        <a href="/biz.html" id="promoPcNavBiz" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">🏪 本地黄页</a>
+        <a href="/property.html" id="promoPcNavProp" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">🏢 房屋出租</a>
+        <a href="/cars.html" id="promoPcNavCars" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">🚗 二手车</a>
+        <a href="/travel.html" id="promoPcNavTravel" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">✈️ 机酒比价</a>
+        <a href="/map.html" id="promoPcNavMap" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">🧭 出行导航</a>
+      </nav>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="flex items-center bg-slate-100 rounded-full p-0.5 text-[11px] font-bold border border-slate-200">
+          <button type="button" onclick="setPromoLang('zh')" id="prPcLang-zh" class="px-2.5 py-1 rounded-full bg-rose-600 text-white transition">CN</button>
+          <button type="button" onclick="setPromoLang('en')" id="prPcLang-en" class="px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition">EN</button>
+          <button type="button" onclick="setPromoLang('ms')" id="prPcLang-ms" class="px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition">BM</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 
   <!-- 顶部渐变横幅 -->
-  <header class="relative bg-gradient-to-br from-rose-600 via-orange-500 to-amber-500 text-white pt-3.5 pb-7 px-4 shadow-md rounded-b-[26px] overflow-hidden">
+  <header class="relative bg-gradient-to-br from-rose-600 via-orange-500 to-amber-500 text-white pt-3.5 pb-7 px-4 shadow-md rounded-b-[26px] md:rounded-none overflow-hidden"><div class="max-w-7xl mx-auto">
     <div class="relative z-10 flex items-center justify-between gap-2 mb-2.5">
       <div class="flex items-center gap-2 min-w-0">
         <a href="/" id="backHomeLink" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white font-bold shrink-0 transition">←</a>
@@ -59,7 +91,7 @@
       </div>
 
       <!-- 三语切换 -->
-      <div class="flex items-center bg-black/25 glass-pill rounded-full p-0.5 text-[11px] font-bold shrink-0 border border-white/15">
+      <div class="md:hidden flex items-center bg-black/25 glass-pill rounded-full p-0.5 text-[11px] font-bold shrink-0 border border-white/15">
         <button type="button" onclick="setPromoLang('zh')" id="pLang-zh" class="px-2 py-0.5 rounded-full bg-white text-rose-600 transition">CN</button>
         <button type="button" onclick="setPromoLang('en')" id="pLang-en" class="px-2 py-0.5 rounded-full text-white/90 transition">EN</button>
         <button type="button" onclick="setPromoLang('ms')" id="pLang-ms" class="px-2 py-0.5 rounded-full text-white/90 transition">BM</button>
@@ -70,10 +102,10 @@
       <div id="heroNoteTxt" class="text-white/95 font-medium truncate">覆盖 50+ 热门平台 · 点击卡片可查看详细优惠说明</div>
       <span id="totalBadgeTxt" class="bg-black/20 px-2.5 py-1 rounded-full font-extrabold shrink-0">50+ 平台 · 60 项</span>
     </div>
-  </header>
+  </div></header>
 
   <!-- 悬浮分类与搜索卡片 -->
-  <section class="relative z-20 -mt-4 mx-3 bg-white rounded-2xl shadow-[0_6px_20px_rgba(15,23,42,0.07)] border border-gray-100 p-3 space-y-2.5">
+  <div class="max-w-7xl w-full mx-auto"><section class="relative z-20 -mt-4 mx-3 md:mx-6 bg-white rounded-2xl shadow-[0_6px_20px_rgba(15,23,42,0.07)] border border-gray-100 p-3 md:p-4 space-y-2.5">
     <div class="relative">
       <input type="search" id="promoSearchInput" oninput="renderPromos()" placeholder="搜品牌或优惠：如 Shopee, Traveloka, Klook, 机票, 酒店..."
              class="w-full bg-gray-100/90 text-gray-800 text-xs rounded-full pl-8 pr-7 py-2.5 focus:bg-white focus:ring-2 focus:ring-orange-500/30 focus:outline-none transition font-medium" />
@@ -82,18 +114,18 @@
     </div>
 
     <div id="promoCatsBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]"></div>
-  </section>
+  </section></div>
 
   <!-- 优惠列表主体 -->
-  <main class="flex-1 px-3 pt-3 pb-24 space-y-3">
-    <div id="promoListBox" class="space-y-3"></div>
+  <main class="max-w-7xl w-full mx-auto flex-1 px-3 md:px-6 pt-4 pb-24 md:pb-12 space-y-4">
+    <div id="promoListBox" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 md:gap-4"></div>
     <p id="disclosureNote" class="text-[10px] text-gray-400 text-center px-2 pt-2 leading-relaxed">
       部分合作品牌链接含推广追踪参数，通过本页跳转下单不会增加用户支付金额。具体折扣金额以商家结账页面实时规则为准。
     </p>
   </main>
 
   <!-- 底部快捷导航 -->
-  <nav class="fixed bottom-0 max-w-md w-full bg-white/95 glass-pill border-t border-gray-200 grid grid-cols-4 items-center py-2 z-30 text-center">
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 glass-pill border-t border-gray-200 grid grid-cols-4 items-center py-2 z-30 text-center">
     <a href="/" class="flex flex-col items-center text-gray-500 hover:text-rose-600">
       <span class="text-base">🏠</span>
       <span id="navHomeTxt" class="text-[10px] font-bold mt-0.5">首页</span>
@@ -114,7 +146,7 @@
 
   <!-- 优惠券详情弹窗 (Bottom Sheet Modal) -->
   <div id="promoDetailModal" onclick="if(event.target===this) closePromoDetail()" class="hidden fixed inset-0 z-50 bg-black/55 glass-pill flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl border border-gray-100 animate-[fadeIn_0.16s_ease-out] max-h-[88vh] flex flex-col">
+    <div class="bg-white w-full max-w-md md:max-w-xl rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl border border-gray-100 animate-[fadeIn_0.16s_ease-out] max-h-[88vh] flex flex-col">
       <!-- 弹窗顶部渐变头 -->
       <div class="bg-gradient-to-r from-rose-600 via-orange-500 to-amber-500 p-4 text-white flex items-center gap-3 relative shrink-0">
         <div id="mLogoBox" class="w-14 h-14 rounded-2xl bg-white shadow-md flex items-center justify-center p-2 shrink-0 overflow-hidden"></div>
@@ -2059,7 +2091,43 @@
       document.getElementById('promoDetailModal')?.classList.add('hidden');
     }
 
+    
+    function syncPromoPcLang(lang) {
+      const d = {
+        zh: {
+          promoPcBrand: '大马吉通', promoPcSub: '每日神券中心 · 50+ 国际与大马官方平台',
+          promoPcNavHome: '🏠 首页', promoPcNavPromos: '🎟️ 每日神券', promoPcNavBiz: '🏪 本地黄页',
+          promoPcNavProp: '🏢 房屋出租', promoPcNavCars: '🚗 二手车', promoPcNavTravel: '✈️ 机酒比价', promoPcNavMap: '🧭 出行导航'
+        },
+        en: {
+          promoPcBrand: 'DamaJitong', promoPcSub: 'Daily Vouchers & Deals · 50+ Official Platforms',
+          promoPcNavHome: '🏠 Home', promoPcNavPromos: '🎟️ Promos', promoPcNavBiz: '🏪 Directory',
+          promoPcNavProp: '🏢 Property', promoPcNavCars: '🚗 Used Cars', promoPcNavTravel: '✈️ Travel', promoPcNavMap: '🧭 Navigate'
+        },
+        ms: {
+          promoPcBrand: 'DamaJitong', promoPcSub: 'Pusat Baucar Harian · 50+ Platform Rasmi',
+          promoPcNavHome: '🏠 Utama', promoPcNavPromos: '🎟️ Baucar', promoPcNavBiz: '🏪 Direktori',
+          promoPcNavProp: '🏢 Hartanah', promoPcNavCars: '🚗 Kereta', promoPcNavTravel: '✈️ Tiket & Hotel', promoPcNavMap: '🧭 Navigasi'
+        }
+      }[lang] || {};
+      Object.entries(d).forEach(([k, v]) => { const el = document.getElementById(k); if (el) el.textContent = v; });
+      ['zh', 'en', 'ms'].forEach(l => {
+        const b = document.getElementById('prPcLang-' + l);
+        if (b) b.className = l === lang
+          ? 'px-2.5 py-1 rounded-full bg-rose-600 text-white transition'
+          : 'px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition';
+      });
+    }
+    const _origSetPromoLang = setPromoLang;
+    setPromoLang = function(lang) {
+      _origSetPromoLang(lang);
+      syncPromoPcLang(currentLang);
+    };
+    document.addEventListener('keydown', function(ev) {
+      if (ev.key === 'Escape') closePromoDetail();
+    });
     setPromoLang(currentLang);
+
   </script>
 </body>
 </html>
