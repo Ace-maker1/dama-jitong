@@ -220,6 +220,24 @@
         <button type="button" data-vlang="ms" class="dj-vlang-btn flex-1 py-1.5 px-2 rounded-full whitespace-nowrap text-slate-300 hover:text-white transition">BM</button>
         <button type="button" data-vlang="auto" class="dj-vlang-btn flex-1 py-1.5 px-2 rounded-full whitespace-nowrap text-slate-300 hover:text-white transition">🌐 自动</button>
       </div>
+
+      <!-- 播报语速调节 + 三语实时翻译开关 -->
+      <div class="flex items-center justify-between gap-2 text-[11px] font-bold">
+        <div class="flex items-center gap-1 bg-slate-800/90 border border-slate-700 rounded-full p-0.5">
+          <span class="pl-2 pr-1 text-slate-400">语速</span>
+          <button type="button" data-vspeed="0.82" class="dj-vspeed-btn px-2 py-1 rounded-full text-slate-300 hover:text-white transition">慢</button>
+          <button type="button" data-vspeed="0.95" class="dj-vspeed-btn px-2 py-1 rounded-full bg-white text-slate-950 transition">适中</button>
+          <button type="button" data-vspeed="1.15" class="dj-vspeed-btn px-2 py-1 rounded-full text-slate-300 hover:text-white transition">快</button>
+        </div>
+
+        <div class="flex items-center gap-1 bg-slate-800/90 border border-slate-700 rounded-full p-0.5">
+          <span class="pl-2 pr-0.5 text-slate-400">翻译</span>
+          <button type="button" data-vtrans="off" class="dj-vtrans-btn px-2 py-1 rounded-full bg-emerald-400 text-slate-950 transition">关</button>
+          <button type="button" data-vtrans="zh" class="dj-vtrans-btn px-2 py-1 rounded-full text-slate-300 hover:text-white transition">译中</button>
+          <button type="button" data-vtrans="en" class="dj-vtrans-btn px-2 py-1 rounded-full text-slate-300 hover:text-white transition">译EN</button>
+          <button type="button" data-vtrans="ms" class="dj-vtrans-btn px-2 py-1 rounded-full text-slate-300 hover:text-white transition">译BM</button>
+        </div>
+      </div>
     </div>
 
     <div class="w-full max-w-md mx-auto my-auto flex flex-col items-center">
@@ -283,7 +301,9 @@
           { label: '🪪 MyJPJ 更新驾照与路税', q: '怎么用 MyJPJ App 更新驾照和路税？二手车过户验车流程是什么？' },
           { label: '🏠 槟城/KL 租房避坑建议', q: '在槟城或吉隆坡租房需要注意什么？押金一般怎么算？' },
           { label: '✍️ 帮我写高转化卖车文案', q: '帮我写一段吸引人的二手车车主直卖文案' },
-          { label: '🚦 新柔长堤通关省时攻略', q: '从新山过关去新加坡，兀兰长堤和大士第二通道怎么选更省时间？' }
+          { label: '🚦 新柔长堤通关省时攻略', q: '从新山过关去新加坡，兀兰长堤和大士第二通道怎么选更省时间？' },
+          { label: '✨ 大马吉通有哪些功能？', q: '大马吉通平台都有哪些功能和频道？新闻、租房、二手车、神券怎么用？' },
+          { label: '🌐 三语互译助手', q: '请帮我把下面这句话翻译成地道的马来文和英文：请问这间公寓包水电和停车位吗？' }
         ],
         copyReplyBtn: '📋 复制回答',
         copiedToast: '✅ 已复制到剪贴板',
@@ -427,6 +447,20 @@
         historyClearedToast: '🗑️ Sejarah telah dipadamkan'
       }
     };
+
+    const PLATFORM_KNOWLEDGE_PROMPT = `
+【大马吉通（damajitong.com）全平台功能与频道知识库 — 回答用户关于本平台功能、频道、入口或服务时必须准确介绍】：
+1. **平台定位**：大马吉通（DamaJitong · damajitong.com）是专为马来西亚华人、留学生、游客及本地居民打造的三语（简体中文 / English / Bahasa Melayu）一站式本地生活、资讯新闻、分类信息与 AI 智能服务平台。
+2. **全部核心功能模块**：
+   - **📰 大马新闻与本地资讯（首页 /）**：每日更新马来西亚最新民生新闻、政府与交通政策（JPJ 驾照路税、PDRM 交通罚单 Saman 折扣动态、新柔长堤/第二通道关卡资讯）、汇率财经、本地探店美食与社区热点，支持三语一键切换阅读。
+   - **🤖 AI 智能助手 & 🎙️ AI 语音小精灵（/ai.html）**：支持中/英/马来文三语多轮文字对话、全双工语音对话、三语实时互译（翻译助手）、站内资源智能检索、三语招租/卖车文案代写、政务攻略解答（Saman 罚单、MyJPJ 驾照路税、通关攻略）及自动保存历史文字与语音转写记录。
+   - **🏢 房屋出租与买卖（/property.html）**：覆盖槟城（Penang）、吉隆坡（KL）、雪兰莪（Selangor）、新山（JB）等全马热门城市公寓（Condo）、排屋、单间及商铺出租转让信息，支持房东直租筛选与一键联系。
+   - **🚗 二手车买卖（/cars.html）**：全马个人车主直卖与优质车行二手车源，清晰展示年份、里程、价格与车况，支持三语卖车文案生成与快速发布。
+   - **🏪 本地黄页（/biz.html）**：收录全马华人餐饮美食、诊所医疗、汽车维修、装修家政、法律会计、留学签证等优质本地商家与便民服务黄页。
+   - **🎟️ 每日神券与优惠（/promos.html）**：汇集马来西亚本地餐饮、生活消费与合作商户专属折扣神券与限时促销福利。
+   - **🧭 出行导航与路线（/map.html）**：提供马来西亚本地出行路线规划、周边地标搜索与跨州/新柔关口出行参考。
+   - **🌐 全站三语无缝切换（CN / EN / BM）与免费发布**：全站所有页面均支持简体中文、英文、马来文一键切换，用户和商家可随时免费或置顶发布租房、卖车、本地黄页及优惠信息。
+3. **翻译助手模式**：当用户要求翻译（如“帮我翻译成马来文/英文/中文”或开启翻译模式）时，直接给出准确、地道、符合马来西亚本地用语习惯的三语对照或目标语言译文，并用简短口语读出核心译文。`;
 
     const HISTORY_STORAGE_KEY = 'dama_ai_chat_records_v1';
 
@@ -801,7 +835,10 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             lang: currentLang,
-            messages: conversationHistory.slice(-10)
+            messages: [
+              { role: 'system', content: PLATFORM_KNOWLEDGE_PROMPT },
+              ...conversationHistory.slice(-10)
+            ]
           }),
           signal: controller.signal
         });
@@ -847,6 +884,8 @@
       const stopAudioBtn = document.getElementById('djVoiceStopAudio');
       const autoLoopEl = document.getElementById('djVoiceAutoLoop');
       const vLangBtns = document.querySelectorAll('.dj-vlang-btn');
+      const vSpeedBtns = document.querySelectorAll('.dj-vspeed-btn');
+      const vTransBtns = document.querySelectorAll('.dj-vtrans-btn');
 
       if (!fab || !modal) return;
 
@@ -865,16 +904,57 @@
       let audioCtx = null;
       let lastVoicePayload = null;
       let voiceLangMode = 'zh'; // 'zh' | 'en' | 'ms' | 'auto'
+      let voicePlaybackSpeed = 0.95; // 0.82 | 0.95 | 1.15
+      let voiceTranslateTarget = 'off'; // 'off' | 'zh' | 'en' | 'ms'
 
       function setVoiceLangMode(mode) {
-        voiceLangMode = ['auto', 'zh', 'en', 'ms'].includes(mode) ? mode : 'auto';
+        voiceLangMode = ['zh', 'en', 'ms', 'auto'].includes(mode) ? mode : 'zh';
         vLangBtns.forEach(btn => {
           const active = btn.getAttribute('data-vlang') === voiceLangMode;
           btn.className = active
-            ? 'dj-vlang-btn flex-1 py-1.5 px-2.5 rounded-full bg-amber-400 text-slate-950 transition'
-            : 'dj-vlang-btn flex-1 py-1.5 px-2.5 rounded-full text-slate-300 hover:text-white transition';
+            ? 'dj-vlang-btn flex-1 py-1.5 px-2 rounded-full whitespace-nowrap bg-amber-400 text-slate-950 transition'
+            : 'dj-vlang-btn flex-1 py-1.5 px-2 rounded-full whitespace-nowrap text-slate-300 hover:text-white transition';
         });
       }
+
+      function setVoicePlaybackSpeed(spd) {
+        const val = parseFloat(spd);
+        voicePlaybackSpeed = [0.82, 0.95, 1.15].includes(val) ? val : 0.95;
+        vSpeedBtns.forEach(btn => {
+          const active = parseFloat(btn.getAttribute('data-vspeed')) === voicePlaybackSpeed;
+          btn.className = active
+            ? 'dj-vspeed-btn px-2 py-1 rounded-full bg-white text-slate-950 transition'
+            : 'dj-vspeed-btn px-2 py-1 rounded-full text-slate-300 hover:text-white transition';
+        });
+        if (currentWebAudioSource && currentWebAudioSource.playbackRate) {
+          try { currentWebAudioSource.playbackRate.value = voicePlaybackSpeed; } catch (_) {}
+        }
+        if (currentAudio) {
+          try { currentAudio.playbackRate = voicePlaybackSpeed; } catch (_) {}
+        }
+      }
+
+      function setVoiceTranslateTarget(target) {
+        voiceTranslateTarget = ['off', 'zh', 'en', 'ms'].includes(target) ? target : 'off';
+        vTransBtns.forEach(btn => {
+          const active = btn.getAttribute('data-vtrans') === voiceTranslateTarget;
+          btn.className = active
+            ? 'dj-vtrans-btn px-2 py-1 rounded-full bg-emerald-400 text-slate-950 transition'
+            : 'dj-vtrans-btn px-2 py-1 rounded-full text-slate-300 hover:text-white transition';
+        });
+      }
+
+      vSpeedBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          setVoicePlaybackSpeed(btn.getAttribute('data-vspeed'));
+        });
+      });
+
+      vTransBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          setVoiceTranslateTarget(btn.getAttribute('data-vtrans'));
+        });
+      });
 
       window.syncVoiceLangUi = function syncVoiceLangUi() {
         const t = AI_I18N[currentLang];
@@ -894,7 +974,11 @@
 
       vLangBtns.forEach(btn => {
         btn.addEventListener('click', () => {
-          setVoiceLangMode(btn.getAttribute('data-vlang'));
+          const picked = btn.getAttribute('data-vlang');
+          setVoiceLangMode(picked);
+          if (picked === 'zh' || picked === 'en' || picked === 'ms') {
+            setAiLang(picked);
+          }
         });
       });
 
@@ -1019,7 +1103,7 @@
               try {
                 const utter = new SpeechSynthesisUtterance(text);
                 utter.lang = detectSpeechLocale(detectedLang, text);
-                utter.rate = 1.0;
+                utter.rate = voicePlaybackSpeed;
                 let finished = false;
                 const doneOnce = () => {
                   if (finished) return;
@@ -1080,6 +1164,7 @@
               if (typeof expectedToken === 'number' && expectedToken !== voiceRequestToken) return;
               const source = ctx.createBufferSource();
               source.buffer = audioBuffer;
+              source.playbackRate.value = voicePlaybackSpeed;
               source.connect(ctx.destination);
               currentWebAudioSource = source;
               source.onended = afterSpeak;
@@ -1092,6 +1177,7 @@
           const audioEl = new Audio('data:audio/mp3;base64,' + data.audioBase64);
           currentAudio = audioEl;
           audioEl.volume = 1.0;
+          audioEl.playbackRate = voicePlaybackSpeed;
           audioEl.onended = afterSpeak;
           audioEl.onerror = () => {
             currentAudio = null;
@@ -1243,6 +1329,8 @@
                     audioBase64: base64,
                     mimeType,
                     voiceLang: voiceLangMode,
+                    translateTo: voiceTranslateTarget,
+                    speechSpeed: voicePlaybackSpeed,
                     lang: currentLang,
                     history: conversationHistory.slice(-6),
                     tts: true
