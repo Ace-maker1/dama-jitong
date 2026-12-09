@@ -116,10 +116,10 @@ async function synthesizeSpeech(openaiKey, text, targetLang, speechSpeed) {
     .replace(/[*#`>\[\]]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 650);
+    .slice(0, 520);
   if (!cleanInput) return { audioBase64: null, ttsError: 'empty_text' };
 
-  const numericSpeed = Math.min(1.3, Math.max(0.75, Number(speechSpeed) || 0.95));
+  const numericSpeed = Math.min(1.25, Math.max(0.75, Number(speechSpeed) || 0.95));
 
   const instructionsByLang = {
     ms: 'Speak clearly and warmly in natural Bahasa Melayu at a comfortable, steady pace.',
@@ -127,10 +127,12 @@ async function synthesizeSpeech(openaiKey, text, targetLang, speechSpeed) {
     zh: '请用清晰、自然、平和且语速适中的中文普通话朗读，吐字清楚不急促。'
   };
 
-  const models = ['gpt-4o-mini-tts', 'tts-1'];
+  const models = ['tts-1', 'gpt-4o-mini-tts'];
   let lastError = 'tts_failed';
   for (const model of models) {
     try {
+      const controller = new AbortController();
+      const tId = setTimeout(() => controller.abort(), 14000);
       const payload = {
         model,
         voice: 'nova',
@@ -148,8 +150,10 @@ async function synthesizeSpeech(openaiKey, text, targetLang, speechSpeed) {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${openaiKey}`
         },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        signal: controller.signal
       });
+      clearTimeout(tId);
       if (resp.ok) {
         const arrayBuf = await resp.arrayBuffer();
         return { audioBase64: Buffer.from(arrayBuf).toString('base64'), ttsError: null };
@@ -180,7 +184,7 @@ module.exports = async function handler(req, res) {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     const audioBase64 = body.audioBase64 || '';
     const mimeType = body.mimeType || 'audio/webm';
-    const history = Array.isArray(body.history) ? body.history.slice(-6) : [];
+    const history = Array.isArray(body.history) ? body.history.slice(-4) : [];
     const enableTts = body.tts !== false;
     const voiceLangMode = ['zh', 'en', 'ms', 'auto'].includes(body.voiceLang) ? body.voiceLang : 'zh';
     const translateTo = ['off', 'zh', 'en', 'ms'].includes(body.translateTo) ? body.translateTo : 'off';
