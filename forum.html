@@ -14,10 +14,46 @@
     })();
   </script>
 </head>
-<body class="bg-slate-100 text-slate-900">
-  <div class="app-shell max-w-md mx-auto min-h-screen bg-slate-50 flex flex-col relative shadow-lg">
+<body class="bg-slate-100 text-slate-900 overflow-x-hidden">
+  <!-- 电脑端宽屏顶部导航栏 -->
+  <div class="hidden md:block sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-2.5 shrink-0">
+        <img src="/icon.png?v=4" alt="大马吉通" onerror="this.onerror=null;this.src='/icon.png';" class="w-10 h-10 rounded-xl object-cover border border-slate-200 bg-[#F8F6F0]">
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span id="forumPcBrand" class="font-black text-lg text-slate-900 tracking-tight">大马吉通</span>
+            <span class="text-[10px] font-black bg-indigo-600 text-white px-1.5 py-0.5 rounded">COMMUNITY FORUM</span>
+          </div>
+          <div id="forumPcSub" class="text-[11px] text-slate-500">大马吹水站 · 美食探店 · 求助问答 · 商机交流</div>
+        </div>
+      </a>
+      <nav class="flex items-center gap-1 text-xs font-extrabold text-slate-700">
+        <a href="/" id="forumPcNavHome" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">🏠 首页</a>
+        <a href="/forum.html" id="forumPcNavForum" class="px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 transition">💬 吹水论坛</a>
+        <a href="/property.html" id="forumPcNavProp" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">🏢 房屋出租</a>
+        <a href="/biz.html" id="forumPcNavBiz" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">🏪 本地黄页</a>
+        <a href="/promos.html" id="forumPcNavPromos" class="px-3 py-2 rounded-xl hover:bg-slate-100 text-rose-600 transition">🎟️ 每日神券</a>
+        <a href="/news.html" id="forumPcNavNews" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">📰 实时新闻</a>
+        <a href="/map.html" id="forumPcNavMap" class="px-3 py-2 rounded-xl hover:bg-slate-100 transition">🧭 出行导航</a>
+      </nav>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="flex items-center bg-slate-100 rounded-full p-0.5 text-[11px] font-bold border border-slate-200">
+          <button type="button" onclick="document.getElementById('fLang-zh').click()" id="fPcLang-zh" class="px-2.5 py-1 rounded-full bg-indigo-600 text-white transition">CN</button>
+          <button type="button" onclick="document.getElementById('fLang-en').click()" id="fPcLang-en" class="px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition">EN</button>
+          <button type="button" onclick="document.getElementById('fLang-ms').click()" id="fPcLang-ms" class="px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition">BM</button>
+        </div>
+        <button type="button" onclick="document.getElementById('topNewPostBtn').click()" id="forumPcCta"
+                class="bg-gradient-to-r from-indigo-600 to-blue-600 hover:opacity-95 text-white text-xs font-black px-4 py-2.5 rounded-xl shadow-sm transition">
+          ✏️ 发布新帖
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="w-full min-h-screen bg-slate-50 flex flex-col relative">
     <!-- 顶部靛蓝渐变导航栏 -->
-    <header class="bg-gradient-to-r from-indigo-700 via-blue-700 to-sky-700 text-white sticky top-0 z-30 shadow-md px-3 py-2.5">
+    <header class="bg-gradient-to-r from-indigo-700 via-blue-700 to-sky-700 text-white sticky top-0 md:top-16 z-30 shadow-md px-3 md:px-6 py-2.5 md:py-3.5"><div class="max-w-7xl mx-auto">
       <div class="flex items-center justify-between gap-2 mb-2">
         <div class="flex items-center gap-2 min-w-0">
           <a href="/" id="backHomeBtn" class="bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-xl text-xs font-bold shrink-0 transition">← 首页</a>
@@ -32,7 +68,7 @@
         </div>
 
         <!-- 三语切换器 -->
-        <div class="relative z-40 flex items-center bg-black/25 rounded-full p-0.5 text-[11px] font-bold shrink-0">
+        <div class="md:hidden relative z-40 flex items-center bg-black/25 rounded-full p-0.5 text-[11px] font-bold shrink-0">
           <button type="button" id="fLang-zh" class="px-2 py-0.5 rounded-full bg-white text-indigo-700 cursor-pointer transition">CN</button>
           <button type="button" id="fLang-en" class="px-2 py-0.5 rounded-full text-white/90 cursor-pointer transition">EN</button>
           <button type="button" id="fLang-ms" class="px-2 py-0.5 rounded-full text-white/90 cursor-pointer transition">BM</button>
@@ -55,16 +91,39 @@
 
       <!-- 版块横向滑动标签栏 -->
       <div id="categoryTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-    </header>
+    </div></header>
 
     <!-- 状态提示条 -->
     <div id="forumStatusBar" class="hidden mx-3 mt-2 text-[11px] font-medium px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200"></div>
 
     <!-- 帖子列表主体 -->
-    <main class="flex-1 p-3 space-y-2.5 pb-24" id="postsContainer"></main>
+        <!-- 宽屏双栏工作区 -->
+    <div class="max-w-7xl w-full mx-auto px-3 md:px-6 pt-3 pb-24 md:pb-12 flex-1 md:grid md:grid-cols-12 md:gap-6 items-start">
+      <main class="md:col-span-8 space-y-3" id="postsContainer"></main>
+      <aside class="hidden md:flex md:col-span-4 flex-col gap-4 sticky top-36">
+        <div class="bg-white rounded-2xl p-5 shadow-xs border border-indigo-100 space-y-3">
+          <div class="flex items-center gap-3">
+            <span class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center text-xl shrink-0">💬</span>
+            <div>
+              <h3 id="forumSideTitle" class="font-black text-sm text-slate-900">参与大马街坊讨论</h3>
+              <p id="forumSideSub" class="text-xs text-slate-500">分享槟城/KL/新山生活情报、美食探店或求助问答</p>
+            </div>
+          </div>
+          <button type="button" onclick="document.getElementById('topNewPostBtn').click()" id="forumSideBtn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black transition">✏️ 立即发新帖</button>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 space-y-2.5">
+          <div id="forumRulesTitle" class="font-black text-xs text-slate-800">🛡️ 社区文明公约</div>
+          <ul id="forumRulesList" class="text-xs text-slate-600 space-y-1.5 leading-relaxed">
+            <li>• 欢迎分享真实美食探店、生活经验与本地互助</li>
+            <li>• 禁止发布博彩、刷单、诈骗及恶意引流外链</li>
+            <li>• 遇到违规帖可直接点击右下角「🚨 举报」屏蔽</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
 
     <!-- 底部5键导航栏（已替换为出行导航，符合 Google Play 合规要求） -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 max-w-md w-full bg-white border-t border-gray-200 grid grid-cols-5 items-center py-1.5 z-30 shadow-[0_-2px_10px_rgba(0,0,0,0.03)]">
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-gray-200 grid grid-cols-5 items-center py-1.5 z-30 shadow-[0_-2px_10px_rgba(0,0,0,0.03)]">
       <a href="/" class="flex flex-col items-center text-gray-400 hover:text-red-600">
         <span class="text-lg">🏠</span>
         <span id="navHome" class="text-[10px] font-medium mt-0.5">首页</span>
@@ -90,7 +149,7 @@
 
   <!-- 发新帖弹窗（支持最多 6 张图九宫格上传） -->
   <div id="newPostModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 space-y-3 shadow-2xl max-h-[92vh] overflow-y-auto">
+    <div class="bg-white w-full max-w-md md:max-w-xl rounded-t-3xl sm:rounded-3xl p-4 md:p-6 space-y-3 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
         <h2 id="modalNewTitle" class="font-black text-base text-slate-900">✏️ 发布新话题</h2>
         <button type="button" id="closeNewPostBtn" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 font-bold text-sm cursor-pointer">✕</button>
@@ -148,7 +207,7 @@
 
   <!-- 帖子详情 & 多图画廊 & 盖楼回复弹窗 -->
   <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center">
-    <div class="bg-white w-full max-w-md h-[88vh] sm:h-[82vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+    <div class="bg-white w-full max-w-md md:max-w-2xl h-[88vh] sm:h-[84vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
       <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50 shrink-0">
         <span id="detailCatBadge" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">🔥 大马吹水站</span>
         <div class="flex items-center gap-2">
@@ -1325,7 +1384,7 @@
         if (contentEl) contentEl.value = '';
 
         if (activePost.isSeed || activePost.status === 'pending' || !sb) {
-          alert('该帖子正在审核中或为演示话题，待审核通过公开后即可盖楼回复！');
+          alert(currentLang === 'en' ? 'This post is pending review or a demo topic. Replies open once approved!' : (currentLang === 'ms' ? 'Siaran ini sedang disemak atau topik demo. Balasan dibuka selepas diluluskan!' : '该帖子正在审核中或为演示话题，待审核通过公开后即可盖楼回复！'));
           return;
         }
 
@@ -1514,6 +1573,61 @@
           if (nm && !nm.classList.contains('hidden')) { nm.classList.add('hidden'); }
         }
       });
+
+      // Sync PC Header & Sidebar Trilingual Labels
+      function syncForumPcLang(lang) {
+        var pcDict = {
+          zh: {
+            forumPcBrand: '大马吉通', forumPcSub: '大马吹水站 · 美食探店 · 求助问答 · 商机交流',
+            forumPcNavHome: '🏠 首页', forumPcNavForum: '💬 吹水论坛', forumPcNavProp: '🏢 房屋出租',
+            forumPcNavBiz: '🏪 本地黄页', forumPcNavPromos: '🎟️ 每日神券', forumPcNavNews: '📰 实时新闻', forumPcNavMap: '🧭 出行导航',
+            forumPcCta: '✏️ 发布新帖',
+            forumSideTitle: '参与大马街坊讨论', forumSideSub: '分享槟城/KL/新山生活情报、美食探店或求助问答',
+            forumSideBtn: '✏️ 立即发新帖', forumRulesTitle: '🛡️ 社区文明公约',
+            rules: ['• 欢迎分享真实美食探店、生活经验与本地互助', '• 禁止发布博彩、刷单、诈骗及恶意引流外链', '• 遇到违规帖可直接点击右下角「🚨 举报」屏蔽']
+          },
+          en: {
+            forumPcBrand: 'DamaJitong', forumPcSub: 'Malaysia Community Forum · Food Hunt · Q&A · Business',
+            forumPcNavHome: '🏠 Home', forumPcNavForum: '💬 Forum', forumPcNavProp: '🏢 Property',
+            forumPcNavBiz: '🏪 Directory', forumPcNavPromos: '🎟️ Promos', forumPcNavNews: '📰 Live News', forumPcNavMap: '🧭 Navigate',
+            forumPcCta: '✏️ New Topic',
+            forumSideTitle: 'Join Local Discussions', forumSideSub: 'Share Penang, KL & JB food tips, local news or ask questions',
+            forumSideBtn: '✏️ Start a New Topic', forumRulesTitle: '🛡️ Community Guidelines',
+            rules: ['• Share authentic food reviews, local tips & helpful Q&A', '• No gambling, spam, scams or external promotional links', '• Tap "🚨 Report" on any inappropriate post to hide it']
+          },
+          ms: {
+            forumPcBrand: 'DamaJitong', forumPcSub: 'Forum Komuniti Malaysia · Cari Makan · Soal Jawab · Niaga',
+            forumPcNavHome: '🏠 Utama', forumPcNavForum: '💬 Forum', forumPcNavProp: '🏢 Hartanah',
+            forumPcNavBiz: '🏪 Direktori', forumPcNavPromos: '🎟️ Baucar', forumPcNavNews: '📰 Berita', forumPcNavMap: '🧭 Navigasi',
+            forumPcCta: '✏️ Topik Baru',
+            forumSideTitle: 'Sertai Perbincangan Komuniti', forumSideSub: 'Kongsi tip makan, info Penang/KL/JB atau soal jawab tempatan',
+            forumSideBtn: '✏️ Cipta Topik Baharu', forumRulesTitle: '🛡️ Garis Panduan Komuniti',
+            rules: ['• Kongsi ulasan makanan sebenar, tip harian & bantuan komuniti', '• Dilarang judi, spam, penipuan atau pautan promosi luar', '• Tekan "🚨 Lapor" pada siaran tidak sesuai untuk menyembunyikannya']
+          }
+        };
+        var d = pcDict[lang] || pcDict.zh;
+        Object.keys(d).forEach(function(k) {
+          if (k === 'rules') return;
+          var el = document.getElementById(k);
+          if (el) el.innerText = d[k];
+        });
+        var rl = document.getElementById('forumRulesList');
+        if (rl && d.rules) rl.innerHTML = d.rules.map(function(x) { return '<li>' + x + '</li>'; }).join('');
+        ['zh', 'en', 'ms'].forEach(function(code) {
+          var pb = document.getElementById('fPcLang-' + code);
+          if (pb) {
+            pb.className = code === lang
+              ? 'px-2.5 py-1 rounded-full bg-indigo-600 text-white transition'
+              : 'px-2.5 py-1 rounded-full text-slate-600 hover:text-slate-900 transition';
+          }
+        });
+      }
+      ['zh', 'en', 'ms'].forEach(function(code) {
+        var b = document.getElementById('fLang-' + code);
+        if (b) b.addEventListener('click', function() { syncForumPcLang(code); });
+      });
+      syncForumPcLang(localStorage.getItem('dama_lang') || 'zh');
+
     })();
   </script>
 </body>
