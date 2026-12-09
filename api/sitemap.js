@@ -16,7 +16,8 @@ module.exports = async function handler(req, res) {
     '/map.html',
     '/forum.html',
     '/news.html',
-    '/merchant.html'
+    '/merchant.html',
+    '/legal.html'
   ];
 
   var urls = [];
