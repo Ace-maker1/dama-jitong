@@ -17,22 +17,22 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
   <div class="w-full flex-1 flex flex-col">
-    <!-- 顶部商业渐变官网导航栏 -->
+    <!-- 顶部商业渐变官网导航栏（支持 CN / EN / BM 三语联动） -->
     <header class="bg-gradient-to-r from-red-600 to-orange-600 text-white sticky top-0 z-30 shadow-md">
       <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
         <div class="flex items-center gap-5">
           <a href="/" class="flex items-center gap-2 font-black text-base sm:text-lg tracking-tight">
-            <span>🇲🇾 大马吉通</span>
+            <span id="txtBrand">🇲🇾 大马吉通</span>
             <span class="hidden sm:inline text-xs font-semibold bg-white/20 px-2 py-0.5 rounded-md">DamaJitong.com</span>
           </a>
           <nav class="hidden md:flex items-center gap-4 text-xs font-bold text-white/90">
-            <a href="/" class="hover:text-white transition">首页</a>
-            <a href="/property.html" class="hover:text-white transition">找房子</a>
-            <a href="/cars.html" class="hover:text-white transition">二手车</a>
-            <a href="/biz.html" class="hover:text-white transition">本地商家</a>
-            <a href="/promos.html" class="hover:text-white transition">优惠活动</a>
-            <a href="/travel.html" class="hover:text-white transition">旅游攻略</a>
-            <a href="/map.html" class="hover:text-white transition">实景地图</a>
+            <a href="/" id="navHome" class="hover:text-white transition">首页</a>
+            <a href="/property.html" id="navProp" class="hover:text-white transition">找房子</a>
+            <a href="/cars.html" id="navCars" class="hover:text-white transition">二手车</a>
+            <a href="/biz.html" id="navBiz" class="hover:text-white transition">本地商家</a>
+            <a href="/promos.html" id="navPromos" class="hover:text-white transition">优惠活动</a>
+            <a href="/travel.html" id="navTravel" class="hover:text-white transition">旅游攻略</a>
+            <a href="/map.html" id="navMap" class="hover:text-white transition">实景地图</a>
           </nav>
           <a href="/" class="md:hidden bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1">
             <span>←</span><span id="txtBack">返回首页</span>
@@ -216,7 +216,7 @@
 
     const DETAIL_I18N = {
       zh: {
-        back: '返回首页', header: '信息详情', share: '🔗 分享', sharedAlert: '已复制分享链接！可直接粘贴发给好友或 WhatsApp 群聊。',
+        brand: '🇲🇾 大马吉通', navHome: '首页', navProp: '找房子', navCars: '二手车', navBiz: '本地商家', navPromos: '优惠活动', navTravel: '旅游攻略', navMap: '实景地图', back: '返回首页', header: '信息详情', share: '🔗 分享', sharedAlert: '已复制分享链接！可直接粘贴发给好友或 WhatsApp 群聊。',
         loading: '正在加载详细信息...', pin: '🔥 置顶推荐', transBtn: '🌐 翻译成中文', origBtn: '↩ 显示原文',
         zoomHint: '🔍 点击放大', lbPrev: '‹ 上一张', lbNext: '下一张 ›',
         transDone: '已自动翻译为中文', navSub: '大马吉通站内实景地图 · 语音带路', navGo: '🧭 站内导航',
@@ -237,7 +237,7 @@
         cats: { '找房子': '找房子', '找工作': '找工作', '二手闲置': '二手闲置', '本地优惠': '本地商家' }
       },
       en: {
-        back: 'Home', header: 'Listing Details', share: '🔗 Share', sharedAlert: 'Link copied! You can paste and share it on WhatsApp now.',
+        brand: '🇲🇾 DamaJitong', navHome: 'Home', navProp: 'Property', navCars: 'Used Cars', navBiz: 'Local Biz', navPromos: 'Promos', navTravel: 'Travel', navMap: 'Map', back: 'Home', header: 'Listing Details', share: '🔗 Share', sharedAlert: 'Link copied! You can paste and share it on WhatsApp now.',
         loading: 'Loading details...', pin: '🔥 Featured', transBtn: '🌐 Translate to English', origBtn: '↩ Original',
         zoomHint: '🔍 Tap to Zoom', lbPrev: '‹ Prev', lbNext: 'Next ›',
         transDone: 'Auto-translated to English', navSub: 'In-App Navigation & Voice Guidance', navGo: '🧭 In-App Map',
@@ -258,7 +258,7 @@
         cats: { '找房子': 'Property', '找工作': 'Jobs', '二手闲置': 'Preloved', '本地优惠': 'Local Biz' }
       },
       ms: {
-        back: 'Utama', header: 'Butiran Iklan', share: '🔗 Kongsi', sharedAlert: 'Pautan disalin! Sedia untuk dikongsi ke WhatsApp.',
+        brand: '🇲🇾 DamaJitong', navHome: 'Utama', navProp: 'Rumah', navCars: 'Kereta', navBiz: 'Perniagaan', navPromos: 'Promosi', navTravel: 'Pelancongan', navMap: 'Peta', back: 'Utama', header: 'Butiran Iklan', share: '🔗 Kongsi', sharedAlert: 'Pautan disalin! Sedia untuk dikongsi ke WhatsApp.',
         loading: 'Memuatkan butiran...', pin: '🔥 Pilihan', transBtn: '🌐 Terjemah ke BM', origBtn: '↩ Teks Asal',
         zoomHint: '🔍 Tekan Besarkan', lbPrev: '‹ Sebelum', lbNext: 'Seterusnya ›',
         transDone: 'Diterjemah ke Bahasa Melayu', navSub: 'Navigasi Terus & Panduan Suara', navGo: '🧭 Peta Dalam App',
@@ -538,6 +538,11 @@
         b.className = l === lang
           ? 'px-2 py-0.5 rounded-full bg-white text-red-600 transition'
           : 'px-2 py-0.5 rounded-full text-white/90 transition';
+      });
+      const tNav = DETAIL_I18N[lang] || DETAIL_I18N.zh;
+      [['txtBrand', tNav.brand], ['navHome', tNav.navHome], ['navProp', tNav.navProp], ['navCars', tNav.navCars], ['navBiz', tNav.navBiz], ['navPromos', tNav.navPromos], ['navTravel', tNav.navTravel], ['navMap', tNav.navMap], ['txtBack', tNav.back], ['txtLoading', tNav.loading]].forEach(([elId, val]) => {
+        const el = document.getElementById(elId);
+        if (el && val) el.innerText = val;
       });
       if (currentPost) renderDetailPage();
       if (relatedPostsCache.length > 0) renderRelated(relatedPostsCache);
