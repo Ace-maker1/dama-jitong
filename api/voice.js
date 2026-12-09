@@ -1,4 +1,4 @@
-// /api/voice.js - DamaJitong Voice Elf Endpoint (Mandarin-first STT + GPT-4o + Clear TTS)
+// /api/voice.js - DamaJitong Voice Elf Endpoint (Auto Trilingual CN/EN/BM + GPT-4o + Clear TTS)
 // CommonJS format for Vercel Serverless Functions
 
 const SUPABASE_URL = 'https://uhgukdqggvyaepkvlugg.supabase.co';
@@ -10,11 +10,34 @@ const FALLBACK_OPENAI_KEY = [
   'vGZ5UG9SnJoJ0f50qc7O-qzqMaD8Rr5xdYvH_wQqCH3DuZtXrg4fKQY0A'
 ].join('');
 
-const VOICE_SYSTEM_PROMPT = `你是「大马吉通 AI 语音小精灵（damajitong.com）」，正在和用户进行语音对话。
-请严格遵守以下规则：
-1. **默认使用中文**：除非用户明确用英文或马来文提问，否则一律使用清晰、自然、口语化的简体中文回答。
-2. **简短直接、听得清**：每次回答控制在 2～4 句话（约 50～110 字）以内，像真人朋友面对面说话一样干脆自然，不要用特殊符号、表情堆砌或长篇大论。
-3. **结合站内资源与跳转指令**：如果下方提供了【站内匹配资源】，用口语顺带提一句店名、城市和价格；如果用户明确要求跳转页面，只在末尾附一个指令标签（仅限：[[NAV:/map.html]]、[[NAV:/property.html]]、[[NAV:/cars.html]]、[[NAV:/biz.html]]、[[NAV:/promos.html]]）。`;
+function detectTargetLang(voiceLangMode, transcript) {
+  if (voiceLangMode === 'zh' || voiceLangMode === 'en' || voiceLangMode === 'ms') {
+    return voiceLangMode;
+  }
+  const t = String(transcript || '').trim();
+  if (/[\u4e00-\u9fff]/.test(t)) return 'zh';
+  if (/\b(yang|boleh|saya|ada|mana|berapa|kereta|rumah|saman|makan|dekat|macam|mana|tolong|cari|untuk|kat)\b/i.test(t)) {
+    return 'ms';
+  }
+  if (/[a-zA-Z]{2,}/.test(t)) return 'en';
+  return 'zh';
+}
+
+function buildVoiceSystemPrompt(targetLang) {
+  const langRule = targetLang === 'en'
+    ? 'The user is speaking English. You MUST reply ONLY in natural, clear English suitable for voice playback.'
+    : (targetLang === 'ms'
+        ? 'Pengguna bercakap dalam Bahasa Melayu. Anda MESTI menjawab DALAM Bahasa Melayu yang jelas, semula jadi, dan mesra untuk bacaan suara.'
+        : '用户正在使用中文提问。你必须使用清晰、自然、口语化的简体中文回答，除非用户明确要求用英文或马来文。');
+
+  return `你是「大马吉通 AI 语音小精灵（damajitong.com）」，正在和用户进行实时语音对话。
+${langRule}
+
+请严格遵守以下语音习惯：
+1. **同语种回复与播报**：你的文字回复必须完全使用上述指定语言，以便语音合成用对应的语言清晰读出。
+2. **简短口语、听得清**：每次回答控制在 2～4 句话（约 50～120 字或 25～60 英文单词）以内，像真人朋友面对面说话一样自然干脆，不要用特殊符号、表情堆砌或长篇大论。
+3. **站内资源与跳转指令**：如果下方提供了【站内匹配资源】，用口语顺带提一句店名、城市和价格；如果用户明确要求跳转页面，只在末尾附一个指令标签（仅限：[[NAV:/map.html]]、[[NAV:/property.html]]、[[NAV:/cars.html]]、[[NAV:/biz.html]]、[[NAV:/promos.html]]）。`;
+}
 
 async function fetchQuickListings(queryText) {
   try {
@@ -99,7 +122,7 @@ module.exports = async function handler(req, res) {
     const mimeType = body.mimeType || 'audio/webm';
     const history = Array.isArray(body.history) ? body.history.slice(-6) : [];
     const enableTts = body.tts !== false;
-    const whisperLang = ['zh', 'en', 'ms'].includes(body.lang) ? body.lang : 'zh';
+    const voiceLangMode = ['auto', 'zh', 'en', 'ms'].includes(body.voiceLang) ? body.voiceLang : 'auto';
 
     if (!audioBase64) {
       return res.status(400).json({ error: '缺少音频数据' });
@@ -111,6 +134,7 @@ module.exports = async function handler(req, res) {
       const ttsShort = enableTts ? await synthesizeSpeech(openaiKey, shortMsg) : { audioBase64: null, ttsError: null };
       return res.status(200).json({
         transcript: '',
+        detectedLang: 'zh',
         reply: shortMsg,
         audioBase64: ttsShort.audioBase64,
         ttsError: ttsShort.ttsError,
@@ -125,8 +149,11 @@ module.exports = async function handler(req, res) {
     const formData = new FormData();
     formData.append('file', new Blob([audioBuffer], { type: mimeType }), `voice.${ext}`);
     formData.append('model', 'whisper-1');
-    formData.append('language', whisperLang);
-    formData.append('prompt', '大马吉通，马来西亚，槟城，吉隆坡，新山，麦当劳，罚单，路税，租房，二手车。');
+    // 仅当用户手动锁定语种时才传 language；选 auto 时自动识别中/英/马来文
+    if (voiceLangMode === 'zh' || voiceLangMode === 'en' || voiceLangMode === 'ms') {
+      formData.append('language', voiceLangMode);
+    }
+    formData.append('prompt', '大马吉通，马来西亚，槟城，吉隆坡，新山，麦当劳，罚单，路税，租房，二手车，Penang, Kuala Lumpur, Johor Bahru, summons, road tax, makan, rumah sewa.');
 
     const sttResp = await fetch('https://api.openai.com/v1/audio/transcriptions', {
       method: 'POST',
@@ -143,10 +170,11 @@ module.exports = async function handler(req, res) {
     const transcript = (sttData.text || '').trim();
 
     if (!transcript || /^[\s.,!?！？。，、…·]+$/.test(transcript)) {
-      const noHearMsg = '没听清您说的中文，请再说一遍。';
+      const noHearMsg = '没听清您说的语音，请再说一遍。';
       const ttsNoHear = enableTts ? await synthesizeSpeech(openaiKey, noHearMsg) : { audioBase64: null, ttsError: null };
       return res.status(200).json({
         transcript: '',
+        detectedLang: 'zh',
         reply: noHearMsg,
         audioBase64: ttsNoHear.audioBase64,
         ttsError: ttsNoHear.ttsError,
@@ -154,6 +182,7 @@ module.exports = async function handler(req, res) {
       });
     }
 
+    const targetLang = detectTargetLang(voiceLangMode, transcript);
     const listings = await fetchQuickListings(transcript);
     const ragNote = listings.length > 0
       ? `\n\n【站内匹配资源】：\n` + listings.map(l => `- ${l.title}（${l.city}，${l.price || '详询'}）`).join('\n')
@@ -168,7 +197,7 @@ module.exports = async function handler(req, res) {
       body: JSON.stringify({
         model: process.env.OPENAI_MODEL || 'gpt-4o',
         messages: [
-          { role: 'system', content: VOICE_SYSTEM_PROMPT + ragNote },
+          { role: 'system', content: buildVoiceSystemPrompt(targetLang) + ragNote },
           ...history,
           { role: 'user', content: transcript }
         ],
@@ -196,6 +225,7 @@ module.exports = async function handler(req, res) {
 
     return res.status(200).json({
       transcript,
+      detectedLang: targetLang,
       reply: rawReply,
       audioBase64: ttsRes.audioBase64,
       ttsError: ttsRes.ttsError,
