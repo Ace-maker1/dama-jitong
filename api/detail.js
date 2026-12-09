@@ -1,6 +1,3 @@
-const fs = require('fs');
-const path = require('path');
-
 const SUPABASE_URL = 'https://uhgukdqggvyaepkvlugg.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_mJ6eEsaqtRcuikGbQiUEPQ_-tLIRrHU';
 const SITE_URL = 'https://damajitong.com';
@@ -42,87 +39,93 @@ function extractImage(post) {
 }
 
 module.exports = async function handler(req, res) {
-  const htmlPath = path.join(process.cwd(), 'detail.html');
-  let html = '';
-  try {
-    html = fs.readFileSync(htmlPath, 'utf8');
-  } catch (e) {
-    res.statusCode = 500;
-    return res.end('Failed to load detail.html');
+  var id = (req.query && req.query.id) ? String(req.query.id).trim() : '';
+  if (!id && req.url) {
+    try {
+      var u = new URL(req.url, SITE_URL);
+      id = u.searchParams.get('id') || '';
+    } catch (e) {}
   }
 
-  const reqUrl = new URL(req.url || '/detail.html', SITE_URL);
-  const id = reqUrl.searchParams.get('id');
-
-  if (!id) {
-    res.statusCode = 200;
-    res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    return res.end(html);
-  }
-
+  var html = '';
   try {
-    const queryUrl =
-      SUPABASE_URL +
-      '/rest/v1/posts?id=eq.' +
-      encodeURIComponent(id) +
-      '&select=id,title,price,city,category,description,desc_zh,image_url,images,created_at&limit=1';
-
-    const resp = await fetch(queryUrl, {
-      headers: {
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: 'Bearer ' + SUPABASE_ANON_KEY
-      }
-    });
-
-    if (resp && resp.ok) {
-      const rows = await resp.json();
-      if (Array.isArray(rows) && rows.length > 0) {
-        const post = rows[0];
-        const rawTitle = cleanText(post.title) || '信息详情';
-        const cityText = cleanText(post.city);
-        const priceText = cleanText(post.price);
-        const descText = cleanText(post.desc_zh || post.description).slice(0, 160);
-        const imgUrl = extractImage(post);
-        const canonicalUrl = SITE_URL + '/detail.html?id=' + encodeURIComponent(String(post.id));
-
-        const seoTitleParts = [rawTitle];
-        if (cityText) seoTitleParts.push(cityText);
-        if (priceText) seoTitleParts.push(priceText);
-        seoTitleParts.push('大马吉通');
-        const seoTitle = seoTitleParts.join(' · ');
-
-        const metaDesc =
-          descText ||
-          [rawTitle, cityText, priceText, '大马吉通马来西亚本地信息平台']
-            .filter(Boolean)
-            .join(' - ');
-
-        const jsonLd = JSON.stringify({
-          '@context': 'https://schema.org',
-          '@type': 'WebPage',
-          name: seoTitle,
-          description: metaDesc,
-          url: canonicalUrl,
-          image: imgUrl,
-          datePublished: post.created_at || undefined
-        });
-
-        const seoBlock = [
-          '<title>' + escapeHtml(seoTitle) + '</title>',
-          '<meta name="description" content="' + escapeHtml(metaDesc) + '" />',
-          '<link rel="canonical" href="' + escapeHtml(canonicalUrl) + '" />',
-          '<meta property="og:type" content="article" />',
-          '<meta property="og:title" content="' + escapeHtml(seoTitle) + '" />',
-          '<meta property="og:description" content="' + escapeHtml(metaDesc) + '" />',
-          '<meta property="og:url" content="' + escapeHtml(canonicalUrl) + '" />',
-          '<meta property="og:image" content="' + escapeHtml(imgUrl) + '" />',
-          '<script type="application/ld+json">' + jsonLd + '</script>'
-        ].join('\n  ');
-
-        html = html.replace(/<title>[\s\S]*?<\/title>/i, seoBlock);
-      }
+    var tplResp = await fetch(SITE_URL + '/detail.html', { redirect: 'follow' });
+    if (tplResp && tplResp.ok) {
+      html = await tplResp.text();
     }
   } catch (e) {}
+
+  if (!html) {
+    res.statusCode = 302;
+    res.setHeader('Location', '/');
+    return res.end();
+  }
+
+  if (id) {
+    try {
+      var queryUrl =
+        SUPABASE_URL +
+        '/rest/v1/posts?id=eq.' +
+        encodeURIComponent(id) +
+        '&select=id,title,price,city,category,description,desc_zh,image_url,images,created_at&limit=1';
+
+      var resp = await fetch(queryUrl, {
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: 'Bearer ' + SUPABASE_ANON_KEY
+        }
+      });
+
+      if (resp && resp.ok) {
+        var rows = await resp.json();
+        if (Array.isArray(rows) && rows.length > 0) {
+          var post = rows[0];
+          var rawTitle = cleanText(post.title) || '信息详情';
+          var cityText = cleanText(post.city);
+          var priceText = cleanText(post.price);
+          var descText = cleanText(post.desc_zh || post.description).slice(0, 160);
+          var imgUrl = extractImage(post);
+          var canonicalUrl = SITE_URL + '/detail.html?id=' + encodeURIComponent(String(post.id));
+
+          var seoTitleParts = [rawTitle];
+          if (cityText) seoTitleParts.push(cityText);
+          if (priceText) seoTitleParts.push(priceText);
+          seoTitleParts.push('大马吉通');
+          var seoTitle = seoTitleParts.join(' · ');
+
+          var metaDesc =
+            descText ||
+            [rawTitle, cityText, priceText, '大马吉通马来西亚本地信息平台']
+              .filter(Boolean)
+              .join(' - ');
+
+          var jsonLd = JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'WebPage',
+            name: seoTitle,
+            description: metaDesc,
+            url: canonicalUrl,
+            image: imgUrl,
+            datePublished: post.created_at || undefined
+          });
+
+          var seoBlock = [
+            '<title>' + escapeHtml(seoTitle) + '</title>',
+            '<meta name="description" content="' + escapeHtml(metaDesc) + '" />',
+            '<link rel="canonical" href="' + escapeHtml(canonicalUrl) + '" />',
+            '<meta property="og:type" content="article" />',
+            '<meta property="og:title" content="' + escapeHtml(seoTitle) + '" />',
+            '<meta property="og:description" content="' + escapeHtml(metaDesc) + '" />',
+            '<meta property="og:url" content="' + escapeHtml(canonicalUrl) + '" />',
+            '<meta property="og:image" content="' + escapeHtml(imgUrl) + '" />',
+            '<script type="application/ld+json">' + jsonLd + '</script>'
+          ].join('\n  ');
+
+          html = html.replace(/<title>[\s\S]*?<\/title>/i, seoBlock);
+        }
+      }
+    } catch (e) {}
+  }
 
   res.statusCode = 200;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
