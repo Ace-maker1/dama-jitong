@@ -1,21 +1,22 @@
 {
-  "name": "DamaJitong 大马吉通 - Malaysia Local Info & News",
-  "short_name": "DamaJitong",
-  "description": "Malaysia trilingual real-time news, classifieds, and local business directory",
-  "start_url": "/index.html",
+  "name": "大马吉通 DamaJitong",
+  "short_name": "大马吉通",
+  "description": "全马本地生活 · 房产 · 二手车 · 商家黄页与出行导航门户",
+  "start_url": "https://damajitong.com/",
+  "scope": "https://damajitong.com/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#dc2626",
   "orientation": "portrait",
+  "background_color": "#F8F6F0",
+  "theme_color": "#dc2626",
   "icons": [
     {
-      "src": "/icon.png?v=4",
+      "src": "https://damajitong.com/icon.png",
       "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon.png?v=4",
+      "src": "https://damajitong.com/icon.png",
       "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "maskable"
