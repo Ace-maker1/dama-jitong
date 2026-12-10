@@ -5486,5 +5486,218 @@ Direktori Tempatan DamaJitong
     </div>
     <p class="text-[11px] text-slate-400">© 2026 DamaJitong.com · All Rights Reserved</p>
   </footer>
+  <!-- ==================== 大马吉通节日特效层（圣诞撒礼物 + 新年烟花） ==================== -->
+<div id="dama-holiday-layer" style="position:fixed;inset:0;pointer-events:none;z-index:99999;overflow:hidden;">
+  <canvas id="dama-holiday-canvas" style="width:100%;height:100%;display:block;"></canvas>
+  <!-- 圣诞老人骑驯鹿拉雪橇 -->
+  <div id="dama-santa-box" style="position:absolute;top:11%;left:-260px;display:none;align-items:center;gap:4px;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.28));will-change:transform;">
+    <span style="font-size:38px;line-height:1;display:inline-block;transform:scaleX(-1);">🛷🎅</span>
+    <span style="font-size:34px;line-height:1;display:inline-block;transform:scaleX(-1);">🦌🦌</span>
+  </div>
+</div>
+
+<script>
+(function () {
+  // 【模式开关】
+  // 'auto'      = 自动切换（12月28日前显示圣诞老人撒礼物，12月28日~2月20日自动变新年烟花）
+  // 'christmas' = 强制圣诞老人骑鹿撒礼物
+  // 'newyear'   = 强制新年烟花
+  // 'off'       = 节日过后关闭特效
+  const HOLIDAY_MODE = 'auto';
+
+  const now = new Date();
+  const m = now.getMonth() + 1;
+  const d = now.getDate();
+
+  let activeMode = HOLIDAY_MODE;
+  if (HOLIDAY_MODE === 'auto') {
+    if (m === 12 && d <= 27) {
+      activeMode = 'christmas';
+    } else if ((m === 12 && d >= 28) || m === 1 || (m === 2 && d <= 20)) {
+      activeMode = 'newyear';
+    } else {
+      activeMode = 'off';
+    }
+  }
+
+  if (activeMode === 'off') return;
+
+  const canvas = document.getElementById('dama-holiday-canvas');
+  const ctx = canvas.getContext('2d');
+  const santaBox = document.getElementById('dama-santa-box');
+  let W = (canvas.width = window.innerWidth);
+  let H = (canvas.height = window.innerHeight);
+
+  window.addEventListener('resize', () => {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  });
+
+  // ==================== 模式一：圣诞老人骑驯鹿撒礼物 + 飘雪 ====================
+  if (activeMode === 'christmas') {
+    santaBox.style.display = 'flex';
+    const giftsPool = ['🎁', '🧧', '🍬', '🧸', '🎄', '⭐'];
+    const fallingGifts = [];
+    const snowflakes = Array.from({ length: 38 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 2.5 + 1,
+      speedY: Math.random() * 1.1 + 0.4,
+      speedX: Math.random() * 0.6 - 0.3
+    }));
+
+    let santaX = -260;
+    let lastDropX = -999;
+    let wave = 0;
+
+    function dropGift(x, y) {
+      fallingGifts.push({
+        x,
+        y,
+        emoji: giftsPool[Math.floor(Math.random() * giftsPool.length)],
+        vy: 1.8 + Math.random() * 1.4,
+        vx: (Math.random() - 0.5) * 1.2,
+        rot: (Math.random() - 0.5) * 0.4,
+        vrot: (Math.random() - 0.5) * 0.04,
+        size: 24 + Math.random() * 8,
+        alpha: 1
+      });
+    }
+
+    function animateChristmas() {
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. 绘制轻柔雪花
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+      snowflakes.forEach((s) => {
+        s.y += s.speedY;
+        s.x += s.speedX;
+        if (s.y > H) { s.y = -5; s.x = Math.random() * W; }
+        if (s.x > W) s.x = 0;
+        if (s.x < 0) s.x = W;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 2. 圣诞老人从左向右飞行（带上下波浪起伏）
+      wave += 0.05;
+      santaX += W < 600 ? 2.4 : 3.4;
+      const offsetY = Math.sin(wave) * 12;
+      santaBox.style.transform = `translate3d(${santaX}px, ${offsetY}px, 0)`;
+
+      // 每飞过一段距离往下扔一个礼物
+      if (santaX > 40 && santaX < W - 40 && santaX - lastDropX > (W < 600 ? 95 : 140)) {
+        dropGift(santaX + 35, H * 0.13 + offsetY + 25);
+        lastDropX = santaX;
+      }
+
+      // 飞出右侧屏幕后，间隔几秒重新从左侧飞入
+      if (santaX > W + 320) {
+        santaX = -480;
+        lastDropX = -999;
+      }
+
+      // 3. 更新并绘制下落的礼物
+      for (let i = fallingGifts.length - 1; i >= 0; i--) {
+        const g = fallingGifts[i];
+        g.x += g.vx;
+        g.y += g.vy;
+        g.rot += g.vrot;
+        if (g.y > H - 90) g.alpha -= 0.025;
+
+        if (g.alpha <= 0 || g.y > H + 30) {
+          fallingGifts.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, g.alpha);
+        ctx.translate(g.x, g.y);
+        ctx.rotate(g.rot);
+        ctx.font = `${g.size}px serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(g.emoji, 0, 0);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(animateChristmas);
+    }
+
+    // 刚打开页面 0.6 秒后圣诞老人立即登场
+    setTimeout(() => {
+      santaX = -180;
+      animateChristmas();
+    }, 600);
+  }
+
+  // ==================== 模式二：新年绚丽烟花 ====================
+  if (activeMode === 'newyear') {
+    const particles = [];
+    const colors = ['#FF3B30', '#FFCC00', '#34C759', '#00C7BE', '#FF2D55', '#AF52DE', '#FFD60A', '#FF6B00'];
+
+    function launchFirework(tx, ty) {
+      const x = tx || (W * 0.15 + Math.random() * W * 0.7);
+      const y = ty || (H * 0.12 + Math.random() * H * 0.35);
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const count = W < 600 ? 42 : 65;
+
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+        const speed = 1.5 + Math.random() * 4.2;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: 0.014 + Math.random() * 0.012,
+          color,
+          size: 2 + Math.random() * 2
+        });
+      }
+    }
+
+    // 打开页面立刻连放 3 发迎宾烟花
+    setTimeout(() => launchFirework(W * 0.3, H * 0.22), 300);
+    setTimeout(() => launchFirework(W * 0.7, H * 0.18), 750);
+    setTimeout(() => launchFirework(W * 0.5, H * 0.26), 1200);
+
+    // 之后每 1.8 秒自动在夜空随机绽放一朵烟花
+    setInterval(() => {
+      if (!document.hidden) launchFirework();
+    }, 1800);
+
+    function animateFireworks() {
+      ctx.clearRect(0, 0, W, H);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.045; // 重力下坠弧线
+        p.vx *= 0.98;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      requestAnimationFrame(animateFireworks);
+    }
+
+    animateFireworks();
+  }
+})();
+</script>
 </body>
 </html>
