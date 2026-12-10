@@ -1,11 +1,14 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "com.damajitong.app",
       "sha256_cert_fingerprints": [
-        "C9:D3:B8:BB:37:AB:93:53:B0:6B:4A:33:C1:DD:E6:9E:D7:7B:FF:26:D8:C1:0D:93:5C:F8:9F:F6:2A:C5:B2:6D"
+        "C9:D3:B8:BB:37:AB:93:53:B0:6B:4A:33:C1:DD:E6:9E:D7:7B:FF:26:D8:C1:0D:93:5C:F8:9F:F6:2A:C5:B2:6D",
+        "6D:85:30:6D:12:6F:CA:F7:E6:94:78:2F:2A:03:78:FF:6C:52:C9:F0:C2:7B:2A:C9:0B:2A:35:8F:88:08:D4:3B"
       ]
     }
   }
