@@ -5486,23 +5486,14 @@ Direktori Tempatan DamaJitong
     </div>
     <p class="text-[11px] text-slate-400">© 2026 DamaJitong.com · All Rights Reserved</p>
   </footer>
-  <!-- ==================== 大马吉通节日特效层（圣诞撒礼物 + 新年烟花） ==================== -->
+  <!-- ==================== 大马吉通节日特效层（动态全身圣诞老人撒礼 + 烟花） ==================== -->
 <div id="dama-holiday-layer" style="position:fixed;inset:0;pointer-events:none;z-index:99999;overflow:hidden;">
   <canvas id="dama-holiday-canvas" style="width:100%;height:100%;display:block;"></canvas>
-  <!-- 圣诞老人骑驯鹿拉雪橇 -->
-  <div id="dama-santa-box" style="position:absolute;top:11%;left:-260px;display:none;align-items:center;gap:4px;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.28));will-change:transform;">
-    <span style="font-size:38px;line-height:1;display:inline-block;transform:scaleX(-1);">🛷🎅</span>
-    <span style="font-size:34px;line-height:1;display:inline-block;transform:scaleX(-1);">🦌🦌</span>
-  </div>
 </div>
 
 <script>
 (function () {
-  // 【模式开关】
-  // 'auto'      = 自动切换（12月28日前显示圣诞老人撒礼物，12月28日~2月20日自动变新年烟花）
-  // 'christmas' = 强制圣诞老人骑鹿撒礼物
-  // 'newyear'   = 强制新年烟花
-  // 'off'       = 节日过后关闭特效
+  // 【模式开关】 'auto' = 12月27日前圣诞老人，12月28日起烟花；'christmas' = 强制圣诞老人；'newyear' = 强制烟花
   const HOLIDAY_MODE = 'auto';
 
   const now = new Date();
@@ -5524,7 +5515,6 @@ Direktori Tempatan DamaJitong
 
   const canvas = document.getElementById('dama-holiday-canvas');
   const ctx = canvas.getContext('2d');
-  const santaBox = document.getElementById('dama-santa-box');
   let W = (canvas.width = window.innerWidth);
   let H = (canvas.height = window.innerHeight);
 
@@ -5533,35 +5523,343 @@ Direktori Tempatan DamaJitong
     H = canvas.height = window.innerHeight;
   });
 
-  // ==================== 模式一：圣诞老人骑驯鹿撒礼物 + 飘雪 ====================
+  // ==================== 模式一：全身动感圣诞老人雪橇撒礼 + 飘雪 ====================
   if (activeMode === 'christmas') {
-    santaBox.style.display = 'flex';
-    const giftsPool = ['🎁', '🧧', '🍬', '🧸', '🎄', '⭐'];
+    // 圣诞礼物池（精美图标：礼物、袜子、拐杖糖、金铃铛、星星、圣诞树）
+    const giftTypes = [
+      { text: '🎁', color: '#FF3B30', sub: '💝' },
+      { text: '🧦', color: '#FF2D55', sub: '🧦' },
+      { text: '🍬', color: '#FF9500', sub: '🍭' },
+      { text: '🔔', color: '#FFCC00', sub: '🔔' },
+      { text: '⭐', color: '#FFD60A', sub: '✨' },
+      { text: '🎄', color: '#34C759', sub: '🎄' }
+    ];
+
     const fallingGifts = [];
-    const snowflakes = Array.from({ length: 38 }, () => ({
+    const particles = []; // 撒礼物时的亮晶晶火花
+    
+    // 背景雪花
+    const snowflakes = Array.from({ length: 45 }, () => ({
       x: Math.random() * W,
       y: Math.random() * H,
-      r: Math.random() * 2.5 + 1,
-      speedY: Math.random() * 1.1 + 0.4,
-      speedX: Math.random() * 0.6 - 0.3
+      r: Math.random() * 2.2 + 0.8,
+      speedY: Math.random() * 0.9 + 0.5,
+      speedX: Math.random() * 0.5 - 0.25,
+      opacity: Math.random() * 0.5 + 0.4
     }));
 
-    let santaX = -260;
-    let lastDropX = -999;
-    let wave = 0;
+    // 圣诞老人与驯鹿物理状态
+    let santaX = -450;
+    let baseSpeed = W < 600 ? 2.5 : 3.6;
+    let waveTime = 0;
+    let deerLegCycle = 0;
+    let lastDropTime = 0;
 
     function dropGift(x, y) {
+      const type = giftTypes[Math.floor(Math.random() * giftTypes.length)];
       fallingGifts.push({
-        x,
-        y,
-        emoji: giftsPool[Math.floor(Math.random() * giftsPool.length)],
-        vy: 1.8 + Math.random() * 1.4,
-        vx: (Math.random() - 0.5) * 1.2,
-        rot: (Math.random() - 0.5) * 0.4,
-        vrot: (Math.random() - 0.5) * 0.04,
-        size: 24 + Math.random() * 8,
-        alpha: 1
+        x: x,
+        y: y,
+        text: type.text,
+        vy: 2.2 + Math.random() * 1.5,
+        vx: -1.0 - Math.random() * 1.2, // 惯性向后抛出
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.12,
+        scale: 0.85 + Math.random() * 0.3,
+        alpha: 1,
+        trail: [] // 拖尾飘带
       });
+
+      // 洒下闪光小星星
+      for (let i = 0; i < 6; i++) {
+        particles.push({
+          x: x,
+          y: y,
+          vx: (Math.random() - 0.5) * 3,
+          vy: (Math.random() - 0.5) * 2 - 1,
+          color: ['#FFF', '#FFD700', '#FF4D4D', '#50E3C2'][Math.floor(Math.random() * 4)],
+          size: Math.random() * 3 + 1.5,
+          alpha: 1,
+          decay: 0.03 + Math.random() * 0.02
+        });
+      }
+    }
+
+    // 绘制全身奔跑驯鹿 (x, y 为鹿身体中心)
+    function drawRunningReindeer(ctx, x, y, cycle, isLead) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      const legSwing1 = Math.sin(cycle) * 16;
+      const legSwing2 = Math.sin(cycle + Math.PI) * 16;
+      const bodyBob = Math.sin(cycle * 2) * 2.5;
+
+      // 鹿角 (金色/深褐)
+      ctx.strokeStyle = '#5C3818';
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      // 前角
+      ctx.beginPath();
+      ctx.moveTo(18, -26 + bodyBob);
+      ctx.quadraticCurveTo(24, -42 + bodyBob, 28, -48 + bodyBob);
+      ctx.moveTo(22, -35 + bodyBob); ctx.lineTo(30, -38 + bodyBob);
+      ctx.moveTo(20, -31 + bodyBob); ctx.lineTo(26, -30 + bodyBob);
+      ctx.stroke();
+      // 后角
+      ctx.strokeStyle = '#43260E';
+      ctx.beginPath();
+      ctx.moveTo(14, -26 + bodyBob);
+      ctx.quadraticCurveTo(17, -38 + bodyBob, 19, -44 + bodyBob);
+      ctx.moveTo(16, -33 + bodyBob); ctx.lineTo(21, -35 + bodyBob);
+      ctx.stroke();
+
+      // 鹿腿：跃动奔跑形态 (前后共4条腿)
+      ctx.lineWidth = 3.5;
+      ctx.lineJoin = 'round';
+
+      // 后腿 (远景深色)
+      ctx.strokeStyle = '#4A2A0E';
+      ctx.beginPath();
+      ctx.moveTo(-16, 5 + bodyBob);
+      ctx.lineTo(-24 + legSwing2 * 0.6, 16 + Math.abs(legSwing2) * 0.3);
+      ctx.lineTo(-18 + legSwing2 * 0.9, 28 + Math.abs(legSwing2) * 0.2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(12, 6 + bodyBob);
+      ctx.lineTo(16 + legSwing2 * 0.6, 16 + Math.abs(legSwing2) * 0.3);
+      ctx.lineTo(22 + legSwing2 * 0.8, 26 + Math.abs(legSwing2) * 0.2);
+      ctx.stroke();
+
+      // 身体 (红棕色躯干)
+      ctx.fillStyle = '#8B5A2B';
+      ctx.beginPath();
+      ctx.ellipse(0, 2 + bodyBob, 20, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 鹿肚皮浅色
+      ctx.fillStyle = '#D2B48C';
+      ctx.beginPath();
+      ctx.ellipse(2, 6 + bodyBob, 14, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 脖子与头部
+      ctx.fillStyle = '#8B5A2B';
+      ctx.beginPath();
+      ctx.moveTo(10, -4 + bodyBob);
+      ctx.lineTo(18, -26 + bodyBob);
+      ctx.lineTo(24, -24 + bodyBob);
+      ctx.lineTo(19, 4 + bodyBob);
+      ctx.closePath();
+      ctx.fill();
+
+      // 头
+      ctx.beginPath();
+      ctx.ellipse(21, -24 + bodyBob, 8, 5, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 红鼻子 (领头鹿红鼻发光，后面普通黑鼻)
+      if (isLead) {
+        ctx.fillStyle = '#FF2D55';
+        ctx.shadowColor = '#FF2D55';
+        ctx.shadowBlur = 6;
+        ctx.beginPath();
+        ctx.arc(28, -24 + bodyBob, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      } else {
+        ctx.fillStyle = '#331B07';
+        ctx.beginPath();
+        ctx.arc(28, -24 + bodyBob, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 小耳朵
+      ctx.fillStyle = '#8B5A2B';
+      ctx.beginPath();
+      ctx.ellipse(13, -27 + bodyBob, 3, 1.5, -0.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 尾巴
+      ctx.fillStyle = '#8B5A2B';
+      ctx.beginPath();
+      ctx.ellipse(-19, -4 + bodyBob, 4, 2, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 前腿 (近景浅色)
+      ctx.strokeStyle = '#8B5A2B';
+      ctx.lineWidth = 3.5;
+      // 后前腿
+      ctx.beginPath();
+      ctx.moveTo(-12, 5 + bodyBob);
+      ctx.lineTo(-18 + legSwing1 * 0.6, 17 + Math.abs(legSwing1) * 0.3);
+      ctx.lineTo(-10 + legSwing1 * 0.9, 29 + Math.abs(legSwing1) * 0.2);
+      ctx.stroke();
+      // 前前腿
+      ctx.beginPath();
+      ctx.moveTo(14, 5 + bodyBob);
+      ctx.lineTo(20 + legSwing1 * 0.6, 17 + Math.abs(legSwing1) * 0.3);
+      ctx.lineTo(26 + legSwing1 * 0.9, 27 + Math.abs(legSwing1) * 0.2);
+      ctx.stroke();
+
+      // 颈部圣诞红铃铛带
+      ctx.strokeStyle = '#CC1111';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(13, -8 + bodyBob);
+      ctx.lineTo(19, -1 + bodyBob);
+      ctx.stroke();
+      ctx.fillStyle = '#FFD700';
+      ctx.beginPath();
+      ctx.arc(17, -4 + bodyBob, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // 绘制全身圣诞老人坐雪橇 (x, y 为雪橇底部中心)
+    function drawSantaInSleigh(ctx, x, y, cycle) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      const bob = Math.sin(cycle * 2.2) * 2;
+
+      // 1. 雪橇滑板 (金色/深红双轨滑板)
+      ctx.strokeStyle = '#FFD700';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-45, 12);
+      ctx.lineTo(35, 12);
+      ctx.quadraticCurveTo(46, 12, 52, 2);
+      ctx.quadraticCurveTo(55, -4, 51, -8);
+      ctx.stroke();
+
+      // 滑板支架
+      ctx.strokeStyle = '#C0C0C0';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-25, 12); ctx.lineTo(-20, 2);
+      ctx.moveTo(0, 12); ctx.lineTo(0, 2);
+      ctx.moveTo(25, 12); ctx.lineTo(20, 2);
+      ctx.stroke();
+
+      // 2. 雪橇车厢
+      ctx.fillStyle = '#990000';
+      ctx.beginPath();
+      ctx.moveTo(-35, -20 + bob);
+      ctx.quadraticCurveTo(-42, 2 + bob, -32, 2 + bob);
+      ctx.lineTo(32, 2 + bob);
+      ctx.quadraticCurveTo(45, 0 + bob, 42, -18 + bob);
+      ctx.lineTo(36, -20 + bob);
+      ctx.quadraticCurveTo(25, -12 + bob, 15, -16 + bob);
+      ctx.lineTo(-10, -16 + bob);
+      ctx.closePath();
+      ctx.fill();
+
+      // 车厢金边雕花
+      ctx.strokeStyle = '#FFD700';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-32, -14 + bob);
+      ctx.quadraticCurveTo(-38, 1 + bob, -28, 1 + bob);
+      ctx.lineTo(28, 1 + bob);
+      ctx.quadraticCurveTo(38, 0 + bob, 35, -13 + bob);
+      ctx.stroke();
+
+      // 3. 圣诞老人背后的特大礼物布袋
+      ctx.fillStyle = '#B22222';
+      ctx.beginPath();
+      ctx.ellipse(-24, -18 + bob, 18, 15, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+      // 礼物袋扎口与外露礼物
+      ctx.fillStyle = '#8B0000';
+      ctx.beginPath();
+      ctx.ellipse(-12, -26 + bob, 6, 4, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFD700'; // 扎口金丝带
+      ctx.fillRect(-14, -24 + bob, 5, 2);
+      // 露出里面的礼物盒子角
+      ctx.fillStyle = '#34C759';
+      ctx.fillRect(-28, -32 + bob, 8, 8);
+      ctx.fillStyle = '#FFCC00';
+      ctx.fillRect(-22, -34 + bob, 7, 7);
+
+      // 4. 圣诞老人身体
+      ctx.fillStyle = '#CC1111'; // 红棉袄
+      ctx.beginPath();
+      ctx.ellipse(5, -14 + bob, 13, 14, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 毛绒白边
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.ellipse(6, -2 + bob, 11, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 圣诞老人胡子 (圆蓬松白胡须)
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(15, -23 + bob, 6, 0, Math.PI * 2);
+      ctx.arc(12, -18 + bob, 7, 0, Math.PI * 2);
+      ctx.arc(17, -17 + bob, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 脸部 (肤色)
+      ctx.fillStyle = '#FFD1A9';
+      ctx.beginPath();
+      ctx.arc(11, -24 + bob, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 圣诞红帽
+      ctx.fillStyle = '#CC1111';
+      ctx.beginPath();
+      ctx.moveTo(6, -28 + bob);
+      ctx.quadraticCurveTo(10, -38 + bob, 2, -41 + bob);
+      ctx.lineTo(15, -28 + bob);
+      ctx.closePath();
+      ctx.fill();
+      // 帽子白毛球
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(1, -41 + bob, 3, 0, Math.PI * 2);
+      ctx.ellipse(10, -28 + bob, 6, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 小黑眼睛与红鼻子
+      ctx.fillStyle = '#111';
+      ctx.beginPath();
+      ctx.arc(13, -25 + bob, 0.9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FF3B30';
+      ctx.beginPath();
+      ctx.arc(16, -23 + bob, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 圣诞老人手臂（前臂拉缰绳，向后抛礼物）
+      ctx.strokeStyle = '#CC1111';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      // 左臂：拉缰绳
+      ctx.beginPath();
+      ctx.moveTo(3, -16 + bob);
+      ctx.lineTo(16, -11 + bob);
+      ctx.stroke();
+      // 绿色手套
+      ctx.fillStyle = '#228B22';
+      ctx.beginPath();
+      ctx.arc(17, -11 + bob, 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 5. 牵引缰绳
+      ctx.strokeStyle = '#FFD700';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(17, -11 + bob);
+      ctx.quadraticCurveTo(45, -8, 75, -5 + Math.sin(cycle * 2) * 2.5);
+      ctx.stroke();
+
+      ctx.restore();
     }
 
     function animateChristmas() {
@@ -5580,33 +5878,77 @@ Direktori Tempatan DamaJitong
         ctx.fill();
       });
 
-      // 2. 圣诞老人从左向右飞行（带上下波浪起伏）
-      wave += 0.05;
-      santaX += W < 600 ? 2.4 : 3.4;
-      const offsetY = Math.sin(wave) * 12;
-      santaBox.style.transform = `translate3d(${santaX}px, ${offsetY}px, 0)`;
+      // 2. 更新飞行物理
+      waveTime += 0.038;
+      deerLegCycle += 0.18;
+      santaX += baseSpeed;
 
-      // 每飞过一段距离往下扔一个礼物
-      if (santaX > 40 && santaX < W - 40 && santaX - lastDropX > (W < 600 ? 95 : 140)) {
-        dropGift(santaX + 35, H * 0.13 + offsetY + 25);
-        lastDropX = santaX;
+      const flyY = H * 0.11 + Math.sin(waveTime) * 14;
+
+      // 绘制雪橇队 (驯鹿在前，雪橇在后)
+      // 领头驯鹿 (红鼻子)
+      drawRunningReindeer(ctx, santaX + 115, flyY - 2, deerLegCycle, true);
+      // 第二只驯鹿
+      drawRunningReindeer(ctx, santaX + 55, flyY + 2, deerLegCycle + 1.2, false);
+      // 圣诞老人雪橇车
+      drawSantaInSleigh(ctx, santaX - 25, flyY + 12, waveTime);
+
+      // 3. 间隔抛下精美礼物 (根据时间间隔控制抛物节奏)
+      const nowMs = Date.now();
+      if (santaX > 50 && santaX < W - 50 && nowMs - lastDropTime > (W < 600 ? 1500 : 1800)) {
+        dropGift(santaX - 22, flyY + 5);
+        lastDropTime = nowMs;
       }
 
-      // 飞出右侧屏幕后，间隔几秒重新从左侧飞入
-      if (santaX > W + 320) {
-        santaX = -480;
-        lastDropX = -999;
+      // 飞出屏幕重置
+      if (santaX > W + 220) {
+        santaX = -260;
+        lastDropTime = 0;
       }
 
-      // 3. 更新并绘制下落的礼物
+      // 4. 绘制亮晶晶粒子
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= p.decay;
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 5. 绘制抛落的全身精美礼物 (礼物 + 降落伞/彩带动感)
       for (let i = fallingGifts.length - 1; i >= 0; i--) {
         const g = fallingGifts[i];
         g.x += g.vx;
         g.y += g.vy;
         g.rot += g.vrot;
-        if (g.y > H - 90) g.alpha -= 0.025;
+
+        // 临近地面淡出
+        if (g.y > H - 100) g.alpha -= 0.025;
 
         if (g.alpha <= 0 || g.y > H + 30) {
+          // 落地时生成一簇小烟花颗粒
+          for (let k = 0; k < 6; k++) {
+            particles.push({
+              x: g.x,
+              y: Math.min(g.y, H - 40),
+              vx: (Math.random() - 0.5) * 2.5,
+              vy: -Math.random() * 2,
+              color: '#FFD700',
+              size: Math.random() * 2.2 + 1,
+              alpha: 0.9,
+              decay: 0.04
+            });
+          }
           fallingGifts.splice(i, 1);
           continue;
         }
@@ -5615,17 +5957,26 @@ Direktori Tempatan DamaJitong
         ctx.globalAlpha = Math.max(0, g.alpha);
         ctx.translate(g.x, g.y);
         ctx.rotate(g.rot);
-        ctx.font = `${g.size}px serif`;
+        ctx.scale(g.scale, g.scale);
+
+        // 绘制礼物小降落伞/飘带效果
+        ctx.strokeStyle = 'rgba(255, 61, 0, 0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-10, -14);
+        ctx.quadraticCurveTo(0, -26, 10, -14);
+        ctx.stroke();
+
+        ctx.font = '28px serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(g.emoji, 0, 0);
+        ctx.fillText(g.text, 0, 0);
         ctx.restore();
       }
 
       requestAnimationFrame(animateChristmas);
     }
 
-    // 刚打开页面 0.6 秒后圣诞老人立即登场
     setTimeout(() => {
       santaX = -180;
       animateChristmas();
@@ -5641,7 +5992,7 @@ Direktori Tempatan DamaJitong
       const x = tx || (W * 0.15 + Math.random() * W * 0.7);
       const y = ty || (H * 0.12 + Math.random() * H * 0.35);
       const color = colors[Math.floor(Math.random() * colors.length)];
-      const count = W < 600 ? 42 : 65;
+      const count = W < 600 ? 45 : 68;
 
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
@@ -5659,12 +6010,10 @@ Direktori Tempatan DamaJitong
       }
     }
 
-    // 打开页面立刻连放 3 发迎宾烟花
     setTimeout(() => launchFirework(W * 0.3, H * 0.22), 300);
     setTimeout(() => launchFirework(W * 0.7, H * 0.18), 750);
     setTimeout(() => launchFirework(W * 0.5, H * 0.26), 1200);
 
-    // 之后每 1.8 秒自动在夜空随机绽放一朵烟花
     setInterval(() => {
       if (!document.hidden) launchFirework();
     }, 1800);
@@ -5675,7 +6024,7 @@ Direktori Tempatan DamaJitong
         const p = particles[i];
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.045; // 重力下坠弧线
+        p.vy += 0.045;
         p.vx *= 0.98;
         p.alpha -= p.decay;
 
