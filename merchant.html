@@ -216,9 +216,9 @@
     <section class="bg-white rounded-2xl p-4 md:p-5 shadow-sm border border-slate-200/80 space-y-2.5">
       <div id="mGuideTitle" class="font-black text-xs md:text-sm text-slate-900">💡 商家入驻与曝光建议</div>
       <ul id="mGuideList" class="text-xs text-slate-600 space-y-1.5 leading-relaxed list-disc pl-4">
-        <li>上传清晰门头照或环境实拍图后，可点「AI 自动填表」快速生成店铺简介与优惠亮点。</li>
-        <li>填写精准路名或点击「抓当前定位」，方便客户在详情页一键唤起站内导航与 WhatsApp 联系。</li>
-        <li>发布后可在「本地黄页」与「每日神券」频道快速触达马来西亚本地访客。</li>
+        <li id="mGuideLi1">上传清晰门头照或环境实拍图后，可点「AI 自动填表」快速生成店铺简介与优惠亮点。</li>
+        <li id="mGuideLi2">填写精准路名或点击「抓当前定位」，方便客户在详情页一键唤起站内导航与 WhatsApp 联系。</li>
+        <li id="mGuideLi3">发布后可在「本地黄页」与「每日神券」频道快速触达马来西亚本地访客。</li>
       </ul>
     </section>
     </div>
@@ -444,128 +444,7 @@
         </div>
       </div>
     </section>
-    <section id="merchantSelfPortal" class="mx-3 md:mx-0 mt-4 bg-white rounded-2xl p-4 md:p-6 shadow-sm border border-slate-200/90 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-        <div>
-          <h3 class="font-black text-sm md:text-base text-slate-900 flex items-center gap-2">
-            <span>📊 商家专属数据与资料后台</span>
-            <span class="text-[10px] font-extrabold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">免登录直达</span>
-          </h3>
-          <p class="text-[11px] text-slate-500 mt-0.5">凭专属链接或「商家编号 + 7位管理码」直接进入，查看浏览/WhatsApp/导航数据、开关营业与更新优惠。</p>
-        </div>
-        <button type="button" id="mPortalLogoutBtn" onclick="logoutMerchantPortal()" class="hidden text-xs font-bold text-slate-500 hover:text-rose-600 bg-slate-100 px-3 py-1.5 rounded-xl transition">切换商家</button>
-      </div>
-
-      <!-- 免登录验证区 -->
-      <div id="mPortalLoginBox" class="space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">商家编号（如 M1001）</label>
-            <input type="text" id="mLoginCode" placeholder="M1001" class="w-full border border-slate-200 bg-slate-50 rounded-xl px-3 py-2 text-sm uppercase font-mono" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">7 位管理码</label>
-            <input type="text" id="mLoginPin" maxlength="7" placeholder="1234567" class="w-full border border-slate-200 bg-slate-50 rounded-xl px-3 py-2 text-sm font-mono" />
-          </div>
-          <div class="flex gap-2">
-            <button type="button" onclick="openMerchantPortalLogin()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-amber-300 font-extrabold text-xs py-2.5 px-3 rounded-xl transition">🔓 进入后台</button>
-            <button type="button" onclick="previewSampleMerchantPortal()" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs py-2.5 px-3 rounded-xl transition" title="先看效果">演示看样</button>
-          </div>
-        </div>
-
-        <!-- 老商家免联系自助找回编号与7位管理码 -->
-        <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-3 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-black text-amber-950">🔑 忘记或未领取编号/管理码？店主自助找回</span>
-            <span class="text-[10px] font-bold text-amber-800">无需联系客服 · 秒出编码</span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input type="text" id="mClaimShopName" placeholder="输入店铺名称关键词" class="border border-amber-200 bg-white rounded-xl px-3 py-2 text-xs" />
-            <input type="text" id="mClaimPhoneLast4" maxlength="4" placeholder="登记手机号后 4 位" class="border border-amber-200 bg-white rounded-xl px-3 py-2 text-xs font-mono" />
-            <button type="button" onclick="selfClaimMerchantCode()" class="bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs py-2 px-3 rounded-xl transition">⚡ 核验并秒领编码</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 已进入商家后台主面板 -->
-      <div id="mPortalDashboard" class="hidden space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 text-white rounded-2xl p-3.5">
-          <div>
-            <div class="flex items-center gap-2">
-              <span id="mDashShopTitle" class="font-black text-sm text-amber-300">店铺名称</span>
-              <span id="mDashCodeTag" class="text-[10px] font-mono bg-white/15 px-2 py-0.5 rounded-full"></span>
-            </div>
-            <p id="mDashMetaLine" class="text-[11px] text-slate-300 mt-0.5"></p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="copyCurrentMerchantShareLink()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs px-3 py-1.5 rounded-xl transition">📋 复制专属链接</button>
-            <button type="button" onclick="downloadMerchantPromoCard()" class="bg-white/15 hover:bg-white/25 text-white font-bold text-xs px-3 py-1.5 rounded-xl transition">🖼️ 生成门店推广卡</button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3">
-            <div class="text-[11px] text-slate-500 font-bold">近30天浏览量</div>
-            <div id="mStatViews" class="text-xl font-black text-slate-900 mt-1">0</div>
-          </div>
-          <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-3">
-            <div class="text-[11px] text-emerald-700 font-bold">WhatsApp 咨询</div>
-            <div id="mStatWa" class="text-xl font-black text-emerald-700 mt-1">0</div>
-          </div>
-          <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-3">
-            <div class="text-[11px] text-amber-800 font-bold">地图导航点击</div>
-            <div id="mStatMap" class="text-xl font-black text-amber-800 mt-1">0</div>
-          </div>
-          <div class="bg-blue-50/70 border border-blue-200/80 rounded-2xl p-3">
-            <div class="text-[11px] text-blue-800 font-bold">电话/微信互动</div>
-            <div id="mStatContact" class="text-xl font-black text-blue-800 mt-1">0</div>
-          </div>
-        </div>
-
-        <div class="bg-slate-50/90 border border-slate-200/80 rounded-2xl p-3.5 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-black text-slate-800">✏️ 实时修改店铺状态与资料</span>
-            <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
-              <input type="checkbox" id="mEditOpenToday" checked class="rounded text-amber-600 focus:ring-amber-500" />
-              <span>今日正常营业</span>
-            </label>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">招牌优惠 / 促销标语</label>
-              <input type="text" id="mEditPromo" class="w-full border border-slate-200 bg-white rounded-xl px-3 py-2 text-xs" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">门店最新优惠 / 招聘一句话公告</label>
-              <input type="text" id="mEditAnnouncement" placeholder="例如：本周末凭此页到店送饮品一杯" class="w-full border border-slate-200 bg-white rounded-xl px-3 py-2 text-xs" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">接单 WhatsApp 号码</label>
-              <input type="text" id="mEditWa" class="w-full border border-slate-200 bg-white rounded-xl px-3 py-2 text-xs" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">门店地址</label>
-              <input type="text" id="mEditAddr" class="w-full border border-slate-200 bg-white rounded-xl px-3 py-2 text-xs" />
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">营业时间与特色介绍</label>
-            <textarea id="mEditDesc" rows="2" class="w-full border border-slate-200 bg-white rounded-xl px-3 py-2 text-xs"></textarea>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <span id="mPortalDbHint" class="text-[11px] text-slate-500"></span>
-            <button type="button" onclick="saveMerchantPortalEdits()" class="bg-gradient-to-r from-amber-500 to-orange-600 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-xs hover:opacity-95 transition">💾 保存修改</button>
-          </div>
-        </div>
-      </div>
-    </section>
-  </div>
+    </div>
 
   <script>
     const GEO_PROXY_ENDPOINT = '/api/geo-proxy';
@@ -1289,33 +1168,141 @@
       document.getElementById('mConsultBtn').innerText = t.consultBtn;
 
       const setElTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-      if (lang === 'en') {
-        setElTxt('pcMerchBrand', 'DamaJitong · Merchant Portal');
-        setElTxt('pcMNavHome', '🏠 Home');
-        setElTxt('pcMNavProp', '🏢 Property');
-        setElTxt('pcMNavCars', '🚗 Used Cars');
-        setElTxt('pcMNavBiz', '🏪 Directory');
-        setElTxt('pcMNavPromos', '🎟️ Promos');
-        setElTxt('pcMNavAi', '🤖 AI Assistant');
-        setElTxt('mGuideTitle', '💡 Listing & Visibility Tips');
-      } else if (lang === 'ms') {
-        setElTxt('pcMerchBrand', 'DamaJitong · Portal Peniaga');
-        setElTxt('pcMNavHome', '🏠 Utama');
-        setElTxt('pcMNavProp', '🏢 Rumah Sewa');
-        setElTxt('pcMNavCars', '🚗 Kereta');
-        setElTxt('pcMNavBiz', '🏪 Direktori');
-        setElTxt('pcMNavPromos', '🎟️ Baucar');
-        setElTxt('pcMNavAi', '🤖 Pembantu AI');
-        setElTxt('mGuideTitle', '💡 Tip Penyenaraian & Pendedahan');
-      } else {
-        setElTxt('pcMerchBrand', '大马吉通 · 商家入驻中心');
-        setElTxt('pcMNavHome', '🏠 首页');
-        setElTxt('pcMNavProp', '🏢 房屋出租');
-        setElTxt('pcMNavCars', '🚗 二手车');
-        setElTxt('pcMNavBiz', '🏪 本地黄页');
-        setElTxt('pcMNavPromos', '🎟️ 每日神券');
-        setElTxt('pcMNavAi', '🤖 AI 助手');
-        setElTxt('mGuideTitle', '💡 商家入驻与曝光建议');
+      const setElPh = (id, val) => { const el = document.getElementById(id); if (el) el.placeholder = val; };
+
+      const I18N_EXTRA = {
+        zh: {
+          pcMerchBrand: '大马吉通 · 商家入驻中心',
+          pcMNavHome: '🏠 首页', pcMNavProp: '🏢 房屋出租', pcMNavCars: '🚗 二手车',
+          pcMNavBiz: '🏪 本地黄页', pcMNavPromos: '🎟️ 每日神券', pcMNavAi: '🤖 AI 助手',
+          mLabelOwnerEmail: '接收后台密钥的老板邮箱（防冒领凭证）*',
+          mOwnerEmailPh: '例如：boss@yourshop.com（用于接收与找回 7 位后台密钥）',
+          mGuideTitle: '💡 商家入驻与曝光建议',
+          mGuideLi1: '上传清晰门头照或环境实拍图后，可点「AI 自动填表」快速生成店铺简介与优惠亮点。',
+          mGuideLi2: '填写精准路名或点击「抓当前定位」，方便客户在详情页一键唤起站内导航与 WhatsApp 联系。',
+          mGuideLi3: '发布后可在「本地黄页」与「每日神券」频道快速触达马来西亚本地访客。'
+        },
+        en: {
+          pcMerchBrand: 'DamaJitong · Merchant Portal',
+          pcMNavHome: '🏠 Home', pcMNavProp: '🏢 Property', pcMNavCars: '🚗 Used Cars',
+          pcMNavBiz: '🏪 Directory', pcMNavPromos: '🎟️ Promos', pcMNavAi: '🤖 AI Assistant',
+          mLabelOwnerEmail: 'Owner Email for 7-Digit Key (Anti-Spoofing)*',
+          mOwnerEmailPh: 'e.g. boss@yourshop.com (for receiving & recovering 7-digit key)',
+          mGuideTitle: '💡 Listing & Visibility Tips',
+          mGuideLi1: 'Upload clear storefront or gallery photos, then tap AI Auto-Fill to generate highlights and details.',
+          mGuideLi2: 'Enter an exact street address or tap Use Current GPS so customers can navigate in one tap.',
+          mGuideLi3: 'Published shops appear in Directory & Daily Promos to reach visitors across Malaysia.'
+        },
+        ms: {
+          pcMerchBrand: 'DamaJitong · Portal Peniaga',
+          pcMNavHome: '🏠 Utama', pcMNavProp: '🏢 Rumah Sewa', pcMNavCars: '🚗 Kereta',
+          pcMNavBiz: '🏪 Direktori', pcMNavPromos: '🎟️ Baucar', pcMNavAi: '🤖 Pembantu AI',
+          mLabelOwnerEmail: 'Emel Pemilik untuk Kunci 7-Digit (Anti-Penipuan)*',
+          mOwnerEmailPh: 'Cth: boss@kedaianda.com (untuk terima & pulih kunci 7-digit)',
+          mGuideTitle: '💡 Tip Penyenaraian & Pendedahan',
+          mGuideLi1: 'Muat naik gambar kedai/galeri, kemudian tekan Auto-Isi AI untuk menjana info & promosi.',
+          mGuideLi2: 'Isi alamat jalan tepat atau tekan GPS Semasa supaya pelanggan mudah navigasi ke kedai.',
+          mGuideLi3: 'Kedai yang disiarkan akan dipaparkan di Direktori & Baucar Harian seluruh Malaysia.'
+        }
+      };
+
+      const ex = I18N_EXTRA[lang] || I18N_EXTRA.zh;
+      Object.entries(ex).forEach(([k, v]) => {
+        if (k.endsWith('Ph')) {
+          setElPh(k.slice(0, -2), v);
+        } else {
+          setElTxt(k, v);
+        }
+      });
+
+      // 同步 Portal / 认领 / AI 助手 / 后台各区块三语
+      const portalTexts = {
+        zh: {
+          portalTitle: '📊 商家专属数据与经营管理后台',
+          portalBadge: '防冒领安全版',
+          portalSub: '凭「商家编号 + 7位管理密钥」或专属直达链接进入，管理营业时间、菜单价目表、优惠券、相册与查看数据。',
+          aiBtn: '🤖 AI 商家助手',
+          logoutBtn: '退出后台',
+          codeLbl: '商家编号（如 M1001）',
+          pinLbl: '7 位管理密钥',
+          pinPh: '请输入 7 位数字密钥',
+          loginBtn: '🔓 进入后台',
+          demoBtn: '演示看样',
+          claimTitle: '🏪 已有店铺在平台上？店主安全认领通道',
+          claimBadge: '防冒领三重核验',
+          claimPh: '输入店铺名称关键词查找编号（如：炒粿条 / 诊所）',
+          lookupBtn: '🔍 查找店铺',
+          waClaimBtn: '📲 用登记 WhatsApp 申请',
+          photoClaimBtn: '📸 拍招牌/执照 AI 秒审发邮箱',
+          emailClaimBtn: '📧 已绑邮箱找回密钥',
+          saveBtn: '💾 保存全部修改并同步上线'
+        },
+        en: {
+          portalTitle: '📊 Merchant Analytics & Business Portal',
+          portalBadge: 'Anti-Spoofing',
+          portalSub: 'Sign in with Merchant ID + 7-Digit Key or direct link to manage hours, menu, vouchers, photos & analytics.',
+          aiBtn: '🤖 AI Helper',
+          logoutBtn: 'Sign Out',
+          codeLbl: 'Merchant ID (e.g. M1001)',
+          pinLbl: '7-Digit Admin Key',
+          pinPh: 'Enter 7-digit key',
+          loginBtn: '🔓 Open Portal',
+          demoBtn: 'Demo View',
+          claimTitle: '🏪 Existing Shop on Platform? Safe Owner Claim',
+          claimBadge: '3-Step Verification',
+          claimPh: 'Search shop name keyword (e.g. Char Koay Teow / Clinic)',
+          lookupBtn: '🔍 Find Shop',
+          waClaimBtn: '📲 Claim via Registered WA',
+          photoClaimBtn: '📸 Scan Sign/SSM via AI -> Email',
+          emailClaimBtn: '📧 Recover Key via Email',
+          saveBtn: '💾 Save Changes & Publish'
+        },
+        ms: {
+          portalTitle: '📊 Portal Data & Pengurusan Peniaga',
+          portalBadge: 'Keselamatan Anti-Palsu',
+          portalSub: 'Log masuk dengan ID Peniaga + Kunci 7-Digit atau pautan terus untuk urus waktu operasi, menu, baucar & data.',
+          aiBtn: '🤖 Bantuan AI',
+          logoutBtn: 'Keluar',
+          codeLbl: 'ID Peniaga (Cth: M1001)',
+          pinLbl: 'Kunci Admin 7-Digit',
+          pinPh: 'Masukkan kunci 7-digit',
+          loginBtn: '🔓 Masuk Portal',
+          demoBtn: 'Lihat Demo',
+          claimTitle: '🏪 Kedai Sudah Tersenarai? Tuntutan Selamat Pemilik',
+          claimBadge: 'Pengesahan 3 Lapis',
+          claimPh: 'Cari kata kunci nama kedai (Cth: Nasi Kandar / Klinik)',
+          lookupBtn: '🔍 Cari Kedai',
+          waClaimBtn: '📲 Tuntut melalui WA Berdaftar',
+          photoClaimBtn: '📸 Imbas Papan/SSM AI -> Emel',
+          emailClaimBtn: '📧 Pulih Kunci melalui Emel',
+          saveBtn: '💾 Simpan Perubahan & Siar'
+        }
+      };
+      const pt = portalTexts[lang] || portalTexts.zh;
+      const portalSec = document.getElementById('merchantSelfPortal');
+      if (portalSec) {
+        const h3Spans = portalSec.querySelectorAll('h3 span');
+        if (h3Spans[0]) h3Spans[0].textContent = pt.portalTitle;
+        if (h3Spans[1]) h3Spans[1].textContent = pt.portalBadge;
+        const subP = portalSec.querySelector('p');
+        if (subP) subP.textContent = pt.portalSub;
+        const aiTopBtn = portalSec.querySelector('button[onclick="toggleMerchantAiHelper()"]');
+        if (aiTopBtn) aiTopBtn.textContent = pt.aiBtn;
+        setElTxt('mPortalLogoutBtn', pt.logoutBtn);
+        setElPh('mLoginPin', pt.pinPh);
+        const loginBtn = portalSec.querySelector('button[onclick="openMerchantPortalLogin()"]');
+        if (loginBtn) loginBtn.textContent = pt.loginBtn;
+        const demoBtn = portalSec.querySelector('button[onclick="previewSampleMerchantPortal()"]');
+        if (demoBtn) demoBtn.textContent = pt.demoBtn;
+        setElPh('mClaimSearchInput', pt.claimPh);
+        const lookupBtn = portalSec.querySelector('button[onclick="lookupMerchantSafe()"]');
+        if (lookupBtn) lookupBtn.textContent = pt.lookupBtn;
+        setElTxt('mClaimWaBtn', pt.waClaimBtn);
+        const photoBtn = portalSec.querySelector('button[onclick="togglePhotoClaimForm()"]');
+        if (photoBtn) photoBtn.textContent = pt.photoClaimBtn;
+        const emailBtn = portalSec.querySelector('button[onclick="triggerEmailPinRecovery()"]');
+        if (emailBtn) emailBtn.textContent = pt.emailClaimBtn;
+        setElTxt('mSavePortalBtn', pt.saveBtn);
       }
 
       renderMerchantGallery();
