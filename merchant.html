@@ -170,7 +170,7 @@
         </button>
       </form>
 
-      <!-- [新增] 入驻成功后自动生成的专属后台凭证卡片 -->
+      <!-- 入驻成功后自动生成的专属后台凭证卡片（7位管理码） -->
       <div id="createdMerchantCredCard" class="hidden mt-4 bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-xs font-black text-emerald-900">🎉 专属商家后台已自动生成！</span>
@@ -181,7 +181,7 @@
         </p>
         <div class="text-[11px] font-mono bg-white border border-emerald-200 rounded-xl p-2 break-all text-slate-800" id="createdMerchantLinkText"></div>
         <div class="text-[11px] text-emerald-900 font-bold">
-          6 位管理码：<span id="createdMerchantPinText" class="font-mono text-sm tracking-wider"></span>
+          7 位管理码：<span id="createdMerchantPinText" class="font-mono text-sm tracking-wider"></span>
         </div>
         <div class="flex gap-2 pt-1">
           <button type="button" onclick="copyCreatedMerchantInfo()" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-2 rounded-xl transition">📋 复制链接与管理码</button>
@@ -217,7 +217,7 @@
     </div>
     </div>
 
-    <!-- [新增] 商家专属自助后台（凭编号 + 6位管理码 / 专属链接免登录直达） -->
+    <!-- 商家专属自助后台（凭编号 + 7位管理码 / 专属链接免登录直达 + 店主自助认领） -->
     <section id="merchantSelfPortal" class="mx-3 md:mx-0 mt-4 bg-white rounded-2xl p-4 md:p-6 shadow-sm border border-slate-200/90 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
@@ -225,26 +225,43 @@
             <span>📊 商家专属数据与资料后台</span>
             <span class="text-[10px] font-extrabold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">免登录直达</span>
           </h3>
-          <p class="text-[11px] text-slate-500 mt-0.5">凭专属链接或「商家编号 + 6位管理码」直接进入，查看浏览/WhatsApp/导航数据、开关营业与更新优惠。</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">凭专属链接或「商家编号 + 7位管理码」直接进入，查看浏览/WhatsApp/导航数据、开关营业与更新优惠。</p>
         </div>
         <button type="button" id="mPortalLogoutBtn" onclick="logoutMerchantPortal()" class="hidden text-xs font-bold text-slate-500 hover:text-rose-600 bg-slate-100 px-3 py-1.5 rounded-xl transition">切换商家</button>
       </div>
 
-      <div id="mPortalLoginBox" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
-        <div>
-          <label class="block text-[11px] font-bold text-slate-700 mb-1">商家编号（如 M1001）</label>
-          <input type="text" id="mLoginCode" placeholder="M1001" class="w-full border border-slate-200 bg-slate-50 rounded-xl px-3 py-2 text-sm uppercase font-mono" />
+      <!-- 免登录验证区 -->
+      <div id="mPortalLoginBox" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">商家编号（如 M1001）</label>
+            <input type="text" id="mLoginCode" placeholder="M1001" class="w-full border border-slate-200 bg-slate-50 rounded-xl px-3 py-2 text-sm uppercase font-mono" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">7 位管理码</label>
+            <input type="text" id="mLoginPin" maxlength="7" placeholder="1234567" class="w-full border border-slate-200 bg-slate-50 rounded-xl px-3 py-2 text-sm font-mono" />
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="openMerchantPortalLogin()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-amber-300 font-extrabold text-xs py-2.5 px-3 rounded-xl transition">🔓 进入后台</button>
+            <button type="button" onclick="previewSampleMerchantPortal()" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs py-2.5 px-3 rounded-xl transition" title="先看效果">演示看样</button>
+          </div>
         </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-700 mb-1">6 位管理码</label>
-          <input type="text" id="mLoginPin" maxlength="6" placeholder="123456" class="w-full border border-slate-200 bg-slate-50 rounded-xl px-3 py-2 text-sm font-mono" />
-        </div>
-        <div class="flex gap-2">
-          <button type="button" onclick="openMerchantPortalLogin()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-amber-300 font-extrabold text-xs py-2.5 px-3 rounded-xl transition">🔓 进入后台</button>
-          <button type="button" onclick="previewSampleMerchantPortal()" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs py-2.5 px-3 rounded-xl transition" title="先看效果">演示看样</button>
+
+        <!-- 老商家免联系自助找回编号与7位管理码 -->
+        <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-amber-950">🔑 忘记或未领取编号/管理码？店主自助找回</span>
+            <span class="text-[10px] font-bold text-amber-800">无需联系客服 · 秒出编码</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" id="mClaimShopName" placeholder="输入店铺名称关键词" class="border border-amber-200 bg-white rounded-xl px-3 py-2 text-xs" />
+            <input type="text" id="mClaimPhoneLast4" maxlength="4" placeholder="登记手机号后 4 位" class="border border-amber-200 bg-white rounded-xl px-3 py-2 text-xs font-mono" />
+            <button type="button" onclick="selfClaimMerchantCode()" class="bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs py-2 px-3 rounded-xl transition">⚡ 核验并秒领编码</button>
+          </div>
         </div>
       </div>
 
+      <!-- 已进入商家后台主面板 -->
       <div id="mPortalDashboard" class="hidden space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 text-white rounded-2xl p-3.5">
           <div>
@@ -644,8 +661,8 @@
         return;
       }
       list.innerHTML = items.map((it) => {
-        const attrAddr = String(it.addr || '').replace(/&/g, '&').replace(/"/g, '"').replace(/</g, '<');
-        const safeLabel = String(it.label || it.addr || '').replace(/&/g, '&').replace(/</g, '<');
+        const attrAddr = String(it.addr || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+        const safeLabel = String(it.label || it.addr || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
         const latArg = typeof it.lat === 'number' ? it.lat : '';
         const lngArg = typeof it.lng === 'number' ? it.lng : '';
         return `
@@ -1198,7 +1215,7 @@
         const created = insertedRows && insertedRows[0];
         if (created && created.merchant_code && created.manage_pin && typeof window.showCreatedMerchantCred === 'function') {
           window.showCreatedMerchantCred(created.merchant_code, created.manage_pin);
-          alert(t.successAlert + `\n专属编号：${created.merchant_code}｜管理码：${created.manage_pin}`);
+          alert(t.successAlert + `\n专属编号：${created.merchant_code}｜7位管理码：${created.manage_pin}`);
         } else {
           alert(t.successAlert);
           window.location.href = '/';
@@ -1286,7 +1303,7 @@
         }
       });
 
-      // [新增] 商家专属后台交互逻辑（支持 URL ?id=M1001&code=123456 免登录直达、数据库读取/保存与样板预览）
+      // 商家专属后台交互逻辑（支持 7 位管理码、URL ?id=M1001&code=1234567 免登录直达、店主手机号后4位自助找回）
       let _activePortalSession = { code: '', pin: '', post: null, isDemo: false };
 
       window.showCreatedMerchantCred = function(code, pin) {
@@ -1305,9 +1322,9 @@
       window.copyCreatedMerchantInfo = function() {
         const card = document.getElementById('createdMerchantCredCard');
         if (!card) return;
-        const txt = `大马吉通商家后台链接：${card.dataset.url}\n商家编号：${card.dataset.code}\n6位管理码：${card.dataset.pin}`;
+        const txt = `大马吉通商家后台链接：${card.dataset.url}\n商家编号：${card.dataset.code}\n7位管理码：${card.dataset.pin}`;
         navigator.clipboard?.writeText(txt).then(() => {
-          window.showMerchantToast?.('已复制专属链接与管理码');
+          window.showMerchantToast?.('已复制专属链接与7位管理码');
         }).catch(() => alert(txt));
       };
 
@@ -1318,6 +1335,35 @@
         document.getElementById('mLoginPin').value = card.dataset.pin || '';
         window.openMerchantPortalLogin();
         document.getElementById('merchantSelfPortal')?.scrollIntoView({ behavior: 'smooth' });
+      };
+
+      window.selfClaimMerchantCode = async function() {
+        const shopKw = (document.getElementById('mClaimShopName')?.value || '').trim();
+        const last4 = (document.getElementById('mClaimPhoneLast4')?.value || '').replace(/\D/g, '');
+        if (!shopKw || last4.length !== 4) {
+          alert('请输入店铺名称关键词，以及登记手机号/WhatsApp 的后 4 位数字');
+          return;
+        }
+        if (!window.dmjtSupabase) {
+          alert('数据库客户端尚未初始化');
+          return;
+        }
+        const { data, error } = await window.dmjtSupabase.rpc('claim_merchant_by_phone', {
+          p_shop_name: shopKw,
+          p_last4: last4
+        });
+        if (error) {
+          alert('核验失败：请确认已在 Supabase 执行升级 SQL（' + error.message + '）');
+          return;
+        }
+        if (!data || !data.ok) {
+          alert(data?.error || '未匹配到该店铺或手机号后 4 位不一致，如需人工核验请联系官方 WhatsApp：601125534643');
+          return;
+        }
+        document.getElementById('mLoginCode').value = data.merchant_code;
+        document.getElementById('mLoginPin').value = data.manage_pin;
+        window.showMerchantToast?.(`核验通过！编号 ${data.merchant_code}，正在进入后台...`);
+        window.openMerchantPortalLogin(true);
       };
 
       function renderPortalData(post, statsArr, code, pin, isDemo, hintText) {
@@ -1357,7 +1403,7 @@
         const code = (document.getElementById('mLoginCode')?.value || '').trim().toUpperCase();
         const pin = (document.getElementById('mLoginPin')?.value || '').trim();
         if (!code || !pin) {
-          if (!silentIfMissing) alert('请输入商家编号和 6 位管理码');
+          if (!silentIfMissing) alert('请输入商家编号和 7 位管理码');
           return;
         }
         if (!window.dmjtSupabase) {
@@ -1369,11 +1415,11 @@
           p_pin: pin
         });
         if (error) {
-          if (!silentIfMissing) alert('读取失败：请确认已在 Supabase 执行建表与 RPC SQL（' + error.message + '）');
+          if (!silentIfMissing) alert('读取失败：请确认已在 Supabase 执行升级 SQL（' + error.message + '）');
           return;
         }
         if (!data || !data.ok) {
-          if (!silentIfMissing) alert(data?.error || '商家编号或管理码不正确');
+          if (!silentIfMissing) alert(data?.error || '商家编号或 7 位管理码不正确');
           return;
         }
         localStorage.setItem('dama_last_m_code', code);
@@ -1397,9 +1443,9 @@
             { views: 192, whatsapp_clicks: 31, map_clicks: 44, phone_clicks: 12, wechat_copies: 8 }
           ],
           'M1001',
-          '888888',
+          '8888888',
           true,
-          '当前为演示数据；在 Supabase 运行建表 SQL 后即可保存真实数据'
+          '当前为演示数据；在 Supabase 运行升级 SQL 后即可保存真实数据'
         );
       };
 
@@ -1429,7 +1475,7 @@
           description: document.getElementById('mEditDesc').value.trim()
         };
         if (_activePortalSession.isDemo) {
-          window.showMerchantToast?.('演示模式下已预览修改（跑完 Supabase SQL 后将真实入库）');
+          window.showMerchantToast?.('演示模式下已预览修改');
           return;
         }
         const { data, error } = await window.dmjtSupabase.rpc('update_merchant_profile', {
@@ -1485,7 +1531,6 @@
         window.showMerchantToast?.('已生成门店推广海报 PNG');
       };
 
-      // 自动读取 URL 参数 ?id=M1001&code=123456 实现免登录直达
       const urlParams = new URLSearchParams(window.location.search);
       const qId = urlParams.get('id');
       const qCode = urlParams.get('code');
@@ -1500,3 +1545,4 @@
   </script>
 </body>
 </html>
+
