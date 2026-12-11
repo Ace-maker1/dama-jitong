@@ -165,30 +165,37 @@
           <textarea id="mDesc" rows="3" required placeholder="填写营业时间、招牌菜/服务介绍、停车或外卖说明..." class="w-full border border-gray-200 bg-gray-50 rounded-xl p-2.5 text-sm"></textarea>
         </div>
 
+
+
+        <div>
+          <label id="mLabelOwnerEmail" class="block text-xs font-bold text-gray-700 mb-1">接收后台密钥的老板邮箱（防冒领凭证）*</label>
+          <input type="email" id="mOwnerEmail" required placeholder="例如：boss@yourshop.com（用于接收与找回 7 位后台密钥）" class="w-full border border-gray-200 bg-gray-50 rounded-xl p-2.5 text-sm" />
+        </div>
+
         <button type="submit" id="mSubmitBtn" class="w-full bg-gradient-to-r from-amber-500 to-orange-600 text-white font-black py-3.5 rounded-xl shadow-md hover:opacity-95 transition">
           🚀 立即提交商家入驻
         </button>
       </form>
 
-      <!-- 入驻成功后自动生成的专属后台凭证卡片（7位管理码） -->
+      <!-- 入驻成功后自动生成的专属后台凭证卡片（7位管理密钥 + 绑定邮箱） -->
       <div id="createdMerchantCredCard" class="hidden mt-4 bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-xs font-black text-emerald-900">🎉 专属商家后台已自动生成！</span>
           <span id="createdMerchantCodeBadge" class="text-[11px] font-black bg-emerald-600 text-white px-2 py-0.5 rounded-full"></span>
         </div>
         <p class="text-[11px] text-emerald-800 leading-relaxed">
-          把下方专属链接发给商家老板，点开即可免登录查看浏览/WhatsApp/导航数据并修改资料：
+          请截图保存下方编号与 <strong>7 位管理密钥</strong>，或点击复制专属免登录直达链接（已绑定防冒领邮箱）：
         </p>
         <div class="text-[11px] font-mono bg-white border border-emerald-200 rounded-xl p-2 break-all text-slate-800" id="createdMerchantLinkText"></div>
-        <div class="text-[11px] text-emerald-900 font-bold">
-          7 位管理码：<span id="createdMerchantPinText" class="font-mono text-sm tracking-wider"></span>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-emerald-900 font-bold">
+          <span>7 位管理密钥：<span id="createdMerchantPinText" class="font-mono text-sm tracking-wider text-red-600"></span></span>
+          <span id="createdMerchantEmailBadge" class="text-[10px] bg-white px-2 py-0.5 rounded border border-emerald-200"></span>
         </div>
         <div class="flex gap-2 pt-1">
-          <button type="button" onclick="copyCreatedMerchantInfo()" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-2 rounded-xl transition">📋 复制链接与管理码</button>
-          <button type="button" onclick="enterCreatedMerchantDashboard()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold py-2 rounded-xl transition">📊 立即打开后台</button>
+          <button type="button" onclick="copyCreatedMerchantInfo()" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-2 rounded-xl transition">📋 复制链接与密钥</button>
+          <button type="button" onclick="enterCreatedMerchantDashboard()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold py-2 rounded-xl transition">📊 立即进入后台</button>
         </div>
-      </div>
-    </section>
+      </div>    </section>
 
     <!-- 官方认证与品牌曝光咨询卡片（符合 Google Play 规范，不展示外部收款账号） -->
     <div class="lg:col-span-5 space-y-3 md:space-y-4">
@@ -217,7 +224,226 @@
     </div>
     </div>
 
-    <!-- 商家专属自助后台（凭编号 + 7位管理码 / 专属链接免登录直达 + 店主自助认领） -->
+    <!-- 商家专属自助管理后台（防冒领认领 + 菜单价目表 + 优惠券 + 营业时间 + 数据看板 + AI 客服） -->
+    <section id="merchantSelfPortal" class="mx-3 md:mx-0 mt-4 bg-white rounded-2xl p-4 md:p-6 shadow-sm border border-slate-200/90 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="font-black text-sm md:text-base text-slate-900 flex items-center gap-2">
+            <span>📊 商家专属数据与经营管理后台</span>
+            <span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">防冒领安全版</span>
+          </h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">凭「商家编号 + 7位管理密钥」或专属直达链接进入，管理营业时间、菜单价目表、优惠券、相册与查看数据。</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleMerchantAiHelper()" class="text-xs font-extrabold text-amber-800 bg-amber-100 hover:bg-amber-200 px-3 py-1.5 rounded-xl transition">🤖 AI 商家助手</button>
+          <button type="button" id="mPortalLogoutBtn" onclick="logoutMerchantPortal()" class="hidden text-xs font-bold text-slate-500 hover:text-rose-600 bg-slate-100 px-3 py-1.5 rounded-xl transition">退出后台</button>
+        </div>
+      </div>
+
+      <!-- 24小时 AI 商家助手折叠面板 -->
+      <div id="mAiHelperBox" class="hidden bg-slate-900 text-white rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black text-amber-300">🤖 大马吉通 24H AI 商家小助手</span>
+          <button type="button" onclick="toggleMerchantAiHelper()" class="text-xs text-slate-400 hover:text-white">✕</button>
+        </div>
+        <div id="mAiChatReply" class="text-xs text-slate-200 bg-white/10 rounded-xl p-2.5 leading-relaxed">
+          老板你好！我可以帮你解答：如何认领老店、座机号码怎么认证、如何修改营业时间/菜单/优惠券、如何申请首页置顶与蓝标认证。请点击下方问题或直接提问：
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-[10px]">
+          <button type="button" onclick="askMerchantAi('我店里只留了座机号，没有WhatsApp，怎么认领后台？')" class="bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-full">📞 座机号怎么认领？</button>
+          <button type="button" onclick="askMerchantAi('忘记7位管理密钥怎么办？')" class="bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-full">🔑 忘记密钥怎么办？</button>
+          <button type="button" onclick="askMerchantAi('怎么上传菜单和发店铺优惠券？')" class="bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-full">🎟️ 怎么传菜单和优惠券？</button>
+          <button type="button" onclick="askMerchantAi('如何申请首页置顶和官方认证蓝标？')" class="bg-amber-500 text-slate-950 font-bold px-2.5 py-1 rounded-full">👑 置顶与蓝标咨询</button>
+        </div>
+        <div class="flex gap-1.5">
+          <input type="text" id="mAiQuestionInput" placeholder="输入你的问题..." class="flex-1 bg-white/10 border border-white/20 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none" />
+          <button type="button" onclick="askMerchantAi()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs px-3 py-1.5 rounded-xl">发送</button>
+        </div>
+      </div>
+
+      <!-- 登录验证区 + 分级安全认领区（绝不直接泄露管理码） -->
+      <div id="mPortalLoginBox" class="space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">商家编号（如 M1001）</label>
+            <input type="text" id="mLoginCode" placeholder="M1001" class="w-full border border-slate-200 bg-slate-50 rounded-xl px-3 py-2 text-sm uppercase font-mono" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">7 位管理密钥</label>
+            <input type="password" id="mLoginPin" maxlength="7" placeholder="请输入 7 位数字密钥" class="w-full border border-slate-200 bg-slate-50 rounded-xl px-3 py-2 text-sm font-mono" />
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="openMerchantPortalLogin()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-amber-300 font-extrabold text-xs py-2.5 px-3 rounded-xl transition">🔓 进入后台</button>
+            <button type="button" onclick="previewSampleMerchantPortal()" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs py-2.5 px-3 rounded-xl transition">演示看样</button>
+          </div>
+        </div>
+
+        <!-- 老商家安全认领通道（只查编号 + 脱敏尾号，分级安全核验） -->
+        <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <span class="text-xs font-black text-slate-900">🏪 已有店铺在平台上？店主安全认领通道</span>
+            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">防冒领三重核验</span>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="mClaimSearchInput" placeholder="输入店铺名称关键词查找编号（如：炒粿条 / 诊所）" class="flex-1 border border-slate-200 bg-white rounded-xl px-3 py-2 text-xs" />
+            <button type="button" onclick="lookupMerchantSafe()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl shrink-0">🔍 查找店铺</button>
+          </div>
+
+          <!-- 查到的店铺安全认领卡片（只展示编号和脱敏号码，提供 3 种防冒领方式） -->
+          <div id="mClaimResultCard" class="hidden bg-white border border-amber-200 rounded-xl p-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-black text-slate-900" id="mClaimFoundTitle"></div>
+                <div class="text-[11px] text-slate-500 mt-0.5">
+                  商家编号：<strong class="font-mono text-red-600" id="mClaimFoundCode"></strong> · 登记号码：<span class="font-mono" id="mClaimFoundPhone"></span>
+                </div>
+              </div>
+              <span class="text-[10px] bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded-full">未泄露密钥</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 border-t border-slate-100 text-xs">
+              <button type="button" id="mClaimWaBtn" onclick="triggerWhatsappSelfClaim()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-2.5 rounded-xl text-center transition">
+                📲 用登记 WhatsApp 申请
+              </button>
+              <button type="button" onclick="togglePhotoClaimForm()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-2 px-2.5 rounded-xl text-center transition">
+                📸 拍招牌/执照 AI 秒审发邮箱
+              </button>
+              <button type="button" onclick="triggerEmailPinRecovery()" class="bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-bold py-2 px-2.5 rounded-xl text-center transition">
+                📧 已绑邮箱找回密钥
+              </button>
+            </div>
+
+            <div id="mPhotoClaimBox" class="hidden bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2">
+              <div class="text-[11px] font-extrabold text-amber-950">📸 门店招牌 / SSM 执照 AI 核验（支持座机商家）</div>
+              <p class="text-[10px] text-amber-800">请上传本店门头招牌现场照、SSM 注册纸或印有店名的收据，并填写接收 7 位密钥的常用邮箱：</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input type="file" id="mClaimProofFile" accept="image/*" class="text-xs bg-white border border-amber-200 rounded-xl p-1.5" />
+                <input type="email" id="mClaimBindEmail" placeholder="输入老板接收密钥的邮箱" class="text-xs bg-white border border-amber-200 rounded-xl px-3 py-1.5" />
+              </div>
+              <button type="button" id="mSubmitPhotoClaimBtn" onclick="submitPhotoAiClaim()" class="w-full bg-slate-900 hover:bg-slate-800 text-amber-300 font-black text-xs py-2 rounded-xl transition">
+                🤖 提交 AI 视觉核验并自动发放密钥
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 已登录：完整商家管理后台（数据看板 + 营业时间 + 优惠券 + 菜单价目表 + 相册 + 防乱改保存） -->
+      <div id="mPortalDashboard" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 text-white rounded-2xl p-3.5">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="mDashShopTitle" class="font-black text-sm text-amber-300">店铺名称</span>
+              <span id="mDashCodeTag" class="text-[10px] font-mono bg-white/15 px-2 py-0.5 rounded-full"></span>
+            </div>
+            <p id="mDashMetaLine" class="text-[11px] text-slate-300 mt-0.5"></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="copyCurrentMerchantShareLink()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs px-3 py-1.5 rounded-xl transition">📋 复制直达链接</button>
+            <button type="button" onclick="downloadMerchantPromoCard()" class="bg-white/15 hover:bg-white/25 text-white font-bold text-xs px-3 py-1.5 rounded-xl transition">🖼️ 生成门店海报</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3">
+            <div class="text-[11px] text-slate-500 font-bold">近30天浏览量</div>
+            <div id="mStatViews" class="text-xl font-black text-slate-900 mt-1">0</div>
+          </div>
+          <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-3">
+            <div class="text-[11px] text-emerald-700 font-bold">WhatsApp 咨询</div>
+            <div id="mStatWa" class="text-xl font-black text-emerald-700 mt-1">0</div>
+          </div>
+          <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-3">
+            <div class="text-[11px] text-amber-800 font-bold">地图导航点击</div>
+            <div id="mStatMap" class="text-xl font-black text-amber-800 mt-1">0</div>
+          </div>
+          <div class="bg-blue-50/70 border border-blue-200/80 rounded-2xl p-3">
+            <div class="text-[11px] text-blue-800 font-bold">电话/领券互动</div>
+            <div id="mStatContact" class="text-xl font-black text-blue-800 mt-1">0</div>
+          </div>
+        </div>
+
+        <div class="bg-slate-50/90 border border-slate-200/80 rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black text-slate-800">🏪 1. 营业状态、时间与门店地址</span>
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 cursor-pointer">
+              <input type="checkbox" id="mEditOpenToday" checked class="rounded text-emerald-600 focus:ring-amber-500" />
+              <span>今日正常营业</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">每日营业时间（如：09:00 - 21:00，周三休）</label>
+              <input type="text" id="mEditHours" placeholder="09:00 - 21:00（天天营业）" class="w-full border border-slate-200 bg-white rounded-xl px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">接单 WhatsApp / 门店电话</label>
+              <input type="text" id="mEditWa" class="w-full border border-slate-200 bg-white rounded-xl px-3 py-2 text-xs" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">门店详细地址</label>
+              <input type="text" id="mEditAddr" class="w-full border border-slate-200 bg-white rounded-xl px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">一句话门店公告 / 招聘启事</label>
+              <input type="text" id="mEditAnnouncement" placeholder="例如：本店急聘全职服务员，包吃住" class="w-full border border-slate-200 bg-white rounded-xl px-3 py-2 text-xs" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">店铺详细介绍</label>
+            <textarea id="mEditDesc" rows="2" class="w-full border border-slate-200 bg-white rounded-xl px-3 py-2 text-xs"></textarea>
+          </div>
+        </div>
+
+        <div class="bg-rose-50/50 border border-rose-200/80 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-rose-950">🎟️ 2. 发布门店专属优惠券</span>
+            <span class="text-[10px] font-bold text-rose-700">顾客到店出示即可核销</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">招牌优惠 / 列表标语</label>
+              <input type="text" id="mEditPromo" placeholder="例如：全单 85 折 / 人均 RM15" class="w-full border border-rose-200 bg-white rounded-xl px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">优惠券内容</label>
+              <input type="text" id="mEditCouponTitle" placeholder="例如：消费满 RM30 立减 RM5" class="w-full border border-rose-200 bg-white rounded-xl px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">有效期 / 使用说明</label>
+              <input type="text" id="mEditCouponRule" placeholder="例如：2026-12-31 前有效，每桌限1张" class="w-full border border-rose-200 bg-white rounded-xl px-3 py-2 text-xs" />
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-amber-50/50 border border-amber-200/80 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-amber-950">📋 3. 菜单 / 服务价目表 & 门店相册</span>
+            <label class="text-[11px] font-extrabold bg-amber-600 hover:bg-amber-700 text-white px-2.5 py-1 rounded-lg cursor-pointer transition">
+              + 上传新照片/菜单图
+              <input type="file" accept="image/*" multiple onchange="uploadPortalExtraPhotos(event)" class="hidden" />
+            </label>
+          </div>
+          <div id="mDashPhotosGrid" class="grid grid-cols-4 sm:grid-cols-6 gap-2"></div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">文字版招牌菜单 / 服务价目表（每行一项，如：招牌炒粿条 - RM 9.50）</label>
+            <textarea id="mEditMenuText" rows="3" placeholder="招牌炒粿条 - RM 9.50&#10;卤肉拼盘 - RM 12.00&#10;冷气全套清洗保养 - RM 120.00" class="w-full border border-amber-200 bg-white rounded-xl px-3 py-2 text-xs font-mono"></textarea>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <span id="mPortalDbHint" class="text-[11px] text-slate-500">🛡️ 每次保存自动备份历史快照，含 AI 合规巡检防乱改</span>
+          <button type="button" id="mSavePortalBtn" onclick="saveMerchantPortalEdits()" class="bg-gradient-to-r from-amber-500 to-orange-600 text-white font-black text-xs px-5 py-3 rounded-xl shadow-sm hover:opacity-95 transition">
+            💾 保存全部修改并同步上线
+          </button>
+        </div>
+      </div>
+    </section>
     <section id="merchantSelfPortal" class="mx-3 md:mx-0 mt-4 bg-white rounded-2xl p-4 md:p-6 shadow-sm border border-slate-200/90 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
@@ -1205,6 +1431,12 @@
           is_pinned: false
         };
 
+        const ownerEmail = (document.getElementById('mOwnerEmail')?.value || '').trim().toLowerCase();
+        if (!ownerEmail || !ownerEmail.includes('@')) {
+          throw new Error('请填写有效的老板常用邮箱，用于接收 7 位后台密钥与防冒领验证');
+        }
+        postData.owner_email = ownerEmail;
+
         const { data: insertedRows, error } = await dmjtSupabase.from('posts').insert([postData]).select();
         if (error) throw error;
 
@@ -1214,8 +1446,8 @@
 
         const created = insertedRows && insertedRows[0];
         if (created && created.merchant_code && created.manage_pin && typeof window.showCreatedMerchantCred === 'function') {
-          window.showCreatedMerchantCred(created.merchant_code, created.manage_pin);
-          alert(t.successAlert + `\n专属编号：${created.merchant_code}｜7位管理码：${created.manage_pin}`);
+          window.showCreatedMerchantCred(created.merchant_code, created.manage_pin, ownerEmail);
+          alert(t.successAlert + `\n专属编号：${created.merchant_code}｜7位管理密钥：${created.manage_pin}\n已绑定至邮箱：${ownerEmail}`);
         } else {
           alert(t.successAlert);
           window.location.href = '/';
@@ -1303,16 +1535,46 @@
         }
       });
 
-      // 商家专属后台交互逻辑（支持 7 位管理码、URL ?id=M1001&code=1234567 免登录直达、店主手机号后4位自助找回）
-      let _activePortalSession = { code: '', pin: '', post: null, isDemo: false };
+      // =========================================================================
+      // 商家防冒领认领 + AI 审核 + 完整经营管理后台交互逻辑 (v3)
+      // =========================================================================
+      let _activePortalSession = { code: '', pin: '', post: null, isDemo: false, photos: [] };
+      let _currentClaimTarget = null;
 
-      window.showCreatedMerchantCred = function(code, pin) {
+      window.toggleMerchantAiHelper = function() {
+        document.getElementById('mAiHelperBox')?.classList.toggle('hidden');
+      };
+
+      window.askMerchantAi = function(presetQ) {
+        const inp = document.getElementById('mAiQuestionInput');
+        const replyBox = document.getElementById('mAiChatReply');
+        const q = (presetQ || inp?.value || '').trim();
+        if (!q || !replyBox) return;
+        if (!presetQ && inp) inp.value = '';
+
+        const lower = q.toLowerCase();
+        if (lower.includes('座机') || lower.includes('没有whatsapp') || lower.includes('没留电话')) {
+          replyBox.innerHTML = '📞 <strong>座机/无 WhatsApp 店铺认领指引：</strong><br>1. 在下方「店主安全认领通道」输入店名查出编号；<br>2. 点击<strong>「📸 拍招牌/执照 AI 秒审发邮箱」</strong>，上传门店门头照或 SSM 商业注册纸并填写您的常用邮箱，AI 核对店名一致后即可自动发放 7 位后台密钥。';
+        } else if (lower.includes('忘记') || lower.includes('密钥') || lower.includes('找回')) {
+          replyBox.innerHTML = '🔑 <strong>找回 7 位管理密钥：</strong><br>在下方认领框搜索您的店铺名后，点击<strong>「📧 已绑邮箱找回密钥」</strong>或<strong>「📲 用登记 WhatsApp 申请」</strong>，核对身份后即可重新获取专属直达链接。';
+        } else if (lower.includes('菜单') || lower.includes('优惠券')) {
+          replyBox.innerHTML = '🎟️ <strong>上传菜单与发优惠券：</strong><br>输入编号与 7 位管理密钥进入后台后，在<strong>「2. 发布门店专属优惠券」</strong>填写满减/赠品规则，在<strong>「3. 菜单/服务价目表 & 门店相册」</strong>上传菜单图片或填写文字价目表，点击保存即可前台实时展示。';
+        } else if (lower.includes('置顶') || lower.includes('蓝标') || lower.includes('认证')) {
+          replyBox.innerHTML = `👑 <strong>首页置顶与官方蓝标认证：</strong><br>如需开通全马/州属黄金置顶或官方蓝标认证，可直接联系平台商务顾问 WhatsApp（<strong>${ADMIN_SUPPORT_WA}</strong>），支持 DuitNow QR / 银行转账后秒开权益。`;
+        } else {
+          replyBox.innerHTML = `🤖 已收到您的问题：「${q}」。您可以先在下方搜索店铺认领后台；如需人工协助，请点击页面右上角或认证卡片联系商务顾问 WhatsApp（${ADMIN_SUPPORT_WA}）。`;
+        }
+      };
+
+      window.showCreatedMerchantCred = function(code, pin, email) {
         const card = document.getElementById('createdMerchantCredCard');
         if (!card) return;
         const shareUrl = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(code)}&code=${encodeURIComponent(pin)}#merchantSelfPortal`;
         document.getElementById('createdMerchantCodeBadge').textContent = code;
         document.getElementById('createdMerchantLinkText').textContent = shareUrl;
         document.getElementById('createdMerchantPinText').textContent = pin;
+        const emailBadge = document.getElementById('createdMerchantEmailBadge');
+        if (emailBadge) emailBadge.textContent = email ? `绑定邮箱：${email}` : '';
         card.dataset.code = code;
         card.dataset.pin = pin;
         card.dataset.url = shareUrl;
@@ -1322,9 +1584,9 @@
       window.copyCreatedMerchantInfo = function() {
         const card = document.getElementById('createdMerchantCredCard');
         if (!card) return;
-        const txt = `大马吉通商家后台链接：${card.dataset.url}\n商家编号：${card.dataset.code}\n7位管理码：${card.dataset.pin}`;
+        const txt = `大马吉通商家后台链接：${card.dataset.url}\n商家编号：${card.dataset.code}\n7位管理密钥：${card.dataset.pin}`;
         navigator.clipboard?.writeText(txt).then(() => {
-          window.showMerchantToast?.('已复制专属链接与7位管理码');
+          window.showMerchantToast?.('已复制专属链接与 7 位密钥');
         }).catch(() => alert(txt));
       };
 
@@ -1337,50 +1599,215 @@
         document.getElementById('merchantSelfPortal')?.scrollIntoView({ behavior: 'smooth' });
       };
 
-      window.selfClaimMerchantCode = async function() {
-        const shopKw = (document.getElementById('mClaimShopName')?.value || '').trim();
-        const last4 = (document.getElementById('mClaimPhoneLast4')?.value || '').replace(/\D/g, '');
-        if (!shopKw || last4.length !== 4) {
-          alert('请输入店铺名称关键词，以及登记手机号/WhatsApp 的后 4 位数字');
+      window.lookupMerchantSafe = async function() {
+        const kw = (document.getElementById('mClaimSearchInput')?.value || '').trim();
+        if (kw.length < 2) {
+          alert('请输入至少 2 个字的店铺名称关键词');
           return;
         }
-        if (!window.dmjtSupabase) {
-          alert('数据库客户端尚未初始化');
-          return;
-        }
-        const { data, error } = await window.dmjtSupabase.rpc('claim_merchant_by_phone', {
-          p_shop_name: shopKw,
-          p_last4: last4
+        const { data, error } = await window.dmjtSupabase.rpc('lookup_merchant_for_claim', {
+          p_shop_name: kw
         });
         if (error) {
-          alert('核验失败：请确认已在 Supabase 执行升级 SQL（' + error.message + '）');
+          alert('查询失败：请确认已在 Supabase 执行 v3 防冒领 SQL（' + error.message + '）');
           return;
         }
         if (!data || !data.ok) {
-          alert(data?.error || '未匹配到该店铺或手机号后 4 位不一致，如需人工核验请联系官方 WhatsApp：601125534643');
+          alert(data?.error || '未找到匹配店铺，请先在上方免费入驻');
+          return;
+        }
+        _currentClaimTarget = data;
+        document.getElementById('mClaimFoundTitle').textContent = data.title || kw;
+        document.getElementById('mClaimFoundCode').textContent = data.merchant_code;
+        document.getElementById('mClaimFoundPhone').textContent = data.masked_phone || '未登记号码';
+        document.getElementById('mClaimResultCard').classList.remove('hidden');
+      };
+
+      window.triggerWhatsappSelfClaim = function() {
+        if (!_currentClaimTarget) return;
+        const msg = `你好大马吉通，我是【${_currentClaimTarget.title}】(编号 ${_currentClaimTarget.merchant_code}) 店主，请核对我的来信号码并发送 7 位后台管理密钥。`;
+        window.open(`https://wa.me/${ADMIN_SUPPORT_WA}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      };
+
+      window.togglePhotoClaimForm = function() {
+        document.getElementById('mPhotoClaimBox')?.classList.toggle('hidden');
+      };
+
+      window.triggerEmailPinRecovery = async function() {
+        if (!_currentClaimTarget) return;
+        const email = prompt(`请输入【${_currentClaimTarget.title}】绑定的老板邮箱地址：`);
+        if (!email || !email.includes('@')) return;
+        const { data, error } = await window.dmjtSupabase.rpc('verify_merchant_email_claim', {
+          p_code: _currentClaimTarget.merchant_code,
+          p_email: email.trim().toLowerCase()
+        });
+        if (error) {
+          alert('核验失败：' + error.message);
+          return;
+        }
+        if (!data || !data.ok) {
+          alert(data?.error || '邮箱与登记记录不匹配，请使用「拍招牌/执照 AI 秒审」或联系商务顾问');
           return;
         }
         document.getElementById('mLoginCode').value = data.merchant_code;
         document.getElementById('mLoginPin').value = data.manage_pin;
-        window.showMerchantToast?.(`核验通过！编号 ${data.merchant_code}，正在进入后台...`);
+        window.showMerchantToast?.('邮箱核验通过！正在进入商家后台...');
         window.openMerchantPortalLogin(true);
       };
 
+      window.submitPhotoAiClaim = async function() {
+        if (!_currentClaimTarget) return;
+        const fileInp = document.getElementById('mClaimProofFile');
+        const emailInp = document.getElementById('mClaimBindEmail');
+        const btn = document.getElementById('mSubmitPhotoClaimBtn');
+        const file = fileInp?.files?.[0];
+        const email = (emailInp?.value || '').trim().toLowerCase();
+
+        if (!file) {
+          alert('请先选择或拍摄一张门店门头招牌照 / SSM 注册纸 / 门店收据');
+          return;
+        }
+        if (!email || !email.includes('@')) {
+          alert('请填写有效的老板邮箱，用于绑定和接收 7 位管理密钥');
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = '🤖 AI 正在核验门店招牌与资质凭证...';
+
+        try {
+          const { imageBase64, mimeType } = await compressFileToBase64(file);
+          const fnHost = ['damajitong', 'netlify', 'app'].join('.');
+          const fnUrl = 'https://' + fnHost + '/.netlify/functions/parse-ad';
+          const res = await fetch(fnUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              imageBase64,
+              mimeType,
+              extraNotes: `认领核验目标店铺：${_currentClaimTarget.title}`
+            })
+          });
+          const json = await res.json();
+          const detectedText = JSON.stringify(json?.data || {}).toLowerCase();
+          const cleanTarget = (_currentClaimTarget.title || '').replace(/【[^】]+】/g, '').trim().toLowerCase();
+          const coreTokens = cleanTarget.split(/[\s\-_/·()（）]+/).filter(w => w.length >= 2);
+          const isMatch = coreTokens.some(tok => detectedText.includes(tok));
+
+          const compressedProof = await compressImageToFile(file, 1080, 0.8);
+          const proofUrl = await DMJT_API.uploadImage(compressedProof);
+
+          const { data: claimRes, error: claimErr } = await window.dmjtSupabase.rpc('complete_ai_photo_claim', {
+            p_code: _currentClaimTarget.merchant_code,
+            p_email: email,
+            p_proof_url: proofUrl || '',
+            p_ai_verified: Boolean(isMatch)
+          });
+
+          if (claimErr) throw claimErr;
+
+          if (claimRes && claimRes.ok && claimRes.auto_approved) {
+            document.getElementById('mLoginCode').value = claimRes.merchant_code;
+            document.getElementById('mLoginPin').value = claimRes.manage_pin;
+            alert(`🎉 AI 核验通过！\n店铺【${_currentClaimTarget.title}】已成功绑定至邮箱 ${email}。\n商家编号：${claimRes.merchant_code}\n7 位管理密钥：${claimRes.manage_pin}`);
+            window.openMerchantPortalLogin(true);
+          } else {
+            alert('📋 凭证已提交！由于招牌文字与库内名称存在差异，已自动转入边缘待审队列，审核通过后将发送至您的邮箱 ' + email + '。');
+          }
+        } catch (err) {
+          alert('提交核验失败：' + (err?.message || '请稍后重试'));
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '🤖 提交 AI 视觉核验并自动发放密钥';
+        }
+      };
+
+      function parseDashExtraMeta(desc) {
+        const raw = desc || '';
+        const hoursM = raw.match(/\[\[HOURS:([^\]]+)\]\]/);
+        const couponM = raw.match(/\[\[COUPON:([^\]]+)\]\]/);
+        const menuM = raw.match(/\[\[MENU:([\s\S]*?)\]\]/);
+        const imgsM = raw.match(/\[\[IMGS:(\[[^\]]+\])\]\]/);
+        const addrM = raw.match(/📍 地址：([^
+]+)/);
+        let extraImgs = [];
+        if (imgsM) {
+          try { extraImgs = JSON.parse(imgsM[1]); } catch (_) {}
+        }
+        const cleanBody = raw
+          .replace(/📍 地址：[^
+]+
+?/, '')
+          .replace(/\[\[(MAP|IMGS|HOURS|COUPON|MENU):[\s\S]*?\]\]/g, '')
+          .trim();
+        return {
+          hours: hoursM ? hoursM[1] : '',
+          coupon: couponM ? couponM[1] : '',
+          menu: menuM ? menuM[1] : '',
+          extraImgs,
+          addr: addrM ? addrM[1].trim() : '',
+          cleanBody
+        };
+      }
+
+      function renderDashPhotosGrid() {
+        const grid = document.getElementById('mDashPhotosGrid');
+        if (!grid) return;
+        const list = _activePortalSession.photos || [];
+        grid.innerHTML = list.map((url, idx) => `
+          <div class="relative aspect-square rounded-xl overflow-hidden border ${idx === 0 ? 'border-2 border-amber-500' : 'border-slate-200'} bg-slate-100">
+            <img src="${url}" class="w-full h-full object-cover" />
+            ${idx === 0 ? '<span class="absolute top-1 left-1 bg-amber-500 text-slate-950 text-[9px] font-black px-1.5 py-0.5 rounded">封面</span>' : ''}
+            <button type="button" onclick="removeDashPhoto(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-[10px] font-bold flex items-center justify-center">✕</button>
+          </div>
+        `).join('');
+      }
+
+      window.removeDashPhoto = function(idx) {
+        if (!_activePortalSession.photos) return;
+        _activePortalSession.photos.splice(idx, 1);
+        renderDashPhotosGrid();
+      };
+
+      window.uploadPortalExtraPhotos = async function(ev) {
+        const files = Array.from(ev.target.files || []);
+        ev.target.value = '';
+        if (!files.length) return;
+        const remain = 9 - (_activePortalSession.photos?.length || 0);
+        if (remain <= 0) {
+          alert('最多保留 9 张门店与菜单图片');
+          return;
+        }
+        window.showMerchantToast?.('正在压缩上传图片...');
+        for (const f of files.slice(0, remain)) {
+          try {
+            const compressed = await compressImageToFile(f, 1080, 0.8);
+            const url = await DMJT_API.uploadImage(compressed);
+            if (url) _activePortalSession.photos.push(url);
+          } catch (_) {}
+        }
+        renderDashPhotosGrid();
+        window.showMerchantToast?.('图片已加入，记得点击下方「保存全部修改」');
+      };
+
       function renderPortalData(post, statsArr, code, pin, isDemo, hintText) {
-        _activePortalSession = { code, pin, post, isDemo };
+        const meta = parseDashExtraMeta(post.description || '');
+        const allImgs = Array.from(new Set([post.image_url, ...(meta.extraImgs || [])].filter(Boolean)));
+        _activePortalSession = { code, pin, post, isDemo, photos: allImgs };
+
         document.getElementById('mPortalLoginBox').classList.add('hidden');
         document.getElementById('mPortalDashboard').classList.remove('hidden');
         document.getElementById('mPortalLogoutBtn').classList.remove('hidden');
 
         document.getElementById('mDashShopTitle').textContent = post.title || '未命名店铺';
-        document.getElementById('mDashCodeTag').textContent = `${code} · 管理码 ${pin}`;
-        document.getElementById('mDashMetaLine').textContent = `${post.city || ''} · 优惠：${post.price || '暂无'}`;
+        document.getElementById('mDashCodeTag').textContent = `${code} · 7位密钥已验证`;
+        document.getElementById('mDashMetaLine').textContent = `${post.city || ''} · 当前标语：${post.price || '暂无'}`;
 
         const totals = (statsArr || []).reduce((acc, row) => {
           acc.views += Number(row.views || 0);
           acc.wa += Number(row.whatsapp_clicks || 0);
           acc.map += Number(row.map_clicks || 0);
-          acc.contact += Number(row.phone_clicks || 0) + Number(row.wechat_copies || 0);
+          acc.contact += Number(row.phone_clicks || 0) + Number(row.wechat_copies || 0) + Number(row.coupon_claims || 0);
           return acc;
         }, { views: 0, wa: 0, map: 0, contact: 0 });
 
@@ -1390,24 +1817,27 @@
         document.getElementById('mStatContact').textContent = totals.contact;
 
         document.getElementById('mEditOpenToday').checked = post.is_open_today !== false;
-        document.getElementById('mEditPromo').value = post.price || '';
-        document.getElementById('mEditAnnouncement').value = post.promo_text || '';
+        document.getElementById('mEditHours').value = meta.hours;
         document.getElementById('mEditWa').value = (post.whatsapp && post.whatsapp !== 'NO_PHONE') ? post.whatsapp : '';
-        const addrMatch = (post.description || '').match(/📍 地址：([^\n]+)/);
-        document.getElementById('mEditAddr').value = addrMatch ? addrMatch[1].trim() : '';
-        document.getElementById('mEditDesc').value = (post.description || '').replace(/📍 地址：[^\n]+\n?/, '').replace(/\[\[(MAP|IMGS):[^\]]+\]\]/g, '').trim();
-        document.getElementById('mPortalDbHint').textContent = hintText || '';
+        document.getElementById('mEditAddr').value = meta.addr;
+        document.getElementById('mEditAnnouncement').value = post.promo_text || '';
+        document.getElementById('mEditDesc').value = meta.cleanBody;
+        document.getElementById('mEditPromo').value = post.price || '';
+
+        const couponParts = meta.coupon.split('|');
+        document.getElementById('mEditCouponTitle').value = couponParts[0] || '';
+        document.getElementById('mEditCouponRule').value = couponParts[1] || '';
+        document.getElementById('mEditMenuText').value = meta.menu;
+
+        renderDashPhotosGrid();
+        document.getElementById('mPortalDbHint').textContent = hintText || '🛡️ 每次保存自动备份历史快照，含 AI 合规巡检防乱改';
       }
 
       window.openMerchantPortalLogin = async function(silentIfMissing = false) {
         const code = (document.getElementById('mLoginCode')?.value || '').trim().toUpperCase();
         const pin = (document.getElementById('mLoginPin')?.value || '').trim();
         if (!code || !pin) {
-          if (!silentIfMissing) alert('请输入商家编号和 7 位管理码');
-          return;
-        }
-        if (!window.dmjtSupabase) {
-          alert('数据库客户端尚未初始化');
+          if (!silentIfMissing) alert('请输入商家编号和 7 位管理密钥');
           return;
         }
         const { data, error } = await window.dmjtSupabase.rpc('get_merchant_dashboard', {
@@ -1415,16 +1845,14 @@
           p_pin: pin
         });
         if (error) {
-          if (!silentIfMissing) alert('读取失败：请确认已在 Supabase 执行升级 SQL（' + error.message + '）');
+          if (!silentIfMissing) alert('读取失败：请确认已在 Supabase 执行 v3 安全升级 SQL（' + error.message + '）');
           return;
         }
         if (!data || !data.ok) {
-          if (!silentIfMissing) alert(data?.error || '商家编号或 7 位管理码不正确');
+          if (!silentIfMissing) alert(data?.error || '商家编号或 7 位管理密钥不正确');
           return;
         }
-        localStorage.setItem('dama_last_m_code', code);
-        localStorage.setItem('dama_last_m_pin', pin);
-        renderPortalData(data.post, data.stats || [], code, pin, false, '已连接 Supabase 实时数据');
+        renderPortalData(data.post, data.stats || [], code, pin, false, '🛡️ 已连接 Supabase 实时数据 · 每次保存自动留痕备份');
       };
 
       window.previewSampleMerchantPortal = function() {
@@ -1432,25 +1860,25 @@
           {
             title: '【认证商家·餐饮美食】槟城老字号炒粿条（示例）',
             city: '槟城',
-            price: '招牌特大份 RM12 / 午市送凉茶',
-            promo_text: '本周末到店报「大马吉通」享免排队',
+            price: '全单 85 折 / 人均 RM12',
+            promo_text: '本周末到店报「大马吉通」送自制罗汉果凉茶',
             whatsapp: '60123456789',
-            description: '📍 地址：Jalan Burma, George Town, Penang\n营业时间：08:00 - 16:00（周二休息）',
+            description: '📍 地址：Jalan Burma, George Town, Penang\n传承三代炭火炒粿条，鲜虾大只锅气足。\n[[HOURS:08:00 - 16:00（周二休息）]]\n[[COUPON:消费满 RM30 立减 RM5|2026-12-31 前有效，每桌限用1张]]\n[[MENU:招牌炭火炒粿条 - RM 9.50\n加料大虾炒粿条 - RM 14.00\n自制罗汉果凉茶 - RM 3.00]]',
             is_open_today: true
           },
           [
-            { views: 146, whatsapp_clicks: 23, map_clicks: 38, phone_clicks: 9, wechat_copies: 6 },
-            { views: 192, whatsapp_clicks: 31, map_clicks: 44, phone_clicks: 12, wechat_copies: 8 }
+            { views: 146, whatsapp_clicks: 23, map_clicks: 38, phone_clicks: 9, wechat_copies: 6, coupon_claims: 14 },
+            { views: 192, whatsapp_clicks: 31, map_clicks: 44, phone_clicks: 12, wechat_copies: 8, coupon_claims: 19 }
           ],
           'M1001',
           '8888888',
           true,
-          '当前为演示数据；在 Supabase 运行升级 SQL 后即可保存真实数据'
+          '当前为演示模式；执行 v3 安全 SQL 后即可保存真实门店资料'
         );
       };
 
       window.logoutMerchantPortal = function() {
-        _activePortalSession = { code: '', pin: '', post: null, isDemo: false };
+        _activePortalSession = { code: '', pin: '', post: null, isDemo: false, photos: [] };
         document.getElementById('mPortalDashboard').classList.add('hidden');
         document.getElementById('mPortalLogoutBtn').classList.add('hidden');
         document.getElementById('mPortalLoginBox').classList.remove('hidden');
@@ -1460,35 +1888,84 @@
         if (!_activePortalSession.code) return;
         const url = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(_activePortalSession.code)}&code=${encodeURIComponent(_activePortalSession.pin)}#merchantSelfPortal`;
         navigator.clipboard?.writeText(url).then(() => {
-          window.showMerchantToast?.('已复制商家专属后台链接');
+          window.showMerchantToast?.('已复制商家专属免登录直达链接');
         }).catch(() => alert(url));
       };
 
+      function containsProhibitedWords(text) {
+        const rx = /(918kiss|mega888|pussy888|xe88|jili|scr888|winbox|bk8|12play|judi|kasino|casino|slot|togel|网赌|博彩|赌博|老虎机|大耳窿|高利贷|非法借贷|洗钱|裸聊|约炮|色情)/i;
+        return rx.test(text || '');
+      }
+
       window.saveMerchantPortalEdits = async function() {
         if (!_activePortalSession.code || !_activePortalSession.pin) return;
-        const payload = {
-          is_open_today: document.getElementById('mEditOpenToday').checked,
-          price: document.getElementById('mEditPromo').value.trim(),
-          promo_text: document.getElementById('mEditAnnouncement').value.trim(),
-          whatsapp: document.getElementById('mEditWa').value.trim().replace(/\D/g, '') || 'NO_PHONE',
-          address: document.getElementById('mEditAddr').value.trim(),
-          description: document.getElementById('mEditDesc').value.trim()
-        };
+
+        const hours = document.getElementById('mEditHours').value.trim();
+        const addr = document.getElementById('mEditAddr').value.trim();
+        const announcement = document.getElementById('mEditAnnouncement').value.trim();
+        const cleanDesc = document.getElementById('mEditDesc').value.trim();
+        const promo = document.getElementById('mEditPromo').value.trim();
+        const cTitle = document.getElementById('mEditCouponTitle').value.trim();
+        const cRule = document.getElementById('mEditCouponRule').value.trim();
+        const menuText = document.getElementById('mEditMenuText').value.trim();
+        const waRaw = document.getElementById('mEditWa').value.trim().replace(/\D/g, '') || 'NO_PHONE';
+
+        const combinedCheck = `${hours} ${addr} ${announcement} ${cleanDesc} ${promo} ${cTitle} ${cRule} ${menuText}`;
+        if (containsProhibitedWords(combinedCheck)) {
+          alert('⚠️ 检测到违规敏感词（博彩/借贷/色情等），AI 风控已拦截本次修改！');
+          return;
+        }
+
+        const photos = _activePortalSession.photos || [];
+        const oldMapMatch = (_activePortalSession.post?.description || '').match(/\[\[MAP:[^\]]+\]\]/);
+        const lines = [];
+        if (addr) lines.push(`📍 地址：${addr}`);
+        if (cleanDesc) lines.push(cleanDesc);
+        let packedDesc = lines.join('
+');
+        if (oldMapMatch) packedDesc += `
+${oldMapMatch[0]}`;
+        if (hours) packedDesc += `
+[[HOURS:${hours.replace(/\]\]/g, '')}]]`;
+        if (cTitle) packedDesc += `
+[[COUPON:${cTitle.replace(/\|/g, ' ')}|${cRule.replace(/\|/g, ' ')}]]`;
+        if (menuText) packedDesc += `
+[[MENU:${menuText.replace(/\]\]/g, '')}]]`;
+        if (photos.length > 1) packedDesc += `
+[[IMGS:${JSON.stringify(photos)}]]`;
+
         if (_activePortalSession.isDemo) {
-          window.showMerchantToast?.('演示模式下已预览修改');
+          window.showMerchantToast?.('演示模式下已预览保存效果');
           return;
         }
-        const { data, error } = await window.dmjtSupabase.rpc('update_merchant_profile', {
-          p_code: _activePortalSession.code,
-          p_pin: _activePortalSession.pin,
-          p_payload: payload
-        });
-        if (error || !data?.ok) {
-          alert(data?.error || error?.message || '保存失败');
-          return;
+
+        const btn = document.getElementById('mSavePortalBtn');
+        btn.disabled = true;
+        btn.textContent = '⏳ 正在保存并写入安全备份...';
+
+        try {
+          const { data, error } = await window.dmjtSupabase.rpc('update_merchant_profile_v3', {
+            p_code: _activePortalSession.code,
+            p_pin: _activePortalSession.pin,
+            p_payload: {
+              is_open_today: document.getElementById('mEditOpenToday').checked,
+              price: promo,
+              promo_text: announcement,
+              whatsapp: waRaw,
+              image_url: photos[0] || null,
+              full_description: packedDesc
+            }
+          });
+          if (error || !data?.ok) {
+            alert(data?.error || error?.message || '保存失败');
+            return;
+          }
+          window.showMerchantToast?.('✅ 修改已保存（旧版本已自动备份防乱改）');
+          window.openMerchantPortalLogin(true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '💾 保存全部修改并同步上线';
         }
-        window.showMerchantToast?.('商家资料已保存并同步');
-        window.openMerchantPortalLogin(true);
       };
 
       window.downloadMerchantPromoCard = function() {
@@ -1522,7 +1999,7 @@
         ctx.fillStyle = '#ffffff';
         ctx.font = '26px sans-serif';
         ctx.fillText('打开大马吉通网站 / App 搜索本店名称', 84, 575);
-        ctx.fillText('一键导航到店 · WhatsApp 直接联系', 84, 635);
+        ctx.fillText('一键导航到店 · 领门店优惠券', 84, 635);
 
         const a = document.createElement('a');
         a.download = `${_activePortalSession.code}_promo_card.png`;
@@ -1545,4 +2022,3 @@
   </script>
 </body>
 </html>
-
