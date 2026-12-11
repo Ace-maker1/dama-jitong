@@ -972,6 +972,18 @@
     const SUPABASE_URL = 'https://uhgukdqggvyaepkvlugg.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_mJ6eEsaqtRcuikGbQiUEPQ_-tLIRrHU';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    window.dmjtSupabase = supabaseClient;
+
+    // 商家后台点击统计埋点助手（支持 'view' | 'whatsapp' | 'phone' | 'wechat' | 'map' | 'coupon'）
+    function trackPostEvent(postId, eventName) {
+      const numericId = Number(postId);
+      if (!numericId || Number.isNaN(numericId) || !supabaseClient || !eventName) return;
+      supabaseClient.rpc('track_post_event', {
+        p_post_id: numericId,
+        p_event: eventName
+      }).then(() => {}).catch(() => {});
+    }
+    window.trackPostEvent = trackPostEvent;
     const GEO_PROXY_URL = '/api/geo-proxy';
     const MAX_POST_PHOTOS = 6;
     const BROWSE_HISTORY_KEY = 'dama_browse_history_v1';
@@ -2647,6 +2659,7 @@ Direktori Tempatan DamaJitong
           const { data, error } = await supabaseClient.from('posts').insert([payload]).select('*');
           if (!error && data && data[0]) {
             allPosts.unshift(data[0]);
+            trackPostEvent(data[0].id, 'map');
           } else {
             allPosts.unshift({ id: Date.now(), created_at: new Date().toISOString(), ...payload });
           }
@@ -4494,6 +4507,7 @@ Direktori Tempatan DamaJitong
 
     function openDetailModal(postId) {
       recordBrowseHistory(postId);
+      trackPostEvent(postId, 'view');
       const post = allPosts.find(p => p.id === postId);
       if (!post) {
         window.location.href = `/detail.html?id=${postId}`;
@@ -4531,6 +4545,7 @@ Direktori Tempatan DamaJitong
         : (isMyLandline
             ? (currentLang === 'en' ? `📞 Call +${waDigits}` : (currentLang === 'ms' ? `📞 Hubungi +${waDigits}` : `📞 拨打门店 +${waDigits}`))
             : (currentLang === 'en' ? '🏷️ Claim / Ask WA' : (currentLang === 'ms' ? '🏷️ Tuntut / WhatsApp' : '🏷️ 店主认领 / WhatsApp咨询')));
+      const contactEventType = isMyMobile ? 'whatsapp' : (isMyLandline ? 'phone' : 'whatsapp');
       const isFaved = savedIds.includes(post.id);
       const halalBadge = getHalalBadgeHTML(post);
 
@@ -4578,11 +4593,11 @@ Direktori Tempatan DamaJitong
           <button type="button" onclick="toggleFav(${post.id}); openDetailModal(${post.id});" class="py-2.5 rounded-xl border border-gray-200 font-bold text-xs text-gray-700 bg-white hover:bg-gray-50">
             ${isFaved ? t.favedBtn : t.favBtn}
           </button>
-          <a href="${waLink}" target="_blank" rel="noopener noreferrer" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs text-center flex items-center justify-center shadow-xs">
+          <a href="${waLink}" target="_blank" rel="noopener noreferrer" onclick="trackPostEvent(${post.id}, '${contactEventType}')" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs text-center flex items-center justify-center shadow-xs">
             ${contactBtnLabel}
           </a>
         </div>
-        <a href="/detail.html?id=${post.id}"
+        <a href="/detail.html?id=${post.id}" onclick="trackPostEvent(${post.id}, 'map')"
            class="mt-2.5 w-full py-2.5 px-4 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
           ${fullDetailBtnText}
         </a>
