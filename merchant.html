@@ -229,13 +229,13 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
           <h3 class="font-black text-sm md:text-base text-slate-900 flex items-center gap-2">
-            <span>📊 商家专属数据与经营管理后台</span>
-            <span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">防冒领安全版</span>
+            <span id="mpTitle">📊 商家专属数据与经营管理后台</span>
+            <span id="mpBadge" class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">防冒领安全版</span>
           </h3>
-          <p class="text-[11px] text-slate-500 mt-0.5">凭「商家编号 + 7位管理密钥」或专属直达链接进入，管理营业时间、菜单价目表、优惠券、相册与查看数据。</p>
+          <p id="mpSub" class="text-[11px] text-slate-500 mt-0.5">凭「商家编号 + 7位管理密钥」或专属直达链接进入，管理营业时间、菜单价目表、优惠券、相册与查看数据。</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="toggleMerchantAiHelper()" class="text-xs font-extrabold text-amber-800 bg-amber-100 hover:bg-amber-200 px-3 py-1.5 rounded-xl transition">🤖 AI 商家助手</button>
+          <button type="button" id="mpAiToggleBtn" onclick="toggleMerchantAiHelper()" class="text-xs font-extrabold text-amber-800 bg-amber-100 hover:bg-amber-200 px-3 py-1.5 rounded-xl transition">🤖 AI 商家助手</button>
           <button type="button" id="mPortalLogoutBtn" onclick="logoutMerchantPortal()" class="hidden text-xs font-bold text-slate-500 hover:text-rose-600 bg-slate-100 px-3 py-1.5 rounded-xl transition">退出后台</button>
         </div>
       </div>
@@ -243,21 +243,21 @@
       <!-- 24小时 AI 商家助手折叠面板 -->
       <div id="mAiHelperBox" class="hidden bg-slate-900 text-white rounded-2xl p-3.5 space-y-2.5">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-black text-amber-300">🤖 大马吉通 24H AI 商家小助手</span>
+          <span id="mpAiBoxTitle" class="text-xs font-black text-amber-300">🤖 大马吉通 24H AI 商家小助手</span>
           <button type="button" onclick="toggleMerchantAiHelper()" class="text-xs text-slate-400 hover:text-white">✕</button>
         </div>
         <div id="mAiChatReply" class="text-xs text-slate-200 bg-white/10 rounded-xl p-2.5 leading-relaxed">
           老板你好！我可以帮你解答：如何认领老店、座机号码怎么认证、如何修改营业时间/菜单/优惠券、如何申请首页置顶与蓝标认证。请点击下方问题或直接提问：
         </div>
         <div class="flex flex-wrap gap-1.5 text-[10px]">
-          <button type="button" onclick="askMerchantAi('我店里只留了座机号，没有WhatsApp，怎么认领后台？')" class="bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-full">📞 座机号怎么认领？</button>
-          <button type="button" onclick="askMerchantAi('忘记7位管理密钥怎么办？')" class="bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-full">🔑 忘记密钥怎么办？</button>
-          <button type="button" onclick="askMerchantAi('怎么上传菜单和发店铺优惠券？')" class="bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-full">🎟️ 怎么传菜单和优惠券？</button>
-          <button type="button" onclick="askMerchantAi('如何申请首页置顶和官方认证蓝标？')" class="bg-amber-500 text-slate-950 font-bold px-2.5 py-1 rounded-full">👑 置顶与蓝标咨询</button>
+          <button type="button" id="mpAiChip1" onclick="askMerchantAi(this.textContent)" class="bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-full">📞 座机号怎么认领？</button>
+          <button type="button" id="mpAiChip2" onclick="askMerchantAi(this.textContent)" class="bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-full">🔑 忘记密钥怎么办？</button>
+          <button type="button" id="mpAiChip3" onclick="askMerchantAi(this.textContent)" class="bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-full">🎟️ 怎么传菜单和优惠券？</button>
+          <button type="button" id="mpAiChip4" onclick="askMerchantAi(this.textContent)" class="bg-amber-500 text-slate-950 font-bold px-2.5 py-1 rounded-full">👑 置顶与蓝标咨询</button>
         </div>
         <div class="flex gap-1.5">
           <input type="text" id="mAiQuestionInput" placeholder="输入你的问题..." class="flex-1 bg-white/10 border border-white/20 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none" />
-          <button type="button" onclick="askMerchantAi()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs px-3 py-1.5 rounded-xl">发送</button>
+          <button type="button" id="mpAiSendBtn" onclick="askMerchantAi()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs px-3 py-1.5 rounded-xl">发送</button>
         </div>
       </div>
 
@@ -265,28 +265,28 @@
       <div id="mPortalLoginBox" class="space-y-3.5">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
           <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">商家编号（如 M1001）</label>
+            <label id="mpCodeLabel" class="block text-[11px] font-bold text-slate-700 mb-1">商家编号（如 M1001）</label>
             <input type="text" id="mLoginCode" placeholder="M1001" class="w-full border border-slate-200 bg-slate-50 rounded-xl px-3 py-2 text-sm uppercase font-mono" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">7 位管理密钥</label>
+            <label id="mpPinLabel" class="block text-[11px] font-bold text-slate-700 mb-1">7 位管理密钥</label>
             <input type="password" id="mLoginPin" maxlength="7" placeholder="请输入 7 位数字密钥" class="w-full border border-slate-200 bg-slate-50 rounded-xl px-3 py-2 text-sm font-mono" />
           </div>
           <div class="flex gap-2">
-            <button type="button" onclick="openMerchantPortalLogin()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-amber-300 font-extrabold text-xs py-2.5 px-3 rounded-xl transition">🔓 进入后台</button>
-            <button type="button" onclick="previewSampleMerchantPortal()" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs py-2.5 px-3 rounded-xl transition">演示看样</button>
+            <button type="button" id="mpLoginBtn" onclick="openMerchantPortalLogin()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-amber-300 font-extrabold text-xs py-2.5 px-3 rounded-xl transition">🔓 进入后台</button>
+            <button type="button" id="mpDemoBtn" onclick="previewSampleMerchantPortal()" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs py-2.5 px-3 rounded-xl transition">演示看样</button>
           </div>
         </div>
 
         <!-- 老商家安全认领通道（只查编号 + 脱敏尾号，分级安全核验） -->
         <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-3.5 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-1">
-            <span class="text-xs font-black text-slate-900">🏪 已有店铺在平台上？店主安全认领通道</span>
-            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">防冒领三重核验</span>
+            <span id="mpClaimTitle" class="text-xs font-black text-slate-900">🏪 已有店铺在平台上？店主安全认领通道</span>
+            <span id="mpClaimBadge" class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">防冒领三重核验</span>
           </div>
           <div class="flex gap-2">
             <input type="text" id="mClaimSearchInput" placeholder="输入店铺名称关键词查找编号（如：炒粿条 / 诊所）" class="flex-1 border border-slate-200 bg-white rounded-xl px-3 py-2 text-xs" />
-            <button type="button" onclick="lookupMerchantSafe()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl shrink-0">🔍 查找店铺</button>
+            <button type="button" id="mpLookupBtn" onclick="lookupMerchantSafe()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl shrink-0">🔍 查找店铺</button>
           </div>
 
           <!-- 查到的店铺安全认领卡片（只展示编号和脱敏号码，提供 3 种防冒领方式） -->
@@ -295,27 +295,27 @@
               <div>
                 <div class="text-xs font-black text-slate-900" id="mClaimFoundTitle"></div>
                 <div class="text-[11px] text-slate-500 mt-0.5">
-                  商家编号：<strong class="font-mono text-red-600" id="mClaimFoundCode"></strong> · 登记号码：<span class="font-mono" id="mClaimFoundPhone"></span>
+                  <span id="mpFoundCodeLbl">商家编号：</span><strong class="font-mono text-red-600" id="mClaimFoundCode"></strong> · <span id="mpFoundPhoneLbl">登记号码：</span><span class="font-mono" id="mClaimFoundPhone"></span>
                 </div>
               </div>
-              <span class="text-[10px] bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded-full">未泄露密钥</span>
+              <span id="mpNoPinLeakBadge" class="text-[10px] bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded-full">未泄露密钥</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 border-t border-slate-100 text-xs">
               <button type="button" id="mClaimWaBtn" onclick="triggerWhatsappSelfClaim()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-2.5 rounded-xl text-center transition">
                 📲 用登记 WhatsApp 申请
               </button>
-              <button type="button" onclick="togglePhotoClaimForm()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-2 px-2.5 rounded-xl text-center transition">
+              <button type="button" id="mpPhotoClaimBtn" onclick="togglePhotoClaimForm()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-2 px-2.5 rounded-xl text-center transition">
                 📸 拍招牌/执照 AI 秒审发邮箱
               </button>
-              <button type="button" onclick="triggerEmailPinRecovery()" class="bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-bold py-2 px-2.5 rounded-xl text-center transition">
+              <button type="button" id="mpEmailClaimBtn" onclick="triggerEmailPinRecovery()" class="bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-bold py-2 px-2.5 rounded-xl text-center transition">
                 📧 已绑邮箱找回密钥
               </button>
             </div>
 
             <div id="mPhotoClaimBox" class="hidden bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2">
-              <div class="text-[11px] font-extrabold text-amber-950">📸 门店招牌 / SSM 执照 AI 核验（支持座机商家）</div>
-              <p class="text-[10px] text-amber-800">请上传本店门头招牌现场照、SSM 注册纸或印有店名的收据，并填写接收 7 位密钥的常用邮箱：</p>
+              <div id="mpPhotoBoxTitle" class="text-[11px] font-extrabold text-amber-950">📸 门店招牌 / SSM 执照 AI 核验（支持座机商家）</div>
+              <p id="mpPhotoBoxDesc" class="text-[10px] text-amber-800">请上传本店门头招牌现场照、SSM 注册纸或印有店名的收据，并填写接收 7 位密钥的常用邮箱：</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <input type="file" id="mClaimProofFile" accept="image/*" class="text-xs bg-white border border-amber-200 rounded-xl p-1.5" />
                 <input type="email" id="mClaimBindEmail" placeholder="输入老板接收密钥的邮箱" class="text-xs bg-white border border-amber-200 rounded-xl px-3 py-1.5" />
@@ -339,83 +339,83 @@
             <p id="mDashMetaLine" class="text-[11px] text-slate-300 mt-0.5"></p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="copyCurrentMerchantShareLink()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs px-3 py-1.5 rounded-xl transition">📋 复制直达链接</button>
-            <button type="button" onclick="downloadMerchantPromoCard()" class="bg-white/15 hover:bg-white/25 text-white font-bold text-xs px-3 py-1.5 rounded-xl transition">🖼️ 生成门店海报</button>
+            <button type="button" id="mpCopyLinkBtn" onclick="copyCurrentMerchantShareLink()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs px-3 py-1.5 rounded-xl transition">📋 复制直达链接</button>
+            <button type="button" id="mpPosterBtn" onclick="downloadMerchantPromoCard()" class="bg-white/15 hover:bg-white/25 text-white font-bold text-xs px-3 py-1.5 rounded-xl transition">🖼️ 生成门店海报</button>
           </div>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3">
-            <div class="text-[11px] text-slate-500 font-bold">近30天浏览量</div>
+            <div id="mpStatViewsLbl" class="text-[11px] text-slate-500 font-bold">近30天浏览量</div>
             <div id="mStatViews" class="text-xl font-black text-slate-900 mt-1">0</div>
           </div>
           <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-3">
-            <div class="text-[11px] text-emerald-700 font-bold">WhatsApp 咨询</div>
+            <div id="mpStatWaLbl" class="text-[11px] text-emerald-700 font-bold">WhatsApp 咨询</div>
             <div id="mStatWa" class="text-xl font-black text-emerald-700 mt-1">0</div>
           </div>
           <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-3">
-            <div class="text-[11px] text-amber-800 font-bold">地图导航点击</div>
+            <div id="mpStatMapLbl" class="text-[11px] text-amber-800 font-bold">地图导航点击</div>
             <div id="mStatMap" class="text-xl font-black text-amber-800 mt-1">0</div>
           </div>
           <div class="bg-blue-50/70 border border-blue-200/80 rounded-2xl p-3">
-            <div class="text-[11px] text-blue-800 font-bold">电话/领券互动</div>
+            <div id="mpStatContactLbl" class="text-[11px] text-blue-800 font-bold">电话/领券互动</div>
             <div id="mStatContact" class="text-xl font-black text-blue-800 mt-1">0</div>
           </div>
         </div>
 
         <div class="bg-slate-50/90 border border-slate-200/80 rounded-2xl p-3.5 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-black text-slate-800">🏪 1. 营业状态、时间与门店地址</span>
+            <span id="mpSec1Title" class="text-xs font-black text-slate-800">🏪 1. 营业状态、时间与门店地址</span>
             <label class="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 cursor-pointer">
               <input type="checkbox" id="mEditOpenToday" checked class="rounded text-emerald-600 focus:ring-amber-500" />
-              <span>今日正常营业</span>
+              <span id="mpOpenTodayLbl">今日正常营业</span>
             </label>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">每日营业时间（如：09:00 - 21:00，周三休）</label>
+              <label id="mpHoursLbl" class="block text-[11px] font-bold text-slate-600 mb-1">每日营业时间（如：09:00 - 21:00，周三休）</label>
               <input type="text" id="mEditHours" placeholder="09:00 - 21:00（天天营业）" class="w-full border border-slate-200 bg-white rounded-xl px-3 py-2 text-xs" />
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">接单 WhatsApp / 门店电话</label>
+              <label id="mpWaLbl" class="block text-[11px] font-bold text-slate-600 mb-1">接单 WhatsApp / 门店电话</label>
               <input type="text" id="mEditWa" class="w-full border border-slate-200 bg-white rounded-xl px-3 py-2 text-xs" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">门店详细地址</label>
+              <label id="mpAddrLbl" class="block text-[11px] font-bold text-slate-600 mb-1">门店详细地址</label>
               <input type="text" id="mEditAddr" class="w-full border border-slate-200 bg-white rounded-xl px-3 py-2 text-xs" />
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">一句话门店公告 / 招聘启事</label>
+              <label id="mpAnnounceLbl" class="block text-[11px] font-bold text-slate-600 mb-1">一句话门店公告 / 招聘启事</label>
               <input type="text" id="mEditAnnouncement" placeholder="例如：本店急聘全职服务员，包吃住" class="w-full border border-slate-200 bg-white rounded-xl px-3 py-2 text-xs" />
             </div>
           </div>
 
           <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">店铺详细介绍</label>
+            <label id="mpDescLbl" class="block text-[11px] font-bold text-slate-600 mb-1">店铺详细介绍</label>
             <textarea id="mEditDesc" rows="2" class="w-full border border-slate-200 bg-white rounded-xl px-3 py-2 text-xs"></textarea>
           </div>
         </div>
 
         <div class="bg-rose-50/50 border border-rose-200/80 rounded-2xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-black text-rose-950">🎟️ 2. 发布门店专属优惠券</span>
-            <span class="text-[10px] font-bold text-rose-700">顾客到店出示即可核销</span>
+            <span id="mpSec2Title" class="text-xs font-black text-rose-950">🎟️ 2. 发布门店专属优惠券</span>
+            <span id="mpSec2Sub" class="text-[10px] font-bold text-rose-700">顾客到店出示即可核销</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">招牌优惠 / 列表标语</label>
+              <label id="mpPromoLbl" class="block text-[11px] font-bold text-slate-600 mb-1">招牌优惠 / 列表标语</label>
               <input type="text" id="mEditPromo" placeholder="例如：全单 85 折 / 人均 RM15" class="w-full border border-rose-200 bg-white rounded-xl px-3 py-2 text-xs" />
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">优惠券内容</label>
+              <label id="mpCouponTitleLbl" class="block text-[11px] font-bold text-slate-600 mb-1">优惠券内容</label>
               <input type="text" id="mEditCouponTitle" placeholder="例如：消费满 RM30 立减 RM5" class="w-full border border-rose-200 bg-white rounded-xl px-3 py-2 text-xs" />
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">有效期 / 使用说明</label>
+              <label id="mpCouponRuleLbl" class="block text-[11px] font-bold text-slate-600 mb-1">有效期 / 使用说明</label>
               <input type="text" id="mEditCouponRule" placeholder="例如：2026-12-31 前有效，每桌限1张" class="w-full border border-rose-200 bg-white rounded-xl px-3 py-2 text-xs" />
             </div>
           </div>
@@ -423,15 +423,15 @@
 
         <div class="bg-amber-50/50 border border-amber-200/80 rounded-2xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-black text-amber-950">📋 3. 菜单 / 服务价目表 & 门店相册</span>
+            <span id="mpSec3Title" class="text-xs font-black text-amber-950">📋 3. 菜单 / 服务价目表 & 门店相册</span>
             <label class="text-[11px] font-extrabold bg-amber-600 hover:bg-amber-700 text-white px-2.5 py-1 rounded-lg cursor-pointer transition">
-              + 上传新照片/菜单图
+              <span id="mpUploadPhotoBtn">+ 上传新照片/菜单图</span>
               <input type="file" accept="image/*" multiple onchange="uploadPortalExtraPhotos(event)" class="hidden" />
             </label>
           </div>
           <div id="mDashPhotosGrid" class="grid grid-cols-4 sm:grid-cols-6 gap-2"></div>
           <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">文字版招牌菜单 / 服务价目表（每行一项，如：招牌炒粿条 - RM 9.50）</label>
+            <label id="mpMenuLbl" class="block text-[11px] font-bold text-slate-600 mb-1">文字版招牌菜单 / 服务价目表（每行一项，如：招牌炒粿条 - RM 9.50）</label>
             <textarea id="mEditMenuText" rows="3" placeholder="招牌炒粿条 - RM 9.50&#10;卤肉拼盘 - RM 12.00&#10;冷气全套清洗保养 - RM 120.00" class="w-full border border-amber-200 bg-white rounded-xl px-3 py-2 text-xs font-mono"></textarea>
           </div>
         </div>
@@ -1215,95 +1215,203 @@
         }
       });
 
-      // 同步 Portal / 认领 / AI 助手 / 后台各区块三语
+      // 同步 Portal / 认领 / AI 助手 / 后台全量三语（100% 覆盖）
       const portalTexts = {
         zh: {
-          portalTitle: '📊 商家专属数据与经营管理后台',
-          portalBadge: '防冒领安全版',
-          portalSub: '凭「商家编号 + 7位管理密钥」或专属直达链接进入，管理营业时间、菜单价目表、优惠券、相册与查看数据。',
-          aiBtn: '🤖 AI 商家助手',
-          logoutBtn: '退出后台',
-          codeLbl: '商家编号（如 M1001）',
-          pinLbl: '7 位管理密钥',
-          pinPh: '请输入 7 位数字密钥',
-          loginBtn: '🔓 进入后台',
-          demoBtn: '演示看样',
-          claimTitle: '🏪 已有店铺在平台上？店主安全认领通道',
-          claimBadge: '防冒领三重核验',
-          claimPh: '输入店铺名称关键词查找编号（如：炒粿条 / 诊所）',
-          lookupBtn: '🔍 查找店铺',
-          waClaimBtn: '📲 用登记 WhatsApp 申请',
-          photoClaimBtn: '📸 拍招牌/执照 AI 秒审发邮箱',
-          emailClaimBtn: '📧 已绑邮箱找回密钥',
-          saveBtn: '💾 保存全部修改并同步上线'
+          mpTitle: '📊 商家专属数据与经营管理后台',
+          mpBadge: '防冒领安全版',
+          mpSub: '凭「商家编号 + 7位管理密钥」或专属直达链接进入，管理营业时间、菜单价目表、优惠券、相册与查看数据。',
+          mpAiToggleBtn: '🤖 AI 商家助手',
+          mPortalLogoutBtn: '退出后台',
+          mpAiBoxTitle: '🤖 大马吉通 24H AI 商家小助手',
+          mAiChatReply: '老板你好！我可以帮你解答：如何认领老店、座机号码怎么认证、如何修改营业时间/菜单/优惠券、如何申请首页置顶与蓝标认证。请点击下方问题或直接提问：',
+          mpAiChip1: '📞 座机号怎么认领？',
+          mpAiChip2: '🔑 忘记密钥怎么办？',
+          mpAiChip3: '🎟️ 怎么传菜单和优惠券？',
+          mpAiChip4: '👑 置顶与蓝标咨询',
+          mAiQuestionInputPh: '输入你的问题...',
+          mpAiSendBtn: '发送',
+          mpCodeLabel: '商家编号（如 M1001）',
+          mpPinLabel: '7 位管理密钥',
+          mLoginPinPh: '请输入 7 位数字密钥',
+          mpLoginBtn: '🔓 进入后台',
+          mpDemoBtn: '演示看样',
+          mpClaimTitle: '🏪 已有店铺在平台上？店主安全认领通道',
+          mpClaimBadge: '防冒领三重核验',
+          mClaimSearchInputPh: '输入店铺名称关键词查找编号（如：炒粿条 / 诊所）',
+          mpLookupBtn: '🔍 查找店铺',
+          mpFoundCodeLbl: '商家编号：',
+          mpFoundPhoneLbl: '登记号码：',
+          mpNoPinLeakBadge: '未泄露密钥',
+          mClaimWaBtn: '📲 用登记 WhatsApp 申请',
+          mpPhotoClaimBtn: '📸 拍招牌/执照 AI 秒审发邮箱',
+          mpEmailClaimBtn: '📧 已绑邮箱找回密钥',
+          mpPhotoBoxTitle: '📸 门店招牌 / SSM 执照 AI 核验（支持座机商家）',
+          mpPhotoBoxDesc: '请上传本店门头招牌现场照、SSM 注册纸或印有店名的收据，并填写接收 7 位密钥的常用邮箱：',
+          mClaimBindEmailPh: '输入老板接收密钥的邮箱',
+          mSubmitPhotoClaimBtn: '🤖 提交 AI 视觉核验并自动发放密钥',
+          mpCopyLinkBtn: '📋 复制直达链接',
+          mpPosterBtn: '🖼️ 生成门店海报',
+          mpStatViewsLbl: '近30天浏览量',
+          mpStatWaLbl: 'WhatsApp 咨询',
+          mpStatMapLbl: '地图导航点击',
+          mpStatContactLbl: '电话/领券互动',
+          mpSec1Title: '🏪 1. 营业状态、时间与门店地址',
+          mpOpenTodayLbl: '今日正常营业',
+          mpHoursLbl: '每日营业时间（如：09:00 - 21:00，周三休）',
+          mEditHoursPh: '09:00 - 21:00（天天营业）',
+          mpWaLbl: '接单 WhatsApp / 门店电话',
+          mpAddrLbl: '门店详细地址',
+          mpAnnounceLbl: '一句话门店公告 / 招聘启事',
+          mEditAnnouncementPh: '例如：本店急聘全职服务员，包吃住',
+          mpDescLbl: '店铺详细介绍',
+          mpSec2Title: '🎟️ 2. 发布门店专属优惠券',
+          mpSec2Sub: '顾客到店出示即可核销',
+          mpPromoLbl: '招牌优惠 / 列表标语',
+          mEditPromoPh: '例如：全单 85 折 / 人均 RM15',
+          mpCouponTitleLbl: '优惠券内容',
+          mEditCouponTitlePh: '例如：消费满 RM30 立减 RM5',
+          mpCouponRuleLbl: '有效期 / 使用说明',
+          mEditCouponRulePh: '例如：2026-12-31 前有效，每桌限1张',
+          mpSec3Title: '📋 3. 菜单 / 服务价目表 & 门店相册',
+          mpUploadPhotoBtn: '+ 上传新照片/菜单图',
+          mpMenuLbl: '文字版招牌菜单 / 服务价目表（每行一项，如：招牌炒粿条 - RM 9.50）',
+          mPortalDbHint: '🛡️ 每次保存自动备份历史快照，含 AI 合规巡检防乱改',
+          mSavePortalBtn: '💾 保存全部修改并同步上线'
         },
         en: {
-          portalTitle: '📊 Merchant Analytics & Business Portal',
-          portalBadge: 'Anti-Spoofing',
-          portalSub: 'Sign in with Merchant ID + 7-Digit Key or direct link to manage hours, menu, vouchers, photos & analytics.',
-          aiBtn: '🤖 AI Helper',
-          logoutBtn: 'Sign Out',
-          codeLbl: 'Merchant ID (e.g. M1001)',
-          pinLbl: '7-Digit Admin Key',
-          pinPh: 'Enter 7-digit key',
-          loginBtn: '🔓 Open Portal',
-          demoBtn: 'Demo View',
-          claimTitle: '🏪 Existing Shop on Platform? Safe Owner Claim',
-          claimBadge: '3-Step Verification',
-          claimPh: 'Search shop name keyword (e.g. Char Koay Teow / Clinic)',
-          lookupBtn: '🔍 Find Shop',
-          waClaimBtn: '📲 Claim via Registered WA',
-          photoClaimBtn: '📸 Scan Sign/SSM via AI -> Email',
-          emailClaimBtn: '📧 Recover Key via Email',
-          saveBtn: '💾 Save Changes & Publish'
+          mpTitle: '📊 Merchant Analytics & Business Portal',
+          mpBadge: 'Anti-Spoofing',
+          mpSub: 'Sign in with Merchant ID + 7-Digit Key or direct link to manage hours, menu, vouchers, photos & analytics.',
+          mpAiToggleBtn: '🤖 AI Helper',
+          mPortalLogoutBtn: 'Sign Out',
+          mpAiBoxTitle: '🤖 DamaJitong 24H AI Merchant Assistant',
+          mAiChatReply: 'Hi Boss! I can help with claiming an existing shop, verifying landline-only shops, updating hours/menu/vouchers, or applying for Prime Pin & Verified Badge. Tap a topic below or ask directly:',
+          mpAiChip1: '📞 How to claim with landline?',
+          mpAiChip2: '🔑 Forgot 7-digit key?',
+          mpAiChip3: '🎟️ How to upload menu & coupons?',
+          mpAiChip4: '👑 Prime Pin & Blue Badge',
+          mAiQuestionInputPh: 'Ask your question...',
+          mpAiSendBtn: 'Send',
+          mpCodeLabel: 'Merchant ID (e.g. M1001)',
+          mpPinLabel: '7-Digit Admin Key',
+          mLoginPinPh: 'Enter 7-digit key',
+          mpLoginBtn: '🔓 Open Portal',
+          mpDemoBtn: 'Demo View',
+          mpClaimTitle: '🏪 Existing Shop on Platform? Safe Owner Claim',
+          mpClaimBadge: '3-Step Verification',
+          mClaimSearchInputPh: 'Search shop name keyword (e.g. Char Koay Teow / Clinic)',
+          mpLookupBtn: '🔍 Find Shop',
+          mpFoundCodeLbl: 'Merchant ID: ',
+          mpFoundPhoneLbl: 'Registered No: ',
+          mpNoPinLeakBadge: 'Key Protected',
+          mClaimWaBtn: '📲 Claim via Registered WA',
+          mpPhotoClaimBtn: '📸 Scan Sign/SSM via AI -> Email',
+          mpEmailClaimBtn: '📧 Recover Key via Email',
+          mpPhotoBoxTitle: '📸 Storefront / SSM License AI Verification (Supports Landline)',
+          mpPhotoBoxDesc: 'Upload a storefront photo, SSM certificate, or shop receipt, and enter your owner email to receive the 7-digit key:',
+          mClaimBindEmailPh: 'Enter owner email for 7-digit key',
+          mSubmitPhotoClaimBtn: '🤖 Verify via AI Vision & Send Key',
+          mpCopyLinkBtn: '📋 Copy Direct Link',
+          mpPosterBtn: '🖼️ Generate Poster',
+          mpStatViewsLbl: '30-Day Views',
+          mpStatWaLbl: 'WhatsApp Leads',
+          mpStatMapLbl: 'Map Navigations',
+          mpStatContactLbl: 'Calls / Coupons',
+          mpSec1Title: '🏪 1. Open Status, Hours & Store Address',
+          mpOpenTodayLbl: 'Open Today',
+          mpHoursLbl: 'Opening Hours (e.g. 09:00 - 21:00, Closed Wed)',
+          mEditHoursPh: '09:00 - 21:00 (Open Daily)',
+          mpWaLbl: 'WhatsApp / Store Phone',
+          mpAddrLbl: 'Full Store Address',
+          mpAnnounceLbl: 'One-Line Announcement / Hiring',
+          mEditAnnouncementPh: 'e.g. Hiring full-time staff, meals provided',
+          mpDescLbl: 'Business Description',
+          mpSec2Title: '🎟️ 2. Publish Store Vouchers',
+          mpSec2Sub: 'Customers show at store to redeem',
+          mpPromoLbl: 'Headline Deal / Tagline',
+          mEditPromoPh: 'e.g. 15% Off Bill / Avg RM15',
+          mpCouponTitleLbl: 'Voucher Offer',
+          mEditCouponTitlePh: 'e.g. RM5 OFF min spend RM30',
+          mpCouponRuleLbl: 'Validity / Terms',
+          mEditCouponRulePh: 'e.g. Valid till 2026-12-31, 1 per table',
+          mpSec3Title: '📋 3. Menu / Price List & Gallery',
+          mpUploadPhotoBtn: '+ Upload Photos / Menu',
+          mpMenuLbl: 'Menu / Service Price List (one per line, e.g. Char Koay Teow - RM 9.50)',
+          mPortalDbHint: '🛡️ Every save creates a backup snapshot with AI safety check',
+          mSavePortalBtn: '💾 Save All Changes & Publish'
         },
         ms: {
-          portalTitle: '📊 Portal Data & Pengurusan Peniaga',
-          portalBadge: 'Keselamatan Anti-Palsu',
-          portalSub: 'Log masuk dengan ID Peniaga + Kunci 7-Digit atau pautan terus untuk urus waktu operasi, menu, baucar & data.',
-          aiBtn: '🤖 Bantuan AI',
-          logoutBtn: 'Keluar',
-          codeLbl: 'ID Peniaga (Cth: M1001)',
-          pinLbl: 'Kunci Admin 7-Digit',
-          pinPh: 'Masukkan kunci 7-digit',
-          loginBtn: '🔓 Masuk Portal',
-          demoBtn: 'Lihat Demo',
-          claimTitle: '🏪 Kedai Sudah Tersenarai? Tuntutan Selamat Pemilik',
-          claimBadge: 'Pengesahan 3 Lapis',
-          claimPh: 'Cari kata kunci nama kedai (Cth: Nasi Kandar / Klinik)',
-          lookupBtn: '🔍 Cari Kedai',
-          waClaimBtn: '📲 Tuntut melalui WA Berdaftar',
-          photoClaimBtn: '📸 Imbas Papan/SSM AI -> Emel',
-          emailClaimBtn: '📧 Pulih Kunci melalui Emel',
-          saveBtn: '💾 Simpan Perubahan & Siar'
+          mpTitle: '📊 Portal Data & Pengurusan Peniaga',
+          mpBadge: 'Keselamatan Anti-Palsu',
+          mpSub: 'Log masuk dengan ID Peniaga + Kunci 7-Digit atau pautan terus untuk urus waktu operasi, menu, baucar & data.',
+          mpAiToggleBtn: '🤖 Bantuan AI',
+          mPortalLogoutBtn: 'Keluar',
+          mpAiBoxTitle: '🤖 Pembantu AI Peniaga 24 Jam DamaJitong',
+          mAiChatReply: 'Salam Bos! Saya sedia membantu tentang cara tuntut kedai lama, pengesahan nombor talian tetap, kemas kini waktu operasi/menu/baucar, atau promosi Pin Utama. Tekan soalan di bawah atau tanya terus:',
+          mpAiChip1: '📞 Tuntut guna talian tetap?',
+          mpAiChip2: '🔑 Terlupa kunci 7-digit?',
+          mpAiChip3: '🎟️ Cara muat naik menu & baucar?',
+          mpAiChip4: '👑 Pin Utama & Lencana Sah',
+          mAiQuestionInputPh: 'Tulis soalan anda...',
+          mpAiSendBtn: 'Hantar',
+          mpCodeLabel: 'ID Peniaga (Cth: M1001)',
+          mpPinLabel: 'Kunci Admin 7-Digit',
+          mLoginPinPh: 'Masukkan kunci 7-digit',
+          mpLoginBtn: '🔓 Masuk Portal',
+          mpDemoBtn: 'Lihat Demo',
+          mpClaimTitle: '🏪 Kedai Sudah Tersenarai? Tuntutan Selamat Pemilik',
+          mpClaimBadge: 'Pengesahan 3 Lapis',
+          mClaimSearchInputPh: 'Cari kata kunci nama kedai (Cth: Nasi Kandar / Klinik)',
+          mpLookupBtn: '🔍 Cari Kedai',
+          mpFoundCodeLbl: 'ID Peniaga: ',
+          mpFoundPhoneLbl: 'No. Berdaftar: ',
+          mpNoPinLeakBadge: 'Kunci Dilindungi',
+          mClaimWaBtn: '📲 Tuntut melalui WA Berdaftar',
+          mpPhotoClaimBtn: '📸 Imbas Papan/SSM AI -> Emel',
+          mpEmailClaimBtn: '📧 Pulih Kunci melalui Emel',
+          mpPhotoBoxTitle: '📸 Pengesahan AI Papan Tanda / Lesen SSM (Sokong Talian Tetap)',
+          mpPhotoBoxDesc: 'Muat naik gambar papan tanda kedai, sijil SSM atau resit kedai dan masukkan emel pemilik untuk terima kunci 7-digit:',
+          mClaimBindEmailPh: 'Masukkan emel pemilik untuk kunci 7-digit',
+          mSubmitPhotoClaimBtn: '🤖 Hantar Semakan AI & Terima Kunci',
+          mpCopyLinkBtn: '📋 Salin Pautan Terus',
+          mpPosterBtn: '🖼️ Jana Poster Kedai',
+          mpStatViewsLbl: 'Tontonan 30 Hari',
+          mpStatWaLbl: 'Pertanyaan WhatsApp',
+          mpStatMapLbl: 'Klik Navigasi Peta',
+          mpStatContactLbl: 'Panggilan / Baucar',
+          mpSec1Title: '🏪 1. Status Operasi, Waktu & Alamat Kedai',
+          mpOpenTodayLbl: 'Buka Hari Ini',
+          mpHoursLbl: 'Waktu Operasi Harian (Cth: 09:00 - 21:00)',
+          mEditHoursPh: '09:00 - 21:00 (Buka Setiap Hari)',
+          mpWaLbl: 'WhatsApp / Telefon Kedai',
+          mpAddrLbl: 'Alamat Penuh Kedai',
+          mpAnnounceLbl: 'Pengumuman Ringkas / Jawatan Kosong',
+          mEditAnnouncementPh: 'Cth: Jawatan kosong pelayan, makan disediakan',
+          mpDescLbl: 'Keterangan Lanjut Kedai',
+          mpSec2Title: '🎟️ 2. Terbitkan Baucar Khas Kedai',
+          mpSec2Sub: 'Pelanggan tunjuk di kedai untuk tebus',
+          mpPromoLbl: 'Promosi Utama / Tagline',
+          mEditPromoPh: 'Cth: Diskaun 15% / Purata RM15',
+          mpCouponTitleLbl: 'Tawaran Baucar',
+          mEditCouponTitlePh: 'Cth: Diskaun RM5 belian min RM30',
+          mpCouponRuleLbl: 'Tempoh Sah / Syarat',
+          mEditCouponRulePh: 'Cth: Sah hingga 2026-12-31, 1 setiap meja',
+          mpSec3Title: '📋 3. Menu / Senarai Harga & Galeri',
+          mpUploadPhotoBtn: '+ Muat Naik Gambar / Menu',
+          mpMenuLbl: 'Senarai Menu / Harga Servis (satu setiap baris, cth: Char Koay Teow - RM 9.50)',
+          mPortalDbHint: '🛡️ Setiap simpanan direkodkan secara automatik dengan semakan keselamatan AI',
+          mSavePortalBtn: '💾 Simpan Semua Perubahan & Siar'
         }
       };
       const pt = portalTexts[lang] || portalTexts.zh;
-      const portalSec = document.getElementById('merchantSelfPortal');
-      if (portalSec) {
-        const h3Spans = portalSec.querySelectorAll('h3 span');
-        if (h3Spans[0]) h3Spans[0].textContent = pt.portalTitle;
-        if (h3Spans[1]) h3Spans[1].textContent = pt.portalBadge;
-        const subP = portalSec.querySelector('p');
-        if (subP) subP.textContent = pt.portalSub;
-        const aiTopBtn = portalSec.querySelector('button[onclick="toggleMerchantAiHelper()"]');
-        if (aiTopBtn) aiTopBtn.textContent = pt.aiBtn;
-        setElTxt('mPortalLogoutBtn', pt.logoutBtn);
-        setElPh('mLoginPin', pt.pinPh);
-        const loginBtn = portalSec.querySelector('button[onclick="openMerchantPortalLogin()"]');
-        if (loginBtn) loginBtn.textContent = pt.loginBtn;
-        const demoBtn = portalSec.querySelector('button[onclick="previewSampleMerchantPortal()"]');
-        if (demoBtn) demoBtn.textContent = pt.demoBtn;
-        setElPh('mClaimSearchInput', pt.claimPh);
-        const lookupBtn = portalSec.querySelector('button[onclick="lookupMerchantSafe()"]');
-        if (lookupBtn) lookupBtn.textContent = pt.lookupBtn;
-        setElTxt('mClaimWaBtn', pt.waClaimBtn);
-        const photoBtn = portalSec.querySelector('button[onclick="togglePhotoClaimForm()"]');
-        if (photoBtn) photoBtn.textContent = pt.photoClaimBtn;
-        const emailBtn = portalSec.querySelector('button[onclick="triggerEmailPinRecovery()"]');
-        if (emailBtn) emailBtn.textContent = pt.emailClaimBtn;
-        setElTxt('mSavePortalBtn', pt.saveBtn);
-      }
+      Object.entries(pt).forEach(([k, v]) => {
+        if (k.endsWith('Ph')) {
+          setElPh(k.slice(0, -2), v);
+        } else {
+          setElTxt(k, v);
+        }
+      });
 
       renderMerchantGallery();
       populateCities(lang);
@@ -1540,16 +1648,47 @@
         if (!presetQ && inp) inp.value = '';
 
         const lower = q.toLowerCase();
-        if (lower.includes('座机') || lower.includes('没有whatsapp') || lower.includes('没留电话')) {
-          replyBox.innerHTML = '📞 <strong>座机/无 WhatsApp 店铺认领指引：</strong><br>1. 在下方「店主安全认领通道」输入店名查出编号；<br>2. 点击<strong>「📸 拍招牌/执照 AI 秒审发邮箱」</strong>，上传门店门头照或 SSM 商业注册纸并填写您的常用邮箱，AI 核对店名一致后即可自动发放 7 位后台密钥。';
-        } else if (lower.includes('忘记') || lower.includes('密钥') || lower.includes('找回')) {
-          replyBox.innerHTML = '🔑 <strong>找回 7 位管理密钥：</strong><br>在下方认领框搜索您的店铺名后，点击<strong>「📧 已绑邮箱找回密钥」</strong>或<strong>「📲 用登记 WhatsApp 申请」</strong>，核对身份后即可重新获取专属直达链接。';
-        } else if (lower.includes('菜单') || lower.includes('优惠券')) {
-          replyBox.innerHTML = '🎟️ <strong>上传菜单与发优惠券：</strong><br>输入编号与 7 位管理密钥进入后台后，在<strong>「2. 发布门店专属优惠券」</strong>填写满减/赠品规则，在<strong>「3. 菜单/服务价目表 & 门店相册」</strong>上传菜单图片或填写文字价目表，点击保存即可前台实时展示。';
-        } else if (lower.includes('置顶') || lower.includes('蓝标') || lower.includes('认证')) {
-          replyBox.innerHTML = `👑 <strong>首页置顶与官方蓝标认证：</strong><br>如需开通全马/州属黄金置顶或官方蓝标认证，可直接联系平台商务顾问 WhatsApp（<strong>${ADMIN_SUPPORT_WA}</strong>），支持 DuitNow QR / 银行转账后秒开权益。`;
+        const isLandline = /座机|没有whatsapp|没留电话|landline|talian tetap/.test(lower);
+        const isForgot = /忘记|密钥|找回|forgot|key|terlupa|kunci/.test(lower);
+        const isMenu = /菜单|优惠券|menu|coupon|voucher|baucar/.test(lower);
+        const isVip = /置顶|蓝标|认证|prime|badge|verified|lencana/.test(lower);
+
+        if (currentMLang === 'en') {
+          if (isLandline) {
+            replyBox.innerHTML = '📞 <strong>Landline / No-WhatsApp Claim Guide:</strong><br>1. Search your shop name in the Safe Owner Claim box below.<br>2. Click <strong>"📸 Scan Sign/SSM via AI -> Email"</strong>, upload a storefront sign or SSM photo with your email, and AI will verify and issue your 7-digit key.';
+          } else if (isForgot) {
+            replyBox.innerHTML = '🔑 <strong>Recover 7-Digit Key:</strong><br>Search your shop below and tap <strong>"📧 Recover Key via Email"</strong> or <strong>"📲 Claim via Registered WA"</strong> to retrieve your direct portal link.';
+          } else if (isMenu) {
+            replyBox.innerHTML = '🎟️ <strong>Menu & Store Vouchers:</strong><br>Sign in with your Merchant ID + 7-digit key, then update Section 2 (Vouchers) and Section 3 (Menu & Gallery) and tap Save.';
+          } else if (isVip) {
+            replyBox.innerHTML = `👑 <strong>Prime Pin & Verified Blue Badge:</strong><br>Contact our business team via WhatsApp (<strong>${ADMIN_SUPPORT_WA}</strong>) for Prime Spotlight placement or Official Verified Badge.`;
+          } else {
+            replyBox.innerHTML = `🤖 Question received: "${q}". Search your shop below to claim your portal, or message our business support on WhatsApp (<strong>${ADMIN_SUPPORT_WA}</strong>).`;
+          }
+        } else if (currentMLang === 'ms') {
+          if (isLandline) {
+            replyBox.innerHTML = '📞 <strong>Panduan Tuntutan Talian Tetap:</strong><br>1. Cari nama kedai anda di ruangan Tuntutan Selamat di bawah.<br>2. Tekan <strong>"📸 Imbas Papan/SSM AI -> Emel"</strong>, muat naik gambar papan tanda atau sijil SSM bersama emel anda untuk terima kunci 7-digit.';
+          } else if (isForgot) {
+            replyBox.innerHTML = '🔑 <strong>Pulih Kunci 7-Digit:</strong><br>Cari kedai anda di bawah dan tekan <strong>"📧 Pulih Kunci melalui Emel"</strong> atau <strong>"📲 Tuntut melalui WA Berdaftar"</strong>.';
+          } else if (isMenu) {
+            replyBox.innerHTML = '🎟️ <strong>Menu & Baucar Kedai:</strong><br>Log masuk dengan ID Peniaga + kunci 7-digit, kemudian kemas kini Bahagian 2 (Baucar) & Bahagian 3 (Menu & Galeri) dan tekan Simpan.';
+          } else if (isVip) {
+            replyBox.innerHTML = `👑 <strong>Pin Utama & Lencana Peniaga Sah:</strong><br>Hubungi pasukan perniagaan kami di WhatsApp (<strong>${ADMIN_SUPPORT_WA}</strong>) untuk promosi Pin Utama atau Lencana Sah.`;
+          } else {
+            replyBox.innerHTML = `🤖 Soalan diterima: "${q}". Cari kedai anda di bawah untuk tuntut portal, atau hubungi WhatsApp (<strong>${ADMIN_SUPPORT_WA}</strong>).`;
+          }
         } else {
-          replyBox.innerHTML = `🤖 已收到您的问题：「${q}」。您可以先在下方搜索店铺认领后台；如需人工协助，请点击页面右上角或认证卡片联系商务顾问 WhatsApp（${ADMIN_SUPPORT_WA}）。`;
+          if (isLandline) {
+            replyBox.innerHTML = '📞 <strong>座机/无 WhatsApp 店铺认领指引：</strong><br>1. 在下方「店主安全认领通道」输入店名查出编号；<br>2. 点击<strong>「📸 拍招牌/执照 AI 秒审发邮箱」</strong>，上传门店门头照或 SSM 商业注册纸并填写您的常用邮箱，AI 核对店名一致后即可自动发放 7 位后台密钥。';
+          } else if (isForgot) {
+            replyBox.innerHTML = '🔑 <strong>找回 7 位管理密钥：</strong><br>在下方认领框搜索您的店铺名后，点击<strong>「📧 已绑邮箱找回密钥」</strong>或<strong>「📲 用登记 WhatsApp 申请」</strong>，核对身份后即可重新获取专属直达链接。';
+          } else if (isMenu) {
+            replyBox.innerHTML = '🎟️ <strong>上传菜单与发优惠券：</strong><br>输入编号与 7 位管理密钥进入后台后，在<strong>「2. 发布门店专属优惠券」</strong>填写满减/赠品规则，在<strong>「3. 菜单/服务价目表 & 门店相册」</strong>上传菜单图片或填写文字价目表，点击保存即可前台实时展示。';
+          } else if (isVip) {
+            replyBox.innerHTML = `👑 <strong>首页置顶与官方蓝标认证：</strong><br>如需开通全马/州属黄金置顶或官方蓝标认证，可直接联系平台商务顾问 WhatsApp（<strong>${ADMIN_SUPPORT_WA}</strong>），支持 DuitNow QR / 银行转账后秒开权益。`;
+          } else {
+            replyBox.innerHTML = `🤖 已收到您的问题：「${q}」。您可以先在下方搜索店铺认领后台；如需人工协助，请点击页面右上角或认证卡片联系商务顾问 WhatsApp（${ADMIN_SUPPORT_WA}）。`;
+          }
         }
       };
 
