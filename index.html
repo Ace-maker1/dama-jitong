@@ -4294,13 +4294,14 @@ Direktori Tempatan DamaJitong
         }
       } catch (_) {}
 
-      // 2. 首屏先极速拉取最新 200 条 + 精准总条数（< 300ms 立即出图，无需等待全库同步）
+      // 2. 首屏极速拉取精简字段最新 80 条（索引已生效，秒出不卡顿）
+      const FAST_LIST_COLS = 'id,created_at,category,city,title,title_zh,title_en,title_ms,price,price_zh,price_en,price_ms,whatsapp,image_url,is_pinned,promo_text';
       const { data: firstBatch, count: exactCount, error: firstErr } = await supabaseClient
         .from('posts')
-        .select('*', { count: 'exact' })
+        .select(FAST_LIST_COLS)
         .order('is_pinned', { ascending: false })
         .order('id', { ascending: false })
-        .range(0, 199);
+        .range(0, 79);
 
       if (firstErr) {
         clearTimeout(skeletonGuardTimer);
@@ -4327,37 +4328,10 @@ Direktori Tempatan DamaJitong
       allPosts = merged;
       renderPosts();
 
-      // 3. 后台静默分批补齐其余历史数据（不弹提示条、不阻塞用户滑动和搜索）
-      if ((firstBatch || []).length >= 200 && totalCloudPostCount > merged.length) {
-        (async () => {
-          const PAGE_SIZE = 1000;
-          let from = 200;
-          while (from < 50000) {
-            const { data, error } = await supabaseClient
-              .from('posts')
-              .select('*')
-              .order('is_pinned', { ascending: false })
-              .order('id', { ascending: false })
-              .range(from, from + PAGE_SIZE - 1);
-
-            if (error || !data || data.length === 0) break;
-            for (const row of data) {
-              if (!seenIds.has(row.id)) {
-                seenIds.add(row.id);
-                merged.push(row);
-              }
-            }
-            allPosts = merged;
-            if (data.length < PAGE_SIZE) break;
-            from += PAGE_SIZE;
-          }
-          totalCloudPostCount = Math.max(totalCloudPostCount, merged.length);
-          renderPosts();
-          try {
-            sessionStorage.setItem(POSTS_CACHE_KEY, JSON.stringify({ ts: Date.now(), total: totalCloudPostCount, rows: merged.slice(0, 2500) }));
-          } catch (_) {}
-        })();
-      }
+      // 3. 写入轻量缓存（仅保留最新 160 条，避免 1 万+ 数据撑爆手机内存）
+      try {
+        sessionStorage.setItem(POSTS_CACHE_KEY, JSON.stringify({ ts: Date.now(), total: totalCloudPostCount, rows: merged.slice(0, 160) }));
+      } catch (_) {}
     }
 
     function getCategoryVisual(cat, post = {}) {
@@ -6279,7 +6253,61 @@ Direktori Tempatan DamaJitong
         `;
       };
 
-      if (typeof window.renderPortalIconGrid === 'function') {
+      const _origGetCatVis = window.getCategoryVisual;
+      window.getCategoryVisual = function(cat, post = {}) {
+        const blob = `${post.title || ''} ${post.title_zh || ''} ${post.title_en || ''} ${post.description || ''}`.toLowerCase();
+        if (/hotel|resort|homestay|guesthouse|酒店|民宿|度假村|客栈/.test(blob)) {
+          return { bg: 'from-sky-500 to-blue-700', icon: '🏨', label: currentLang === 'en' ? 'Hotel & Stay' : (currentLang === 'ms' ? 'Hotel & Inap' : '酒店民宿') };
+        }
+        return _origGetCatVis ? _origGetCatVis(cat, post) : { bg: 'from-slate-600 to-slate-800', icon: '🏪', label: cat || 'Info' };
+      };
+
+      const _origPaintVis = window.paintVisibleSlice;
+      window.paintVisibleSlice = function() {
+        const listEl = document.getElementById('postList');
+        if (!listEl) return;
+        const loadMoreWrap = document.getElementById('loadMoreWrap');
+        const loadMoreBtn = document.getElementById('loadMoreBtn');
+        const hasSearchOrFilter = Boolean((document.getElementById('searchInput')?.value || '').trim()) || activeHalalFilter || currentCategory !== '全部';
+        const homeCap = hasSearchOrFilter ? Math.min(renderDisplayLimit, 30) : Math.min(renderDisplayLimit, 20);
+        const visibleSlice = lastFilteredList.slice(0, homeCap);
+
+        const adBannerHTML = `
+          <a href="/merchant.html" class="col-span-full block rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 text-white p-3.5 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[10px] font-black uppercase tracking-wider bg-black/20 inline-block px-2 py-0.5 rounded-full mb-1">
+                  ${currentLang === 'en' ? 'SPONSORED SPOTLIGHT' : (currentLang === 'ms' ? 'RUANG IKLAN PILIHAN' : '黄金推广广告位')}
+                </div>
+                <div class="font-black text-sm leading-snug">
+                  ${currentLang === 'en' ? 'Want your brand or shop featured right on the homepage?' : (currentLang === 'ms' ? 'Mahu jenama atau kedai anda dipaparkan di halaman utama?' : '想让你的门店或品牌登上首页黄金位置？')}
+                </div>
+              </div>
+              <span class="bg-white text-red-600 text-xs font-black px-3 py-1.5 rounded-xl shrink-0">
+                ${currentLang === 'en' ? 'Advertise ↗' : (currentLang === 'ms' ? 'Iklan ↗' : '投放咨询 ↗')}
+              </span>
+            </div>
+          </a>
+        `;
+
+        const cardsHTML = visibleSlice.map(createPostCardHTML);
+        if (cardsHTML.length >= 2) {
+          cardsHTML.splice(2, 0, adBannerHTML);
+        } else {
+          cardsHTML.push(adBannerHTML);
+        }
+
+        listEl.innerHTML = cardsHTML.join('');
+        if (loadMoreWrap && loadMoreBtn) {
+          loadMoreWrap.classList.remove('hidden');
+          loadMoreBtn.onclick = function() { window.location.href = '/biz.html'; };
+          loadMoreBtn.innerText = currentLang === 'en'
+            ? 'Browse Full Malaysia Directory (/biz.html) ↗'
+            : (currentLang === 'ms' ? 'Lihat Direktori Penuh Malaysia (/biz.html) ↗' : '进入全马完整黄页与分类总库 ↗');
+        }
+      };
+
+            if (typeof window.renderPortalIconGrid === 'function') {
         window.renderPortalIconGrid();
         if (Array.isArray(window.allPosts) && window.allPosts.length > 0 && typeof renderPosts === 'function') {
           renderPosts();
