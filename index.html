@@ -6316,5 +6316,123 @@ Direktori Tempatan DamaJitong
     })();
   </script>
 
+
+  <!-- ==================== 三语完整汉化/英译/马译 + 酒店图标 + 防卡顿增强 ==================== -->
+  <script>
+    (function() {
+      const FILTER_BTN_I18N = {
+        zh: '🎛️ 筛选',
+        en: '🎛️ Filter',
+        ms: '🎛️ Penapis'
+      };
+
+      const _origGetCatVis = window.getCategoryVisual;
+      window.getCategoryVisual = function(cat, post = {}) {
+        const blob = `${post.title || ''} ${post.title_zh || ''} ${post.title_en || ''} ${post.description || ''}`.toLowerCase();
+        if (/hotel|resort|homestay|guesthouse|酒店|民宿|度假村|客栈/.test(blob)) {
+          return { bg: 'from-sky-500 to-blue-700', icon: '🏨', label: currentLang === 'en' ? 'Hotel & Stay' : (currentLang === 'ms' ? 'Hotel & Inap' : '酒店民宿') };
+        }
+        return _origGetCatVis ? _origGetCatVis(cat, post) : { bg: 'from-slate-600 to-slate-800', icon: '🏪', label: cat || 'Info' };
+      };
+
+      const _origPaintVis = window.paintVisibleSlice;
+      window.paintVisibleSlice = function() {
+        const listEl = document.getElementById('postList');
+        if (!listEl) return;
+        const loadMoreWrap = document.getElementById('loadMoreWrap');
+        const loadMoreBtn = document.getElementById('loadMoreBtn');
+        const hasSearchOrFilter = Boolean((document.getElementById('searchInput')?.value || '').trim()) || activeHalalFilter || currentCategory !== '全部';
+        const homeCap = hasSearchOrFilter ? Math.min(renderDisplayLimit, 30) : Math.min(renderDisplayLimit, 20);
+        const visibleSlice = lastFilteredList.slice(0, homeCap);
+
+        const adBannerHTML = `
+          <a href="/merchant.html" class="col-span-full block rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 text-white p-3.5 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[10px] font-black uppercase tracking-wider bg-black/20 inline-block px-2 py-0.5 rounded-full mb-1">
+                  ${currentLang === 'en' ? 'SPONSORED SPOTLIGHT' : (currentLang === 'ms' ? 'RUANG IKLAN PILIHAN' : '黄金推广广告位')}
+                </div>
+                <div class="font-black text-sm leading-snug">
+                  ${currentLang === 'en' ? 'Want your brand or shop featured right on the homepage?' : (currentLang === 'ms' ? 'Mahu jenama atau kedai anda dipaparkan di halaman utama?' : '想让你的门店或品牌登上首页黄金位置？')}
+                </div>
+              </div>
+              <span class="bg-white text-red-600 text-xs font-black px-3 py-1.5 rounded-xl shrink-0">
+                ${currentLang === 'en' ? 'Advertise ↗' : (currentLang === 'ms' ? 'Iklan ↗' : '投放咨询 ↗')}
+              </span>
+            </div>
+          </a>
+        `;
+
+        const cardsHTML = visibleSlice.map(createPostCardHTML);
+        if (cardsHTML.length >= 2) {
+          cardsHTML.splice(2, 0, adBannerHTML);
+        } else {
+          cardsHTML.push(adBannerHTML);
+        }
+
+        listEl.innerHTML = cardsHTML.join('');
+        if (loadMoreWrap && loadMoreBtn) {
+          loadMoreWrap.classList.remove('hidden');
+          loadMoreBtn.onclick = function() { window.location.href = '/biz.html'; };
+          loadMoreBtn.innerText = currentLang === 'en'
+            ? 'Browse Full Malaysia Directory (/biz.html) ↗'
+            : (currentLang === 'ms' ? 'Lihat Direktori Penuh Malaysia (/biz.html) ↗' : '进入全马完整黄页与分类总库 ↗');
+        }
+      };
+
+      const _origCleanDesc = window.cleanDisplayDescription;
+      window.cleanDisplayDescription = function(rawText = '', lang = currentLang) {
+        let out = _origCleanDesc ? _origCleanDesc(rawText, lang) : String(rawText || '');
+        if (lang !== 'zh' && out) {
+          if (lang === 'en') {
+            out = out
+              .replace(/🏷️\s*细分行业[：:]\s*/g, '🏷️ Industry: ')
+              .replace(/🧭\s*导航坐标[：:]\s*/g, '🧭 GPS: ')
+              .replace(/⭐\s*Google\s*评分\s*([0-9.]+)\s*\((\d+)\s*评价\)/g, '⭐ Google Rating $1 ($2 reviews)')
+              .replace(/🕒\s*营业参考[：:]\s*/g, '🕒 Hours: ')
+              .replace(/💡\s*店主可免费认领并更新门店照片、营业时间与优惠/g, '💡 Business owners can claim this listing for free to update photos, hours & promos.')
+              .replace(/\(马六甲·市区\)/g, '(Melaka City)')
+              .replace(/\(槟岛·乔治市\)/g, '(George Town, Penang)')
+              .replace(/\(槟岛·葛尼浮罗池滑\)/g, '(Pulau Tikus & Gurney, Penang)')
+              .replace(/\(槟岛·丹绒道光武雅\)/g, '(Tanjung Tokong & Bungah, Penang)')
+              .replace(/\(威省·大山脚市区\)/g, '(Bukit Mertajam, Penang)')
+              .replace(/\(威省·北海拉惹乌达\)/g, '(Butterworth, Penang)')
+              .replace(/\(柔佛·新山市区Austin\)/g, '(Johor Bahru, Johor)')
+              .replace(/\(霹雳·怡保市区\)/g, '(Ipoh, Perak)')
+              .replace(/\(吉隆坡·武吉免登KLCC\)/g, '(Bukit Bintang & KLCC, KL)')
+              .replace(/\(雪兰莪·八打灵再也\)/g, '(Petaling Jaya, Selangor)')
+              .replace(/\([一-龥·]+\)/g, '');
+          } else if (lang === 'ms') {
+            out = out
+              .replace(/🏷️\s*细分行业[：:]\s*/g, '🏷️ Kategori: ')
+              .replace(/🧭\s*导航坐标[：:]\s*/g, '🧭 GPS: ')
+              .replace(/⭐\s*Google\s*评分\s*([0-9.]+)\s*\((\d+)\s*评价\)/g, '⭐ Penilaian Google $1 ($2 ulasan)')
+              .replace(/🕒\s*营业参考[：:]\s*/g, '🕒 Waktu Operasi: ')
+              .replace(/💡\s*店主可免费认领并更新门店照片、营业时间与优惠/g, '💡 Pemilik kedai boleh menuntut penyenaraian ini secara percuma untuk kemas kini info.')
+              .replace(/\(马六甲·市区\)/g, '(Bandar Melaka)')
+              .replace(/\(槟岛·乔治市\)/g, '(George Town, Pulau Pinang)')
+              .replace(/\([一-龥·]+\)/g, '');
+          }
+        }
+        return out.replace(/
+{3,}/g, '
+
+').trim();
+      };
+
+      const _origSetLang = window.setLang;
+      window.setLang = function(lang) {
+        if (_origSetLang) _origSetLang(lang);
+        const fBtn = document.getElementById('toggleFilterBtn');
+        if (fBtn) fBtn.textContent = FILTER_BTN_I18N[lang] || FILTER_BTN_I18N.zh;
+        if (typeof renderPosts === 'function') renderPosts();
+      };
+
+      const fBtnInit = document.getElementById('toggleFilterBtn');
+      if (fBtnInit) fBtnInit.textContent = FILTER_BTN_I18N[currentLang] || FILTER_BTN_I18N.zh;
+      if (typeof renderPosts === 'function') renderPosts();
+    })();
+  </script>
+
 </body>
 </html>
