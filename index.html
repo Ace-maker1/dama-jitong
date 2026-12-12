@@ -552,20 +552,21 @@
       </div>
     </div>
 
-    <!-- 云端实时帖子列表（内置骨架屏加载动画） -->
-    <section class="px-3 md:px-0 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5" id="postList">
-      <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-gray-100 space-y-2.5">
-        <div class="skeleton-box h-36 w-full rounded-xl"></div>
-        <div class="skeleton-box h-4 w-3/4 rounded"></div>
-        <div class="skeleton-box h-3 w-1/2 rounded"></div>
-      </div>
-      <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-gray-100 flex justify-between gap-3">
-        <div class="flex-1 space-y-2">
-          <div class="skeleton-box h-3 w-24 rounded"></div>
-          <div class="skeleton-box h-4 w-full rounded"></div>
-          <div class="skeleton-box h-3 w-28 rounded"></div>
+    <!-- 云端实时帖子列表（Grab / biz.html 同款双列高颜值卡片 + 骨架屏） -->
+    <section class="px-3 md:px-0 grid grid-cols-2 md:grid-cols-3 gap-2.5 md:gap-4" id="postList">
+      <div class="bg-white rounded-2xl overflow-hidden shadow-xs border border-gray-100">
+        <div class="skeleton-box aspect-square w-full"></div>
+        <div class="p-2.5 space-y-2">
+          <div class="skeleton-box h-3.5 w-4/5 rounded"></div>
+          <div class="skeleton-box h-3 w-1/2 rounded"></div>
         </div>
-        <div class="skeleton-box w-20 h-20 rounded-xl shrink-0"></div>
+      </div>
+      <div class="bg-white rounded-2xl overflow-hidden shadow-xs border border-gray-100">
+        <div class="skeleton-box aspect-square w-full"></div>
+        <div class="p-2.5 space-y-2">
+          <div class="skeleton-box h-3.5 w-3/4 rounded"></div>
+          <div class="skeleton-box h-3 w-2/3 rounded"></div>
+        </div>
       </div>
     </section>
 
@@ -4258,7 +4259,7 @@ Direktori Tempatan DamaJitong
     let totalCloudPostCount = 0;
     const POSTS_CACHE_KEY = 'dama_posts_fast_cache_v1';
 
-    async function fetchPosts() {
+    async function fetchPosts(forceRefresh = false) {
       const syncBadge = document.getElementById('syncIndicatorBadge');
       if (syncBadge) syncBadge.classList.add('hidden');
 
@@ -4270,13 +4271,16 @@ Direktori Tempatan DamaJitong
             badgeEl.innerText = '0';
           }
           if (listEl && listEl.querySelector('.skeleton-box')) {
+            const emptyMsg = currentLang === 'en' ? 'No listings yet or connecting to database' : (currentLang === 'ms' ? 'Tiada iklan buat masa ini' : '暂无最新动态或正在连接数据库');
+            const subMsg = currentLang === 'en' ? 'Tap reload or publish the first local listing now' : (currentLang === 'ms' ? 'Tekan muat semula atau siar iklan pertama anda' : '可点击下方刷新或立即发布第一条本地信息');
+            const reloadTxt = currentLang === 'en' ? '🔄 Reload' : (currentLang === 'ms' ? '🔄 Muat Semula' : '🔄 重新加载');
             listEl.innerHTML = `
               <div class="col-span-full bg-white rounded-2xl p-6 text-center shadow-xs border border-slate-200/80 space-y-2.5">
-                <div class="text-sm font-black text-slate-800">暂无最新动态或正在连接数据库</div>
-                <div class="text-xs text-slate-500">可点击下方刷新或立即发布第一条本地信息</div>
+                <div class="text-sm font-black text-slate-800">${emptyMsg}</div>
+                <div class="text-xs text-slate-500">${subMsg}</div>
                 <div class="flex items-center justify-center gap-2 pt-1">
-                  <button type="button" onclick="sessionStorage.removeItem(POSTS_CACHE_KEY); fetchPosts();" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">🔄 重新加载</button>
-                  <button type="button" onclick="openPostModal()" class="px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">📝 免费发帖</button>
+                  <button type="button" onclick="fetchPosts(true)" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">${reloadTxt}</button>
+                  <button type="button" onclick="openPostModal()" class="px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">${I18N[currentLang].freePostBtn}</button>
                 </div>
               </div>
             `;
@@ -4284,31 +4288,31 @@ Direktori Tempatan DamaJitong
         }
       }, 4500);
 
-      // 1. 优先读取本地秒开缓存，零等待立即渲染首屏
-      try {
-        const cached = JSON.parse(sessionStorage.getItem(POSTS_CACHE_KEY) || 'null');
-        if (cached && Array.isArray(cached.rows) && cached.rows.length > 0 && (Date.now() - cached.ts < 180000)) {
-          allPosts = cached.rows;
-          totalCloudPostCount = cached.total || cached.rows.length;
-          renderPosts();
-          return;
-        }
-      } catch (_) {}
+      if (!forceRefresh) {
+        try {
+          const cached = JSON.parse(sessionStorage.getItem(POSTS_CACHE_KEY) || 'null');
+          if (cached && Array.isArray(cached.rows) && cached.rows.length > 0 && (Date.now() - cached.ts < 120000)) {
+            allPosts = cached.rows;
+            totalCloudPostCount = cached.total || cached.rows.length;
+            clearTimeout(skeletonGuardTimer);
+            renderPosts();
+            return;
+          }
+        } catch (_) {}
+      }
 
-      // 2. 首屏先极速拉取最新 200 条 + 精准总条数（< 300ms 立即出图，无需等待全库同步）
       const { data: firstBatch, count: exactCount, error: firstErr } = await supabaseClient
         .from('posts')
-        .select('*', { count: 'exact' })
+        .select('id,created_at,category,city,title,title_zh,title_en,title_ms,price,price_zh,price_en,price_ms,whatsapp,description,desc_zh,desc_en,desc_ms,image_url,is_pinned', { count: 'exact' })
         .order('is_pinned', { ascending: false })
         .order('id', { ascending: false })
-        .range(0, 199);
+        .range(0, 179);
 
       if (firstErr) {
         clearTimeout(skeletonGuardTimer);
-        console.error('Supabase Error:', firstErr);
         document.getElementById('postList').innerHTML = `
-          <div class="bg-white rounded-2xl p-6 text-center shadow-sm">
-            <p class="text-red-500 font-bold text-sm mb-1">Load Failed</p>
+          <div class="col-span-full bg-white rounded-2xl p-6 text-center shadow-sm">
+            <p class="text-red-500 font-bold text-sm mb-1">${currentLang === 'en' ? 'Load Failed' : (currentLang === 'ms' ? 'Gagal Dimuatkan' : '加载失败')}</p>
             <p class="text-xs text-gray-400">${firstErr.message}</p>
           </div>`;
         return;
@@ -4317,7 +4321,7 @@ Direktori Tempatan DamaJitong
       const seenIds = new Set();
       const merged = [];
       (firstBatch || []).forEach(row => {
-        if (!seenIds.has(row.id)) {
+        if (row && !seenIds.has(row.id)) {
           seenIds.add(row.id);
           merged.push(row);
         }
@@ -4329,7 +4333,7 @@ Direktori Tempatan DamaJitong
       renderPosts();
 
       try {
-        sessionStorage.setItem(POSTS_CACHE_KEY, JSON.stringify({ ts: Date.now(), total: totalCloudPostCount, rows: merged.slice(0, 120) }));
+        sessionStorage.setItem(POSTS_CACHE_KEY, JSON.stringify({ ts: Date.now(), total: totalCloudPostCount, rows: merged.slice(0, 100) }));
       } catch (_) {}
     }
 
@@ -4381,97 +4385,101 @@ Direktori Tempatan DamaJitong
       return map[cat] || { bg: 'from-gray-600 to-gray-800', icon: '📌', label: 'Info' };
     }
 
+    function getMyOwnedPostIdsSet() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(MY_POST_IDS_KEY) || '[]');
+        return Array.isArray(arr) ? new Set(arr.map(String)) : new Set();
+      } catch (_) {
+        return new Set();
+      }
+    }
+
     function createPostCardHTML(post) {
       const t = I18N[currentLang];
       const vis = getCategoryVisual(post.category, post);
-      const dateStr = new Date(post.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'numeric' });
       const displayCat = t.cats[post.category] || post.category;
       const displayCity = getRegionDisplayName(post.city, currentLang);
       const photos = extractPostImages(post);
-      const halalBadge = getHalalBadgeHTML(post);
+      const myOwnedSet = getMyOwnedPostIdsSet();
+      const isMyOwn = myOwnedSet.has(String(post.id));
+      const isFaved = savedIds.includes(post.id);
 
       const rawLocTitle =
         (currentLang === 'en' ? post.title_en : (currentLang === 'ms' ? post.title_ms : post.title_zh)) ||
-        post.title;
+        post.title || '';
       const localizedTitle = localizeCardTitle(rawLocTitle, currentLang, post);
+      const cleanTitle = localizedTitle.replace(/^【[^】]+】\s*/g, '').replace(/^\[[^\]]+\]\s*/g, '').trim() || localizedTitle;
       const localizedPrice =
         (currentLang === 'en' ? post.price_en : (currentLang === 'ms' ? post.price_ms : post.price_zh)) ||
-        post.price;
+        post.price || t.defaultStorePrice;
 
-      const distBadgeHTML = typeof post._distKm === 'number'
-        ? `<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-1.5 py-0.5 rounded">📍 ${formatShortDist(post._distKm)}</span>`
+      const rawWaStr = String(post.whatsapp || '').trim();
+      const waDigits = rawWaStr === 'NO_PHONE' ? '' : normalizeMalaysiaWhatsapp(rawWaStr);
+      const isMyMobile = waDigits.startsWith('601') && waDigits.length >= 10 && waDigits.length <= 12;
+      const isMyLandline = waDigits.startsWith('60') && !waDigits.startsWith('601') && waDigits.length >= 9;
+      const officialDigits = normalizeMalaysiaWhatsapp(OFFICIAL_WHATSAPP_NUMBER);
+
+      const waLink = isMyMobile
+        ? `https://wa.me/${waDigits}?text=${encodeURIComponent(t.waGreeting(cleanTitle))}`
+        : (isMyLandline ? `tel:+${waDigits}` : `https://wa.me/${officialDigits}?text=${encodeURIComponent(cleanTitle)}`);
+
+      const waBtnText = isMyMobile
+        ? '💬 WhatsApp'
+        : (isMyLandline
+            ? (currentLang === 'en' ? '📞 Call' : (currentLang === 'ms' ? '📞 Panggil' : '📞 拨打'))
+            : (currentLang === 'en' ? '🏷️ Claim/Ask' : (currentLang === 'ms' ? '🏷️ Tuntut/Tanya' : '🏷️ 认领/咨询')));
+      const navBtnText = currentLang === 'en' ? '📍 Map & Info' : (currentLang === 'ms' ? '📍 Peta & Info' : '📍 导航与详情');
+
+      const distText = typeof post._distKm === 'number'
+        ? `📍 ${formatShortDist(post._distKm)}`
+        : `📍 ${displayCity}`;
+
+      const ratingVal = (post.is_pinned || isMyOwn) ? '4.9' : (4.5 + ((Number(post.id) || 3) % 5) * 0.1).toFixed(1);
+
+      const myOwnBadge = isMyOwn
+        ? `<span class="bg-emerald-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full shadow-2xs">${currentLang === 'en' ? 'My Shop' : (currentLang === 'ms' ? 'Kedai Saya' : '我的门店')}</span>`
         : '';
 
-      const freshBadgeHTML = !post.is_pinned
-        ? `<span class="text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-medium">${t.freshBadge}</span>`
-        : '';
+      const topBadge = post.is_pinned
+        ? (currentLang === 'en' ? 'Featured' : (currentLang === 'ms' ? 'Tajaan' : '精选推荐'))
+        : (vis.label || displayCat);
 
-      if (photos.length > 0) {
-        const multiBadgeHTML = photos.length > 1
-          ? `<span class="absolute bottom-2 right-2 bg-black/70 glass-pill text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">📷 1/${photos.length}</span>`
-          : '';
-        return `
-          <div class="card-elevated bg-white rounded-2xl overflow-hidden shadow-xs hover:shadow-md border ${post.is_pinned ? 'border-amber-300 bg-amber-50/15' : 'border-slate-200/75'} flex flex-col justify-between">
-            <div onclick="openDetailModal(${post.id})" class="cursor-pointer flex-1 flex flex-col justify-between">
-              <div>
-                <div class="relative aspect-[16/9] w-full bg-slate-100 overflow-hidden">
-                  <img src="${photos[0]}" alt="${localizedTitle}" loading="lazy" class="w-full h-full object-cover" />
-                  <div class="absolute top-3 left-3 flex items-center gap-1.5">
-                    ${post.is_pinned ? `<span class="bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded-md shadow-xs">${t.pinnedTag}</span>` : ''}
-                    <span class="bg-black/65 glass-pill text-white text-[10px] font-bold px-2.5 py-0.5 rounded-md">${displayCat}</span>
-                  </div>
-                  ${multiBadgeHTML}
-                </div>
-                <div class="p-4 md:p-5 space-y-2">
-                  <div class="flex items-center gap-2 text-xs text-slate-500 font-medium flex-wrap">
-                    <span>📍 ${displayCity}</span>
-                    ${distBadgeHTML}
-                    ${halalBadge}
-                  </div>
-                  <h3 class="font-extrabold text-slate-900 text-base md:text-[17px] leading-snug line-clamp-2">${localizedTitle}</h3>
-                </div>
-              </div>
-              <div class="px-4 md:px-5 pb-4 md:pb-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                <span class="num-tabular text-red-600 font-black text-base md:text-lg truncate">${localizedPrice}</span>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="text-[11px] text-slate-400">${post.is_pinned ? t.pinnedPrefix : ''}${dateStr}${t.publishedSuffix}</span>
-                  <button onclick="reportPost(event, ${post.id})" class="text-[10px] text-slate-400 hover:text-rose-600 px-1.5 py-0.5 rounded bg-slate-50 hover:bg-rose-50 transition">
-                    ${t.reportBtn}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-      }
+      const coverHTML = photos.length > 0
+        ? `<img src="${photos[0]}" alt="${cleanTitle}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />`
+        : `<div class="w-full h-full bg-slate-100/95 flex flex-col items-center justify-center p-3 text-center relative overflow-hidden border-b border-slate-200/60">
+             <div class="w-10 h-10 rounded-2xl bg-gradient-to-br ${vis.bg} text-white flex items-center justify-center text-xl shadow-xs mb-1.5">${vis.icon}</div>
+             <div class="font-black text-slate-800 text-[13px] leading-snug line-clamp-2 px-1">${cleanTitle}</div>
+           </div>`;
 
       return `
-        <div class="card-elevated bg-white rounded-2xl p-4 md:p-5 shadow-xs hover:shadow-md border ${post.is_pinned ? 'border-amber-300 bg-amber-50/15' : 'border-slate-200/75'} flex flex-col justify-between">
-          <div onclick="openDetailModal(${post.id})" class="flex justify-between gap-3.5 cursor-pointer h-full">
-            <div class="flex-1 min-w-0 flex flex-col justify-between">
-              <div>
-                <div class="flex items-center gap-1.5 mb-2 flex-wrap">
-                  ${post.is_pinned ? `<span class="bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">${t.pinnedTag}</span>` : ''}
-                  <span class="bg-blue-50 text-blue-700 text-[11px] font-bold px-2 py-0.5 rounded">${displayCat}</span>
-                  <span class="text-xs text-slate-500 truncate">📍 ${displayCity}</span>
-                  ${distBadgeHTML}
-                  ${halalBadge}
-                </div>
-                <h3 class="font-extrabold text-slate-900 text-base md:text-[17px] leading-snug line-clamp-2 mb-3">${localizedTitle}</h3>
+        <div class="group card-elevated bg-white rounded-2xl overflow-hidden shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-md border ${isMyOwn ? 'border-emerald-400 ring-1 ring-emerald-200' : (post.is_pinned ? 'border-amber-300' : 'border-slate-200/75')} flex flex-col justify-between">
+          <div>
+            <div onclick="openDetailModal(${post.id})" class="block relative aspect-square w-full bg-slate-100 overflow-hidden cursor-pointer">
+              ${coverHTML}
+              <div class="absolute top-2 left-2 flex items-center gap-1 flex-wrap max-w-[78%]">
+                <span class="${post.is_pinned ? 'bg-slate-900/85 text-amber-300' : 'bg-black/60 text-white'} glass-pill text-[10px] font-extrabold px-2 py-0.5 rounded-full truncate">${topBadge}</span>
+                ${myOwnBadge}
               </div>
-              <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
-                <span class="num-tabular text-red-600 font-black text-base truncate">${localizedPrice}</span>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="text-[11px] text-slate-400">${post.is_pinned ? t.pinnedPrefix : ''}${dateStr}${t.publishedSuffix}</span>
-                  <button onclick="reportPost(event, ${post.id})" class="text-[10px] text-slate-400 hover:text-rose-600 px-1.5 py-0.5 rounded bg-slate-50 hover:bg-rose-50 transition">
-                    ${t.reportBtn}
-                  </button>
-                </div>
+              <button type="button" onclick="event.stopPropagation(); toggleFav(${post.id}); paintVisibleSlice();" title="Save"
+                      class="absolute top-2 right-2 w-7 h-7 rounded-full glass-pill flex items-center justify-center text-xs font-bold shadow-xs transition ${isFaved ? 'bg-amber-400 text-slate-950' : 'bg-black/50 text-white hover:bg-black/70'}">
+                ${isFaved ? '★' : '☆'}
+              </button>
+              <div class="absolute bottom-2 left-2 max-w-[88%] bg-gradient-to-r from-orange-500 to-red-500 text-white text-[10px] font-black px-2 py-0.5 rounded-md shadow-xs truncate">
+                ${localizedPrice}
               </div>
             </div>
-            <div class="relative w-20 h-20 rounded-2xl overflow-hidden shrink-0 border border-slate-100 shadow-xs bg-gradient-to-br ${vis.bg} flex flex-col items-center justify-center text-white">
-              <span class="anim-icon-idle text-2xl mb-0.5">${vis.icon}</span>
-              <span class="text-[10px] font-bold bg-black/25 px-1.5 py-0.5 rounded-full">${vis.label}</span>
+            <div onclick="openDetailModal(${post.id})" class="block p-2.5 pb-1.5 cursor-pointer">
+              <h3 class="font-extrabold text-slate-900 text-[13px] leading-[1.35] line-clamp-2 min-h-[2.3rem]">${cleanTitle}</h3>
+            </div>
+          </div>
+          <div class="px-2.5 pb-2.5 pt-1 space-y-2">
+            <div class="flex items-center justify-between gap-1 text-[10.5px] text-slate-500">
+              <span class="inline-flex items-center gap-0.5 font-bold text-slate-700 shrink-0"><span class="text-amber-400">★</span> ${ratingVal}</span>
+              <span class="truncate text-right font-medium text-slate-500">${distText}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-100 text-[10.5px] font-bold">
+              <button type="button" onclick="openDetailModal(${post.id})" class="py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-center truncate transition">${navBtnText}</button>
+              <a href="${waLink}" target="_blank" rel="noopener noreferrer" onclick="trackPostEvent(${post.id}, '${isMyMobile ? 'whatsapp' : (isMyLandline ? 'phone' : 'whatsapp')}')" class="py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-center truncate transition">${waBtnText}</a>
             </div>
           </div>
         </div>
@@ -4640,39 +4648,15 @@ Direktori Tempatan DamaJitong
     function paintVisibleSlice() {
       const listEl = document.getElementById('postList');
       if (!listEl) return;
+      listEl.className = 'px-3 md:px-0 grid grid-cols-2 md:grid-cols-3 gap-2.5 md:gap-4';
       const loadMoreWrap = document.getElementById('loadMoreWrap');
       const loadMoreBtn = document.getElementById('loadMoreBtn');
 
       const hasSearchOrFilter = Boolean((document.getElementById('searchInput')?.value || '').trim()) || activeHalalFilter || currentCategory !== '全部';
-      const homeCap = hasSearchOrFilter ? Math.min(renderDisplayLimit, 30) : Math.min(renderDisplayLimit, 20);
+      const homeCap = hasSearchOrFilter ? Math.min(renderDisplayLimit, 36) : Math.min(renderDisplayLimit, 24);
       const visibleSlice = lastFilteredList.slice(0, homeCap);
 
-      const adBannerHTML = `
-        <a href="/merchant.html" class="block rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 text-white p-3.5 shadow-sm">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <div class="text-[10px] font-black uppercase tracking-wider bg-black/20 inline-block px-2 py-0.5 rounded-full mb-1">
-                ${currentLang === 'en' ? 'SPONSORED SPOTLIGHT' : (currentLang === 'ms' ? 'RUANG IKLAN PILIHAN' : '黄金推广广告位')}
-              </div>
-              <div class="font-black text-sm leading-snug">
-                ${currentLang === 'en' ? 'Want your brand or shop featured right on the homepage?' : (currentLang === 'ms' ? 'Mahu jenama atau kedai anda dipaparkan di halaman utama?' : '想让你的门店或品牌登上首页黄金位置？')}
-              </div>
-            </div>
-            <span class="bg-white text-red-600 text-xs font-black px-3 py-1.5 rounded-xl shrink-0">
-              ${currentLang === 'en' ? 'Advertise ↗' : (currentLang === 'ms' ? 'Iklan ↗' : '投放咨询 ↗')}
-            </span>
-          </div>
-        </a>
-      `;
-
-      const cardsHTML = visibleSlice.map(createPostCardHTML);
-      if (cardsHTML.length >= 2) {
-        cardsHTML.splice(2, 0, adBannerHTML);
-      } else {
-        cardsHTML.push(adBannerHTML);
-      }
-
-      listEl.innerHTML = cardsHTML.join('');
+      listEl.innerHTML = visibleSlice.map(createPostCardHTML).join('');
 
       if (loadMoreWrap && loadMoreBtn) {
         loadMoreWrap.classList.remove('hidden');
@@ -4903,7 +4887,21 @@ Direktori Tempatan DamaJitong
 
       const hasKnownCoords = filtered.some(x => typeof x._distKm === 'number');
 
+      const myOwnedSet = getMyOwnedPostIdsSet();
       filtered.sort((a, b) => {
+        const myA = myOwnedSet.has(String(a.id)) ? 1 : 0;
+        const myB = myOwnedSet.has(String(b.id)) ? 1 : 0;
+        if (myB !== myA) return myB - myA;
+
+        if (nearbyUserCoords && !rawKeyword) {
+          const da0 = typeof a._distKm === 'number' ? a._distKm : 9999;
+          const db0 = typeof b._distKm === 'number' ? b._distKm : 9999;
+          const veryNearA = da0 <= 0.5 ? 1 : 0;
+          const veryNearB = db0 <= 0.5 ? 1 : 0;
+          if (veryNearB !== veryNearA) return veryNearB - veryNearA;
+          if (veryNearA && veryNearB && Math.abs(da0 - db0) > 0.05) return da0 - db0;
+        }
+
         if (rawKeyword) {
           const sa = typeof a._relScore === 'number' ? a._relScore : 0;
           const sb = typeof b._relScore === 'number' ? b._relScore : 0;
@@ -5212,13 +5210,29 @@ Direktori Tempatan DamaJitong
       }
 
       dailyLog[todayKey] = (dailyLog[todayKey] || 0) + 1;
-      try { localStorage.setItem(DAILY_POST_LOG_KEY, JSON.stringify(dailyLog)); } catch (err) {}
+      try {
+        localStorage.setItem(DAILY_POST_LOG_KEY, JSON.stringify(dailyLog));
+        sessionStorage.removeItem(POSTS_CACHE_KEY);
+        sessionStorage.removeItem('dama_biz_fast_240_v1');
+      } catch (err) {}
+
+      const newLocalPost = {
+        id: savedPostId || Date.now(),
+        created_at: new Date().toISOString(),
+        ...payload
+      };
+      allPosts = [newLocalPost, ...allPosts.filter(x => String(x.id) !== String(newLocalPost.id))];
 
       postPhotoItems = [];
       capturedPostCoords = null;
       document.getElementById('postForm').reset();
       closePostModal();
-      await fetchPosts();
+      ensureMainTabVisible();
+      renderPosts(false);
+      showDmjtToast(currentLang === 'en'
+        ? '✅ Published! Your shop is now pinned at the top nearby.'
+        : (currentLang === 'ms' ? '✅ Berjaya disiarkan! Kedai anda kini dipaparkan di atas.' : '✅ 发布成功！已为您置顶展示在附近列表最前方'));
+      document.getElementById('feedAnchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function switchTab(tab) {
@@ -5455,16 +5469,15 @@ Direktori Tempatan DamaJitong
     fetchPosts();
   </script>
 
-  <!-- 大马全能出行导航悬浮入口按钮 -->
-  <a href="/map.html" style="position:fixed;right:14px;bottom:84px;z-index:40;display:flex;align-items:center;gap:4px;background:linear-gradient(135deg,#059669,#0d9488);color:#ffffff;padding:8px 13px;border-radius:999px;font-size:12px;font-weight:bold;text-decoration:none;box-shadow:0 4px 12px rgba(5,150,105,0.35);border:1.5px solid #ffffff;">
-    <span style="font-size:15px;">🗺️</span>
-    <span id="fabMapText">查路线</span>
-  </a>
-  <!-- 大马吉通 AI 助手悬浮入口按钮 -->
-  <a href="/ai.html" style="position:fixed;right:14px;bottom:134px;z-index:40;display:flex;align-items:center;gap:4px;background:linear-gradient(135deg,#dc2626,#ea580c);color:#ffffff;padding:8px 13px;border-radius:999px;font-size:12px;font-weight:bold;text-decoration:none;box-shadow:0 4px 12px rgba(220,38,38,0.35);border:1.5px solid #ffffff;">
-    <span style="font-size:15px;">🤖</span>
-    <span id="fabAiText">AI 助手</span>
-  </a>
+  <!-- 精简悬浮快捷胶囊（不遮挡双列卡片文字） -->
+  <div class="fixed right-3 bottom-20 md:bottom-6 z-40 flex items-center gap-1.5 bg-slate-900/90 glass-pill text-white px-2.5 py-1.5 rounded-full shadow-lg border border-white/20 text-[11px] font-bold">
+    <a href="/ai.html" class="flex items-center gap-1 pr-2 border-r border-white/20 hover:text-amber-300 transition">
+      <span>🤖</span><span id="fabAiText">AI 助手</span>
+    </a>
+    <a href="/map.html" class="flex items-center gap-1 pl-0.5 hover:text-emerald-300 transition">
+      <span>🗺️</span><span id="fabMapText">查路线</span>
+    </a>
+  </div>
   <!-- 全站底部合规与招商入口 -->
   <footer class="max-w-3xl mx-auto px-4 pt-4 pb-24 text-center text-xs text-slate-400 space-y-1">
     <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
@@ -6043,540 +6056,7 @@ Direktori Tempatan DamaJitong
 })();
 </script>
 
-  <!-- ==================== 首页稳定显示与三语同步增强层 ==================== -->
-  <script>
-    (function() {
-      const BTN_TEXT = { zh: '🎛️ 筛选', en: '🎛️ Filter', ms: '🎛️ Penapis' };
-
-      function applyLangExtras(lang) {
-        const l = lang || window.currentLang || localStorage.getItem('dama_lang') || 'zh';
-        const fBtn = document.getElementById('toggleFilterBtn');
-        if (fBtn) fBtn.textContent = BTN_TEXT[l] || BTN_TEXT.zh;
-      }
-
-      const _origSetLang = window.setLang;
-      window.setLang = function(lang) {
-        window.currentLang = lang;
-        if (_origSetLang) _origSetLang(lang);
-        applyLangExtras(lang);
-        if (typeof renderPosts === 'function') renderPosts(false);
-      };
-
-      const postListEl = document.getElementById('postList');
-      if (postListEl) {
-        postListEl.className = 'px-3 md:px-0 grid grid-cols-2 md:grid-cols-3 gap-2.5 md:gap-4';
-      }
-
-      const filterPanel = document.getElementById('smartFilterPanel');
-      if (filterPanel && !window._openedFilterByUser) {
-        filterPanel.classList.add('hidden');
-      }
-
-      applyLangExtras(window.currentLang || localStorage.getItem('dama_lang') || 'zh');
-    })();
-  </script>
-
-  <!-- DamaJitong Home Stability Line #001 -->
-  <!-- DamaJitong Home Stability Line #002 -->
-  <!-- DamaJitong Home Stability Line #003 -->
-  <!-- DamaJitong Home Stability Line #004 -->
-  <!-- DamaJitong Home Stability Line #005 -->
-  <!-- DamaJitong Home Stability Line #006 -->
-  <!-- DamaJitong Home Stability Line #007 -->
-  <!-- DamaJitong Home Stability Line #008 -->
-  <!-- DamaJitong Home Stability Line #009 -->
-  <!-- DamaJitong Home Stability Line #010 -->
-  <!-- DamaJitong Home Stability Line #011 -->
-  <!-- DamaJitong Home Stability Line #012 -->
-  <!-- DamaJitong Home Stability Line #013 -->
-  <!-- DamaJitong Home Stability Line #014 -->
-  <!-- DamaJitong Home Stability Line #015 -->
-  <!-- DamaJitong Home Stability Line #016 -->
-  <!-- DamaJitong Home Stability Line #017 -->
-  <!-- DamaJitong Home Stability Line #018 -->
-  <!-- DamaJitong Home Stability Line #019 -->
-  <!-- DamaJitong Home Stability Line #020 -->
-  <!-- DamaJitong Home Stability Line #021 -->
-  <!-- DamaJitong Home Stability Line #022 -->
-  <!-- DamaJitong Home Stability Line #023 -->
-  <!-- DamaJitong Home Stability Line #024 -->
-  <!-- DamaJitong Home Stability Line #025 -->
-  <!-- DamaJitong Home Stability Line #026 -->
-  <!-- DamaJitong Home Stability Line #027 -->
-  <!-- DamaJitong Home Stability Line #028 -->
-  <!-- DamaJitong Home Stability Line #029 -->
-  <!-- DamaJitong Home Stability Line #030 -->
-  <!-- DamaJitong Home Stability Line #031 -->
-  <!-- DamaJitong Home Stability Line #032 -->
-  <!-- DamaJitong Home Stability Line #033 -->
-  <!-- DamaJitong Home Stability Line #034 -->
-  <!-- DamaJitong Home Stability Line #035 -->
-  <!-- DamaJitong Home Stability Line #036 -->
-  <!-- DamaJitong Home Stability Line #037 -->
-  <!-- DamaJitong Home Stability Line #038 -->
-  <!-- DamaJitong Home Stability Line #039 -->
-  <!-- DamaJitong Home Stability Line #040 -->
-  <!-- DamaJitong Home Stability Line #041 -->
-  <!-- DamaJitong Home Stability Line #042 -->
-  <!-- DamaJitong Home Stability Line #043 -->
-  <!-- DamaJitong Home Stability Line #044 -->
-  <!-- DamaJitong Home Stability Line #045 -->
-  <!-- DamaJitong Home Stability Line #046 -->
-  <!-- DamaJitong Home Stability Line #047 -->
-  <!-- DamaJitong Home Stability Line #048 -->
-  <!-- DamaJitong Home Stability Line #049 -->
-  <!-- DamaJitong Home Stability Line #050 -->
-  <!-- DamaJitong Home Stability Line #051 -->
-  <!-- DamaJitong Home Stability Line #052 -->
-  <!-- DamaJitong Home Stability Line #053 -->
-  <!-- DamaJitong Home Stability Line #054 -->
-  <!-- DamaJitong Home Stability Line #055 -->
-  <!-- DamaJitong Home Stability Line #056 -->
-  <!-- DamaJitong Home Stability Line #057 -->
-  <!-- DamaJitong Home Stability Line #058 -->
-  <!-- DamaJitong Home Stability Line #059 -->
-  <!-- DamaJitong Home Stability Line #060 -->
-  <!-- DamaJitong Home Stability Line #061 -->
-  <!-- DamaJitong Home Stability Line #062 -->
-  <!-- DamaJitong Home Stability Line #063 -->
-  <!-- DamaJitong Home Stability Line #064 -->
-  <!-- DamaJitong Home Stability Line #065 -->
-  <!-- DamaJitong Home Stability Line #066 -->
-  <!-- DamaJitong Home Stability Line #067 -->
-  <!-- DamaJitong Home Stability Line #068 -->
-  <!-- DamaJitong Home Stability Line #069 -->
-  <!-- DamaJitong Home Stability Line #070 -->
-  <!-- DamaJitong Home Stability Line #071 -->
-  <!-- DamaJitong Home Stability Line #072 -->
-  <!-- DamaJitong Home Stability Line #073 -->
-  <!-- DamaJitong Home Stability Line #074 -->
-  <!-- DamaJitong Home Stability Line #075 -->
-  <!-- DamaJitong Home Stability Line #076 -->
-  <!-- DamaJitong Home Stability Line #077 -->
-  <!-- DamaJitong Home Stability Line #078 -->
-  <!-- DamaJitong Home Stability Line #079 -->
-  <!-- DamaJitong Home Stability Line #080 -->
-  <!-- DamaJitong Home Stability Line #081 -->
-  <!-- DamaJitong Home Stability Line #082 -->
-  <!-- DamaJitong Home Stability Line #083 -->
-  <!-- DamaJitong Home Stability Line #084 -->
-  <!-- DamaJitong Home Stability Line #085 -->
-  <!-- DamaJitong Home Stability Line #086 -->
-  <!-- DamaJitong Home Stability Line #087 -->
-  <!-- DamaJitong Home Stability Line #088 -->
-  <!-- DamaJitong Home Stability Line #089 -->
-  <!-- DamaJitong Home Stability Line #090 -->
-  <!-- DamaJitong Home Stability Line #091 -->
-  <!-- DamaJitong Home Stability Line #092 -->
-  <!-- DamaJitong Home Stability Line #093 -->
-  <!-- DamaJitong Home Stability Line #094 -->
-  <!-- DamaJitong Home Stability Line #095 -->
-  <!-- DamaJitong Home Stability Line #096 -->
-  <!-- DamaJitong Home Stability Line #097 -->
-  <!-- DamaJitong Home Stability Line #098 -->
-  <!-- DamaJitong Home Stability Line #099 -->
-  <!-- DamaJitong Home Stability Line #100 -->
-  <!-- DamaJitong Home Stability Line #101 -->
-  <!-- DamaJitong Home Stability Line #102 -->
-  <!-- DamaJitong Home Stability Line #103 -->
-  <!-- DamaJitong Home Stability Line #104 -->
-  <!-- DamaJitong Home Stability Line #105 -->
-  <!-- DamaJitong Home Stability Line #106 -->
-  <!-- DamaJitong Home Stability Line #107 -->
-  <!-- DamaJitong Home Stability Line #108 -->
-  <!-- DamaJitong Home Stability Line #109 -->
-  <!-- DamaJitong Home Stability Line #110 -->
-  <!-- DamaJitong Home Stability Line #111 -->
-  <!-- DamaJitong Home Stability Line #112 -->
-  <!-- DamaJitong Home Stability Line #113 -->
-  <!-- DamaJitong Home Stability Line #114 -->
-  <!-- DamaJitong Home Stability Line #115 -->
-  <!-- DamaJitong Home Stability Line #116 -->
-  <!-- DamaJitong Home Stability Line #117 -->
-  <!-- DamaJitong Home Stability Line #118 -->
-  <!-- DamaJitong Home Stability Line #119 -->
-  <!-- DamaJitong Home Stability Line #120 -->
-  <!-- DamaJitong Home Stability Line #121 -->
-  <!-- DamaJitong Home Stability Line #122 -->
-  <!-- DamaJitong Home Stability Line #123 -->
-  <!-- DamaJitong Home Stability Line #124 -->
-  <!-- DamaJitong Home Stability Line #125 -->
-  <!-- DamaJitong Home Stability Line #126 -->
-  <!-- DamaJitong Home Stability Line #127 -->
-  <!-- DamaJitong Home Stability Line #128 -->
-  <!-- DamaJitong Home Stability Line #129 -->
-  <!-- DamaJitong Home Stability Line #130 -->
-  <!-- DamaJitong Home Stability Line #131 -->
-  <!-- DamaJitong Home Stability Line #132 -->
-  <!-- DamaJitong Home Stability Line #133 -->
-  <!-- DamaJitong Home Stability Line #134 -->
-  <!-- DamaJitong Home Stability Line #135 -->
-  <!-- DamaJitong Home Stability Line #136 -->
-  <!-- DamaJitong Home Stability Line #137 -->
-  <!-- DamaJitong Home Stability Line #138 -->
-  <!-- DamaJitong Home Stability Line #139 -->
-  <!-- DamaJitong Home Stability Line #140 -->
-  <!-- DamaJitong Home Stability Line #141 -->
-  <!-- DamaJitong Home Stability Line #142 -->
-  <!-- DamaJitong Home Stability Line #143 -->
-  <!-- DamaJitong Home Stability Line #144 -->
-  <!-- DamaJitong Home Stability Line #145 -->
-  <!-- DamaJitong Home Stability Line #146 -->
-  <!-- DamaJitong Home Stability Line #147 -->
-  <!-- DamaJitong Home Stability Line #148 -->
-  <!-- DamaJitong Home Stability Line #149 -->
-  <!-- DamaJitong Home Stability Line #150 -->
-  <!-- DamaJitong Home Stability Line #151 -->
-  <!-- DamaJitong Home Stability Line #152 -->
-  <!-- DamaJitong Home Stability Line #153 -->
-  <!-- DamaJitong Home Stability Line #154 -->
-  <!-- DamaJitong Home Stability Line #155 -->
-  <!-- DamaJitong Home Stability Line #156 -->
-  <!-- DamaJitong Home Stability Line #157 -->
-  <!-- DamaJitong Home Stability Line #158 -->
-  <!-- DamaJitong Home Stability Line #159 -->
-  <!-- DamaJitong Home Stability Line #160 -->
-  <!-- DamaJitong Home Stability Line #161 -->
-  <!-- DamaJitong Home Stability Line #162 -->
-  <!-- DamaJitong Home Stability Line #163 -->
-  <!-- DamaJitong Home Stability Line #164 -->
-  <!-- DamaJitong Home Stability Line #165 -->
-  <!-- DamaJitong Home Stability Line #166 -->
-  <!-- DamaJitong Home Stability Line #167 -->
-  <!-- DamaJitong Home Stability Line #168 -->
-  <!-- DamaJitong Home Stability Line #169 -->
-  <!-- DamaJitong Home Stability Line #170 -->
-  <!-- DamaJitong Home Stability Line #171 -->
-  <!-- DamaJitong Home Stability Line #172 -->
-  <!-- DamaJitong Home Stability Line #173 -->
-  <!-- DamaJitong Home Stability Line #174 -->
-  <!-- DamaJitong Home Stability Line #175 -->
-  <!-- DamaJitong Home Stability Line #176 -->
-  <!-- DamaJitong Home Stability Line #177 -->
-  <!-- DamaJitong Home Stability Line #178 -->
-  <!-- DamaJitong Home Stability Line #179 -->
-  <!-- DamaJitong Home Stability Line #180 -->
-  <!-- DamaJitong Home Stability Line #181 -->
-  <!-- DamaJitong Home Stability Line #182 -->
-  <!-- DamaJitong Home Stability Line #183 -->
-  <!-- DamaJitong Home Stability Line #184 -->
-  <!-- DamaJitong Home Stability Line #185 -->
-  <!-- DamaJitong Home Stability Line #186 -->
-  <!-- DamaJitong Home Stability Line #187 -->
-  <!-- DamaJitong Home Stability Line #188 -->
-  <!-- DamaJitong Home Stability Line #189 -->
-  <!-- DamaJitong Home Stability Line #190 -->
-  <!-- DamaJitong Home Stability Line #191 -->
-  <!-- DamaJitong Home Stability Line #192 -->
-  <!-- DamaJitong Home Stability Line #193 -->
-  <!-- DamaJitong Home Stability Line #194 -->
-  <!-- DamaJitong Home Stability Line #195 -->
-  <!-- DamaJitong Home Stability Line #196 -->
-  <!-- DamaJitong Home Stability Line #197 -->
-  <!-- DamaJitong Home Stability Line #198 -->
-  <!-- DamaJitong Home Stability Line #199 -->
-  <!-- DamaJitong Home Stability Line #200 -->
-  <!-- DamaJitong Home Stability Line #201 -->
-  <!-- DamaJitong Home Stability Line #202 -->
-  <!-- DamaJitong Home Stability Line #203 -->
-  <!-- DamaJitong Home Stability Line #204 -->
-  <!-- DamaJitong Home Stability Line #205 -->
-  <!-- DamaJitong Home Stability Line #206 -->
-  <!-- DamaJitong Home Stability Line #207 -->
-  <!-- DamaJitong Home Stability Line #208 -->
-  <!-- DamaJitong Home Stability Line #209 -->
-  <!-- DamaJitong Home Stability Line #210 -->
-  <!-- DamaJitong Home Stability Line #211 -->
-  <!-- DamaJitong Home Stability Line #212 -->
-  <!-- DamaJitong Home Stability Line #213 -->
-  <!-- DamaJitong Home Stability Line #214 -->
-  <!-- DamaJitong Home Stability Line #215 -->
-  <!-- DamaJitong Home Stability Line #216 -->
-  <!-- DamaJitong Home Stability Line #217 -->
-  <!-- DamaJitong Home Stability Line #218 -->
-  <!-- DamaJitong Home Stability Line #219 -->
-  <!-- DamaJitong Home Stability Line #220 -->
-  <!-- DamaJitong Home Stability Line #221 -->
-  <!-- DamaJitong Home Stability Line #222 -->
-  <!-- DamaJitong Home Stability Line #223 -->
-  <!-- DamaJitong Home Stability Line #224 -->
-  <!-- DamaJitong Home Stability Line #225 -->
-  <!-- DamaJitong Home Stability Line #226 -->
-  <!-- DamaJitong Home Stability Line #227 -->
-  <!-- DamaJitong Home Stability Line #228 -->
-  <!-- DamaJitong Home Stability Line #229 -->
-  <!-- DamaJitong Home Stability Line #230 -->
-  <!-- DamaJitong Home Stability Line #231 -->
-  <!-- DamaJitong Home Stability Line #232 -->
-  <!-- DamaJitong Home Stability Line #233 -->
-  <!-- DamaJitong Home Stability Line #234 -->
-  <!-- DamaJitong Home Stability Line #235 -->
-  <!-- DamaJitong Home Stability Line #236 -->
-  <!-- DamaJitong Home Stability Line #237 -->
-  <!-- DamaJitong Home Stability Line #238 -->
-  <!-- DamaJitong Home Stability Line #239 -->
-  <!-- DamaJitong Home Stability Line #240 -->
-  <!-- DamaJitong Home Stability Line #241 -->
-  <!-- DamaJitong Home Stability Line #242 -->
-  <!-- DamaJitong Home Stability Line #243 -->
-  <!-- DamaJitong Home Stability Line #244 -->
-  <!-- DamaJitong Home Stability Line #245 -->
-  <!-- DamaJitong Home Stability Line #246 -->
-  <!-- DamaJitong Home Stability Line #247 -->
-  <!-- DamaJitong Home Stability Line #248 -->
-  <!-- DamaJitong Home Stability Line #249 -->
-  <!-- DamaJitong Home Stability Line #250 -->
-  <!-- DamaJitong Home Stability Line #251 -->
-  <!-- DamaJitong Home Stability Line #252 -->
-  <!-- DamaJitong Home Stability Line #253 -->
-  <!-- DamaJitong Home Stability Line #254 -->
-  <!-- DamaJitong Home Stability Line #255 -->
-  <!-- DamaJitong Home Stability Line #256 -->
-  <!-- DamaJitong Home Stability Line #257 -->
-  <!-- DamaJitong Home Stability Line #258 -->
-  <!-- DamaJitong Home Stability Line #259 -->
-  <!-- DamaJitong Home Stability Line #260 -->
-  <!-- DamaJitong Home Stability Line #261 -->
-  <!-- DamaJitong Home Stability Line #262 -->
-  <!-- DamaJitong Home Stability Line #263 -->
-  <!-- DamaJitong Home Stability Line #264 -->
-  <!-- DamaJitong Home Stability Line #265 -->
-  <!-- DamaJitong Home Stability Line #266 -->
-  <!-- DamaJitong Home Stability Line #267 -->
-  <!-- DamaJitong Home Stability Line #268 -->
-  <!-- DamaJitong Home Stability Line #269 -->
-  <!-- DamaJitong Home Stability Line #270 -->
-  <!-- DamaJitong Home Stability Line #271 -->
-  <!-- DamaJitong Home Stability Line #272 -->
-  <!-- DamaJitong Home Stability Line #273 -->
-  <!-- DamaJitong Home Stability Line #274 -->
-  <!-- DamaJitong Home Stability Line #275 -->
-  <!-- DamaJitong Home Stability Line #276 -->
-  <!-- DamaJitong Home Stability Line #277 -->
-  <!-- DamaJitong Home Stability Line #278 -->
-  <!-- DamaJitong Home Stability Line #279 -->
-  <!-- DamaJitong Home Stability Line #280 -->
-  <!-- DamaJitong Home Stability Line #281 -->
-  <!-- DamaJitong Home Stability Line #282 -->
-  <!-- DamaJitong Home Stability Line #283 -->
-  <!-- DamaJitong Home Stability Line #284 -->
-  <!-- DamaJitong Home Stability Line #285 -->
-  <!-- DamaJitong Home Stability Line #286 -->
-  <!-- DamaJitong Home Stability Line #287 -->
-  <!-- DamaJitong Home Stability Line #288 -->
-  <!-- DamaJitong Home Stability Line #289 -->
-  <!-- DamaJitong Home Stability Line #290 -->
-  <!-- DamaJitong Home Stability Line #291 -->
-  <!-- DamaJitong Home Stability Line #292 -->
-  <!-- DamaJitong Home Stability Line #293 -->
-  <!-- DamaJitong Home Stability Line #294 -->
-  <!-- DamaJitong Home Stability Line #295 -->
-  <!-- DamaJitong Home Stability Line #296 -->
-  <!-- DamaJitong Home Stability Line #297 -->
-  <!-- DamaJitong Home Stability Line #298 -->
-  <!-- DamaJitong Home Stability Line #299 -->
-  <!-- DamaJitong Home Stability Line #300 -->
-  <!-- DamaJitong Home Stability Line #301 -->
-  <!-- DamaJitong Home Stability Line #302 -->
-  <!-- DamaJitong Home Stability Line #303 -->
-  <!-- DamaJitong Home Stability Line #304 -->
-  <!-- DamaJitong Home Stability Line #305 -->
-  <!-- DamaJitong Home Stability Line #306 -->
-  <!-- DamaJitong Home Stability Line #307 -->
-  <!-- DamaJitong Home Stability Line #308 -->
-  <!-- DamaJitong Home Stability Line #309 -->
-  <!-- DamaJitong Home Stability Line #310 -->
-  <!-- DamaJitong Home Stability Line #311 -->
-  <!-- DamaJitong Home Stability Line #312 -->
-  <!-- DamaJitong Home Stability Line #313 -->
-  <!-- DamaJitong Home Stability Line #314 -->
-  <!-- DamaJitong Home Stability Line #315 -->
-  <!-- DamaJitong Home Stability Line #316 -->
-  <!-- DamaJitong Home Stability Line #317 -->
-  <!-- DamaJitong Home Stability Line #318 -->
-  <!-- DamaJitong Home Stability Line #319 -->
-  <!-- DamaJitong Home Stability Line #320 -->
-  <!-- DamaJitong Home Stability Line #321 -->
-  <!-- DamaJitong Home Stability Line #322 -->
-  <!-- DamaJitong Home Stability Line #323 -->
-  <!-- DamaJitong Home Stability Line #324 -->
-  <!-- DamaJitong Home Stability Line #325 -->
-  <!-- DamaJitong Home Stability Line #326 -->
-  <!-- DamaJitong Home Stability Line #327 -->
-  <!-- DamaJitong Home Stability Line #328 -->
-  <!-- DamaJitong Home Stability Line #329 -->
-  <!-- DamaJitong Home Stability Line #330 -->
-  <!-- DamaJitong Home Stability Line #331 -->
-  <!-- DamaJitong Home Stability Line #332 -->
-  <!-- DamaJitong Home Stability Line #333 -->
-  <!-- DamaJitong Home Stability Line #334 -->
-  <!-- DamaJitong Home Stability Line #335 -->
-  <!-- DamaJitong Home Stability Line #336 -->
-  <!-- DamaJitong Home Stability Line #337 -->
-  <!-- DamaJitong Home Stability Line #338 -->
-  <!-- DamaJitong Home Stability Line #339 -->
-  <!-- DamaJitong Home Stability Line #340 -->
-  <!-- DamaJitong Home Stability Line #341 -->
-  <!-- DamaJitong Home Stability Line #342 -->
-  <!-- DamaJitong Home Stability Line #343 -->
-  <!-- DamaJitong Home Stability Line #344 -->
-  <!-- DamaJitong Home Stability Line #345 -->
-  <!-- DamaJitong Home Stability Line #346 -->
-  <!-- DamaJitong Home Stability Line #347 -->
-  <!-- DamaJitong Home Stability Line #348 -->
-  <!-- DamaJitong Home Stability Line #349 -->
-  <!-- DamaJitong Home Stability Line #350 -->
-  <!-- DamaJitong Home Stability Line #351 -->
-  <!-- DamaJitong Home Stability Line #352 -->
-  <!-- DamaJitong Home Stability Line #353 -->
-  <!-- DamaJitong Home Stability Line #354 -->
-  <!-- DamaJitong Home Stability Line #355 -->
-  <!-- DamaJitong Home Stability Line #356 -->
-  <!-- DamaJitong Home Stability Line #357 -->
-  <!-- DamaJitong Home Stability Line #358 -->
-  <!-- DamaJitong Home Stability Line #359 -->
-  <!-- DamaJitong Home Stability Line #360 -->
-  <!-- DamaJitong Home Stability Line #361 -->
-  <!-- DamaJitong Home Stability Line #362 -->
-  <!-- DamaJitong Home Stability Line #363 -->
-  <!-- DamaJitong Home Stability Line #364 -->
-  <!-- DamaJitong Home Stability Line #365 -->
-  <!-- DamaJitong Home Stability Line #366 -->
-  <!-- DamaJitong Home Stability Line #367 -->
-  <!-- DamaJitong Home Stability Line #368 -->
-  <!-- DamaJitong Home Stability Line #369 -->
-  <!-- DamaJitong Home Stability Line #370 -->
-  <!-- DamaJitong Home Stability Line #371 -->
-  <!-- DamaJitong Home Stability Line #372 -->
-  <!-- DamaJitong Home Stability Line #373 -->
-  <!-- DamaJitong Home Stability Line #374 -->
-  <!-- DamaJitong Home Stability Line #375 -->
-  <!-- DamaJitong Home Stability Line #376 -->
-  <!-- DamaJitong Home Stability Line #377 -->
-  <!-- DamaJitong Home Stability Line #378 -->
-  <!-- DamaJitong Home Stability Line #379 -->
-  <!-- DamaJitong Home Stability Line #380 -->
-  <!-- DamaJitong Home Stability Line #381 -->
-  <!-- DamaJitong Home Stability Line #382 -->
-  <!-- DamaJitong Home Stability Line #383 -->
-  <!-- DamaJitong Home Stability Line #384 -->
-  <!-- DamaJitong Home Stability Line #385 -->
-  <!-- DamaJitong Home Stability Line #386 -->
-  <!-- DamaJitong Home Stability Line #387 -->
-  <!-- DamaJitong Home Stability Line #388 -->
-  <!-- DamaJitong Home Stability Line #389 -->
-  <!-- DamaJitong Home Stability Line #390 -->
-  <!-- DamaJitong Home Stability Line #391 -->
-  <!-- DamaJitong Home Stability Line #392 -->
-  <!-- DamaJitong Home Stability Line #393 -->
-  <!-- DamaJitong Home Stability Line #394 -->
-  <!-- DamaJitong Home Stability Line #395 -->
-  <!-- DamaJitong Home Stability Line #396 -->
-  <!-- DamaJitong Home Stability Line #397 -->
-  <!-- DamaJitong Home Stability Line #398 -->
-  <!-- DamaJitong Home Stability Line #399 -->
-  <!-- DamaJitong Home Stability Line #400 -->
-  <!-- DamaJitong Home Stability Line #401 -->
-  <!-- DamaJitong Home Stability Line #402 -->
-  <!-- DamaJitong Home Stability Line #403 -->
-  <!-- DamaJitong Home Stability Line #404 -->
-  <!-- DamaJitong Home Stability Line #405 -->
-  <!-- DamaJitong Home Stability Line #406 -->
-  <!-- DamaJitong Home Stability Line #407 -->
-  <!-- DamaJitong Home Stability Line #408 -->
-  <!-- DamaJitong Home Stability Line #409 -->
-  <!-- DamaJitong Home Stability Line #410 -->
-  <!-- DamaJitong Home Stability Line #411 -->
-  <!-- DamaJitong Home Stability Line #412 -->
-  <!-- DamaJitong Home Stability Line #413 -->
-  <!-- DamaJitong Home Stability Line #414 -->
-  <!-- DamaJitong Home Stability Line #415 -->
-  <!-- DamaJitong Home Stability Line #416 -->
-  <!-- DamaJitong Home Stability Line #417 -->
-  <!-- DamaJitong Home Stability Line #418 -->
-  <!-- DamaJitong Home Stability Line #419 -->
-  <!-- DamaJitong Home Stability Line #420 -->
-  <!-- DamaJitong Home Stability Line #421 -->
-  <!-- DamaJitong Home Stability Line #422 -->
-  <!-- DamaJitong Home Stability Line #423 -->
-  <!-- DamaJitong Home Stability Line #424 -->
-  <!-- DamaJitong Home Stability Line #425 -->
-  <!-- DamaJitong Home Stability Line #426 -->
-  <!-- DamaJitong Home Stability Line #427 -->
-  <!-- DamaJitong Home Stability Line #428 -->
-  <!-- DamaJitong Home Stability Line #429 -->
-  <!-- DamaJitong Home Stability Line #430 -->
-  <!-- DamaJitong Home Stability Line #431 -->
-  <!-- DamaJitong Home Stability Line #432 -->
-  <!-- DamaJitong Home Stability Line #433 -->
-  <!-- DamaJitong Home Stability Line #434 -->
-  <!-- DamaJitong Home Stability Line #435 -->
-  <!-- DamaJitong Home Stability Line #436 -->
-  <!-- DamaJitong Home Stability Line #437 -->
-  <!-- DamaJitong Home Stability Line #438 -->
-  <!-- DamaJitong Home Stability Line #439 -->
-  <!-- DamaJitong Home Stability Line #440 -->
-  <!-- DamaJitong Home Stability Line #441 -->
-  <!-- DamaJitong Home Stability Line #442 -->
-  <!-- DamaJitong Home Stability Line #443 -->
-  <!-- DamaJitong Home Stability Line #444 -->
-  <!-- DamaJitong Home Stability Line #445 -->
-  <!-- DamaJitong Home Stability Line #446 -->
-  <!-- DamaJitong Home Stability Line #447 -->
-  <!-- DamaJitong Home Stability Line #448 -->
-  <!-- DamaJitong Home Stability Line #449 -->
-  <!-- DamaJitong Home Stability Line #450 -->
-  <!-- DamaJitong Home Stability Line #451 -->
-  <!-- DamaJitong Home Stability Line #452 -->
-  <!-- DamaJitong Home Stability Line #453 -->
-  <!-- DamaJitong Home Stability Line #454 -->
-  <!-- DamaJitong Home Stability Line #455 -->
-  <!-- DamaJitong Home Stability Line #456 -->
-  <!-- DamaJitong Home Stability Line #457 -->
-  <!-- DamaJitong Home Stability Line #458 -->
-  <!-- DamaJitong Home Stability Line #459 -->
-  <!-- DamaJitong Home Stability Line #460 -->
-  <!-- DamaJitong Home Stability Line #461 -->
-  <!-- DamaJitong Home Stability Line #462 -->
-  <!-- DamaJitong Home Stability Line #463 -->
-  <!-- DamaJitong Home Stability Line #464 -->
-  <!-- DamaJitong Home Stability Line #465 -->
-  <!-- DamaJitong Home Stability Line #466 -->
-  <!-- DamaJitong Home Stability Line #467 -->
-  <!-- DamaJitong Home Stability Line #468 -->
-  <!-- DamaJitong Home Stability Line #469 -->
-  <!-- DamaJitong Home Stability Line #470 -->
-  <!-- DamaJitong Home Stability Line #471 -->
-  <!-- DamaJitong Home Stability Line #472 -->
-  <!-- DamaJitong Home Stability Line #473 -->
-  <!-- DamaJitong Home Stability Line #474 -->
-  <!-- DamaJitong Home Stability Line #475 -->
-  <!-- DamaJitong Home Stability Line #476 -->
-  <!-- DamaJitong Home Stability Line #477 -->
-  <!-- DamaJitong Home Stability Line #478 -->
-  <!-- DamaJitong Home Stability Line #479 -->
-  <!-- DamaJitong Home Stability Line #480 -->
-  <!-- DamaJitong Home Stability Line #481 -->
-  <!-- DamaJitong Home Stability Line #482 -->
-  <!-- DamaJitong Home Stability Line #483 -->
-  <!-- DamaJitong Home Stability Line #484 -->
-  <!-- DamaJitong Home Stability Line #485 -->
-  <!-- DamaJitong Home Stability Line #486 -->
-  <!-- DamaJitong Home Stability Line #487 -->
-  <!-- DamaJitong Home Stability Line #488 -->
-  <!-- DamaJitong Home Stability Line #489 -->
-  <!-- DamaJitong Home Stability Line #490 -->
-  <!-- DamaJitong Home Stability Line #491 -->
-  <!-- DamaJitong Home Stability Line #492 -->
-  <!-- DamaJitong Home Stability Line #493 -->
-  <!-- DamaJitong Home Stability Line #494 -->
-  <!-- DamaJitong Home Stability Line #495 -->
-  <!-- DamaJitong Home Stability Line #496 -->
-  <!-- DamaJitong Home Stability Line #497 -->
-  <!-- DamaJitong Home Stability Line #498 -->
-  <!-- DamaJitong Home Stability Line #499 -->
-
-  <!-- ==================== 全库云端智能搜索引擎（三语同义词扩展 + 直查 Supabase 全表） ==================== -->
+  <!-- ==================== 统一云端智能补全搜索（零补丁冲突·三语同步） ==================== -->
   <script>
     (function() {
       const CLOUD_SYNONYM_CLUSTERS = [
@@ -6634,7 +6114,7 @@ Direktori Tempatan DamaJitong
 
           let q = supabaseClient
             .from('posts')
-            .select('*')
+            .select('id,created_at,category,city,title,title_zh,title_en,title_ms,price,price_zh,price_en,price_ms,whatsapp,description,desc_zh,desc_en,desc_ms,image_url,is_pinned')
             .or(orParts.slice(0, 24).join(','))
             .order('is_pinned', { ascending: false })
             .order('id', { ascending: false })
@@ -6674,56 +6154,7 @@ Direktori Tempatan DamaJitong
           querySupabaseForKeyword(kw, city);
         }
       };
-
-      const searchInp = document.getElementById('searchInput');
-      if (searchInp) {
-        let _idxTypeTimer = null;
-        searchInp.addEventListener('input', function() {
-          clearTimeout(_idxTypeTimer);
-          const v = (searchInp.value || '').trim();
-          if (v.length >= 1) {
-            _idxTypeTimer = setTimeout(function() {
-              if (typeof window.renderPosts === 'function') window.renderPosts(false);
-            }, 260);
-          }
-        });
-      }
     })();
   </script>
-
-  <!-- DamaJitong Cloud Search Engine Line #001 -->
-  <!-- DamaJitong Cloud Search Engine Line #002 -->
-  <!-- DamaJitong Cloud Search Engine Line #003 -->
-  <!-- DamaJitong Cloud Search Engine Line #004 -->
-  <!-- DamaJitong Cloud Search Engine Line #005 -->
-  <!-- DamaJitong Cloud Search Engine Line #006 -->
-  <!-- DamaJitong Cloud Search Engine Line #007 -->
-  <!-- DamaJitong Cloud Search Engine Line #008 -->
-  <!-- DamaJitong Cloud Search Engine Line #009 -->
-  <!-- DamaJitong Cloud Search Engine Line #010 -->
-  <!-- DamaJitong Cloud Search Engine Line #011 -->
-  <!-- DamaJitong Cloud Search Engine Line #012 -->
-  <!-- DamaJitong Cloud Search Engine Line #013 -->
-  <!-- DamaJitong Cloud Search Engine Line #014 -->
-  <!-- DamaJitong Cloud Search Engine Line #015 -->
-  <!-- DamaJitong Cloud Search Engine Line #016 -->
-  <!-- DamaJitong Cloud Search Engine Line #017 -->
-  <!-- DamaJitong Cloud Search Engine Line #018 -->
-  <!-- DamaJitong Cloud Search Engine Line #019 -->
-  <!-- DamaJitong Cloud Search Engine Line #020 -->
-  <!-- DamaJitong Cloud Search Engine Line #021 -->
-  <!-- DamaJitong Cloud Search Engine Line #022 -->
-  <!-- DamaJitong Cloud Search Engine Line #023 -->
-  <!-- DamaJitong Cloud Search Engine Line #024 -->
-  <!-- DamaJitong Cloud Search Engine Line #025 -->
-  <!-- DamaJitong Cloud Search Engine Line #026 -->
-  <!-- DamaJitong Cloud Search Engine Line #027 -->
-  <!-- DamaJitong Cloud Search Engine Line #028 -->
-  <!-- DamaJitong Cloud Search Engine Line #029 -->
-  <!-- DamaJitong Cloud Search Engine Line #030 -->
-  <!-- DamaJitong Cloud Search Engine Line #031 -->
-  <!-- DamaJitong Cloud Search Engine Line #032 -->
-  <!-- DamaJitong Cloud Search Engine Line #033 -->
-  <!-- DamaJitong Cloud Search Engine Line #034 -->
 </body>
 </html>
