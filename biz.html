@@ -1777,5 +1777,141 @@
       }
     });
   </script>
+
+  <!-- ==================== Grab 双列大图卡片视觉升级层（完整保留原 1781 行逻辑） ==================== -->
+  <script>
+    (function() {
+      const listEl = document.getElementById('bizListContainer');
+      if (listEl) {
+        listEl.className = 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 md:gap-4';
+      }
+
+      const CHANNEL_COVER_STYLE = {
+        food: { bg: 'from-orange-400 via-amber-500 to-red-500', icon: '🍜', tag: '美食餐饮' },
+        auto: { bg: 'from-emerald-500 via-teal-600 to-cyan-700', icon: '🚗', tag: '汽车出行' },
+        clinic: { bg: 'from-teal-400 via-emerald-500 to-green-600', icon: '🏥', tag: '医疗健康' },
+        home_fix: { bg: 'from-blue-500 via-indigo-600 to-violet-700', icon: '🛠️', tag: '居家维修' },
+        reno: { bg: 'from-amber-400 via-orange-500 to-red-500', icon: '🏠', tag: '装修建材' },
+        beauty: { bg: 'from-pink-400 via-rose-500 to-red-500', icon: '💇', tag: '丽人美业' },
+        mart: { bg: 'from-sky-400 via-blue-500 to-indigo-600', icon: '🛒', tag: '购物商超' },
+        biz_pro: { bg: 'from-violet-500 via-purple-600 to-indigo-700', icon: '💼', tag: '专业商务' },
+        education: { bg: 'from-indigo-400 via-blue-500 to-sky-600', icon: '🎓', tag: '教育培训' },
+        other: { bg: 'from-slate-600 via-slate-700 to-zinc-800', icon: '🏪', tag: '本地商户' }
+      };
+
+      const _origPaintBizSlice = window.paintBizSlice;
+      window.paintBizSlice = function() {
+        const ui = BIZ_UI[currentLang] || BIZ_UI.zh;
+        const box = document.getElementById('bizListContainer');
+        if (!box) return;
+        box.className = 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 md:gap-4';
+        const moreWrap = document.getElementById('bizLoadMoreWrap');
+        const moreBtn = document.getElementById('bizLoadMoreBtn');
+        const slice = Array.isArray(filteredRows) ? filteredRows.slice(0, bizLimit) : [];
+
+        box.innerHTML = slice.map(p => {
+          const imgs = p._imgs || extractImages(p);
+          const mType = p._type || (typeof classifyRecord === 'function' ? classifyRecord(p).ch : 'other');
+          const cStyle = CHANNEL_COVER_STYLE[mType] || CHANNEL_COVER_STYLE.other;
+
+          let title = (currentLang === 'en' ? p.title_en : (currentLang === 'ms' ? p.title_ms : p.title_zh)) || p.title || '';
+          if (currentLang !== 'zh' && title) {
+            title = title.replace(/【([^】]+)】/g, (_, inner) => `[${translateBizTagLabel(inner, currentLang)}] `)
+              .replace(/\[([^\]]+)\]/g, (_, inner) => `[${translateBizTagLabel(inner, currentLang)}]`)
+              .replace(/\s{2,}/g, ' ').trim();
+          }
+          const cleanTitle = title.replace(/^【[^】]+】\s*/g, '').replace(/^\[[^\]]+\]\s*/g, '') || title;
+          const price = (currentLang === 'en' ? p.price_en : (currentLang === 'ms' ? p.price_ms : p.price_zh)) || p.price || '';
+          let cityLabel = getLocalizedStateName(p._displayCity || p.city || '全马', currentLang);
+          if (currentLang !== 'zh' && cityLabel.includes('槟城/威南')) {
+            cityLabel = currentLang === 'ms' ? 'Pulau Pinang / Seberang Selatan' : 'Penang / South Seberang Perai';
+          }
+
+          const hasMobile = p._hasMobile !== undefined ? p._hasMobile : (String(p.whatsapp || '').trim() !== 'NO_PHONE' && normPhone(p.whatsapp || '').startsWith('601'));
+          const digits = p._waDigits || (hasMobile ? normPhone(p.whatsapp || '') : OFFICIAL_WA);
+          const waUrl = `https://wa.me/${digits}?text=${encodeURIComponent(cleanTitle)}`;
+          const ratingVal = p.is_pinned ? '4.9' : (4.5 + ((Number(p.id) || 3) % 5) * 0.1).toFixed(1);
+          const distBadge = typeof p._dist === 'number' ? fmtDist(p._dist, p._distExact) : `📍 ${cityLabel}`;
+          const topBadge = p.is_pinned
+            ? (currentLang === 'en' ? 'Featured' : (currentLang === 'ms' ? 'Tajaan' : '精选推荐'))
+            : translateBizTagLabel(p._tag || cStyle.tag, currentLang);
+
+          const isOpenNow = p._hours && (p._hours.state === 'open' || p._hours.state === '24h');
+          const openPill = isOpenNow
+            ? `<span class="bg-emerald-500/90 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full">${ui.statusOpen}</span>`
+            : '';
+
+          const coverHtml = imgs[0]
+            ? `<img src="${imgs[0]}" alt="${cleanTitle}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />`
+            : `<div class="w-full h-full bg-gradient-to-br ${cStyle.bg} flex flex-col items-center justify-center text-white p-3 relative overflow-hidden">
+                 <div class="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-white/15"></div>
+                 <div class="absolute -left-3 -top-3 w-14 h-14 rounded-full bg-black/10"></div>
+                 <span class="text-4xl drop-shadow-sm mb-1.5">${cStyle.icon}</span>
+                 <span class="text-[10px] font-extrabold bg-black/25 px-2.5 py-0.5 rounded-full">${topBadge}</span>
+               </div>`;
+
+          const isSaved = savedBizIds.has(String(p.id));
+
+          return `
+            <div class="group card-elevated bg-white rounded-2xl overflow-hidden shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-md border ${p.is_pinned ? 'border-amber-300' : 'border-slate-200/70'} flex flex-col justify-between">
+              <div>
+                <a href="/detail.html?id=${p.id}" class="block relative aspect-square w-full bg-slate-100 overflow-hidden">
+                  ${coverHtml}
+                  <div class="absolute top-2 left-2 flex items-center gap-1 flex-wrap max-w-[80%]">
+                    <span class="${p.is_pinned ? 'bg-slate-900/85 text-amber-300' : 'bg-black/60 text-white'} glass-pill text-[10px] font-extrabold px-2 py-0.5 rounded-full truncate">
+                      ${topBadge}
+                    </span>
+                    ${openPill}
+                  </div>
+                  <button type="button" onclick="toggleBizFav('${p.id}', event)" title="Save"
+                          class="absolute top-2 right-2 w-7 h-7 rounded-full glass-pill flex items-center justify-center text-xs font-bold shadow-xs transition ${isSaved ? 'bg-amber-400 text-slate-950' : 'bg-black/50 text-white hover:bg-black/70'}">
+                    ${isSaved ? '★' : '☆'}
+                  </button>
+                  <div class="absolute bottom-2 left-2 max-w-[88%] bg-gradient-to-r from-orange-500 to-red-500 text-white text-[10px] font-black px-2 py-0.5 rounded-md shadow-xs truncate">
+                    ${price}
+                  </div>
+                </a>
+
+                <a href="/detail.html?id=${p.id}" class="block p-2.5 pb-1.5">
+                  <h3 class="font-extrabold text-slate-900 text-[13px] leading-[1.35] line-clamp-2 min-h-[2.3rem]">
+                    ${cleanTitle}
+                  </h3>
+                </a>
+              </div>
+
+              <div class="px-2.5 pb-2.5 pt-1 space-y-2">
+                <div class="flex items-center justify-between gap-1 text-[10.5px] text-slate-500">
+                  <span class="inline-flex items-center gap-0.5 font-bold text-slate-700 shrink-0">
+                    <span class="text-amber-400">★</span> ${ratingVal}
+                  </span>
+                  <span class="truncate text-right font-medium text-slate-500">${distBadge}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-100 text-[10.5px] font-bold">
+                  <a href="/detail.html?id=${p.id}" class="py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-center truncate transition">
+                    ${ui.navDetail}
+                  </a>
+                  <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-center truncate transition">
+                    ${hasMobile ? ui.waConsult : ui.claimConsult}
+                  </a>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        if (filteredRows.length > bizLimit && moreWrap && moreBtn) {
+          moreWrap.classList.remove('hidden');
+          moreBtn.textContent = ui.loadMore(filteredRows.length - bizLimit);
+        } else if (moreWrap) {
+          moreWrap.classList.add('hidden');
+        }
+      };
+
+      if (Array.isArray(window.filteredRows) && window.filteredRows.length > 0) {
+        window.paintBizSlice();
+      }
+    })();
+  </script>
+
 </body>
 </html>
