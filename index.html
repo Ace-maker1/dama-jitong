@@ -6063,5 +6063,230 @@ Direktori Tempatan DamaJitong
   }
 })();
 </script>
+
+  <!-- ==================== Grab 视觉风格与防超时极速加载增强层 ==================== -->
+  <script>
+    (function() {
+      const GRAB_TILES = [
+        {
+          key: 'food', cat: '本地优惠', filterMode: 'type_food',
+          zh: '美食餐饮', en: 'Food & Dining', ms: 'Makanan',
+          badge: { zh: '热门', en: 'HOT', ms: 'HOT', bg: 'bg-orange-500' },
+          bg: 'from-orange-50 to-amber-100/90 border-orange-200/80',
+          svg: `<defs><linearGradient id="gBowl2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FB923C"/><stop offset="100%" stop-color="#EA580C"/></linearGradient></defs>
+                <ellipse cx="18" cy="15" rx="9" ry="3.5" fill="#FDE68A"/>
+                <path d="M13 13c1.5-2.5 3.5-2.5 5 0s3.5 2.5 5 0" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="22.5" cy="13.5" r="2.3" fill="#EF4444"/><circle cx="22.5" cy="13.5" r="1" fill="#FEF08A"/>
+                <path d="M8 16h20c0 6.5-4.5 11-10 11S8 22.5 8 16z" fill="url(#gBowl2)"/>
+                <rect x="13" y="27" width="10" height="2.2" rx="1.1" fill="#C2410C"/>
+                <path d="M14 9c0-1.5 1-2.5 0-4M18 8.5c0-1.5 1-2.5 0-4M22 9c0-1.5 1-2.5 0-4" stroke="#F97316" stroke-width="1.5" stroke-linecap="round"/>`
+        },
+        {
+          key: 'auto', cat: '本地优惠', filterMode: 'type_auto',
+          zh: '汽车出行', en: 'Auto Care', ms: 'Bengkel Kereta',
+          badge: null,
+          bg: 'from-emerald-50 to-teal-100/90 border-emerald-200/80',
+          svg: `<defs><linearGradient id="gCar2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10B981"/><stop offset="100%" stop-color="#047857"/></linearGradient></defs>
+                <ellipse cx="18" cy="27.5" rx="11" ry="2" fill="#A7F3D0"/>
+                <path d="M8 18.5l2.6-6.2C11.2 11 12.4 10 13.9 10h8.2c1.5 0 2.7 1 3.3 2.3L28 18.5v6c0 1.1-.9 2-2 2h-1.5a2 2 0 01-2-2v-1h-9v1a2 2 0 01-2 2H10a2 2 0 01-2-2v-6z" fill="url(#gCar2)"/>
+                <path d="M12.2 12.2h11.6l1.7 4.8H10.5l1.7-4.8z" fill="#D1FAE5"/>
+                <circle cx="12.2" cy="20.2" r="1.8" fill="#FEF08A"/><circle cx="23.8" cy="20.2" r="1.8" fill="#FEF08A"/>
+                <rect x="15.5" y="19.5" width="5" height="1.6" rx="0.8" fill="#6EE7B7"/>`
+        },
+        {
+          key: 'clinic', cat: '本地优惠', filterMode: 'type_clinic',
+          zh: '医疗健康', en: 'Clinic & Health', ms: 'Klinik & Kesihatan',
+          badge: null,
+          bg: 'from-teal-50 to-cyan-100/90 border-teal-200/80',
+          svg: `<defs><linearGradient id="gMed2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#14B8A6"/><stop offset="100%" stop-color="#0F766E"/></linearGradient></defs>
+                <rect x="8" y="11" width="20" height="16" rx="4.5" fill="url(#gMed2)"/>
+                <path d="M14 11V9a2 2 0 012-2h4a2 2 0 012 2v2" stroke="#0F766E" stroke-width="2.2"/>
+                <path d="M16.5 14.5h3v3h3v3h-3v3h-3v-3h-3v-3h3v-3z" fill="#FFFFFF"/>`
+        },
+        {
+          key: 'home_fix', cat: '本地优惠', filterMode: 'type_home_fix',
+          zh: '居家维修', en: 'Home Repair', ms: 'Baik Pulih',
+          badge: null,
+          bg: 'from-blue-50 to-indigo-100/90 border-blue-200/80',
+          svg: `<defs><linearGradient id="gTool2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient></defs>
+                <path d="M22.8 9.2a5.2 5.2 0 00-6.8 6.8l-6.6 6.6a2.2 2.2 0 003.1 3.1l6.6-6.6a5.2 5.2 0 006.8-6.8l-3 3-2.5-2.5 3.4-3.6z" fill="url(#gTool2)"/>
+                <circle cx="11.2" cy="24.2" r="1" fill="#DBEAFE"/>`
+        },
+        {
+          key: 'reno', cat: '本地优惠', filterMode: 'type_reno',
+          zh: '装修建材', en: 'Renovation', ms: 'Ubah Suai',
+          badge: null,
+          bg: 'from-amber-50 to-yellow-100/90 border-amber-200/80',
+          svg: `<defs><linearGradient id="gReno2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#D97706"/></linearGradient></defs>
+                <path d="M18 7L7 15.5V28h7.5v-7h7v7H29V15.5L18 7z" fill="url(#gReno2)"/>
+                <path d="M6 16L18 6.5 30 16" stroke="#B45309" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="15.5" y="13" width="5" height="4" rx="1" fill="#FEF3C7"/>`
+        },
+        {
+          key: 'beauty', cat: '本地优惠', filterMode: 'type_beauty',
+          zh: '丽人美业', en: 'Beauty & Spa', ms: 'Kecantikan',
+          badge: null,
+          bg: 'from-pink-50 to-rose-100/90 border-pink-200/80',
+          svg: `<defs><linearGradient id="gBty2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#EC4899"/><stop offset="100%" stop-color="#BE185D"/></linearGradient></defs>
+                <circle cx="18" cy="14.5" r="6.5" fill="url(#gBty2)"/>
+                <circle cx="18" cy="14.5" r="4.3" fill="#FCE7F3"/>
+                <path d="M16 21h4l1 6.5h-6L16 21z" fill="#DB2777"/>
+                <path d="M24 9l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2z" fill="#F43F5E"/>`
+        },
+        {
+          key: 'mart', cat: '本地优惠', filterMode: 'type_mart',
+          zh: '购物商超', en: 'Retail & Mart', ms: 'Pasar & Kedai',
+          badge: { zh: '省钱', en: 'SAVE', ms: 'JIMAT', bg: 'bg-emerald-600' },
+          bg: 'from-sky-50 to-cyan-100/90 border-sky-200/80',
+          svg: `<defs><linearGradient id="gMart2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#0369A1"/></linearGradient></defs>
+                <path d="M14 12V10a4 4 0 018 0v2" stroke="#0284C7" stroke-width="2.3" stroke-linecap="round"/>
+                <path d="M9.5 12h17l-1.4 14.5a2 2 0 01-2 1.8H12.9a2 2 0 01-2-1.8L9.5 12z" fill="url(#gMart2)"/>
+                <circle cx="15" cy="15.5" r="1.2" fill="#BAE6FD"/><circle cx="21" cy="15.5" r="1.2" fill="#BAE6FD"/>
+                <path d="M15 20.5c1.5 1.5 4.5 1.5 6 0" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>`
+        },
+        {
+          key: 'biz_pro', cat: '本地优惠', filterMode: 'type_pro',
+          zh: '专业商务', en: 'Business & Legal', ms: 'Khidmat Profesional',
+          badge: null,
+          bg: 'from-violet-50 to-purple-100/90 border-violet-200/80',
+          svg: `<defs><linearGradient id="gPro2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#6D28D9"/></linearGradient></defs>
+                <rect x="8.5" y="12" width="19" height="14.5" rx="3.5" fill="url(#gPro2)"/>
+                <path d="M14.5 12v-2a1.5 1.5 0 011.5-1.5h4A1.5 1.5 0 0121.5 10v2" stroke="#5B21B6" stroke-width="2"/>
+                <path d="M8.5 18h19" stroke="#DDD6FE" stroke-width="1.6"/>
+                <rect x="16" y="16.5" width="4" height="3" rx="1" fill="#FDE047"/>`
+        },
+        {
+          key: 'education', cat: '本地优惠', filterMode: 'type_edu',
+          zh: '教育培训', en: 'Education', ms: 'Pendidikan',
+          badge: null,
+          bg: 'from-indigo-50 to-blue-100/90 border-indigo-200/80',
+          svg: `<defs><linearGradient id="gEdu2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366F1"/><stop offset="100%" stop-color="#3730A3"/></linearGradient></defs>
+                <path d="M18 8L6 14l12 6 12-6L18 8z" fill="url(#gEdu2)"/>
+                <path d="M11 17.5v5c0 2 3.2 3.5 7 3.5s7-1.5 7-3.5v-5l-7 3.5-7-3.5z" fill="#818CF8"/>
+                <path d="M28 15v7" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="28" cy="23" r="1.4" fill="#F59E0B"/>`
+        },
+        {
+          key: 'all', cat: '全部', filterMode: 'all',
+          zh: '全部信息', en: 'All Listings', ms: 'Semua',
+          badge: null,
+          bg: 'from-slate-100 to-gray-200/90 border-slate-300/80',
+          svg: `<rect x="9" y="9" width="7.5" height="7.5" rx="2.2" fill="#0F172A"/>
+                <rect x="19.5" y="9" width="7.5" height="7.5" rx="2.2" fill="#EF4444"/>
+                <rect x="9" y="19.5" width="7.5" height="7.5" rx="2.2" fill="#F59E0B"/>
+                <rect x="19.5" y="19.5" width="7.5" height="7.5" rx="2.2" fill="#10B981"/>`
+        }
+      ];
+
+      window.renderPortalIconGrid = function() {
+        const grid = document.getElementById('portalIconGrid');
+        if (!grid) return;
+        grid.innerHTML = GRAB_TILES.map(tile => {
+          const isActive = activePortalKey === tile.key;
+          const label = tile[currentLang] || tile.zh;
+          const badgeText = tile.badge ? (tile.badge[currentLang] || tile.badge.zh) : '';
+          const badgeHtml = badgeText
+            ? `<span class="absolute -top-1.5 -right-1.5 ${tile.badge.bg} text-white text-[9px] font-black px-1.5 py-0.5 rounded-full shadow-xs leading-none">${badgeText}</span>`
+            : '';
+          return `
+            <button type="button" onclick="selectPortalTile('${tile.cat}', '${tile.filterMode}', '${tile.key}')"
+                    class="flex flex-col items-center group focus:outline-none">
+              <div style="animation-delay: ${(Math.abs(tile.key.charCodeAt(0)) % 5) * 0.25}s;" class="relative anim-icon-idle w-13 h-13 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br ${tile.bg} border flex items-center justify-center shadow-[0_3px_10px_rgba(15,23,42,0.06)] transition-transform group-hover:scale-110 group-active:scale-95 ${isActive ? 'ring-2 ring-offset-2 ring-red-500 scale-105' : ''}">
+                ${badgeHtml}
+                <svg class="anim-wiggle w-9 h-9 md:w-10 md:h-10" viewBox="0 0 36 36" fill="none">${tile.svg}</svg>
+              </div>
+              <span class="text-[11px] md:text-xs mt-1.5 leading-tight truncate max-w-full ${isActive ? 'font-black text-red-600' : 'font-bold text-slate-800 group-hover:text-red-600'}">${label}</span>
+            </button>
+          `;
+        }).join('');
+        if (typeof renderSubCategoryCapsuleBar === 'function') renderSubCategoryCapsuleBar();
+      };
+
+      const postListEl = document.getElementById('postList');
+      if (postListEl) {
+        postListEl.className = 'px-3 md:px-0 grid grid-cols-2 md:grid-cols-3 gap-2.5 md:gap-4';
+      }
+
+      window.createPostCardHTML = function(post) {
+        const t = I18N[currentLang];
+        const vis = getCategoryVisual(post.category, post);
+        const displayCat = t.cats[post.category] || post.category;
+        const displayCity = getRegionDisplayName(post.city, currentLang);
+        const photos = extractPostImages(post);
+
+        const rawLocTitle =
+          (currentLang === 'en' ? post.title_en : (currentLang === 'ms' ? post.title_ms : post.title_zh)) ||
+          post.title;
+        const localizedTitle = localizeCardTitle(rawLocTitle, currentLang, post)
+          .replace(/^【[^】]+】\s*/g, '')
+          .replace(/^\[[^\]]+\]\s*/g, '');
+        const localizedPrice =
+          (currentLang === 'en' ? post.price_en : (currentLang === 'ms' ? post.price_ms : post.price_zh)) ||
+          post.price;
+
+        const distText = typeof post._distKm === 'number'
+          ? formatShortDist(post._distKm)
+          : displayCity;
+        const pseudoRating = post.is_pinned
+          ? '4.9'
+          : (4.5 + ((Number(post.id) || 3) % 5) * 0.1).toFixed(1);
+        const topLeftTag = post.is_pinned
+          ? (currentLang === 'en' ? 'Featured' : (currentLang === 'ms' ? 'Tajaan' : '精选推荐'))
+          : (vis.label || displayCat);
+        const promoRibbonText = (localizedPrice && localizedPrice !== '到店咨询 / 实惠价' && localizedPrice !== 'Visit Store' && localizedPrice !== 'Rujuk Kedai')
+          ? localizedPrice
+          : (post.promo_text || localizedPrice || displayCat);
+        const multiBadgeHTML = photos.length > 1
+          ? `<span class="absolute top-2 right-2 bg-black/60 glass-pill text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">1/${photos.length}</span>`
+          : '';
+        const coverVisualHTML = photos.length > 0
+          ? `<img src="${photos[0]}" alt="${localizedTitle}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />`
+          : `<div class="w-full h-full bg-gradient-to-br ${vis.bg} flex flex-col items-center justify-center text-white p-3 relative overflow-hidden">
+               <div class="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-white/15"></div>
+               <div class="absolute -left-3 -top-3 w-14 h-14 rounded-full bg-black/10"></div>
+               <span class="text-4xl drop-shadow-sm mb-1.5">${vis.icon}</span>
+               <span class="text-[10px] font-extrabold bg-black/25 px-2.5 py-0.5 rounded-full tracking-wide">${vis.label}</span>
+             </div>`;
+
+        return `
+          <div onclick="openDetailModal(${post.id})" class="group card-elevated bg-white rounded-2xl overflow-hidden shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-md border ${post.is_pinned ? 'border-amber-300' : 'border-slate-200/70'} flex flex-col justify-between cursor-pointer">
+            <div>
+              <div class="relative aspect-square w-full bg-slate-100 overflow-hidden">
+                ${coverVisualHTML}
+                <span class="absolute top-2 left-2 ${post.is_pinned ? 'bg-slate-900/85 text-amber-300' : 'bg-black/60 text-white'} glass-pill text-[10px] font-extrabold px-2 py-0.5 rounded-full">
+                  ${topLeftTag}
+                </span>
+                ${multiBadgeHTML}
+                <div class="absolute bottom-2 left-2 max-w-[88%] bg-gradient-to-r from-orange-500 to-red-500 text-white text-[10px] font-black px-2 py-0.5 rounded-md shadow-xs truncate">
+                  ${promoRibbonText}
+                </div>
+              </div>
+              <div class="p-2.5 pb-2">
+                <h3 class="font-extrabold text-slate-900 text-[13px] leading-[1.35] line-clamp-2 min-h-[2.3rem]">
+                  ${localizedTitle}
+                </h3>
+              </div>
+            </div>
+            <div class="px-2.5 pb-2.5 pt-1 flex items-center justify-between gap-1 text-[11px] text-slate-500">
+              <span class="inline-flex items-center gap-0.5 font-bold text-slate-700 shrink-0">
+                <span class="text-amber-400">★</span> ${pseudoRating}
+              </span>
+              <span class="truncate text-right text-[10.5px] font-medium text-slate-500">
+                ${vis.icon} ${distText}
+              </span>
+            </div>
+          </div>
+        `;
+      };
+
+      if (typeof window.renderPortalIconGrid === 'function') {
+        window.renderPortalIconGrid();
+        if (Array.isArray(window.allPosts) && window.allPosts.length > 0 && typeof renderPosts === 'function') {
+          renderPosts();
+        }
+      }
+    })();
+  </script>
+
 </body>
 </html>
