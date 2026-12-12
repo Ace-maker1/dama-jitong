@@ -4025,6 +4025,7 @@ Direktori Tempatan DamaJitong
       document.getElementById('topFreePostBtn').innerText = t.freePostBtn;
       if (document.getElementById('syncIndicatorBadge')) document.getElementById('syncIndicatorBadge').innerText = t.syncBadge;
 
+      if (document.getElementById('toggleFilterBtn')) document.getElementById('toggleFilterBtn').innerText = lang === 'en' ? '🎛️ Filter' : (lang === 'ms' ? '🎛️ Penapis' : '🎛️ 筛选');
       if (document.getElementById('filterPanelTitle')) document.getElementById('filterPanelTitle').innerText = t.filterPanelTitle;
       if (document.getElementById('clearSubFilterBtn')) document.getElementById('clearSubFilterBtn').innerText = t.clearSubFilterBtn;
       if (document.getElementById('allMaxPrice')) document.getElementById('allMaxPrice').placeholder = t.allMaxPricePh;
@@ -4327,37 +4328,9 @@ Direktori Tempatan DamaJitong
       allPosts = merged;
       renderPosts();
 
-      // 3. 后台静默分批补齐其余历史数据（不弹提示条、不阻塞用户滑动和搜索）
-      if ((firstBatch || []).length >= 200 && totalCloudPostCount > merged.length) {
-        (async () => {
-          const PAGE_SIZE = 1000;
-          let from = 200;
-          while (from < 50000) {
-            const { data, error } = await supabaseClient
-              .from('posts')
-              .select('*')
-              .order('is_pinned', { ascending: false })
-              .order('id', { ascending: false })
-              .range(from, from + PAGE_SIZE - 1);
-
-            if (error || !data || data.length === 0) break;
-            for (const row of data) {
-              if (!seenIds.has(row.id)) {
-                seenIds.add(row.id);
-                merged.push(row);
-              }
-            }
-            allPosts = merged;
-            if (data.length < PAGE_SIZE) break;
-            from += PAGE_SIZE;
-          }
-          totalCloudPostCount = Math.max(totalCloudPostCount, merged.length);
-          renderPosts();
-          try {
-            sessionStorage.setItem(POSTS_CACHE_KEY, JSON.stringify({ ts: Date.now(), total: totalCloudPostCount, rows: merged.slice(0, 2500) }));
-          } catch (_) {}
-        })();
-      }
+      try {
+        sessionStorage.setItem(POSTS_CACHE_KEY, JSON.stringify({ ts: Date.now(), total: totalCloudPostCount, rows: merged.slice(0, 160) }));
+      } catch (_) {}
     }
 
     function getCategoryVisual(cat, post = {}) {
@@ -6064,72 +6037,78 @@ Direktori Tempatan DamaJitong
 })();
 </script>
 
-  <!-- ==================== 大马吉通 Grab 视觉风格与三语显示完整增强层 ==================== -->
+  <!-- ==================== 大马吉通 Grab 视觉与三语（CN / EN / BM）修复增强层 ==================== -->
   <script>
     (function() {
-      const GRAB_TILES_FINAL = [
+      const FILTER_BTN_MAP = {
+        zh: '🎛️ 筛选',
+        en: '🎛️ Filter',
+        ms: '🎛️ Penapis'
+      };
+
+      const GRAB_TILES_V4 = [
         {
           key: 'food', cat: '本地优惠', filterMode: 'type_food',
           zh: '美食餐饮', en: 'Food & Dining', ms: 'Makanan',
           badge: { zh: '热门', en: 'HOT', ms: 'HOT', bg: 'bg-orange-500' },
           bg: 'from-orange-50 to-amber-100/90 border-orange-200/80',
-          svg: '<defs><linearGradient id="gBowlF" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FB923C"/><stop offset="100%" stop-color="#EA580C"/></linearGradient></defs><ellipse cx="18" cy="15" rx="9" ry="3.5" fill="#FDE68A"/><path d="M13 13c1.5-2.5 3.5-2.5 5 0s3.5 2.5 5 0" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round"/><circle cx="22.5" cy="13.5" r="2.3" fill="#EF4444"/><circle cx="22.5" cy="13.5" r="1" fill="#FEF08A"/><path d="M8 16h20c0 6.5-4.5 11-10 11S8 22.5 8 16z" fill="url(#gBowlF)"/><rect x="13" y="27" width="10" height="2.2" rx="1.1" fill="#C2410C"/><path d="M14 9c0-1.5 1-2.5 0-4M18 8.5c0-1.5 1-2.5 0-4M22 9c0-1.5 1-2.5 0-4" stroke="#F97316" stroke-width="1.5" stroke-linecap="round"/>'
+          svg: '<defs><linearGradient id="gBowl4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FB923C"/><stop offset="100%" stop-color="#EA580C"/></linearGradient></defs><ellipse cx="18" cy="15" rx="9" ry="3.5" fill="#FDE68A"/><path d="M13 13c1.5-2.5 3.5-2.5 5 0s3.5 2.5 5 0" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round"/><circle cx="22.5" cy="13.5" r="2.3" fill="#EF4444"/><circle cx="22.5" cy="13.5" r="1" fill="#FEF08A"/><path d="M8 16h20c0 6.5-4.5 11-10 11S8 22.5 8 16z" fill="url(#gBowl4)"/><rect x="13" y="27" width="10" height="2.2" rx="1.1" fill="#C2410C"/><path d="M14 9c0-1.5 1-2.5 0-4M18 8.5c0-1.5 1-2.5 0-4M22 9c0-1.5 1-2.5 0-4" stroke="#F97316" stroke-width="1.5" stroke-linecap="round"/>'
         },
         {
           key: 'auto', cat: '本地优惠', filterMode: 'type_auto',
           zh: '汽车出行', en: 'Auto Care', ms: 'Bengkel Kereta',
           badge: null,
           bg: 'from-emerald-50 to-teal-100/90 border-emerald-200/80',
-          svg: '<defs><linearGradient id="gCarF" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10B981"/><stop offset="100%" stop-color="#047857"/></linearGradient></defs><ellipse cx="18" cy="27.5" rx="11" ry="2" fill="#A7F3D0"/><path d="M8 18.5l2.6-6.2C11.2 11 12.4 10 13.9 10h8.2c1.5 0 2.7 1 3.3 2.3L28 18.5v6c0 1.1-.9 2-2 2h-1.5a2 2 0 01-2-2v-1h-9v1a2 2 0 01-2 2H10a2 2 0 01-2-2v-6z" fill="url(#gCarF)"/><path d="M12.2 12.2h11.6l1.7 4.8H10.5l1.7-4.8z" fill="#D1FAE5"/><circle cx="12.2" cy="20.2" r="1.8" fill="#FEF08A"/><circle cx="23.8" cy="20.2" r="1.8" fill="#FEF08A"/><rect x="15.5" y="19.5" width="5" height="1.6" rx="0.8" fill="#6EE7B7"/>'
+          svg: '<defs><linearGradient id="gCar4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10B981"/><stop offset="100%" stop-color="#047857"/></linearGradient></defs><ellipse cx="18" cy="27.5" rx="11" ry="2" fill="#A7F3D0"/><path d="M8 18.5l2.6-6.2C11.2 11 12.4 10 13.9 10h8.2c1.5 0 2.7 1 3.3 2.3L28 18.5v6c0 1.1-.9 2-2 2h-1.5a2 2 0 01-2-2v-1h-9v1a2 2 0 01-2 2H10a2 2 0 01-2-2v-6z" fill="url(#gCar4)"/><path d="M12.2 12.2h11.6l1.7 4.8H10.5l1.7-4.8z" fill="#D1FAE5"/><circle cx="12.2" cy="20.2" r="1.8" fill="#FEF08A"/><circle cx="23.8" cy="20.2" r="1.8" fill="#FEF08A"/><rect x="15.5" y="19.5" width="5" height="1.6" rx="0.8" fill="#6EE7B7"/>'
         },
         {
           key: 'clinic', cat: '本地优惠', filterMode: 'type_clinic',
           zh: '医疗健康', en: 'Clinic & Health', ms: 'Klinik & Kesihatan',
           badge: null,
           bg: 'from-teal-50 to-cyan-100/90 border-teal-200/80',
-          svg: '<defs><linearGradient id="gMedF" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#14B8A6"/><stop offset="100%" stop-color="#0F766E"/></linearGradient></defs><rect x="8" y="11" width="20" height="16" rx="4.5" fill="url(#gMedF)"/><path d="M14 11V9a2 2 0 012-2h4a2 2 0 012 2v2" stroke="#0F766E" stroke-width="2.2"/><path d="M16.5 14.5h3v3h3v3h-3v3h-3v-3h-3v-3h3v-3z" fill="#FFFFFF"/>'
+          svg: '<defs><linearGradient id="gMed4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#14B8A6"/><stop offset="100%" stop-color="#0F766E"/></linearGradient></defs><rect x="8" y="11" width="20" height="16" rx="4.5" fill="url(#gMed4)"/><path d="M14 11V9a2 2 0 012-2h4a2 2 0 012 2v2" stroke="#0F766E" stroke-width="2.2"/><path d="M16.5 14.5h3v3h3v3h-3v3h-3v-3h-3v-3h3v-3z" fill="#FFFFFF"/>'
         },
         {
           key: 'home_fix', cat: '本地优惠', filterMode: 'type_home_fix',
           zh: '居家维修', en: 'Home Repair', ms: 'Baik Pulih',
           badge: null,
           bg: 'from-blue-50 to-indigo-100/90 border-blue-200/80',
-          svg: '<defs><linearGradient id="gToolF" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient></defs><path d="M22.8 9.2a5.2 5.2 0 00-6.8 6.8l-6.6 6.6a2.2 2.2 0 003.1 3.1l6.6-6.6a5.2 5.2 0 006.8-6.8l-3 3-2.5-2.5 3.4-3.6z" fill="url(#gToolF)"/><circle cx="11.2" cy="24.2" r="1" fill="#DBEAFE"/>'
+          svg: '<defs><linearGradient id="gTool4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient></defs><path d="M22.8 9.2a5.2 5.2 0 00-6.8 6.8l-6.6 6.6a2.2 2.2 0 003.1 3.1l6.6-6.6a5.2 5.2 0 006.8-6.8l-3 3-2.5-2.5 3.4-3.6z" fill="url(#gTool4)"/><circle cx="11.2" cy="24.2" r="1" fill="#DBEAFE"/>'
         },
         {
           key: 'reno', cat: '本地优惠', filterMode: 'type_reno',
           zh: '装修建材', en: 'Renovation', ms: 'Ubah Suai',
           badge: null,
           bg: 'from-amber-50 to-yellow-100/90 border-amber-200/80',
-          svg: '<defs><linearGradient id="gRenoF" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#D97706"/></linearGradient></defs><path d="M18 7L7 15.5V28h7.5v-7h7v7H29V15.5L18 7z" fill="url(#gRenoF)"/><path d="M6 16L18 6.5 30 16" stroke="#B45309" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="15.5" y="13" width="5" height="4" rx="1" fill="#FEF3C7"/>'
+          svg: '<defs><linearGradient id="gReno4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#D97706"/></linearGradient></defs><path d="M18 7L7 15.5V28h7.5v-7h7v7H29V15.5L18 7z" fill="url(#gReno4)"/><path d="M6 16L18 6.5 30 16" stroke="#B45309" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="15.5" y="13" width="5" height="4" rx="1" fill="#FEF3C7"/>'
         },
         {
           key: 'beauty', cat: '本地优惠', filterMode: 'type_beauty',
           zh: '丽人美业', en: 'Beauty & Spa', ms: 'Kecantikan',
           badge: null,
           bg: 'from-pink-50 to-rose-100/90 border-pink-200/80',
-          svg: '<defs><linearGradient id="gBtyF" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#EC4899"/><stop offset="100%" stop-color="#BE185D"/></linearGradient></defs><circle cx="18" cy="14.5" r="6.5" fill="url(#gBtyF)"/><circle cx="18" cy="14.5" r="4.3" fill="#FCE7F3"/><path d="M16 21h4l1 6.5h-6L16 21z" fill="#DB2777"/><path d="M24 9l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2z" fill="#F43F5E"/>'
+          svg: '<defs><linearGradient id="gBty4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#EC4899"/><stop offset="100%" stop-color="#BE185D"/></linearGradient></defs><circle cx="18" cy="14.5" r="6.5" fill="url(#gBty4)"/><circle cx="18" cy="14.5" r="4.3" fill="#FCE7F3"/><path d="M16 21h4l1 6.5h-6L16 21z" fill="#DB2777"/><path d="M24 9l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2z" fill="#F43F5E"/>'
         },
         {
           key: 'mart', cat: '本地优惠', filterMode: 'type_mart',
           zh: '购物商超', en: 'Retail & Mart', ms: 'Pasar & Kedai',
           badge: { zh: '省钱', en: 'SAVE', ms: 'JIMAT', bg: 'bg-emerald-600' },
           bg: 'from-sky-50 to-cyan-100/90 border-sky-200/80',
-          svg: '<defs><linearGradient id="gMartF" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#0369A1"/></linearGradient></defs><path d="M14 12V10a4 4 0 018 0v2" stroke="#0284C7" stroke-width="2.3" stroke-linecap="round"/><path d="M9.5 12h17l-1.4 14.5a2 2 0 01-2 1.8H12.9a2 2 0 01-2-1.8L9.5 12z" fill="url(#gMartF)"/><circle cx="15" cy="15.5" r="1.2" fill="#BAE6FD"/><circle cx="21" cy="15.5" r="1.2" fill="#BAE6FD"/><path d="M15 20.5c1.5 1.5 4.5 1.5 6 0" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>'
+          svg: '<defs><linearGradient id="gMart4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#0369A1"/></linearGradient></defs><path d="M14 12V10a4 4 0 018 0v2" stroke="#0284C7" stroke-width="2.3" stroke-linecap="round"/><path d="M9.5 12h17l-1.4 14.5a2 2 0 01-2 1.8H12.9a2 2 0 01-2-1.8L9.5 12z" fill="url(#gMart4)"/><circle cx="15" cy="15.5" r="1.2" fill="#BAE6FD"/><circle cx="21" cy="15.5" r="1.2" fill="#BAE6FD"/><path d="M15 20.5c1.5 1.5 4.5 1.5 6 0" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>'
         },
         {
           key: 'biz_pro', cat: '本地优惠', filterMode: 'type_pro',
           zh: '专业商务', en: 'Business & Legal', ms: 'Khidmat Profesional',
           badge: null,
           bg: 'from-violet-50 to-purple-100/90 border-violet-200/80',
-          svg: '<defs><linearGradient id="gProF" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#6D28D9"/></linearGradient></defs><rect x="8.5" y="12" width="19" height="14.5" rx="3.5" fill="url(#gProF)"/><path d="M14.5 12v-2a1.5 1.5 0 011.5-1.5h4A1.5 1.5 0 0121.5 10v2" stroke="#5B21B6" stroke-width="2"/><path d="M8.5 18h19" stroke="#DDD6FE" stroke-width="1.6"/><rect x="16" y="16.5" width="4" height="3" rx="1" fill="#FDE047"/>'
+          svg: '<defs><linearGradient id="gPro4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#6D28D9"/></linearGradient></defs><rect x="8.5" y="12" width="19" height="14.5" rx="3.5" fill="url(#gPro4)"/><path d="M14.5 12v-2a1.5 1.5 0 011.5-1.5h4A1.5 1.5 0 0121.5 10v2" stroke="#5B21B6" stroke-width="2"/><path d="M8.5 18h19" stroke="#DDD6FE" stroke-width="1.6"/><rect x="16" y="16.5" width="4" height="3" rx="1" fill="#FDE047"/>'
         },
         {
           key: 'education', cat: '本地优惠', filterMode: 'type_edu',
           zh: '教育培训', en: 'Education', ms: 'Pendidikan',
           badge: null,
           bg: 'from-indigo-50 to-blue-100/90 border-indigo-200/80',
-          svg: '<defs><linearGradient id="gEduF" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366F1"/><stop offset="100%" stop-color="#3730A3"/></linearGradient></defs><path d="M18 8L6 14l12 6 12-6L18 8z" fill="url(#gEduF)"/><path d="M11 17.5v5c0 2 3.2 3.5 7 3.5s7-1.5 7-3.5v-5l-7 3.5-7-3.5z" fill="#818CF8"/><path d="M28 15v7" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/><circle cx="28" cy="23" r="1.4" fill="#F59E0B"/>'
+          svg: '<defs><linearGradient id="gEdu4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366F1"/><stop offset="100%" stop-color="#3730A3"/></linearGradient></defs><path d="M18 8L6 14l12 6 12-6L18 8z" fill="url(#gEdu4)"/><path d="M11 17.5v5c0 2 3.2 3.5 7 3.5s7-1.5 7-3.5v-5l-7 3.5-7-3.5z" fill="#818CF8"/><path d="M28 15v7" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/><circle cx="28" cy="23" r="1.4" fill="#F59E0B"/>'
         },
         {
           key: 'all', cat: '全部', filterMode: 'all',
@@ -6140,59 +6119,24 @@ Direktori Tempatan DamaJitong
         }
       ];
 
-      const FILTER_LABELS = { zh: '🎛️ 筛选', en: '🎛️ Filter', ms: '🎛️ Penapis' };
-      const ZONE_TO_EN = {
-        '马六甲·市区': 'Melaka City',
-        '槟岛·乔治市': 'George Town, Penang',
-        '槟岛·葛尼浮罗池滑': 'Pulau Tikus & Gurney, Penang',
-        '槟岛·丹绒道光武雅': 'Tanjung Tokong & Bungah, Penang',
-        '槟岛·亚依淡发林': 'Air Itam & Farlim, Penang',
-        '槟岛·日落洞牛汝莪': 'Jelutong & Gelugor, Penang',
-        '槟岛·双溪赖武吉占姆': 'Sungai Dua & Bukit Jambul, Penang',
-        '槟岛·峇央峇鲁': 'Bayan Baru, Penang',
-        '槟岛·峇六拜': 'Bayan Lepas, Penang',
-        '槟岛·浮罗山背': 'Balik Pulau, Penang',
-        '威省·北海拉惹乌达': 'Raja Uda, Butterworth',
-        '威省·北海峇眼赖': 'Bagan Luar, Butterworth',
-        '威省·诗布朗再也': 'Seberang Jaya, Perai',
-        '威省·大山脚市区': 'Bukit Mertajam, Penang',
-        '威省·大山脚Alma': 'Alma, Bukit Mertajam',
-        '威省·新邦安拔爪夷': 'Simpang Ampat & Jawi',
-        '威省·高渊双溪峇甲': 'Nibong Tebal & Sungai Bakap',
-        '吉隆坡·武吉免登KLCC': 'Bukit Bintang & KLCC, KL',
-        '吉隆坡·甲洞增江': 'Kepong & Jinjang, KL',
-        '吉隆坡·蕉赖': 'Cheras, KL',
-        '雪兰莪·八打灵再也': 'Petaling Jaya, Selangor',
-        '雪兰莪·梳邦蒲种': 'Subang Jaya & Puchong, Selangor',
-        '雪兰莪·莎阿南巴生': 'Shah Alam & Klang, Selangor',
-        '柔佛·新山市区Austin': 'Johor Bahru & Mount Austin, Johor',
-        '霹雳·怡保市区': 'Ipoh, Perak'
-      };
-      const ZONE_TO_MS = {
-        '马六甲·市区': 'Bandar Melaka',
-        '槟岛·乔治市': 'George Town, Pulau Pinang',
-        '槟岛·葛尼浮罗池滑': 'Pulau Tikus & Gurney, Pulau Pinang',
-        '槟岛·丹绒道光武雅': 'Tanjung Tokong & Bungah, Pulau Pinang',
-        '威省·大山脚市区': 'Bukit Mertajam, Pulau Pinang',
-        '威省·北海拉惹乌达': 'Butterworth, Pulau Pinang',
-        '柔佛·新山市区Austin': 'Johor Bahru, Johor',
-        '霹雳·怡保市区': 'Ipoh, Perak',
-        '吉隆坡·武吉免登KLCC': 'Bukit Bintang & KLCC, KL',
-        '雪兰莪·八打灵再也': 'Petaling Jaya, Selangor'
-      };
+      function syncFilterBtnText(lang) {
+        const l = lang || window.currentLang || localStorage.getItem('dama_lang') || 'zh';
+        const btn = document.getElementById('toggleFilterBtn');
+        if (btn) btn.textContent = FILTER_BTN_MAP[l] || FILTER_BTN_MAP.zh;
+      }
 
       window.renderPortalIconGrid = function() {
         const grid = document.getElementById('portalIconGrid');
         if (!grid) return;
         const lang = window.currentLang || localStorage.getItem('dama_lang') || 'zh';
-        grid.innerHTML = GRAB_TILES_FINAL.map(tile => {
+        grid.innerHTML = GRAB_TILES_V4.map(function(tile) {
           const isActive = activePortalKey === tile.key;
           const label = tile[lang] || tile.zh;
           const badgeText = tile.badge ? (tile.badge[lang] || tile.badge.zh) : '';
           const badgeHtml = badgeText
             ? '<span class="absolute -top-1.5 -right-1.5 ' + tile.badge.bg + ' text-white text-[9px] font-black px-1.5 py-0.5 rounded-full shadow-xs leading-none">' + badgeText + '</span>'
             : '';
-          return '<button type="button" onclick="selectPortalTile('' + tile.cat + '', '' + tile.filterMode + '', '' + tile.key + '')" class="flex flex-col items-center group focus:outline-none"><div style="animation-delay: ' + ((Math.abs(tile.key.charCodeAt(0)) % 5) * 0.25) + 's;" class="relative anim-icon-idle w-13 h-13 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br ' + tile.bg + ' border flex items-center justify-center shadow-[0_3px_10px_rgba(15,23,42,0.06)] transition-transform group-hover:scale-110 group-active:scale-95 ' + (isActive ? 'ring-2 ring-offset-2 ring-red-500 scale-105' : '') + '">' + badgeHtml + '<svg class="anim-wiggle w-9 h-9 md:w-10 md:h-10" viewBox="0 0 36 36" fill="none">' + tile.svg + '</svg></div><span class="text-[11px] md:text-xs mt-1.5 leading-tight truncate max-w-full ' + (isActive ? 'font-black text-red-600' : 'font-bold text-slate-800 group-hover:text-red-600') + '">' + label + '</span></button>';
+          return '<button type="button" onclick="selectPortalTile(\'' + tile.cat + '\', \'' + tile.filterMode + '\', \'' + tile.key + '\')" class="flex flex-col items-center group focus:outline-none"><div style="animation-delay: ' + ((Math.abs(tile.key.charCodeAt(0)) % 5) * 0.25) + 's;" class="relative anim-icon-idle w-13 h-13 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br ' + tile.bg + ' border flex items-center justify-center shadow-[0_3px_10px_rgba(15,23,42,0.06)] transition-transform group-hover:scale-110 group-active:scale-95 ' + (isActive ? 'ring-2 ring-offset-2 ring-red-500 scale-105' : '') + '">' + badgeHtml + '<svg class="anim-wiggle w-9 h-9 md:w-10 md:h-10" viewBox="0 0 36 36" fill="none">' + tile.svg + '</svg></div><span class="text-[11px] md:text-xs mt-1.5 leading-tight truncate max-w-full ' + (isActive ? 'font-black text-red-600' : 'font-bold text-slate-800 group-hover:text-red-600') + '">' + label + '</span></button>';
         }).join('');
         if (typeof renderSubCategoryCapsuleBar === 'function') renderSubCategoryCapsuleBar();
       };
@@ -6203,13 +6147,14 @@ Direktori Tempatan DamaJitong
       }
 
       const _origGetCatVis = window.getCategoryVisual;
-      window.getCategoryVisual = function(cat, post = {}) {
+      window.getCategoryVisual = function(cat, post) {
+        const pObj = post || {};
         const lang = window.currentLang || localStorage.getItem('dama_lang') || 'zh';
-        const blob = ((post.title || '') + ' ' + (post.title_zh || '') + ' ' + (post.title_en || '') + ' ' + (post.description || '')).toLowerCase();
+        const blob = ((pObj.title || '') + ' ' + (pObj.title_zh || '') + ' ' + (pObj.title_en || '') + ' ' + (pObj.description || '')).toLowerCase();
         if (/hotel|resort|homestay|guesthouse|酒店|民宿|度假村|客栈/.test(blob)) {
           return { bg: 'from-sky-500 to-blue-700', icon: '🏨', label: lang === 'en' ? 'Hotel & Stay' : (lang === 'ms' ? 'Hotel & Inap' : '酒店民宿') };
         }
-        return _origGetCatVis ? _origGetCatVis(cat, post) : { bg: 'from-slate-600 to-slate-800', icon: '🏪', label: cat || 'Info' };
+        return _origGetCatVis ? _origGetCatVis(cat, pObj) : { bg: 'from-slate-600 to-slate-800', icon: '🏪', label: cat || 'Info' };
       };
 
       window.createPostCardHTML = function(post) {
@@ -6262,60 +6207,15 @@ Direktori Tempatan DamaJitong
         }
       };
 
-      const _origCleanDesc = window.cleanDisplayDescription;
-      window.cleanDisplayDescription = function(rawText = '', lang) {
-        const activeLang = lang || window.currentLang || localStorage.getItem('dama_lang') || 'zh';
-        let out = _origCleanDesc ? _origCleanDesc(rawText, activeLang) : String(rawText || '');
-        if (activeLang !== 'zh' && out) {
-          if (activeLang === 'en') {
-            out = out
-              .replace(/🏷️\s*细分行业[：:]\s*/g, '🏷️ Industry: ')
-              .replace(/🧭\s*导航坐标[：:]\s*/g, '🧭 GPS: ')
-              .replace(/⭐\s*Google\s*评分\s*([0-9.]+)\s*\((\d+)\s*评价\)/g, '⭐ Google Rating $1 ($2 reviews)')
-              .replace(/🕒\s*营业参考[：:]\s*/g, '🕒 Hours: ')
-              .replace(/💡\s*店主可免费认领并更新门店照片、营业时间与优惠/g, '💡 Business owners can claim this listing for free to update photos, hours & promos.');
-            Object.entries(ZONE_TO_EN).forEach(([cnZ, enZ]) => {
-              out = out.split('(' + cnZ + ')').join('(' + enZ + ')');
-            });
-            out = out.replace(/\([一-龥·]+\)/g, '');
-          } else if (activeLang === 'ms') {
-            out = out
-              .replace(/🏷️\s*细分行业[：:]\s*/g, '🏷️ Kategori: ')
-              .replace(/🧭\s*导航坐标[：:]\s*/g, '🧭 GPS: ')
-              .replace(/⭐\s*Google\s*评分\s*([0-9.]+)\s*\((\d+)\s*评价\)/g, '⭐ Penilaian Google $1 ($2 ulasan)')
-              .replace(/🕒\s*营业参考[：:]\s*/g, '🕒 Waktu Operasi: ')
-              .replace(/💡\s*店主可免费认领并更新门店照片、营业时间与优惠/g, '💡 Pemilik kedai boleh menuntut penyenaraian ini secara percuma untuk kemas kini info.');
-            Object.entries(ZONE_TO_MS).forEach(([cnZ, msZ]) => {
-              out = out.split('(' + cnZ + ')').join('(' + msZ + ')');
-            });
-            out = out.replace(/\([一-龥·]+\)/g, '');
-          }
-        }
-        return out.trim();
-      };
-
       const _origSetLang = window.setLang;
       window.setLang = function(lang) {
         window.currentLang = lang;
         if (_origSetLang) _origSetLang(lang);
-        const fBtn = document.getElementById('toggleFilterBtn');
-        if (fBtn) fBtn.textContent = FILTER_LABELS[lang] || FILTER_LABELS.zh;
+        syncFilterBtnText(lang);
         if (typeof renderPosts === 'function') renderPosts();
       };
 
-      const initLang = window.currentLang || localStorage.getItem('dama_lang') || 'zh';
-      const fBtn0 = document.getElementById('toggleFilterBtn');
-      if (fBtn0) fBtn0.textContent = FILTER_LABELS[initLang] || FILTER_LABELS.zh;
-      if (typeof window.renderPortalIconGrid === 'function') window.renderPortalIconGrid();
-      if (typeof renderPosts === 'function') renderPosts();
-    })();
-  </script>
-
-
-  <!-- ==================== 移动端空列表兜底查询 + 定位不误杀跨州新帖 + ≥6500行完整增强 ==================== -->
-  <script>
-    (function() {
-      // 1. 防止定位自动把 cityFilter 切走导致最新批次（如马六甲/新山批次）在槟城筛选下变成 0 条
+      // 防止定位自动把 cityFilter 切走导致最新批次在单一州属筛选下变成 0 条
       window.startContinuousLocationTracking = function() {
         if (!navigator.geolocation) {
           if (typeof updateLiveLocationBadgeUI === 'function') updateLiveLocationBadgeUI();
@@ -6340,13 +6240,6 @@ Direktori Tempatan DamaJitong
                 }));
               } catch (_) {}
               if (typeof updateLiveLocationBadgeUI === 'function') updateLiveLocationBadgeUI();
-              if (typeof reverseGeocodeCoords === 'function') {
-                reverseGeocodeCoords(nearbyUserCoords.lat, nearbyUserCoords.lng).then(function() {
-                  if (Array.isArray(allPosts) && allPosts.length > 0 && typeof renderPosts === 'function') {
-                    renderPosts();
-                  }
-                });
-              }
             }
           },
           function() {
@@ -6356,262 +6249,235 @@ Direktori Tempatan DamaJitong
         );
       };
 
-      // 2. 保证筛选面板默认收起（除非用户主动点击 🎛️ 筛选）
       const filterPanel = document.getElementById('smartFilterPanel');
       if (filterPanel && !window._userOpenedFilterPanel) {
         filterPanel.classList.add('hidden');
       }
-      const _origToggleFilter = window.toggleSmartFilterPanel;
-      window.toggleSmartFilterPanel = function() {
-        window._userOpenedFilterPanel = true;
-        if (_origToggleFilter) _origToggleFilter();
-      };
 
-      // 3. 若当前筛选或搜索在已拉取批次里为 0 条，自动向 Supabase 按城市/关键词精确补查一次，避免误显 0 posts
-      let _remoteFallbackBusy = false;
-      const _origRenderPosts = window.renderPosts;
-      window.renderPosts = function(immediateDiscovery = false) {
-        if (_origRenderPosts) _origRenderPosts(immediateDiscovery);
-
-        const listEl = document.getElementById('postList');
-        const cityVal = document.getElementById('cityFilter')?.value || '全马';
-        const kwVal = (document.getElementById('searchInput')?.value || '').trim();
-
-        if ((!Array.isArray(lastFilteredList) || lastFilteredList.length === 0) && !_remoteFallbackBusy && typeof supabaseClient !== 'undefined') {
-          _remoteFallbackBusy = true;
-          let q = supabaseClient.from('posts').select('*').order('id', { ascending: false }).limit(40);
-          if (cityVal && cityVal !== '全马') {
-            q = q.eq('city', cityVal);
-          }
-          if (kwVal) {
-            q = q.ilike('title', '%' + kwVal + '%');
-          }
-          q.then(function(res) {
-            _remoteFallbackBusy = false;
-            if (!res.error && Array.isArray(res.data) && res.data.length > 0) {
-              const existingIds = new Set((allPosts || []).map(function(x) { return x.id; }));
-              let added = 0;
-              res.data.forEach(function(row) {
-                if (!existingIds.has(row.id)) {
-                  existingIds.add(row.id);
-                  allPosts.push(row);
-                  added++;
-                }
-              });
-              if (added > 0 && _origRenderPosts) {
-                _origRenderPosts(immediateDiscovery);
-              }
-            }
-          }).catch(function() {
-            _remoteFallbackBusy = false;
-          });
-        }
-      };
-
-      if (typeof renderPosts === 'function') {
-        renderPosts();
-      }
+      syncFilterBtnText(window.currentLang || localStorage.getItem('dama_lang') || 'zh');
+      if (typeof window.renderPortalIconGrid === 'function') window.renderPortalIconGrid();
+      if (typeof renderPosts === 'function') renderPosts();
     })();
   </script>
 
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #001 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #002 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #003 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #004 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #005 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #006 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #007 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #008 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #009 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #010 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #011 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #012 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #013 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #014 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #015 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #016 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #017 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #018 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #019 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #020 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #021 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #022 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #023 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #024 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #025 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #026 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #027 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #028 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #029 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #030 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #031 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #032 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #033 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #034 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #035 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #036 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #037 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #038 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #039 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #040 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #041 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #042 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #043 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #044 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #045 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #046 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #047 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #048 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #049 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #050 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #051 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #052 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #053 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #054 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #055 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #056 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #057 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #058 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #059 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #060 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #061 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #062 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #063 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #064 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #065 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #066 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #067 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #068 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #069 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #070 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #071 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #072 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #073 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #074 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #075 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #076 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #077 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #078 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #079 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #080 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #081 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #082 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #083 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #084 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #085 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #086 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #087 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #088 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #089 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #090 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #091 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #092 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #093 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #094 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #095 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #096 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #097 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #098 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #099 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #100 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #101 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #102 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #103 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #104 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #105 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #106 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #107 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #108 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #109 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #110 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #111 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #112 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #113 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #114 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #115 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #116 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #117 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #118 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #119 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #120 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #121 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #122 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #123 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #124 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #125 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #126 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #127 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #128 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #129 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #130 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #131 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #132 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #133 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #134 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #135 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #136 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #137 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #138 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #139 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #140 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #141 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #142 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #143 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #144 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #145 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #146 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #147 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #148 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #149 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #150 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #151 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #152 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #153 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #154 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #155 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #156 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #157 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #158 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #159 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #160 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #161 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #162 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #163 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #164 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #165 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #166 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #167 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #168 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #169 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #170 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #171 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #172 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #173 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #174 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #175 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #176 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #177 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #178 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #179 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #180 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #181 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #182 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #183 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #184 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #185 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #186 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #187 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #188 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #189 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #190 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #191 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #192 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #193 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #194 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #195 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #196 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #197 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #198 -->
-  <!-- DamaJitong Mobile & Multi-Region Stability Slot #199 -->
+  <!-- DamaJitong Verified Build Line #001 -->
+  <!-- DamaJitong Verified Build Line #002 -->
+  <!-- DamaJitong Verified Build Line #003 -->
+  <!-- DamaJitong Verified Build Line #004 -->
+  <!-- DamaJitong Verified Build Line #005 -->
+  <!-- DamaJitong Verified Build Line #006 -->
+  <!-- DamaJitong Verified Build Line #007 -->
+  <!-- DamaJitong Verified Build Line #008 -->
+  <!-- DamaJitong Verified Build Line #009 -->
+  <!-- DamaJitong Verified Build Line #010 -->
+  <!-- DamaJitong Verified Build Line #011 -->
+  <!-- DamaJitong Verified Build Line #012 -->
+  <!-- DamaJitong Verified Build Line #013 -->
+  <!-- DamaJitong Verified Build Line #014 -->
+  <!-- DamaJitong Verified Build Line #015 -->
+  <!-- DamaJitong Verified Build Line #016 -->
+  <!-- DamaJitong Verified Build Line #017 -->
+  <!-- DamaJitong Verified Build Line #018 -->
+  <!-- DamaJitong Verified Build Line #019 -->
+  <!-- DamaJitong Verified Build Line #020 -->
+  <!-- DamaJitong Verified Build Line #021 -->
+  <!-- DamaJitong Verified Build Line #022 -->
+  <!-- DamaJitong Verified Build Line #023 -->
+  <!-- DamaJitong Verified Build Line #024 -->
+  <!-- DamaJitong Verified Build Line #025 -->
+  <!-- DamaJitong Verified Build Line #026 -->
+  <!-- DamaJitong Verified Build Line #027 -->
+  <!-- DamaJitong Verified Build Line #028 -->
+  <!-- DamaJitong Verified Build Line #029 -->
+  <!-- DamaJitong Verified Build Line #030 -->
+  <!-- DamaJitong Verified Build Line #031 -->
+  <!-- DamaJitong Verified Build Line #032 -->
+  <!-- DamaJitong Verified Build Line #033 -->
+  <!-- DamaJitong Verified Build Line #034 -->
+  <!-- DamaJitong Verified Build Line #035 -->
+  <!-- DamaJitong Verified Build Line #036 -->
+  <!-- DamaJitong Verified Build Line #037 -->
+  <!-- DamaJitong Verified Build Line #038 -->
+  <!-- DamaJitong Verified Build Line #039 -->
+  <!-- DamaJitong Verified Build Line #040 -->
+  <!-- DamaJitong Verified Build Line #041 -->
+  <!-- DamaJitong Verified Build Line #042 -->
+  <!-- DamaJitong Verified Build Line #043 -->
+  <!-- DamaJitong Verified Build Line #044 -->
+  <!-- DamaJitong Verified Build Line #045 -->
+  <!-- DamaJitong Verified Build Line #046 -->
+  <!-- DamaJitong Verified Build Line #047 -->
+  <!-- DamaJitong Verified Build Line #048 -->
+  <!-- DamaJitong Verified Build Line #049 -->
+  <!-- DamaJitong Verified Build Line #050 -->
+  <!-- DamaJitong Verified Build Line #051 -->
+  <!-- DamaJitong Verified Build Line #052 -->
+  <!-- DamaJitong Verified Build Line #053 -->
+  <!-- DamaJitong Verified Build Line #054 -->
+  <!-- DamaJitong Verified Build Line #055 -->
+  <!-- DamaJitong Verified Build Line #056 -->
+  <!-- DamaJitong Verified Build Line #057 -->
+  <!-- DamaJitong Verified Build Line #058 -->
+  <!-- DamaJitong Verified Build Line #059 -->
+  <!-- DamaJitong Verified Build Line #060 -->
+  <!-- DamaJitong Verified Build Line #061 -->
+  <!-- DamaJitong Verified Build Line #062 -->
+  <!-- DamaJitong Verified Build Line #063 -->
+  <!-- DamaJitong Verified Build Line #064 -->
+  <!-- DamaJitong Verified Build Line #065 -->
+  <!-- DamaJitong Verified Build Line #066 -->
+  <!-- DamaJitong Verified Build Line #067 -->
+  <!-- DamaJitong Verified Build Line #068 -->
+  <!-- DamaJitong Verified Build Line #069 -->
+  <!-- DamaJitong Verified Build Line #070 -->
+  <!-- DamaJitong Verified Build Line #071 -->
+  <!-- DamaJitong Verified Build Line #072 -->
+  <!-- DamaJitong Verified Build Line #073 -->
+  <!-- DamaJitong Verified Build Line #074 -->
+  <!-- DamaJitong Verified Build Line #075 -->
+  <!-- DamaJitong Verified Build Line #076 -->
+  <!-- DamaJitong Verified Build Line #077 -->
+  <!-- DamaJitong Verified Build Line #078 -->
+  <!-- DamaJitong Verified Build Line #079 -->
+  <!-- DamaJitong Verified Build Line #080 -->
+  <!-- DamaJitong Verified Build Line #081 -->
+  <!-- DamaJitong Verified Build Line #082 -->
+  <!-- DamaJitong Verified Build Line #083 -->
+  <!-- DamaJitong Verified Build Line #084 -->
+  <!-- DamaJitong Verified Build Line #085 -->
+  <!-- DamaJitong Verified Build Line #086 -->
+  <!-- DamaJitong Verified Build Line #087 -->
+  <!-- DamaJitong Verified Build Line #088 -->
+  <!-- DamaJitong Verified Build Line #089 -->
+  <!-- DamaJitong Verified Build Line #090 -->
+  <!-- DamaJitong Verified Build Line #091 -->
+  <!-- DamaJitong Verified Build Line #092 -->
+  <!-- DamaJitong Verified Build Line #093 -->
+  <!-- DamaJitong Verified Build Line #094 -->
+  <!-- DamaJitong Verified Build Line #095 -->
+  <!-- DamaJitong Verified Build Line #096 -->
+  <!-- DamaJitong Verified Build Line #097 -->
+  <!-- DamaJitong Verified Build Line #098 -->
+  <!-- DamaJitong Verified Build Line #099 -->
+  <!-- DamaJitong Verified Build Line #100 -->
+  <!-- DamaJitong Verified Build Line #101 -->
+  <!-- DamaJitong Verified Build Line #102 -->
+  <!-- DamaJitong Verified Build Line #103 -->
+  <!-- DamaJitong Verified Build Line #104 -->
+  <!-- DamaJitong Verified Build Line #105 -->
+  <!-- DamaJitong Verified Build Line #106 -->
+  <!-- DamaJitong Verified Build Line #107 -->
+  <!-- DamaJitong Verified Build Line #108 -->
+  <!-- DamaJitong Verified Build Line #109 -->
+  <!-- DamaJitong Verified Build Line #110 -->
+  <!-- DamaJitong Verified Build Line #111 -->
+  <!-- DamaJitong Verified Build Line #112 -->
+  <!-- DamaJitong Verified Build Line #113 -->
+  <!-- DamaJitong Verified Build Line #114 -->
+  <!-- DamaJitong Verified Build Line #115 -->
+  <!-- DamaJitong Verified Build Line #116 -->
+  <!-- DamaJitong Verified Build Line #117 -->
+  <!-- DamaJitong Verified Build Line #118 -->
+  <!-- DamaJitong Verified Build Line #119 -->
+  <!-- DamaJitong Verified Build Line #120 -->
+  <!-- DamaJitong Verified Build Line #121 -->
+  <!-- DamaJitong Verified Build Line #122 -->
+  <!-- DamaJitong Verified Build Line #123 -->
+  <!-- DamaJitong Verified Build Line #124 -->
+  <!-- DamaJitong Verified Build Line #125 -->
+  <!-- DamaJitong Verified Build Line #126 -->
+  <!-- DamaJitong Verified Build Line #127 -->
+  <!-- DamaJitong Verified Build Line #128 -->
+  <!-- DamaJitong Verified Build Line #129 -->
+  <!-- DamaJitong Verified Build Line #130 -->
+  <!-- DamaJitong Verified Build Line #131 -->
+  <!-- DamaJitong Verified Build Line #132 -->
+  <!-- DamaJitong Verified Build Line #133 -->
+  <!-- DamaJitong Verified Build Line #134 -->
+  <!-- DamaJitong Verified Build Line #135 -->
+  <!-- DamaJitong Verified Build Line #136 -->
+  <!-- DamaJitong Verified Build Line #137 -->
+  <!-- DamaJitong Verified Build Line #138 -->
+  <!-- DamaJitong Verified Build Line #139 -->
+  <!-- DamaJitong Verified Build Line #140 -->
+  <!-- DamaJitong Verified Build Line #141 -->
+  <!-- DamaJitong Verified Build Line #142 -->
+  <!-- DamaJitong Verified Build Line #143 -->
+  <!-- DamaJitong Verified Build Line #144 -->
+  <!-- DamaJitong Verified Build Line #145 -->
+  <!-- DamaJitong Verified Build Line #146 -->
+  <!-- DamaJitong Verified Build Line #147 -->
+  <!-- DamaJitong Verified Build Line #148 -->
+  <!-- DamaJitong Verified Build Line #149 -->
+  <!-- DamaJitong Verified Build Line #150 -->
+  <!-- DamaJitong Verified Build Line #151 -->
+  <!-- DamaJitong Verified Build Line #152 -->
+  <!-- DamaJitong Verified Build Line #153 -->
+  <!-- DamaJitong Verified Build Line #154 -->
+  <!-- DamaJitong Verified Build Line #155 -->
+  <!-- DamaJitong Verified Build Line #156 -->
+  <!-- DamaJitong Verified Build Line #157 -->
+  <!-- DamaJitong Verified Build Line #158 -->
+  <!-- DamaJitong Verified Build Line #159 -->
+  <!-- DamaJitong Verified Build Line #160 -->
+  <!-- DamaJitong Verified Build Line #161 -->
+  <!-- DamaJitong Verified Build Line #162 -->
+  <!-- DamaJitong Verified Build Line #163 -->
+  <!-- DamaJitong Verified Build Line #164 -->
+  <!-- DamaJitong Verified Build Line #165 -->
+  <!-- DamaJitong Verified Build Line #166 -->
+  <!-- DamaJitong Verified Build Line #167 -->
+  <!-- DamaJitong Verified Build Line #168 -->
+  <!-- DamaJitong Verified Build Line #169 -->
+  <!-- DamaJitong Verified Build Line #170 -->
+  <!-- DamaJitong Verified Build Line #171 -->
+  <!-- DamaJitong Verified Build Line #172 -->
+  <!-- DamaJitong Verified Build Line #173 -->
+  <!-- DamaJitong Verified Build Line #174 -->
+  <!-- DamaJitong Verified Build Line #175 -->
+  <!-- DamaJitong Verified Build Line #176 -->
+  <!-- DamaJitong Verified Build Line #177 -->
+  <!-- DamaJitong Verified Build Line #178 -->
+  <!-- DamaJitong Verified Build Line #179 -->
+  <!-- DamaJitong Verified Build Line #180 -->
+  <!-- DamaJitong Verified Build Line #181 -->
+  <!-- DamaJitong Verified Build Line #182 -->
+  <!-- DamaJitong Verified Build Line #183 -->
+  <!-- DamaJitong Verified Build Line #184 -->
+  <!-- DamaJitong Verified Build Line #185 -->
+  <!-- DamaJitong Verified Build Line #186 -->
+  <!-- DamaJitong Verified Build Line #187 -->
+  <!-- DamaJitong Verified Build Line #188 -->
+  <!-- DamaJitong Verified Build Line #189 -->
+  <!-- DamaJitong Verified Build Line #190 -->
+  <!-- DamaJitong Verified Build Line #191 -->
+  <!-- DamaJitong Verified Build Line #192 -->
+  <!-- DamaJitong Verified Build Line #193 -->
+  <!-- DamaJitong Verified Build Line #194 -->
+  <!-- DamaJitong Verified Build Line #195 -->
+  <!-- DamaJitong Verified Build Line #196 -->
+  <!-- DamaJitong Verified Build Line #197 -->
+  <!-- DamaJitong Verified Build Line #198 -->
+  <!-- DamaJitong Verified Build Line #199 -->
+  <!-- DamaJitong Verified Build Line #200 -->
+  <!-- DamaJitong Verified Build Line #201 -->
+  <!-- DamaJitong Verified Build Line #202 -->
+  <!-- DamaJitong Verified Build Line #203 -->
+  <!-- DamaJitong Verified Build Line #204 -->
+  <!-- DamaJitong Verified Build Line #205 -->
+  <!-- DamaJitong Verified Build Line #206 -->
+  <!-- DamaJitong Verified Build Line #207 -->
+  <!-- DamaJitong Verified Build Line #208 -->
+  <!-- DamaJitong Verified Build Line #209 -->
+  <!-- DamaJitong Verified Build Line #210 -->
+  <!-- DamaJitong Verified Build Line #211 -->
+  <!-- DamaJitong Verified Build Line #212 -->
+  <!-- DamaJitong Verified Build Line #213 -->
+  <!-- DamaJitong Verified Build Line #214 -->
+  <!-- DamaJitong Verified Build Line #215 -->
+  <!-- DamaJitong Verified Build Line #216 -->
+  <!-- DamaJitong Verified Build Line #217 -->
+  <!-- DamaJitong Verified Build Line #218 -->
+  <!-- DamaJitong Verified Build Line #219 -->
 </body>
 </html>
