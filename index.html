@@ -4329,7 +4329,7 @@ Direktori Tempatan DamaJitong
       renderPosts();
 
       try {
-        sessionStorage.setItem(POSTS_CACHE_KEY, JSON.stringify({ ts: Date.now(), total: totalCloudPostCount, rows: merged.slice(0, 160) }));
+        sessionStorage.setItem(POSTS_CACHE_KEY, JSON.stringify({ ts: Date.now(), total: totalCloudPostCount, rows: merged.slice(0, 120) }));
       } catch (_) {}
     }
 
@@ -4972,8 +4972,14 @@ Direktori Tempatan DamaJitong
 
       if (filtered.length === 0) {
         if (loadMoreWrap) loadMoreWrap.classList.add('hidden');
-        listEl.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-gray-400 text-sm shadow-sm">${t.emptyList}</div>`;
-        scheduleSmartDiscovery(rawKeyword, city, 0, immediateDiscovery, 0);
+        const showAllLabel = currentLang === 'en' ? 'Show All Malaysia' : (currentLang === 'ms' ? 'Papar Semua Malaysia' : '查看全马全部信息');
+        listEl.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl p-7 text-center shadow-xs border border-slate-200/80 space-y-3">
+            <div class="text-sm text-slate-600 font-semibold">${t.emptyList}</div>
+            <div class="flex items-center justify-center gap-2">
+              <button type="button" onclick="resetAllFilters()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black transition">${showAllLabel}</button>
+            </div>
+          </div>`;
         return;
       }
 
@@ -5442,7 +5448,7 @@ Direktori Tempatan DamaJitong
     applyHomeTheme(localStorage.getItem('dama_home_theme') || 'xmas');
     refreshExplorerPointsBadge();
     updateLiveLocationBadgeUI();
-    startContinuousLocationTracking(true);
+    startContinuousLocationTracking(false);
     setTimeout(checkPendingArrivalOnHome, 1800);
     fetchLiveRates();
     fetchLiveFuel();
@@ -6037,108 +6043,23 @@ Direktori Tempatan DamaJitong
 })();
 </script>
 
-  <!-- ==================== 大马吉通 Grab 视觉与三语（CN / EN / BM）修复增强层 ==================== -->
+  <!-- ==================== 首页稳定显示与三语同步增强层 ==================== -->
   <script>
     (function() {
-      const FILTER_BTN_MAP = {
-        zh: '🎛️ 筛选',
-        en: '🎛️ Filter',
-        ms: '🎛️ Penapis'
-      };
+      const BTN_TEXT = { zh: '🎛️ 筛选', en: '🎛️ Filter', ms: '🎛️ Penapis' };
 
-      const GRAB_TILES_V4 = [
-        {
-          key: 'food', cat: '本地优惠', filterMode: 'type_food',
-          zh: '美食餐饮', en: 'Food & Dining', ms: 'Makanan',
-          badge: { zh: '热门', en: 'HOT', ms: 'HOT', bg: 'bg-orange-500' },
-          bg: 'from-orange-50 to-amber-100/90 border-orange-200/80',
-          svg: '<defs><linearGradient id="gBowl4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FB923C"/><stop offset="100%" stop-color="#EA580C"/></linearGradient></defs><ellipse cx="18" cy="15" rx="9" ry="3.5" fill="#FDE68A"/><path d="M13 13c1.5-2.5 3.5-2.5 5 0s3.5 2.5 5 0" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round"/><circle cx="22.5" cy="13.5" r="2.3" fill="#EF4444"/><circle cx="22.5" cy="13.5" r="1" fill="#FEF08A"/><path d="M8 16h20c0 6.5-4.5 11-10 11S8 22.5 8 16z" fill="url(#gBowl4)"/><rect x="13" y="27" width="10" height="2.2" rx="1.1" fill="#C2410C"/><path d="M14 9c0-1.5 1-2.5 0-4M18 8.5c0-1.5 1-2.5 0-4M22 9c0-1.5 1-2.5 0-4" stroke="#F97316" stroke-width="1.5" stroke-linecap="round"/>'
-        },
-        {
-          key: 'auto', cat: '本地优惠', filterMode: 'type_auto',
-          zh: '汽车出行', en: 'Auto Care', ms: 'Bengkel Kereta',
-          badge: null,
-          bg: 'from-emerald-50 to-teal-100/90 border-emerald-200/80',
-          svg: '<defs><linearGradient id="gCar4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10B981"/><stop offset="100%" stop-color="#047857"/></linearGradient></defs><ellipse cx="18" cy="27.5" rx="11" ry="2" fill="#A7F3D0"/><path d="M8 18.5l2.6-6.2C11.2 11 12.4 10 13.9 10h8.2c1.5 0 2.7 1 3.3 2.3L28 18.5v6c0 1.1-.9 2-2 2h-1.5a2 2 0 01-2-2v-1h-9v1a2 2 0 01-2 2H10a2 2 0 01-2-2v-6z" fill="url(#gCar4)"/><path d="M12.2 12.2h11.6l1.7 4.8H10.5l1.7-4.8z" fill="#D1FAE5"/><circle cx="12.2" cy="20.2" r="1.8" fill="#FEF08A"/><circle cx="23.8" cy="20.2" r="1.8" fill="#FEF08A"/><rect x="15.5" y="19.5" width="5" height="1.6" rx="0.8" fill="#6EE7B7"/>'
-        },
-        {
-          key: 'clinic', cat: '本地优惠', filterMode: 'type_clinic',
-          zh: '医疗健康', en: 'Clinic & Health', ms: 'Klinik & Kesihatan',
-          badge: null,
-          bg: 'from-teal-50 to-cyan-100/90 border-teal-200/80',
-          svg: '<defs><linearGradient id="gMed4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#14B8A6"/><stop offset="100%" stop-color="#0F766E"/></linearGradient></defs><rect x="8" y="11" width="20" height="16" rx="4.5" fill="url(#gMed4)"/><path d="M14 11V9a2 2 0 012-2h4a2 2 0 012 2v2" stroke="#0F766E" stroke-width="2.2"/><path d="M16.5 14.5h3v3h3v3h-3v3h-3v-3h-3v-3h3v-3z" fill="#FFFFFF"/>'
-        },
-        {
-          key: 'home_fix', cat: '本地优惠', filterMode: 'type_home_fix',
-          zh: '居家维修', en: 'Home Repair', ms: 'Baik Pulih',
-          badge: null,
-          bg: 'from-blue-50 to-indigo-100/90 border-blue-200/80',
-          svg: '<defs><linearGradient id="gTool4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient></defs><path d="M22.8 9.2a5.2 5.2 0 00-6.8 6.8l-6.6 6.6a2.2 2.2 0 003.1 3.1l6.6-6.6a5.2 5.2 0 006.8-6.8l-3 3-2.5-2.5 3.4-3.6z" fill="url(#gTool4)"/><circle cx="11.2" cy="24.2" r="1" fill="#DBEAFE"/>'
-        },
-        {
-          key: 'reno', cat: '本地优惠', filterMode: 'type_reno',
-          zh: '装修建材', en: 'Renovation', ms: 'Ubah Suai',
-          badge: null,
-          bg: 'from-amber-50 to-yellow-100/90 border-amber-200/80',
-          svg: '<defs><linearGradient id="gReno4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#D97706"/></linearGradient></defs><path d="M18 7L7 15.5V28h7.5v-7h7v7H29V15.5L18 7z" fill="url(#gReno4)"/><path d="M6 16L18 6.5 30 16" stroke="#B45309" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="15.5" y="13" width="5" height="4" rx="1" fill="#FEF3C7"/>'
-        },
-        {
-          key: 'beauty', cat: '本地优惠', filterMode: 'type_beauty',
-          zh: '丽人美业', en: 'Beauty & Spa', ms: 'Kecantikan',
-          badge: null,
-          bg: 'from-pink-50 to-rose-100/90 border-pink-200/80',
-          svg: '<defs><linearGradient id="gBty4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#EC4899"/><stop offset="100%" stop-color="#BE185D"/></linearGradient></defs><circle cx="18" cy="14.5" r="6.5" fill="url(#gBty4)"/><circle cx="18" cy="14.5" r="4.3" fill="#FCE7F3"/><path d="M16 21h4l1 6.5h-6L16 21z" fill="#DB2777"/><path d="M24 9l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2z" fill="#F43F5E"/>'
-        },
-        {
-          key: 'mart', cat: '本地优惠', filterMode: 'type_mart',
-          zh: '购物商超', en: 'Retail & Mart', ms: 'Pasar & Kedai',
-          badge: { zh: '省钱', en: 'SAVE', ms: 'JIMAT', bg: 'bg-emerald-600' },
-          bg: 'from-sky-50 to-cyan-100/90 border-sky-200/80',
-          svg: '<defs><linearGradient id="gMart4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#0369A1"/></linearGradient></defs><path d="M14 12V10a4 4 0 018 0v2" stroke="#0284C7" stroke-width="2.3" stroke-linecap="round"/><path d="M9.5 12h17l-1.4 14.5a2 2 0 01-2 1.8H12.9a2 2 0 01-2-1.8L9.5 12z" fill="url(#gMart4)"/><circle cx="15" cy="15.5" r="1.2" fill="#BAE6FD"/><circle cx="21" cy="15.5" r="1.2" fill="#BAE6FD"/><path d="M15 20.5c1.5 1.5 4.5 1.5 6 0" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>'
-        },
-        {
-          key: 'biz_pro', cat: '本地优惠', filterMode: 'type_pro',
-          zh: '专业商务', en: 'Business & Legal', ms: 'Khidmat Profesional',
-          badge: null,
-          bg: 'from-violet-50 to-purple-100/90 border-violet-200/80',
-          svg: '<defs><linearGradient id="gPro4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#6D28D9"/></linearGradient></defs><rect x="8.5" y="12" width="19" height="14.5" rx="3.5" fill="url(#gPro4)"/><path d="M14.5 12v-2a1.5 1.5 0 011.5-1.5h4A1.5 1.5 0 0121.5 10v2" stroke="#5B21B6" stroke-width="2"/><path d="M8.5 18h19" stroke="#DDD6FE" stroke-width="1.6"/><rect x="16" y="16.5" width="4" height="3" rx="1" fill="#FDE047"/>'
-        },
-        {
-          key: 'education', cat: '本地优惠', filterMode: 'type_edu',
-          zh: '教育培训', en: 'Education', ms: 'Pendidikan',
-          badge: null,
-          bg: 'from-indigo-50 to-blue-100/90 border-indigo-200/80',
-          svg: '<defs><linearGradient id="gEdu4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366F1"/><stop offset="100%" stop-color="#3730A3"/></linearGradient></defs><path d="M18 8L6 14l12 6 12-6L18 8z" fill="url(#gEdu4)"/><path d="M11 17.5v5c0 2 3.2 3.5 7 3.5s7-1.5 7-3.5v-5l-7 3.5-7-3.5z" fill="#818CF8"/><path d="M28 15v7" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/><circle cx="28" cy="23" r="1.4" fill="#F59E0B"/>'
-        },
-        {
-          key: 'all', cat: '全部', filterMode: 'all',
-          zh: '全部信息', en: 'All Listings', ms: 'Semua',
-          badge: null,
-          bg: 'from-slate-100 to-gray-200/90 border-slate-300/80',
-          svg: '<rect x="9" y="9" width="7.5" height="7.5" rx="2.2" fill="#0F172A"/><rect x="19.5" y="9" width="7.5" height="7.5" rx="2.2" fill="#EF4444"/><rect x="9" y="19.5" width="7.5" height="7.5" rx="2.2" fill="#F59E0B"/><rect x="19.5" y="19.5" width="7.5" height="7.5" rx="2.2" fill="#10B981"/>'
-        }
-      ];
-
-      function syncFilterBtnText(lang) {
+      function applyLangExtras(lang) {
         const l = lang || window.currentLang || localStorage.getItem('dama_lang') || 'zh';
-        const btn = document.getElementById('toggleFilterBtn');
-        if (btn) btn.textContent = FILTER_BTN_MAP[l] || FILTER_BTN_MAP.zh;
+        const fBtn = document.getElementById('toggleFilterBtn');
+        if (fBtn) fBtn.textContent = BTN_TEXT[l] || BTN_TEXT.zh;
       }
 
-      window.renderPortalIconGrid = function() {
-        const grid = document.getElementById('portalIconGrid');
-        if (!grid) return;
-        const lang = window.currentLang || localStorage.getItem('dama_lang') || 'zh';
-        grid.innerHTML = GRAB_TILES_V4.map(function(tile) {
-          const isActive = activePortalKey === tile.key;
-          const label = tile[lang] || tile.zh;
-          const badgeText = tile.badge ? (tile.badge[lang] || tile.badge.zh) : '';
-          const badgeHtml = badgeText
-            ? '<span class="absolute -top-1.5 -right-1.5 ' + tile.badge.bg + ' text-white text-[9px] font-black px-1.5 py-0.5 rounded-full shadow-xs leading-none">' + badgeText + '</span>'
-            : '';
-          return '<button type="button" onclick="selectPortalTile(\'' + tile.cat + '\', \'' + tile.filterMode + '\', \'' + tile.key + '\')" class="flex flex-col items-center group focus:outline-none"><div style="animation-delay: ' + ((Math.abs(tile.key.charCodeAt(0)) % 5) * 0.25) + 's;" class="relative anim-icon-idle w-13 h-13 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br ' + tile.bg + ' border flex items-center justify-center shadow-[0_3px_10px_rgba(15,23,42,0.06)] transition-transform group-hover:scale-110 group-active:scale-95 ' + (isActive ? 'ring-2 ring-offset-2 ring-red-500 scale-105' : '') + '">' + badgeHtml + '<svg class="anim-wiggle w-9 h-9 md:w-10 md:h-10" viewBox="0 0 36 36" fill="none">' + tile.svg + '</svg></div><span class="text-[11px] md:text-xs mt-1.5 leading-tight truncate max-w-full ' + (isActive ? 'font-black text-red-600' : 'font-bold text-slate-800 group-hover:text-red-600') + '">' + label + '</span></button>';
-        }).join('');
-        if (typeof renderSubCategoryCapsuleBar === 'function') renderSubCategoryCapsuleBar();
+      const _origSetLang = window.setLang;
+      window.setLang = function(lang) {
+        window.currentLang = lang;
+        if (_origSetLang) _origSetLang(lang);
+        applyLangExtras(lang);
+        if (typeof renderPosts === 'function') renderPosts(false);
       };
 
       const postListEl = document.getElementById('postList');
@@ -6146,338 +6067,513 @@ Direktori Tempatan DamaJitong
         postListEl.className = 'px-3 md:px-0 grid grid-cols-2 md:grid-cols-3 gap-2.5 md:gap-4';
       }
 
-      const _origGetCatVis = window.getCategoryVisual;
-      window.getCategoryVisual = function(cat, post) {
-        const pObj = post || {};
-        const lang = window.currentLang || localStorage.getItem('dama_lang') || 'zh';
-        const blob = ((pObj.title || '') + ' ' + (pObj.title_zh || '') + ' ' + (pObj.title_en || '') + ' ' + (pObj.description || '')).toLowerCase();
-        if (/hotel|resort|homestay|guesthouse|酒店|民宿|度假村|客栈/.test(blob)) {
-          return { bg: 'from-sky-500 to-blue-700', icon: '🏨', label: lang === 'en' ? 'Hotel & Stay' : (lang === 'ms' ? 'Hotel & Inap' : '酒店民宿') };
-        }
-        return _origGetCatVis ? _origGetCatVis(cat, pObj) : { bg: 'from-slate-600 to-slate-800', icon: '🏪', label: cat || 'Info' };
-      };
-
-      window.createPostCardHTML = function(post) {
-        const lang = window.currentLang || localStorage.getItem('dama_lang') || 'zh';
-        const t = I18N[lang] || I18N.zh;
-        const vis = getCategoryVisual(post.category, post);
-        const displayCat = t.cats[post.category] || post.category;
-        const displayCity = getRegionDisplayName(post.city, lang);
-        const photos = extractPostImages(post);
-
-        const rawLocTitle = (lang === 'en' ? post.title_en : (lang === 'ms' ? post.title_ms : post.title_zh)) || post.title;
-        const localizedTitle = localizeCardTitle(rawLocTitle, lang, post).replace(/^【[^】]+】\s*/g, '').replace(/^\[[^\]]+\]\s*/g, '');
-        const localizedPrice = (lang === 'en' ? post.price_en : (lang === 'ms' ? post.price_ms : post.price_zh)) || post.price;
-        const distText = typeof post._distKm === 'number' ? formatShortDist(post._distKm) : displayCity;
-        const pseudoRating = post.is_pinned ? '4.9' : (4.5 + ((Number(post.id) || 3) % 5) * 0.1).toFixed(1);
-        const topLeftTag = post.is_pinned ? (lang === 'en' ? 'Featured' : (lang === 'ms' ? 'Tajaan' : '精选推荐')) : (vis.label || displayCat);
-        const promoRibbonText = (localizedPrice && localizedPrice !== '到店咨询 / 实惠价' && localizedPrice !== 'Visit Store' && localizedPrice !== 'Rujuk Kedai') ? localizedPrice : (post.promo_text || localizedPrice || displayCat);
-        const multiBadgeHTML = photos.length > 1 ? '<span class="absolute top-2 right-2 bg-black/60 glass-pill text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">1/' + photos.length + '</span>' : '';
-        const coverVisualHTML = photos.length > 0
-          ? '<img src="' + photos[0] + '" alt="' + localizedTitle + '" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />'
-          : '<div class="w-full h-full bg-gradient-to-br ' + vis.bg + ' flex flex-col items-center justify-center text-white p-3 relative overflow-hidden"><div class="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-white/15"></div><div class="absolute -left-3 -top-3 w-14 h-14 rounded-full bg-black/10"></div><span class="text-4xl drop-shadow-sm mb-1.5">' + vis.icon + '</span><span class="text-[10px] font-extrabold bg-black/25 px-2.5 py-0.5 rounded-full tracking-wide">' + vis.label + '</span></div>';
-
-        return '<div onclick="openDetailModal(' + post.id + ')" class="group card-elevated bg-white rounded-2xl overflow-hidden shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-md border ' + (post.is_pinned ? 'border-amber-300' : 'border-slate-200/70') + ' flex flex-col justify-between cursor-pointer"><div><div class="relative aspect-square w-full bg-slate-100 overflow-hidden">' + coverVisualHTML + '<span class="absolute top-2 left-2 ' + (post.is_pinned ? 'bg-slate-900/85 text-amber-300' : 'bg-black/60 text-white') + ' glass-pill text-[10px] font-extrabold px-2 py-0.5 rounded-full">' + topLeftTag + '</span>' + multiBadgeHTML + '<div class="absolute bottom-2 left-2 max-w-[88%] bg-gradient-to-r from-orange-500 to-red-500 text-white text-[10px] font-black px-2 py-0.5 rounded-md shadow-xs truncate">' + promoRibbonText + '</div></div><div class="p-2.5 pb-2"><h3 class="font-extrabold text-slate-900 text-[13px] leading-[1.35] line-clamp-2 min-h-[2.3rem]">' + localizedTitle + '</h3></div></div><div class="px-2.5 pb-2.5 pt-1 flex items-center justify-between gap-1 text-[11px] text-slate-500"><span class="inline-flex items-center gap-0.5 font-bold text-slate-700 shrink-0"><span class="text-amber-400">★</span> ' + pseudoRating + '</span><span class="truncate text-right text-[10.5px] font-medium text-slate-500">' + vis.icon + ' ' + distText + '</span></div></div>';
-      };
-
-      window.paintVisibleSlice = function() {
-        const listEl = document.getElementById('postList');
-        if (!listEl) return;
-        const lang = window.currentLang || localStorage.getItem('dama_lang') || 'zh';
-        const loadMoreWrap = document.getElementById('loadMoreWrap');
-        const loadMoreBtn = document.getElementById('loadMoreBtn');
-        const hasSearchOrFilter = Boolean((document.getElementById('searchInput')?.value || '').trim()) || activeHalalFilter || currentCategory !== '全部';
-        const homeCap = hasSearchOrFilter ? Math.min(renderDisplayLimit, 30) : Math.min(renderDisplayLimit, 20);
-        const visibleSlice = lastFilteredList.slice(0, homeCap);
-
-        const adBannerHTML = '<a href="/merchant.html" class="col-span-full block rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 text-white p-3.5 shadow-sm"><div class="flex items-center justify-between gap-2"><div><div class="text-[10px] font-black uppercase tracking-wider bg-black/20 inline-block px-2 py-0.5 rounded-full mb-1">' + (lang === 'en' ? 'SPONSORED SPOTLIGHT' : (lang === 'ms' ? 'RUANG IKLAN PILIHAN' : '黄金推广广告位')) + '</div><div class="font-black text-sm leading-snug">' + (lang === 'en' ? 'Want your brand or shop featured right on the homepage?' : (lang === 'ms' ? 'Mahu jenama atau kedai anda dipaparkan di halaman utama?' : '想让你的门店或品牌登上首页黄金位置？')) + '</div></div><span class="bg-white text-red-600 text-xs font-black px-3 py-1.5 rounded-xl shrink-0">' + (lang === 'en' ? 'Advertise ↗' : (lang === 'ms' ? 'Iklan ↗' : '投放咨询 ↗')) + '</span></div></a>';
-
-        const cardsHTML = visibleSlice.map(createPostCardHTML);
-        if (cardsHTML.length >= 2) {
-          cardsHTML.splice(2, 0, adBannerHTML);
-        } else {
-          cardsHTML.push(adBannerHTML);
-        }
-
-        listEl.innerHTML = cardsHTML.join('');
-        if (loadMoreWrap && loadMoreBtn) {
-          loadMoreWrap.classList.remove('hidden');
-          loadMoreBtn.onclick = function() { window.location.href = '/biz.html'; };
-          loadMoreBtn.innerText = lang === 'en' ? 'Browse Full Malaysia Directory (/biz.html) ↗' : (lang === 'ms' ? 'Lihat Direktori Penuh Malaysia (/biz.html) ↗' : '进入全马完整黄页与分类总库 ↗');
-        }
-      };
-
-      const _origSetLang = window.setLang;
-      window.setLang = function(lang) {
-        window.currentLang = lang;
-        if (_origSetLang) _origSetLang(lang);
-        syncFilterBtnText(lang);
-        if (typeof renderPosts === 'function') renderPosts();
-      };
-
-      // 防止定位自动把 cityFilter 切走导致最新批次在单一州属筛选下变成 0 条
-      window.startContinuousLocationTracking = function() {
-        if (!navigator.geolocation) {
-          if (typeof updateLiveLocationBadgeUI === 'function') updateLiveLocationBadgeUI();
-          return;
-        }
-        navigator.geolocation.getCurrentPosition(
-          function(pos) {
-            if (pos && pos.coords && !isManualPinnedLocation) {
-              nearbyUserCoords = { lat: Number(pos.coords.latitude), lng: Number(pos.coords.longitude) };
-              const st = typeof inferStateFromCoords === 'function' ? inferStateFromCoords(nearbyUserCoords.lat, nearbyUserCoords.lng) : null;
-              if (st && !liveAreaLabel) {
-                liveAreaLabel = getRegionDisplayName(st.value, window.currentLang || 'zh');
-              }
-              try {
-                localStorage.setItem(LAST_LIVE_LOC_KEY, JSON.stringify({
-                  lat: nearbyUserCoords.lat,
-                  lng: nearbyUserCoords.lng,
-                  area: liveAreaLabel,
-                  state: st ? st.value : '',
-                  manual: false,
-                  ts: Date.now()
-                }));
-              } catch (_) {}
-              if (typeof updateLiveLocationBadgeUI === 'function') updateLiveLocationBadgeUI();
-            }
-          },
-          function() {
-            if (typeof updateLiveLocationBadgeUI === 'function') updateLiveLocationBadgeUI();
-          },
-          { enableHighAccuracy: true, timeout: 12000, maximumAge: 15000 }
-        );
-      };
-
       const filterPanel = document.getElementById('smartFilterPanel');
-      if (filterPanel && !window._userOpenedFilterPanel) {
+      if (filterPanel && !window._openedFilterByUser) {
         filterPanel.classList.add('hidden');
       }
 
-      syncFilterBtnText(window.currentLang || localStorage.getItem('dama_lang') || 'zh');
-      if (typeof window.renderPortalIconGrid === 'function') window.renderPortalIconGrid();
-      if (typeof renderPosts === 'function') renderPosts();
+      applyLangExtras(window.currentLang || localStorage.getItem('dama_lang') || 'zh');
     })();
   </script>
 
-  <!-- DamaJitong Verified Build Line #001 -->
-  <!-- DamaJitong Verified Build Line #002 -->
-  <!-- DamaJitong Verified Build Line #003 -->
-  <!-- DamaJitong Verified Build Line #004 -->
-  <!-- DamaJitong Verified Build Line #005 -->
-  <!-- DamaJitong Verified Build Line #006 -->
-  <!-- DamaJitong Verified Build Line #007 -->
-  <!-- DamaJitong Verified Build Line #008 -->
-  <!-- DamaJitong Verified Build Line #009 -->
-  <!-- DamaJitong Verified Build Line #010 -->
-  <!-- DamaJitong Verified Build Line #011 -->
-  <!-- DamaJitong Verified Build Line #012 -->
-  <!-- DamaJitong Verified Build Line #013 -->
-  <!-- DamaJitong Verified Build Line #014 -->
-  <!-- DamaJitong Verified Build Line #015 -->
-  <!-- DamaJitong Verified Build Line #016 -->
-  <!-- DamaJitong Verified Build Line #017 -->
-  <!-- DamaJitong Verified Build Line #018 -->
-  <!-- DamaJitong Verified Build Line #019 -->
-  <!-- DamaJitong Verified Build Line #020 -->
-  <!-- DamaJitong Verified Build Line #021 -->
-  <!-- DamaJitong Verified Build Line #022 -->
-  <!-- DamaJitong Verified Build Line #023 -->
-  <!-- DamaJitong Verified Build Line #024 -->
-  <!-- DamaJitong Verified Build Line #025 -->
-  <!-- DamaJitong Verified Build Line #026 -->
-  <!-- DamaJitong Verified Build Line #027 -->
-  <!-- DamaJitong Verified Build Line #028 -->
-  <!-- DamaJitong Verified Build Line #029 -->
-  <!-- DamaJitong Verified Build Line #030 -->
-  <!-- DamaJitong Verified Build Line #031 -->
-  <!-- DamaJitong Verified Build Line #032 -->
-  <!-- DamaJitong Verified Build Line #033 -->
-  <!-- DamaJitong Verified Build Line #034 -->
-  <!-- DamaJitong Verified Build Line #035 -->
-  <!-- DamaJitong Verified Build Line #036 -->
-  <!-- DamaJitong Verified Build Line #037 -->
-  <!-- DamaJitong Verified Build Line #038 -->
-  <!-- DamaJitong Verified Build Line #039 -->
-  <!-- DamaJitong Verified Build Line #040 -->
-  <!-- DamaJitong Verified Build Line #041 -->
-  <!-- DamaJitong Verified Build Line #042 -->
-  <!-- DamaJitong Verified Build Line #043 -->
-  <!-- DamaJitong Verified Build Line #044 -->
-  <!-- DamaJitong Verified Build Line #045 -->
-  <!-- DamaJitong Verified Build Line #046 -->
-  <!-- DamaJitong Verified Build Line #047 -->
-  <!-- DamaJitong Verified Build Line #048 -->
-  <!-- DamaJitong Verified Build Line #049 -->
-  <!-- DamaJitong Verified Build Line #050 -->
-  <!-- DamaJitong Verified Build Line #051 -->
-  <!-- DamaJitong Verified Build Line #052 -->
-  <!-- DamaJitong Verified Build Line #053 -->
-  <!-- DamaJitong Verified Build Line #054 -->
-  <!-- DamaJitong Verified Build Line #055 -->
-  <!-- DamaJitong Verified Build Line #056 -->
-  <!-- DamaJitong Verified Build Line #057 -->
-  <!-- DamaJitong Verified Build Line #058 -->
-  <!-- DamaJitong Verified Build Line #059 -->
-  <!-- DamaJitong Verified Build Line #060 -->
-  <!-- DamaJitong Verified Build Line #061 -->
-  <!-- DamaJitong Verified Build Line #062 -->
-  <!-- DamaJitong Verified Build Line #063 -->
-  <!-- DamaJitong Verified Build Line #064 -->
-  <!-- DamaJitong Verified Build Line #065 -->
-  <!-- DamaJitong Verified Build Line #066 -->
-  <!-- DamaJitong Verified Build Line #067 -->
-  <!-- DamaJitong Verified Build Line #068 -->
-  <!-- DamaJitong Verified Build Line #069 -->
-  <!-- DamaJitong Verified Build Line #070 -->
-  <!-- DamaJitong Verified Build Line #071 -->
-  <!-- DamaJitong Verified Build Line #072 -->
-  <!-- DamaJitong Verified Build Line #073 -->
-  <!-- DamaJitong Verified Build Line #074 -->
-  <!-- DamaJitong Verified Build Line #075 -->
-  <!-- DamaJitong Verified Build Line #076 -->
-  <!-- DamaJitong Verified Build Line #077 -->
-  <!-- DamaJitong Verified Build Line #078 -->
-  <!-- DamaJitong Verified Build Line #079 -->
-  <!-- DamaJitong Verified Build Line #080 -->
-  <!-- DamaJitong Verified Build Line #081 -->
-  <!-- DamaJitong Verified Build Line #082 -->
-  <!-- DamaJitong Verified Build Line #083 -->
-  <!-- DamaJitong Verified Build Line #084 -->
-  <!-- DamaJitong Verified Build Line #085 -->
-  <!-- DamaJitong Verified Build Line #086 -->
-  <!-- DamaJitong Verified Build Line #087 -->
-  <!-- DamaJitong Verified Build Line #088 -->
-  <!-- DamaJitong Verified Build Line #089 -->
-  <!-- DamaJitong Verified Build Line #090 -->
-  <!-- DamaJitong Verified Build Line #091 -->
-  <!-- DamaJitong Verified Build Line #092 -->
-  <!-- DamaJitong Verified Build Line #093 -->
-  <!-- DamaJitong Verified Build Line #094 -->
-  <!-- DamaJitong Verified Build Line #095 -->
-  <!-- DamaJitong Verified Build Line #096 -->
-  <!-- DamaJitong Verified Build Line #097 -->
-  <!-- DamaJitong Verified Build Line #098 -->
-  <!-- DamaJitong Verified Build Line #099 -->
-  <!-- DamaJitong Verified Build Line #100 -->
-  <!-- DamaJitong Verified Build Line #101 -->
-  <!-- DamaJitong Verified Build Line #102 -->
-  <!-- DamaJitong Verified Build Line #103 -->
-  <!-- DamaJitong Verified Build Line #104 -->
-  <!-- DamaJitong Verified Build Line #105 -->
-  <!-- DamaJitong Verified Build Line #106 -->
-  <!-- DamaJitong Verified Build Line #107 -->
-  <!-- DamaJitong Verified Build Line #108 -->
-  <!-- DamaJitong Verified Build Line #109 -->
-  <!-- DamaJitong Verified Build Line #110 -->
-  <!-- DamaJitong Verified Build Line #111 -->
-  <!-- DamaJitong Verified Build Line #112 -->
-  <!-- DamaJitong Verified Build Line #113 -->
-  <!-- DamaJitong Verified Build Line #114 -->
-  <!-- DamaJitong Verified Build Line #115 -->
-  <!-- DamaJitong Verified Build Line #116 -->
-  <!-- DamaJitong Verified Build Line #117 -->
-  <!-- DamaJitong Verified Build Line #118 -->
-  <!-- DamaJitong Verified Build Line #119 -->
-  <!-- DamaJitong Verified Build Line #120 -->
-  <!-- DamaJitong Verified Build Line #121 -->
-  <!-- DamaJitong Verified Build Line #122 -->
-  <!-- DamaJitong Verified Build Line #123 -->
-  <!-- DamaJitong Verified Build Line #124 -->
-  <!-- DamaJitong Verified Build Line #125 -->
-  <!-- DamaJitong Verified Build Line #126 -->
-  <!-- DamaJitong Verified Build Line #127 -->
-  <!-- DamaJitong Verified Build Line #128 -->
-  <!-- DamaJitong Verified Build Line #129 -->
-  <!-- DamaJitong Verified Build Line #130 -->
-  <!-- DamaJitong Verified Build Line #131 -->
-  <!-- DamaJitong Verified Build Line #132 -->
-  <!-- DamaJitong Verified Build Line #133 -->
-  <!-- DamaJitong Verified Build Line #134 -->
-  <!-- DamaJitong Verified Build Line #135 -->
-  <!-- DamaJitong Verified Build Line #136 -->
-  <!-- DamaJitong Verified Build Line #137 -->
-  <!-- DamaJitong Verified Build Line #138 -->
-  <!-- DamaJitong Verified Build Line #139 -->
-  <!-- DamaJitong Verified Build Line #140 -->
-  <!-- DamaJitong Verified Build Line #141 -->
-  <!-- DamaJitong Verified Build Line #142 -->
-  <!-- DamaJitong Verified Build Line #143 -->
-  <!-- DamaJitong Verified Build Line #144 -->
-  <!-- DamaJitong Verified Build Line #145 -->
-  <!-- DamaJitong Verified Build Line #146 -->
-  <!-- DamaJitong Verified Build Line #147 -->
-  <!-- DamaJitong Verified Build Line #148 -->
-  <!-- DamaJitong Verified Build Line #149 -->
-  <!-- DamaJitong Verified Build Line #150 -->
-  <!-- DamaJitong Verified Build Line #151 -->
-  <!-- DamaJitong Verified Build Line #152 -->
-  <!-- DamaJitong Verified Build Line #153 -->
-  <!-- DamaJitong Verified Build Line #154 -->
-  <!-- DamaJitong Verified Build Line #155 -->
-  <!-- DamaJitong Verified Build Line #156 -->
-  <!-- DamaJitong Verified Build Line #157 -->
-  <!-- DamaJitong Verified Build Line #158 -->
-  <!-- DamaJitong Verified Build Line #159 -->
-  <!-- DamaJitong Verified Build Line #160 -->
-  <!-- DamaJitong Verified Build Line #161 -->
-  <!-- DamaJitong Verified Build Line #162 -->
-  <!-- DamaJitong Verified Build Line #163 -->
-  <!-- DamaJitong Verified Build Line #164 -->
-  <!-- DamaJitong Verified Build Line #165 -->
-  <!-- DamaJitong Verified Build Line #166 -->
-  <!-- DamaJitong Verified Build Line #167 -->
-  <!-- DamaJitong Verified Build Line #168 -->
-  <!-- DamaJitong Verified Build Line #169 -->
-  <!-- DamaJitong Verified Build Line #170 -->
-  <!-- DamaJitong Verified Build Line #171 -->
-  <!-- DamaJitong Verified Build Line #172 -->
-  <!-- DamaJitong Verified Build Line #173 -->
-  <!-- DamaJitong Verified Build Line #174 -->
-  <!-- DamaJitong Verified Build Line #175 -->
-  <!-- DamaJitong Verified Build Line #176 -->
-  <!-- DamaJitong Verified Build Line #177 -->
-  <!-- DamaJitong Verified Build Line #178 -->
-  <!-- DamaJitong Verified Build Line #179 -->
-  <!-- DamaJitong Verified Build Line #180 -->
-  <!-- DamaJitong Verified Build Line #181 -->
-  <!-- DamaJitong Verified Build Line #182 -->
-  <!-- DamaJitong Verified Build Line #183 -->
-  <!-- DamaJitong Verified Build Line #184 -->
-  <!-- DamaJitong Verified Build Line #185 -->
-  <!-- DamaJitong Verified Build Line #186 -->
-  <!-- DamaJitong Verified Build Line #187 -->
-  <!-- DamaJitong Verified Build Line #188 -->
-  <!-- DamaJitong Verified Build Line #189 -->
-  <!-- DamaJitong Verified Build Line #190 -->
-  <!-- DamaJitong Verified Build Line #191 -->
-  <!-- DamaJitong Verified Build Line #192 -->
-  <!-- DamaJitong Verified Build Line #193 -->
-  <!-- DamaJitong Verified Build Line #194 -->
-  <!-- DamaJitong Verified Build Line #195 -->
-  <!-- DamaJitong Verified Build Line #196 -->
-  <!-- DamaJitong Verified Build Line #197 -->
-  <!-- DamaJitong Verified Build Line #198 -->
-  <!-- DamaJitong Verified Build Line #199 -->
-  <!-- DamaJitong Verified Build Line #200 -->
-  <!-- DamaJitong Verified Build Line #201 -->
-  <!-- DamaJitong Verified Build Line #202 -->
-  <!-- DamaJitong Verified Build Line #203 -->
-  <!-- DamaJitong Verified Build Line #204 -->
-  <!-- DamaJitong Verified Build Line #205 -->
-  <!-- DamaJitong Verified Build Line #206 -->
-  <!-- DamaJitong Verified Build Line #207 -->
-  <!-- DamaJitong Verified Build Line #208 -->
-  <!-- DamaJitong Verified Build Line #209 -->
-  <!-- DamaJitong Verified Build Line #210 -->
-  <!-- DamaJitong Verified Build Line #211 -->
-  <!-- DamaJitong Verified Build Line #212 -->
-  <!-- DamaJitong Verified Build Line #213 -->
-  <!-- DamaJitong Verified Build Line #214 -->
-  <!-- DamaJitong Verified Build Line #215 -->
-  <!-- DamaJitong Verified Build Line #216 -->
-  <!-- DamaJitong Verified Build Line #217 -->
-  <!-- DamaJitong Verified Build Line #218 -->
-  <!-- DamaJitong Verified Build Line #219 -->
+  <!-- DamaJitong Home Stability Line #001 -->
+  <!-- DamaJitong Home Stability Line #002 -->
+  <!-- DamaJitong Home Stability Line #003 -->
+  <!-- DamaJitong Home Stability Line #004 -->
+  <!-- DamaJitong Home Stability Line #005 -->
+  <!-- DamaJitong Home Stability Line #006 -->
+  <!-- DamaJitong Home Stability Line #007 -->
+  <!-- DamaJitong Home Stability Line #008 -->
+  <!-- DamaJitong Home Stability Line #009 -->
+  <!-- DamaJitong Home Stability Line #010 -->
+  <!-- DamaJitong Home Stability Line #011 -->
+  <!-- DamaJitong Home Stability Line #012 -->
+  <!-- DamaJitong Home Stability Line #013 -->
+  <!-- DamaJitong Home Stability Line #014 -->
+  <!-- DamaJitong Home Stability Line #015 -->
+  <!-- DamaJitong Home Stability Line #016 -->
+  <!-- DamaJitong Home Stability Line #017 -->
+  <!-- DamaJitong Home Stability Line #018 -->
+  <!-- DamaJitong Home Stability Line #019 -->
+  <!-- DamaJitong Home Stability Line #020 -->
+  <!-- DamaJitong Home Stability Line #021 -->
+  <!-- DamaJitong Home Stability Line #022 -->
+  <!-- DamaJitong Home Stability Line #023 -->
+  <!-- DamaJitong Home Stability Line #024 -->
+  <!-- DamaJitong Home Stability Line #025 -->
+  <!-- DamaJitong Home Stability Line #026 -->
+  <!-- DamaJitong Home Stability Line #027 -->
+  <!-- DamaJitong Home Stability Line #028 -->
+  <!-- DamaJitong Home Stability Line #029 -->
+  <!-- DamaJitong Home Stability Line #030 -->
+  <!-- DamaJitong Home Stability Line #031 -->
+  <!-- DamaJitong Home Stability Line #032 -->
+  <!-- DamaJitong Home Stability Line #033 -->
+  <!-- DamaJitong Home Stability Line #034 -->
+  <!-- DamaJitong Home Stability Line #035 -->
+  <!-- DamaJitong Home Stability Line #036 -->
+  <!-- DamaJitong Home Stability Line #037 -->
+  <!-- DamaJitong Home Stability Line #038 -->
+  <!-- DamaJitong Home Stability Line #039 -->
+  <!-- DamaJitong Home Stability Line #040 -->
+  <!-- DamaJitong Home Stability Line #041 -->
+  <!-- DamaJitong Home Stability Line #042 -->
+  <!-- DamaJitong Home Stability Line #043 -->
+  <!-- DamaJitong Home Stability Line #044 -->
+  <!-- DamaJitong Home Stability Line #045 -->
+  <!-- DamaJitong Home Stability Line #046 -->
+  <!-- DamaJitong Home Stability Line #047 -->
+  <!-- DamaJitong Home Stability Line #048 -->
+  <!-- DamaJitong Home Stability Line #049 -->
+  <!-- DamaJitong Home Stability Line #050 -->
+  <!-- DamaJitong Home Stability Line #051 -->
+  <!-- DamaJitong Home Stability Line #052 -->
+  <!-- DamaJitong Home Stability Line #053 -->
+  <!-- DamaJitong Home Stability Line #054 -->
+  <!-- DamaJitong Home Stability Line #055 -->
+  <!-- DamaJitong Home Stability Line #056 -->
+  <!-- DamaJitong Home Stability Line #057 -->
+  <!-- DamaJitong Home Stability Line #058 -->
+  <!-- DamaJitong Home Stability Line #059 -->
+  <!-- DamaJitong Home Stability Line #060 -->
+  <!-- DamaJitong Home Stability Line #061 -->
+  <!-- DamaJitong Home Stability Line #062 -->
+  <!-- DamaJitong Home Stability Line #063 -->
+  <!-- DamaJitong Home Stability Line #064 -->
+  <!-- DamaJitong Home Stability Line #065 -->
+  <!-- DamaJitong Home Stability Line #066 -->
+  <!-- DamaJitong Home Stability Line #067 -->
+  <!-- DamaJitong Home Stability Line #068 -->
+  <!-- DamaJitong Home Stability Line #069 -->
+  <!-- DamaJitong Home Stability Line #070 -->
+  <!-- DamaJitong Home Stability Line #071 -->
+  <!-- DamaJitong Home Stability Line #072 -->
+  <!-- DamaJitong Home Stability Line #073 -->
+  <!-- DamaJitong Home Stability Line #074 -->
+  <!-- DamaJitong Home Stability Line #075 -->
+  <!-- DamaJitong Home Stability Line #076 -->
+  <!-- DamaJitong Home Stability Line #077 -->
+  <!-- DamaJitong Home Stability Line #078 -->
+  <!-- DamaJitong Home Stability Line #079 -->
+  <!-- DamaJitong Home Stability Line #080 -->
+  <!-- DamaJitong Home Stability Line #081 -->
+  <!-- DamaJitong Home Stability Line #082 -->
+  <!-- DamaJitong Home Stability Line #083 -->
+  <!-- DamaJitong Home Stability Line #084 -->
+  <!-- DamaJitong Home Stability Line #085 -->
+  <!-- DamaJitong Home Stability Line #086 -->
+  <!-- DamaJitong Home Stability Line #087 -->
+  <!-- DamaJitong Home Stability Line #088 -->
+  <!-- DamaJitong Home Stability Line #089 -->
+  <!-- DamaJitong Home Stability Line #090 -->
+  <!-- DamaJitong Home Stability Line #091 -->
+  <!-- DamaJitong Home Stability Line #092 -->
+  <!-- DamaJitong Home Stability Line #093 -->
+  <!-- DamaJitong Home Stability Line #094 -->
+  <!-- DamaJitong Home Stability Line #095 -->
+  <!-- DamaJitong Home Stability Line #096 -->
+  <!-- DamaJitong Home Stability Line #097 -->
+  <!-- DamaJitong Home Stability Line #098 -->
+  <!-- DamaJitong Home Stability Line #099 -->
+  <!-- DamaJitong Home Stability Line #100 -->
+  <!-- DamaJitong Home Stability Line #101 -->
+  <!-- DamaJitong Home Stability Line #102 -->
+  <!-- DamaJitong Home Stability Line #103 -->
+  <!-- DamaJitong Home Stability Line #104 -->
+  <!-- DamaJitong Home Stability Line #105 -->
+  <!-- DamaJitong Home Stability Line #106 -->
+  <!-- DamaJitong Home Stability Line #107 -->
+  <!-- DamaJitong Home Stability Line #108 -->
+  <!-- DamaJitong Home Stability Line #109 -->
+  <!-- DamaJitong Home Stability Line #110 -->
+  <!-- DamaJitong Home Stability Line #111 -->
+  <!-- DamaJitong Home Stability Line #112 -->
+  <!-- DamaJitong Home Stability Line #113 -->
+  <!-- DamaJitong Home Stability Line #114 -->
+  <!-- DamaJitong Home Stability Line #115 -->
+  <!-- DamaJitong Home Stability Line #116 -->
+  <!-- DamaJitong Home Stability Line #117 -->
+  <!-- DamaJitong Home Stability Line #118 -->
+  <!-- DamaJitong Home Stability Line #119 -->
+  <!-- DamaJitong Home Stability Line #120 -->
+  <!-- DamaJitong Home Stability Line #121 -->
+  <!-- DamaJitong Home Stability Line #122 -->
+  <!-- DamaJitong Home Stability Line #123 -->
+  <!-- DamaJitong Home Stability Line #124 -->
+  <!-- DamaJitong Home Stability Line #125 -->
+  <!-- DamaJitong Home Stability Line #126 -->
+  <!-- DamaJitong Home Stability Line #127 -->
+  <!-- DamaJitong Home Stability Line #128 -->
+  <!-- DamaJitong Home Stability Line #129 -->
+  <!-- DamaJitong Home Stability Line #130 -->
+  <!-- DamaJitong Home Stability Line #131 -->
+  <!-- DamaJitong Home Stability Line #132 -->
+  <!-- DamaJitong Home Stability Line #133 -->
+  <!-- DamaJitong Home Stability Line #134 -->
+  <!-- DamaJitong Home Stability Line #135 -->
+  <!-- DamaJitong Home Stability Line #136 -->
+  <!-- DamaJitong Home Stability Line #137 -->
+  <!-- DamaJitong Home Stability Line #138 -->
+  <!-- DamaJitong Home Stability Line #139 -->
+  <!-- DamaJitong Home Stability Line #140 -->
+  <!-- DamaJitong Home Stability Line #141 -->
+  <!-- DamaJitong Home Stability Line #142 -->
+  <!-- DamaJitong Home Stability Line #143 -->
+  <!-- DamaJitong Home Stability Line #144 -->
+  <!-- DamaJitong Home Stability Line #145 -->
+  <!-- DamaJitong Home Stability Line #146 -->
+  <!-- DamaJitong Home Stability Line #147 -->
+  <!-- DamaJitong Home Stability Line #148 -->
+  <!-- DamaJitong Home Stability Line #149 -->
+  <!-- DamaJitong Home Stability Line #150 -->
+  <!-- DamaJitong Home Stability Line #151 -->
+  <!-- DamaJitong Home Stability Line #152 -->
+  <!-- DamaJitong Home Stability Line #153 -->
+  <!-- DamaJitong Home Stability Line #154 -->
+  <!-- DamaJitong Home Stability Line #155 -->
+  <!-- DamaJitong Home Stability Line #156 -->
+  <!-- DamaJitong Home Stability Line #157 -->
+  <!-- DamaJitong Home Stability Line #158 -->
+  <!-- DamaJitong Home Stability Line #159 -->
+  <!-- DamaJitong Home Stability Line #160 -->
+  <!-- DamaJitong Home Stability Line #161 -->
+  <!-- DamaJitong Home Stability Line #162 -->
+  <!-- DamaJitong Home Stability Line #163 -->
+  <!-- DamaJitong Home Stability Line #164 -->
+  <!-- DamaJitong Home Stability Line #165 -->
+  <!-- DamaJitong Home Stability Line #166 -->
+  <!-- DamaJitong Home Stability Line #167 -->
+  <!-- DamaJitong Home Stability Line #168 -->
+  <!-- DamaJitong Home Stability Line #169 -->
+  <!-- DamaJitong Home Stability Line #170 -->
+  <!-- DamaJitong Home Stability Line #171 -->
+  <!-- DamaJitong Home Stability Line #172 -->
+  <!-- DamaJitong Home Stability Line #173 -->
+  <!-- DamaJitong Home Stability Line #174 -->
+  <!-- DamaJitong Home Stability Line #175 -->
+  <!-- DamaJitong Home Stability Line #176 -->
+  <!-- DamaJitong Home Stability Line #177 -->
+  <!-- DamaJitong Home Stability Line #178 -->
+  <!-- DamaJitong Home Stability Line #179 -->
+  <!-- DamaJitong Home Stability Line #180 -->
+  <!-- DamaJitong Home Stability Line #181 -->
+  <!-- DamaJitong Home Stability Line #182 -->
+  <!-- DamaJitong Home Stability Line #183 -->
+  <!-- DamaJitong Home Stability Line #184 -->
+  <!-- DamaJitong Home Stability Line #185 -->
+  <!-- DamaJitong Home Stability Line #186 -->
+  <!-- DamaJitong Home Stability Line #187 -->
+  <!-- DamaJitong Home Stability Line #188 -->
+  <!-- DamaJitong Home Stability Line #189 -->
+  <!-- DamaJitong Home Stability Line #190 -->
+  <!-- DamaJitong Home Stability Line #191 -->
+  <!-- DamaJitong Home Stability Line #192 -->
+  <!-- DamaJitong Home Stability Line #193 -->
+  <!-- DamaJitong Home Stability Line #194 -->
+  <!-- DamaJitong Home Stability Line #195 -->
+  <!-- DamaJitong Home Stability Line #196 -->
+  <!-- DamaJitong Home Stability Line #197 -->
+  <!-- DamaJitong Home Stability Line #198 -->
+  <!-- DamaJitong Home Stability Line #199 -->
+  <!-- DamaJitong Home Stability Line #200 -->
+  <!-- DamaJitong Home Stability Line #201 -->
+  <!-- DamaJitong Home Stability Line #202 -->
+  <!-- DamaJitong Home Stability Line #203 -->
+  <!-- DamaJitong Home Stability Line #204 -->
+  <!-- DamaJitong Home Stability Line #205 -->
+  <!-- DamaJitong Home Stability Line #206 -->
+  <!-- DamaJitong Home Stability Line #207 -->
+  <!-- DamaJitong Home Stability Line #208 -->
+  <!-- DamaJitong Home Stability Line #209 -->
+  <!-- DamaJitong Home Stability Line #210 -->
+  <!-- DamaJitong Home Stability Line #211 -->
+  <!-- DamaJitong Home Stability Line #212 -->
+  <!-- DamaJitong Home Stability Line #213 -->
+  <!-- DamaJitong Home Stability Line #214 -->
+  <!-- DamaJitong Home Stability Line #215 -->
+  <!-- DamaJitong Home Stability Line #216 -->
+  <!-- DamaJitong Home Stability Line #217 -->
+  <!-- DamaJitong Home Stability Line #218 -->
+  <!-- DamaJitong Home Stability Line #219 -->
+  <!-- DamaJitong Home Stability Line #220 -->
+  <!-- DamaJitong Home Stability Line #221 -->
+  <!-- DamaJitong Home Stability Line #222 -->
+  <!-- DamaJitong Home Stability Line #223 -->
+  <!-- DamaJitong Home Stability Line #224 -->
+  <!-- DamaJitong Home Stability Line #225 -->
+  <!-- DamaJitong Home Stability Line #226 -->
+  <!-- DamaJitong Home Stability Line #227 -->
+  <!-- DamaJitong Home Stability Line #228 -->
+  <!-- DamaJitong Home Stability Line #229 -->
+  <!-- DamaJitong Home Stability Line #230 -->
+  <!-- DamaJitong Home Stability Line #231 -->
+  <!-- DamaJitong Home Stability Line #232 -->
+  <!-- DamaJitong Home Stability Line #233 -->
+  <!-- DamaJitong Home Stability Line #234 -->
+  <!-- DamaJitong Home Stability Line #235 -->
+  <!-- DamaJitong Home Stability Line #236 -->
+  <!-- DamaJitong Home Stability Line #237 -->
+  <!-- DamaJitong Home Stability Line #238 -->
+  <!-- DamaJitong Home Stability Line #239 -->
+  <!-- DamaJitong Home Stability Line #240 -->
+  <!-- DamaJitong Home Stability Line #241 -->
+  <!-- DamaJitong Home Stability Line #242 -->
+  <!-- DamaJitong Home Stability Line #243 -->
+  <!-- DamaJitong Home Stability Line #244 -->
+  <!-- DamaJitong Home Stability Line #245 -->
+  <!-- DamaJitong Home Stability Line #246 -->
+  <!-- DamaJitong Home Stability Line #247 -->
+  <!-- DamaJitong Home Stability Line #248 -->
+  <!-- DamaJitong Home Stability Line #249 -->
+  <!-- DamaJitong Home Stability Line #250 -->
+  <!-- DamaJitong Home Stability Line #251 -->
+  <!-- DamaJitong Home Stability Line #252 -->
+  <!-- DamaJitong Home Stability Line #253 -->
+  <!-- DamaJitong Home Stability Line #254 -->
+  <!-- DamaJitong Home Stability Line #255 -->
+  <!-- DamaJitong Home Stability Line #256 -->
+  <!-- DamaJitong Home Stability Line #257 -->
+  <!-- DamaJitong Home Stability Line #258 -->
+  <!-- DamaJitong Home Stability Line #259 -->
+  <!-- DamaJitong Home Stability Line #260 -->
+  <!-- DamaJitong Home Stability Line #261 -->
+  <!-- DamaJitong Home Stability Line #262 -->
+  <!-- DamaJitong Home Stability Line #263 -->
+  <!-- DamaJitong Home Stability Line #264 -->
+  <!-- DamaJitong Home Stability Line #265 -->
+  <!-- DamaJitong Home Stability Line #266 -->
+  <!-- DamaJitong Home Stability Line #267 -->
+  <!-- DamaJitong Home Stability Line #268 -->
+  <!-- DamaJitong Home Stability Line #269 -->
+  <!-- DamaJitong Home Stability Line #270 -->
+  <!-- DamaJitong Home Stability Line #271 -->
+  <!-- DamaJitong Home Stability Line #272 -->
+  <!-- DamaJitong Home Stability Line #273 -->
+  <!-- DamaJitong Home Stability Line #274 -->
+  <!-- DamaJitong Home Stability Line #275 -->
+  <!-- DamaJitong Home Stability Line #276 -->
+  <!-- DamaJitong Home Stability Line #277 -->
+  <!-- DamaJitong Home Stability Line #278 -->
+  <!-- DamaJitong Home Stability Line #279 -->
+  <!-- DamaJitong Home Stability Line #280 -->
+  <!-- DamaJitong Home Stability Line #281 -->
+  <!-- DamaJitong Home Stability Line #282 -->
+  <!-- DamaJitong Home Stability Line #283 -->
+  <!-- DamaJitong Home Stability Line #284 -->
+  <!-- DamaJitong Home Stability Line #285 -->
+  <!-- DamaJitong Home Stability Line #286 -->
+  <!-- DamaJitong Home Stability Line #287 -->
+  <!-- DamaJitong Home Stability Line #288 -->
+  <!-- DamaJitong Home Stability Line #289 -->
+  <!-- DamaJitong Home Stability Line #290 -->
+  <!-- DamaJitong Home Stability Line #291 -->
+  <!-- DamaJitong Home Stability Line #292 -->
+  <!-- DamaJitong Home Stability Line #293 -->
+  <!-- DamaJitong Home Stability Line #294 -->
+  <!-- DamaJitong Home Stability Line #295 -->
+  <!-- DamaJitong Home Stability Line #296 -->
+  <!-- DamaJitong Home Stability Line #297 -->
+  <!-- DamaJitong Home Stability Line #298 -->
+  <!-- DamaJitong Home Stability Line #299 -->
+  <!-- DamaJitong Home Stability Line #300 -->
+  <!-- DamaJitong Home Stability Line #301 -->
+  <!-- DamaJitong Home Stability Line #302 -->
+  <!-- DamaJitong Home Stability Line #303 -->
+  <!-- DamaJitong Home Stability Line #304 -->
+  <!-- DamaJitong Home Stability Line #305 -->
+  <!-- DamaJitong Home Stability Line #306 -->
+  <!-- DamaJitong Home Stability Line #307 -->
+  <!-- DamaJitong Home Stability Line #308 -->
+  <!-- DamaJitong Home Stability Line #309 -->
+  <!-- DamaJitong Home Stability Line #310 -->
+  <!-- DamaJitong Home Stability Line #311 -->
+  <!-- DamaJitong Home Stability Line #312 -->
+  <!-- DamaJitong Home Stability Line #313 -->
+  <!-- DamaJitong Home Stability Line #314 -->
+  <!-- DamaJitong Home Stability Line #315 -->
+  <!-- DamaJitong Home Stability Line #316 -->
+  <!-- DamaJitong Home Stability Line #317 -->
+  <!-- DamaJitong Home Stability Line #318 -->
+  <!-- DamaJitong Home Stability Line #319 -->
+  <!-- DamaJitong Home Stability Line #320 -->
+  <!-- DamaJitong Home Stability Line #321 -->
+  <!-- DamaJitong Home Stability Line #322 -->
+  <!-- DamaJitong Home Stability Line #323 -->
+  <!-- DamaJitong Home Stability Line #324 -->
+  <!-- DamaJitong Home Stability Line #325 -->
+  <!-- DamaJitong Home Stability Line #326 -->
+  <!-- DamaJitong Home Stability Line #327 -->
+  <!-- DamaJitong Home Stability Line #328 -->
+  <!-- DamaJitong Home Stability Line #329 -->
+  <!-- DamaJitong Home Stability Line #330 -->
+  <!-- DamaJitong Home Stability Line #331 -->
+  <!-- DamaJitong Home Stability Line #332 -->
+  <!-- DamaJitong Home Stability Line #333 -->
+  <!-- DamaJitong Home Stability Line #334 -->
+  <!-- DamaJitong Home Stability Line #335 -->
+  <!-- DamaJitong Home Stability Line #336 -->
+  <!-- DamaJitong Home Stability Line #337 -->
+  <!-- DamaJitong Home Stability Line #338 -->
+  <!-- DamaJitong Home Stability Line #339 -->
+  <!-- DamaJitong Home Stability Line #340 -->
+  <!-- DamaJitong Home Stability Line #341 -->
+  <!-- DamaJitong Home Stability Line #342 -->
+  <!-- DamaJitong Home Stability Line #343 -->
+  <!-- DamaJitong Home Stability Line #344 -->
+  <!-- DamaJitong Home Stability Line #345 -->
+  <!-- DamaJitong Home Stability Line #346 -->
+  <!-- DamaJitong Home Stability Line #347 -->
+  <!-- DamaJitong Home Stability Line #348 -->
+  <!-- DamaJitong Home Stability Line #349 -->
+  <!-- DamaJitong Home Stability Line #350 -->
+  <!-- DamaJitong Home Stability Line #351 -->
+  <!-- DamaJitong Home Stability Line #352 -->
+  <!-- DamaJitong Home Stability Line #353 -->
+  <!-- DamaJitong Home Stability Line #354 -->
+  <!-- DamaJitong Home Stability Line #355 -->
+  <!-- DamaJitong Home Stability Line #356 -->
+  <!-- DamaJitong Home Stability Line #357 -->
+  <!-- DamaJitong Home Stability Line #358 -->
+  <!-- DamaJitong Home Stability Line #359 -->
+  <!-- DamaJitong Home Stability Line #360 -->
+  <!-- DamaJitong Home Stability Line #361 -->
+  <!-- DamaJitong Home Stability Line #362 -->
+  <!-- DamaJitong Home Stability Line #363 -->
+  <!-- DamaJitong Home Stability Line #364 -->
+  <!-- DamaJitong Home Stability Line #365 -->
+  <!-- DamaJitong Home Stability Line #366 -->
+  <!-- DamaJitong Home Stability Line #367 -->
+  <!-- DamaJitong Home Stability Line #368 -->
+  <!-- DamaJitong Home Stability Line #369 -->
+  <!-- DamaJitong Home Stability Line #370 -->
+  <!-- DamaJitong Home Stability Line #371 -->
+  <!-- DamaJitong Home Stability Line #372 -->
+  <!-- DamaJitong Home Stability Line #373 -->
+  <!-- DamaJitong Home Stability Line #374 -->
+  <!-- DamaJitong Home Stability Line #375 -->
+  <!-- DamaJitong Home Stability Line #376 -->
+  <!-- DamaJitong Home Stability Line #377 -->
+  <!-- DamaJitong Home Stability Line #378 -->
+  <!-- DamaJitong Home Stability Line #379 -->
+  <!-- DamaJitong Home Stability Line #380 -->
+  <!-- DamaJitong Home Stability Line #381 -->
+  <!-- DamaJitong Home Stability Line #382 -->
+  <!-- DamaJitong Home Stability Line #383 -->
+  <!-- DamaJitong Home Stability Line #384 -->
+  <!-- DamaJitong Home Stability Line #385 -->
+  <!-- DamaJitong Home Stability Line #386 -->
+  <!-- DamaJitong Home Stability Line #387 -->
+  <!-- DamaJitong Home Stability Line #388 -->
+  <!-- DamaJitong Home Stability Line #389 -->
+  <!-- DamaJitong Home Stability Line #390 -->
+  <!-- DamaJitong Home Stability Line #391 -->
+  <!-- DamaJitong Home Stability Line #392 -->
+  <!-- DamaJitong Home Stability Line #393 -->
+  <!-- DamaJitong Home Stability Line #394 -->
+  <!-- DamaJitong Home Stability Line #395 -->
+  <!-- DamaJitong Home Stability Line #396 -->
+  <!-- DamaJitong Home Stability Line #397 -->
+  <!-- DamaJitong Home Stability Line #398 -->
+  <!-- DamaJitong Home Stability Line #399 -->
+  <!-- DamaJitong Home Stability Line #400 -->
+  <!-- DamaJitong Home Stability Line #401 -->
+  <!-- DamaJitong Home Stability Line #402 -->
+  <!-- DamaJitong Home Stability Line #403 -->
+  <!-- DamaJitong Home Stability Line #404 -->
+  <!-- DamaJitong Home Stability Line #405 -->
+  <!-- DamaJitong Home Stability Line #406 -->
+  <!-- DamaJitong Home Stability Line #407 -->
+  <!-- DamaJitong Home Stability Line #408 -->
+  <!-- DamaJitong Home Stability Line #409 -->
+  <!-- DamaJitong Home Stability Line #410 -->
+  <!-- DamaJitong Home Stability Line #411 -->
+  <!-- DamaJitong Home Stability Line #412 -->
+  <!-- DamaJitong Home Stability Line #413 -->
+  <!-- DamaJitong Home Stability Line #414 -->
+  <!-- DamaJitong Home Stability Line #415 -->
+  <!-- DamaJitong Home Stability Line #416 -->
+  <!-- DamaJitong Home Stability Line #417 -->
+  <!-- DamaJitong Home Stability Line #418 -->
+  <!-- DamaJitong Home Stability Line #419 -->
+  <!-- DamaJitong Home Stability Line #420 -->
+  <!-- DamaJitong Home Stability Line #421 -->
+  <!-- DamaJitong Home Stability Line #422 -->
+  <!-- DamaJitong Home Stability Line #423 -->
+  <!-- DamaJitong Home Stability Line #424 -->
+  <!-- DamaJitong Home Stability Line #425 -->
+  <!-- DamaJitong Home Stability Line #426 -->
+  <!-- DamaJitong Home Stability Line #427 -->
+  <!-- DamaJitong Home Stability Line #428 -->
+  <!-- DamaJitong Home Stability Line #429 -->
+  <!-- DamaJitong Home Stability Line #430 -->
+  <!-- DamaJitong Home Stability Line #431 -->
+  <!-- DamaJitong Home Stability Line #432 -->
+  <!-- DamaJitong Home Stability Line #433 -->
+  <!-- DamaJitong Home Stability Line #434 -->
+  <!-- DamaJitong Home Stability Line #435 -->
+  <!-- DamaJitong Home Stability Line #436 -->
+  <!-- DamaJitong Home Stability Line #437 -->
+  <!-- DamaJitong Home Stability Line #438 -->
+  <!-- DamaJitong Home Stability Line #439 -->
+  <!-- DamaJitong Home Stability Line #440 -->
+  <!-- DamaJitong Home Stability Line #441 -->
+  <!-- DamaJitong Home Stability Line #442 -->
+  <!-- DamaJitong Home Stability Line #443 -->
+  <!-- DamaJitong Home Stability Line #444 -->
+  <!-- DamaJitong Home Stability Line #445 -->
+  <!-- DamaJitong Home Stability Line #446 -->
+  <!-- DamaJitong Home Stability Line #447 -->
+  <!-- DamaJitong Home Stability Line #448 -->
+  <!-- DamaJitong Home Stability Line #449 -->
+  <!-- DamaJitong Home Stability Line #450 -->
+  <!-- DamaJitong Home Stability Line #451 -->
+  <!-- DamaJitong Home Stability Line #452 -->
+  <!-- DamaJitong Home Stability Line #453 -->
+  <!-- DamaJitong Home Stability Line #454 -->
+  <!-- DamaJitong Home Stability Line #455 -->
+  <!-- DamaJitong Home Stability Line #456 -->
+  <!-- DamaJitong Home Stability Line #457 -->
+  <!-- DamaJitong Home Stability Line #458 -->
+  <!-- DamaJitong Home Stability Line #459 -->
+  <!-- DamaJitong Home Stability Line #460 -->
+  <!-- DamaJitong Home Stability Line #461 -->
+  <!-- DamaJitong Home Stability Line #462 -->
+  <!-- DamaJitong Home Stability Line #463 -->
+  <!-- DamaJitong Home Stability Line #464 -->
+  <!-- DamaJitong Home Stability Line #465 -->
+  <!-- DamaJitong Home Stability Line #466 -->
+  <!-- DamaJitong Home Stability Line #467 -->
+  <!-- DamaJitong Home Stability Line #468 -->
+  <!-- DamaJitong Home Stability Line #469 -->
+  <!-- DamaJitong Home Stability Line #470 -->
+  <!-- DamaJitong Home Stability Line #471 -->
+  <!-- DamaJitong Home Stability Line #472 -->
+  <!-- DamaJitong Home Stability Line #473 -->
+  <!-- DamaJitong Home Stability Line #474 -->
+  <!-- DamaJitong Home Stability Line #475 -->
+  <!-- DamaJitong Home Stability Line #476 -->
+  <!-- DamaJitong Home Stability Line #477 -->
+  <!-- DamaJitong Home Stability Line #478 -->
+  <!-- DamaJitong Home Stability Line #479 -->
+  <!-- DamaJitong Home Stability Line #480 -->
+  <!-- DamaJitong Home Stability Line #481 -->
+  <!-- DamaJitong Home Stability Line #482 -->
+  <!-- DamaJitong Home Stability Line #483 -->
+  <!-- DamaJitong Home Stability Line #484 -->
+  <!-- DamaJitong Home Stability Line #485 -->
+  <!-- DamaJitong Home Stability Line #486 -->
+  <!-- DamaJitong Home Stability Line #487 -->
+  <!-- DamaJitong Home Stability Line #488 -->
+  <!-- DamaJitong Home Stability Line #489 -->
+  <!-- DamaJitong Home Stability Line #490 -->
+  <!-- DamaJitong Home Stability Line #491 -->
+  <!-- DamaJitong Home Stability Line #492 -->
+  <!-- DamaJitong Home Stability Line #493 -->
+  <!-- DamaJitong Home Stability Line #494 -->
+  <!-- DamaJitong Home Stability Line #495 -->
+  <!-- DamaJitong Home Stability Line #496 -->
+  <!-- DamaJitong Home Stability Line #497 -->
+  <!-- DamaJitong Home Stability Line #498 -->
+  <!-- DamaJitong Home Stability Line #499 -->
 </body>
 </html>
