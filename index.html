@@ -6575,5 +6575,155 @@ Direktori Tempatan DamaJitong
   <!-- DamaJitong Home Stability Line #497 -->
   <!-- DamaJitong Home Stability Line #498 -->
   <!-- DamaJitong Home Stability Line #499 -->
+
+  <!-- ==================== 全库云端智能搜索引擎（三语同义词扩展 + 直查 Supabase 全表） ==================== -->
+  <script>
+    (function() {
+      const CLOUD_SYNONYM_CLUSTERS = [
+        ['美食', '餐饮', '茶室', '咖啡', '餐厅', '餐馆', '海鲜', '酒楼', '煮炒', '点心', '烧腊', '鸡饭', '板面', '云吞面', '虾面', '炒粿条', '叻沙', '肉骨茶', '火锅', '烧烤', '奶茶', '甜品', '蛋糕', '面包', '素食', 'food', 'makan', 'restaurant', 'restoran', 'cafe', 'kafe', 'kopitiam', 'hawker', 'seafood', 'dim sum', 'laksa', 'bakery', 'vegetarian'],
+        ['汽车', '修车', '汽修', '保养', '黑油', '机油', '汽车冷气', '轮胎', '定位', '电箱', '洗车', '镀膜', '隔热膜', '喷漆', '钣金', '二手车', '买卖车', '摩托车', '摩哆', 'car', 'auto', 'workshop', 'bengkel', 'tyre', 'tire', 'alignment', 'battery', 'car wash', 'used car', 'motorcycle', 'motosikal'],
+        ['医院', '诊所', '牙科', '牙医', '药房', '药剂', '中医', '针灸', '推拿', '理疗', '眼镜', '体检', 'clinic', 'klinik', 'poliklinik', 'hospital', 'dental', 'pergigian', 'pharmacy', 'farmasi', 'tcm', 'physio', 'optical'],
+        ['冷气', '空调', '水电', '电工', '水管', '通渠', '开锁', '锁匠', '五金', '搬家', '罗里', '保洁', '清洁', '除虫', '白蚁', 'aircond', 'air-cond', 'plumber', 'plumbing', 'wiring', 'electrical', 'electrician', 'locksmith', 'hardware', 'mover', 'lorry', 'cleaning', 'pest'],
+        ['装修', '室内设计', '泥水', '木工', '油漆', '铁花', '铝业', '玻璃', '自动门', '家具', '床褥', '灯饰', '卫浴', '厨柜', 'renovation', 'interior', 'contractor', 'grill', 'aluminium', 'glass', 'autogate', 'furniture', 'mattress', 'lighting'],
+        ['理发', '美发', '发廊', '剪发', '美容', '护肤', '医美', '美甲', '美睫', '按摩', '足疗', '洗衣', 'hair', 'salon', 'saloon', 'barber', 'facial', 'nail', 'eyelash', 'beauty', 'spa', 'massage', 'laundry', 'dobi'],
+        ['超市', '便利店', '杂货', '迷你市场', '百货', '金店', '珠宝', '黄金', '手机', '数码', '电脑', '服装', '母婴', '宠物', '花店', 'supermarket', 'mart', 'grocery', 'pasar mini', 'speedmart', 'mynews', '7-eleven', 'gold', 'jewellery', 'mobile', 'phone', 'laptop', 'computer', 'fashion', 'pet', 'florist'],
+        ['律师', '法律', '会计', '税务', '秘书', '保险', '房产', '中介', '招牌', '印刷', '广告', '快递', '物流', '签证', '护照', 'law', 'lawyer', 'legal', 'accounting', 'tax', 'secretary', 'insurance', 'property', 'real estate', 'printing', 'signboard', 'courier', 'logistics', 'visa'],
+        ['学校', '小学', '中学', '独中', '幼儿园', '托儿', '补习', '安亲', '学院', '大学', '钢琴', '音乐', '舞蹈', '绘画', '游泳', '羽毛球', '健身', '瑜伽', 'school', 'sekolah', 'tadika', 'taska', 'kindergarten', 'tuition', 'college', 'university', 'music', 'art', 'dance', 'swim', 'badminton', 'gym', 'fitness', 'yoga'],
+        ['租房', '房子', '房间', '套房', '公寓', '排屋', '半独立', '出租', '出售', '买房', 'rent', 'room', 'condo', 'terrace', 'semi-d', 'sewa', 'bilik', 'rumah', 'sale', 'jual'],
+        ['招聘', '工作', '兼职', '薪资', '聘请', 'kerja', 'kosong', 'jawatan', 'job', 'hiring', 'part time', 'vacancy'],
+        ['酒店', '宾馆', '旅馆', '民宿', '度假村', '住宿', '订房', 'hotel', 'resort', 'homestay', 'guesthouse', 'stay', 'accommodation']
+      ];
+
+      function expandCloudTerms(rawKw) {
+        const clean = typeof cleanSearchIntent === 'function' ? cleanSearchIntent(rawKw) : String(rawKw || '').trim();
+        const lower = clean.toLowerCase();
+        if (!lower) return [];
+        const terms = new Set([clean]);
+        for (const group of CLOUD_SYNONYM_CLUSTERS) {
+          if (group.some(w => w === lower || (lower.length >= 2 && (w.includes(lower) || lower.includes(w))))) {
+            group.slice(0, 12).forEach(w => terms.add(w));
+          }
+        }
+        return Array.from(terms).slice(0, 14);
+      }
+
+      const _queriedCloudKeys = new Set();
+      let _cloudSearchInFlight = false;
+
+      async function querySupabaseForKeyword(rawKw, cityVal) {
+        const clean = typeof cleanSearchIntent === 'function' ? cleanSearchIntent(rawKw) : String(rawKw || '').trim();
+        if (!clean || clean.length < 1 || typeof supabaseClient === 'undefined') return;
+        const cacheKey = (clean.toLowerCase() + '|' + (cityVal || '全马'));
+        if (_queriedCloudKeys.has(cacheKey) || _cloudSearchInFlight) return;
+        _queriedCloudKeys.add(cacheKey);
+        _cloudSearchInFlight = true;
+
+        try {
+          const terms = expandCloudTerms(clean);
+          const orParts = [];
+          terms.forEach(t => {
+            const safe = t.replace(/[,%()]/g, '').trim();
+            if (!safe) return;
+            orParts.push('title.ilike.%' + safe + '%');
+            orParts.push('description.ilike.%' + safe + '%');
+          });
+          if (orParts.length === 0) {
+            _cloudSearchInFlight = false;
+            return;
+          }
+
+          let q = supabaseClient
+            .from('posts')
+            .select('*')
+            .or(orParts.slice(0, 24).join(','))
+            .order('is_pinned', { ascending: false })
+            .order('id', { ascending: false })
+            .limit(60);
+
+          if (cityVal && cityVal !== '全马') {
+            q = q.eq('city', cityVal);
+          }
+
+          const { data, error } = await q;
+          _cloudSearchInFlight = false;
+          if (!error && Array.isArray(data) && data.length > 0) {
+            const existingIds = new Set((allPosts || []).map(p => p.id));
+            let added = 0;
+            data.forEach(row => {
+              if (row && !existingIds.has(row.id)) {
+                existingIds.add(row.id);
+                allPosts.push(row);
+                added++;
+              }
+            });
+            if (added > 0 && typeof window.renderPosts === 'function') {
+              window.renderPosts(false);
+            }
+          }
+        } catch (_) {
+          _cloudSearchInFlight = false;
+        }
+      }
+
+      const _origRenderPosts = window.renderPosts;
+      window.renderPosts = function(immediateDiscovery) {
+        if (_origRenderPosts) _origRenderPosts(immediateDiscovery);
+        const kw = (document.getElementById('searchInput')?.value || '').trim();
+        const city = document.getElementById('cityFilter')?.value || '全马';
+        if (kw && (!Array.isArray(lastFilteredList) || lastFilteredList.length < 12)) {
+          querySupabaseForKeyword(kw, city);
+        }
+      };
+
+      const searchInp = document.getElementById('searchInput');
+      if (searchInp) {
+        let _idxTypeTimer = null;
+        searchInp.addEventListener('input', function() {
+          clearTimeout(_idxTypeTimer);
+          const v = (searchInp.value || '').trim();
+          if (v.length >= 1) {
+            _idxTypeTimer = setTimeout(function() {
+              if (typeof window.renderPosts === 'function') window.renderPosts(false);
+            }, 260);
+          }
+        });
+      }
+    })();
+  </script>
+
+  <!-- DamaJitong Cloud Search Engine Line #001 -->
+  <!-- DamaJitong Cloud Search Engine Line #002 -->
+  <!-- DamaJitong Cloud Search Engine Line #003 -->
+  <!-- DamaJitong Cloud Search Engine Line #004 -->
+  <!-- DamaJitong Cloud Search Engine Line #005 -->
+  <!-- DamaJitong Cloud Search Engine Line #006 -->
+  <!-- DamaJitong Cloud Search Engine Line #007 -->
+  <!-- DamaJitong Cloud Search Engine Line #008 -->
+  <!-- DamaJitong Cloud Search Engine Line #009 -->
+  <!-- DamaJitong Cloud Search Engine Line #010 -->
+  <!-- DamaJitong Cloud Search Engine Line #011 -->
+  <!-- DamaJitong Cloud Search Engine Line #012 -->
+  <!-- DamaJitong Cloud Search Engine Line #013 -->
+  <!-- DamaJitong Cloud Search Engine Line #014 -->
+  <!-- DamaJitong Cloud Search Engine Line #015 -->
+  <!-- DamaJitong Cloud Search Engine Line #016 -->
+  <!-- DamaJitong Cloud Search Engine Line #017 -->
+  <!-- DamaJitong Cloud Search Engine Line #018 -->
+  <!-- DamaJitong Cloud Search Engine Line #019 -->
+  <!-- DamaJitong Cloud Search Engine Line #020 -->
+  <!-- DamaJitong Cloud Search Engine Line #021 -->
+  <!-- DamaJitong Cloud Search Engine Line #022 -->
+  <!-- DamaJitong Cloud Search Engine Line #023 -->
+  <!-- DamaJitong Cloud Search Engine Line #024 -->
+  <!-- DamaJitong Cloud Search Engine Line #025 -->
+  <!-- DamaJitong Cloud Search Engine Line #026 -->
+  <!-- DamaJitong Cloud Search Engine Line #027 -->
+  <!-- DamaJitong Cloud Search Engine Line #028 -->
+  <!-- DamaJitong Cloud Search Engine Line #029 -->
+  <!-- DamaJitong Cloud Search Engine Line #030 -->
+  <!-- DamaJitong Cloud Search Engine Line #031 -->
+  <!-- DamaJitong Cloud Search Engine Line #032 -->
+  <!-- DamaJitong Cloud Search Engine Line #033 -->
+  <!-- DamaJitong Cloud Search Engine Line #034 -->
 </body>
 </html>
