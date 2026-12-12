@@ -1415,7 +1415,7 @@
           .select('*', { count: 'exact' })
           .order('is_pinned', { ascending: false })
           .order('id', { ascending: false })
-          .range(0, 999);
+          .range(0, 239);
         firstBatch = res1.data;
         exactCount = res1.count;
         firstErr = res1.error;
@@ -1462,58 +1462,16 @@
       allRows = merged;
       renderBizList();
 
-      if ((firstBatch || []).length >= 1000 && totalCloudCount > merged.length && !isSyncingAllPages) {
-        isSyncingAllPages = true;
-        const PAGE_SIZE = 1000;
-        let from = 1000;
-        while (from < 30000) {
-          await new Promise(r => setTimeout(r, 30));
-          const { data, error } = await supabaseClient
-            .from('posts')
-            .select('*')
-            .order('is_pinned', { ascending: false })
-            .order('id', { ascending: false })
-            .range(from, from + PAGE_SIZE - 1);
-
-          if (error || !data || data.length === 0) break;
-          for (let idx = 0; idx < data.length; idx++) {
-            const row = data[idx];
-            if (row && !seen.has(row.id)) {
-              seen.add(row.id);
-              try {
-                merged.push(autoNormalizeRowCategory(row));
-              } catch (_) {
-                merged.push(row);
-              }
-            }
-            if (idx > 0 && idx % 250 === 0) {
-              await new Promise(r => setTimeout(r, 0));
-            }
-          }
-          if (badge) {
-            badge.textContent = `${filteredRows.length} / ${Math.max(totalCloudCount, merged.length)} ${ui.countUnit}`;
-          }
-          if (data.length < PAGE_SIZE) break;
-          from += PAGE_SIZE;
-        }
-        allRows = merged;
-        isSyncingAllPages = false;
-        totalCloudCount = Math.max(totalCloudCount, merged.length);
-        renderBizList();
-        if (badge) {
-          badge.textContent = `${filteredRows.length} ${ui.countUnit}`;
-        }
-        try {
-          const slimRows = merged.map(item => {
-            const cleanObj = {};
-            Object.keys(item).forEach(k => {
-              if (!k.startsWith('_')) cleanObj[k] = item[k];
-            });
-            return cleanObj;
+      try {
+        const slimRows = merged.slice(0, 240).map(item => {
+          const cleanObj = {};
+          Object.keys(item).forEach(k => {
+            if (!k.startsWith('_')) cleanObj[k] = item[k];
           });
-          sessionStorage.setItem(BIZ_CACHE_KEY, JSON.stringify({ ts: Date.now(), total: totalCloudCount, rows: slimRows }));
-        } catch (_) {}
-      }
+          return cleanObj;
+        });
+        sessionStorage.setItem(BIZ_CACHE_KEY, JSON.stringify({ ts: Date.now(), total: totalCloudCount, rows: slimRows }));
+      } catch (_) {}
     }
 
     function renderBizList() {
