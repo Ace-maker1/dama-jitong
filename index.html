@@ -1295,6 +1295,9 @@
         .replace(/\[(?:local directory|direktori tempatan)[^\]]*\]/gi, ' ')
         .toLowerCase();
 
+      if (/(homestay|hotel|resort|guesthouse|guest\s*house|hostel|motel|suites|inn|酒店|民宿|度假村|客栈|旅馆)/i.test(cleaned)) {
+        return 'lodging';
+      }
       const isDentalOrClinic = /(klinik|poliklinik|clinic|dental|pergigian|invisalign|braces|orthodontic|pharmacy|farmasi|hospital|诊所|牙科|药房|医院|中医)/.test(cleaned);
       if (isDentalOrClinic || /(医疗|养生|保健|推拿|针灸|体检)/.test(cleaned)) {
         return 'clinic';
@@ -1833,6 +1836,7 @@
         }));
       } catch (_) {}
 
+      if (resolvedState) fetchStatePostsIfNeeded(resolvedState);
       updateLiveLocationBadgeUI();
       renderSubCategoryCapsuleBar();
       renderDisplayLimit = 80;
@@ -2059,6 +2063,34 @@
       return liveAreaLabel;
     }
 
+    const _fetchedStatesSet = new Set();
+    async function fetchStatePostsIfNeeded(stateVal) {
+      if (!stateVal || stateVal === '全马' || _fetchedStatesSet.has(stateVal) || typeof supabaseClient === 'undefined') return;
+      _fetchedStatesSet.add(stateVal);
+      try {
+        const cols = 'id,created_at,category,city,title,title_zh,title_en,title_ms,price,price_zh,price_en,price_ms,whatsapp,description,desc_zh,desc_en,desc_ms,image_url,is_pinned';
+        const { data, error } = await supabaseClient
+          .from('posts')
+          .select(cols)
+          .eq('city', stateVal)
+          .order('is_pinned', { ascending: false })
+          .order('id', { ascending: false })
+          .limit(200);
+        if (!error && Array.isArray(data) && data.length > 0) {
+          const seen = new Set(allPosts.map(x => x.id));
+          let added = 0;
+          data.forEach(r => {
+            if (r && !seen.has(r.id)) {
+              seen.add(r.id);
+              allPosts.push(r);
+              added++;
+            }
+          });
+          if (added > 0) renderPosts(false);
+        }
+      } catch (_) {}
+    }
+
     function applyDetectedPosition(pos, syncDropdownIfAll = false, forceOverrideManual = false) {
       if (!pos || !pos.coords) return;
       if (isManualPinnedLocation && !forceOverrideManual) return;
@@ -2084,10 +2116,11 @@
           postCityEl.value = matchedState.value;
         }
         const filterCityEl = document.getElementById('cityFilter');
-        if (filterCityEl && (forceOverrideManual || (syncDropdownIfAll && filterCityEl.value === '全马'))) {
+        if (filterCityEl && (forceOverrideManual || filterCityEl.value === '全马')) {
           filterCityEl.value = matchedState.value;
           syncQuickCityButtons(matchedState.value);
         }
+        fetchStatePostsIfNeeded(matchedState.value);
       }
 
       try {
@@ -2971,6 +3004,7 @@ Direktori Tempatan DamaJitong
       activePenangDistrict = '';
       renderDisplayLimit = 80;
       const val = document.getElementById('cityFilter').value;
+      if (val && val !== '全马') fetchStatePostsIfNeeded(val);
       syncQuickCityButtons(val);
       renderSubCategoryCapsuleBar();
       renderPosts();
@@ -4301,12 +4335,32 @@ Direktori Tempatan DamaJitong
         } catch (_) {}
       }
 
-      const { data: firstBatch, count: exactCount, error: firstErr } = await supabaseClient
+      const curCityVal = document.getElementById('cityFilter')?.value || '全马';
+      const inferredStateVal = nearbyUserCoords ? (inferStateFromCoords(nearbyUserCoords.lat, nearbyUserCoords.lng)?.value || '') : '';
+      const priorityState = (curCityVal && curCityVal !== '全马') ? curCityVal : inferredStateVal;
+
+      const cols = 'id,created_at,category,city,title,title_zh,title_en,title_ms,price,price_zh,price_en,price_ms,whatsapp,description,desc_zh,desc_en,desc_ms,image_url,is_pinned';
+      const reqLatest = supabaseClient
         .from('posts')
-        .select('id,created_at,category,city,title,title_zh,title_en,title_ms,price,price_zh,price_en,price_ms,whatsapp,description,desc_zh,desc_en,desc_ms,image_url,is_pinned', { count: 'exact' })
+        .select(cols, { count: 'exact' })
         .order('is_pinned', { ascending: false })
         .order('id', { ascending: false })
         .range(0, 179);
+
+      const reqLocalState = priorityState
+        ? supabaseClient
+            .from('posts')
+            .select(cols)
+            .eq('city', priorityState)
+            .order('is_pinned', { ascending: false })
+            .order('id', { ascending: false })
+            .limit(180)
+        : Promise.resolve({ data: [] });
+
+      const [resLatest, resLocalState] = await Promise.all([reqLatest, reqLocalState]);
+      const firstErr = resLatest.error;
+      const exactCount = resLatest.count;
+      const firstBatch = [...(resLocalState?.data || []), ...(resLatest?.data || [])];
 
       if (firstErr) {
         clearTimeout(skeletonGuardTimer);
@@ -4342,6 +4396,9 @@ Direktori Tempatan DamaJitong
       const text = `${post.title || ''} ${post.title_zh || ''} ${post.title_en || ''} ${post.title_ms || ''} ${post.description || ''} ${post.desc_zh || ''} ${post.desc_en || ''} ${post.desc_ms || ''}`;
       const mType = resolveMerchantType(text);
 
+      if (mType === 'lodging') {
+        return { bg: 'from-blue-500 to-indigo-600', icon: '🏨', label: currentLang === 'en' ? 'Hotel & Stay' : (currentLang === 'ms' ? 'Hotel & Homestay' : '酒店民宿') };
+      }
       if (mType === 'visa') {
         return { bg: 'from-violet-500 to-purple-600', icon: '🛂', label: currentLang === 'en' ? 'Visa' : (currentLang === 'ms' ? 'Visa' : '签证办理') };
       }
@@ -4893,13 +4950,18 @@ Direktori Tempatan DamaJitong
         const myB = myOwnedSet.has(String(b.id)) ? 1 : 0;
         if (myB !== myA) return myB - myA;
 
-        if (nearbyUserCoords && !rawKeyword) {
+        const sortModeNow = document.getElementById('allSortBy')?.value || 'default';
+        if (nearbyUserCoords && !rawKeyword && (sortModeNow === 'default' || sortModeNow === 'nearest')) {
           const da0 = typeof a._distKm === 'number' ? a._distKm : 9999;
           const db0 = typeof b._distKm === 'number' ? b._distKm : 9999;
-          const veryNearA = da0 <= 0.5 ? 1 : 0;
-          const veryNearB = db0 <= 0.5 ? 1 : 0;
-          if (veryNearB !== veryNearA) return veryNearB - veryNearA;
-          if (veryNearA && veryNearB && Math.abs(da0 - db0) > 0.05) return da0 - db0;
+          if (sortModeNow === 'nearest') {
+            if (da0 !== db0) return da0 - db0;
+          } else {
+            const localA = da0 <= 25 ? 1 : 0;
+            const localB = db0 <= 25 ? 1 : 0;
+            if (localB !== localA) return localB - localA;
+            if (localA && localB && Math.abs(da0 - db0) > 0.2) return da0 - db0;
+          }
         }
 
         if (rawKeyword) {
