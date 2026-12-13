@@ -6919,5 +6919,241 @@ Direktori Tempatan DamaJitong
     })();
   </script>
 
+
+  <!-- ==================== DamaJitong V4 Live Location Switch & Proximity Engine Fix ==================== -->
+  <script>
+    (function() {
+      const IDX_POSTCODE_COORDS = {
+        '01': { lat: 6.4414, lng: 100.1986 }, '02': { lat: 6.4414, lng: 100.1986 },
+        '05': { lat: 6.1184, lng: 100.3685 }, '06': { lat: 6.1184, lng: 100.3685 },
+        '07': { lat: 6.3500, lng: 99.8000 }, '08': { lat: 5.6470, lng: 100.4877 },
+        '09': { lat: 5.3650, lng: 100.5618 }, '10': { lat: 5.4141, lng: 100.3288 },
+        '11': { lat: 5.3547, lng: 100.3015 }, '12': { lat: 5.3991, lng: 100.3638 },
+        '13': { lat: 5.3833, lng: 100.4000 }, '14': { lat: 5.3630, lng: 100.4667 },
+        '15': { lat: 6.1254, lng: 102.2381 }, '20': { lat: 5.3117, lng: 103.1324 },
+        '25': { lat: 3.8077, lng: 103.3260 }, '30': { lat: 4.5975, lng: 101.0901 },
+        '31': { lat: 4.5975, lng: 101.0901 }, '34': { lat: 4.8519, lng: 100.7416 },
+        '40': { lat: 3.0738, lng: 101.5183 }, '41': { lat: 3.0449, lng: 101.4456 },
+        '43': { lat: 2.9935, lng: 101.7874 }, '46': { lat: 3.1073, lng: 101.6067 },
+        '47': { lat: 3.0567, lng: 101.5851 }, '48': { lat: 3.3213, lng: 101.5767 },
+        '50': { lat: 3.1478, lng: 101.6953 }, '51': { lat: 3.1880, lng: 101.6780 },
+        '52': { lat: 3.2140, lng: 101.6356 }, '53': { lat: 3.2080, lng: 101.7180 },
+        '55': { lat: 3.1357, lng: 101.7135 }, '56': { lat: 3.0820, lng: 101.7370 },
+        '57': { lat: 3.0650, lng: 101.6880 }, '58': { lat: 3.0920, lng: 101.6720 },
+        '59': { lat: 3.1180, lng: 101.6680 }, '60': { lat: 3.1490, lng: 101.6220 },
+        '62': { lat: 2.9264, lng: 101.6964 }, '63': { lat: 2.9213, lng: 101.6559 },
+        '68': { lat: 3.2379, lng: 101.6840 }, '70': { lat: 2.7258, lng: 101.9424 },
+        '75': { lat: 2.1896, lng: 102.2501 }, '79': { lat: 1.4250, lng: 103.6500 },
+        '80': { lat: 1.4927, lng: 103.7414 }, '81': { lat: 1.5597, lng: 103.7810 },
+        '83': { lat: 1.8548, lng: 102.9325 }, '84': { lat: 2.0442, lng: 102.5689 },
+        '86': { lat: 2.0301, lng: 103.3185 }, '88': { lat: 5.9804, lng: 116.0735 },
+        '90': { lat: 5.8402, lng: 118.1179 }, '91': { lat: 4.2447, lng: 117.8912 },
+        '93': { lat: 1.5533, lng: 110.3592 }, '96': { lat: 2.2873, lng: 111.8305 },
+        '98': { lat: 4.3995, lng: 113.9914 }
+      };
+
+      const IDX_TOWN_COORDS = [
+        { rx: /tanjung\s*tokong|丹绒道光/i, lat: 5.4586, lng: 100.3080, terms: ['Tanjung Tokong', '丹绒道光'] },
+        { rx: /tanjung\s*bungah|丹绒武雅/i, lat: 5.4650, lng: 100.2810, terms: ['Tanjung Bungah', '丹绒武雅'] },
+        { rx: /gurney|pulau\s*tikus|葛尼|浮罗池滑/i, lat: 5.4368, lng: 100.3095, terms: ['Gurney', 'Pulau Tikus'] },
+        { rx: /george\s*town|乔治市|komtar|光大/i, lat: 5.4141, lng: 100.3288, terms: ['George Town', 'Georgetown'] },
+        { rx: /air\s*itam|farlim|亚依淡|发林/i, lat: 5.4050, lng: 100.2760, terms: ['Air Itam', 'Farlim'] },
+        { rx: /jelutong|gelugor|日落洞|牛汝莪/i, lat: 5.3890, lng: 100.3150, terms: ['Jelutong', 'Gelugor'] },
+        { rx: /bayan\s*lepas|bayan\s*baru|峇六拜|峇央峇鲁/i, lat: 5.3130, lng: 100.2780, terms: ['Bayan Lepas', 'Bayan Baru'] },
+        { rx: /butterworth|raja\s*uda|北海/i, lat: 5.4180, lng: 100.3820, terms: ['Butterworth', 'Raja Uda'] },
+        { rx: /bukit\s*mertajam|alma|大山脚/i, lat: 5.3630, lng: 100.4667, terms: ['Bukit Mertajam', 'Alma'] },
+        { rx: /sungai\s*bakap|双溪峇甲/i, lat: 5.2225, lng: 100.4960, terms: ['Sungai Bakap'] },
+        { rx: /nibong\s*tebal|高渊/i, lat: 5.1659, lng: 100.4779, terms: ['Nibong Tebal'] },
+        { rx: /batu\s*kawan|峇都交湾/i, lat: 5.2760, lng: 100.4360, terms: ['Batu Kawan'] },
+        { rx: /simpang\s*ampat|新邦安拔/i, lat: 5.2800, lng: 100.4780, terms: ['Simpang Ampat'] },
+        { rx: /bukit\s*bintang|klcc|武吉免登/i, lat: 3.1466, lng: 101.7113, terms: ['Bukit Bintang', 'KLCC'] },
+        { rx: /cheras|蕉赖/i, lat: 3.1068, lng: 101.7259, terms: ['Cheras'] },
+        { rx: /kepong|甲洞/i, lat: 3.2140, lng: 101.6356, terms: ['Kepong'] },
+        { rx: /puchong|蒲种/i, lat: 3.0327, lng: 101.6188, terms: ['Puchong'] },
+        { rx: /subang|梳邦/i, lat: 3.0730, lng: 101.5880, terms: ['Subang'] },
+        { rx: /petaling\s*jaya|八打灵/i, lat: 3.1073, lng: 101.6067, terms: ['Petaling Jaya'] },
+        { rx: /mount\s*austin/i, lat: 1.5597, lng: 103.7810, terms: ['Mount Austin'] },
+        { rx: /johor\s*bahru|新山/i, lat: 1.4927, lng: 103.7414, terms: ['Johor Bahru'] }
+      ];
+
+      // 1. Upgrade extractCoordsFromPost so older posts with town/postcode also get coordinates
+      const _origExtractCoords = window.extractCoordsFromPost;
+      window.extractCoordsFromPost = function(post) {
+        const direct = _origExtractCoords ? _origExtractCoords(post) : null;
+        if (direct && typeof direct.lat === 'number' && typeof direct.lng === 'number') {
+          return direct;
+        }
+        const blob = `${post?.title || ''} ${post?.title_zh || ''} ${post?.description || ''} ${post?.desc_zh || ''}`;
+        for (let i = 0; i < IDX_TOWN_COORDS.length; i++) {
+          if (IDX_TOWN_COORDS[i].rx.test(blob)) {
+            return { lat: IDX_TOWN_COORDS[i].lat, lng: IDX_TOWN_COORDS[i].lng, approx: true };
+          }
+        }
+        const pcM = blob.match(/\b(\d{2})\d{3}\b/);
+        if (pcM && IDX_POSTCODE_COORDS[pcM[1]]) {
+          return { lat: IDX_POSTCODE_COORDS[pcM[1]].lat, lng: IDX_POSTCODE_COORDS[pcM[1]].lng, approx: true };
+        }
+        return null;
+      };
+
+      // 2. Fetch merchants matching the newly pinned/detected area from Supabase
+      const _fetchedAreaBuckets = new Set();
+      async function fetchAreaNearbyMerchants(lat, lng, labelText, stateVal) {
+        if (typeof supabaseClient === 'undefined') return;
+        const terms = [];
+        const cleanLabel = String(labelText || '').replace(/[·•()（）]/g, ' ').trim();
+        if (cleanLabel && cleanLabel.length >= 2) {
+          cleanLabel.split(/\s+/).forEach(tok => {
+            if (tok.length >= 3 && !/malaysia|penang|pulau|pinang|selangor|johor/i.test(tok)) {
+              terms.push(tok);
+            }
+          });
+        }
+        for (let i = 0; i < IDX_TOWN_COORDS.length; i++) {
+          const z = IDX_TOWN_COORDS[i];
+          if (typeof calcDistanceKm === 'function' && calcDistanceKm(lat, lng, z.lat, z.lng) <= 5.5) {
+            z.terms.forEach(t => { if (!terms.includes(t)) terms.push(t); });
+          }
+        }
+
+        const bucketKey = (stateVal || '') + '|' + terms.slice(0, 3).join(',');
+        if (_fetchedAreaBuckets.has(bucketKey)) return;
+        _fetchedAreaBuckets.add(bucketKey);
+
+        try {
+          sessionStorage.removeItem('dama_posts_fast_cache_v1');
+        } catch (_) {}
+
+        const cols = 'id,created_at,category,city,title,title_zh,title_en,title_ms,price,price_zh,price_en,price_ms,whatsapp,description,desc_zh,desc_en,desc_ms,image_url,is_pinned';
+        const tasks = [];
+
+        if (terms.length > 0) {
+          const orClauses = [];
+          terms.slice(0, 4).forEach(t => {
+            const safe = t.replace(/[,%()]/g, '').trim();
+            if (safe) {
+              orClauses.push('description.ilike.%' + safe + '%');
+              orClauses.push('title.ilike.%' + safe + '%');
+            }
+          });
+          if (orClauses.length > 0) {
+            tasks.push(
+              supabaseClient
+                .from('posts')
+                .select(cols)
+                .or(orClauses.join(','))
+                .order('is_pinned', { ascending: false })
+                .order('id', { ascending: false })
+                .limit(120)
+            );
+          }
+        }
+
+        if (stateVal && stateVal !== '全马') {
+          tasks.push(
+            supabaseClient
+              .from('posts')
+              .select(cols)
+              .eq('city', stateVal)
+              .order('is_pinned', { ascending: false })
+              .order('id', { ascending: false })
+              .limit(160)
+          );
+        }
+
+        if (tasks.length === 0) return;
+        try {
+          const results = await Promise.all(tasks);
+          const existingIds = new Set((allPosts || []).map(p => p.id));
+          let added = 0;
+          results.forEach(r => {
+            if (!r.error && Array.isArray(r.data)) {
+              r.data.forEach(row => {
+                if (row && !existingIds.has(row.id)) {
+                  existingIds.add(row.id);
+                  allPosts.push(row);
+                  added++;
+                }
+              });
+            }
+          });
+          if (added > 0 && typeof window.renderPosts === 'function') {
+            window.renderPosts(false);
+          }
+        } catch (_) {}
+      }
+      window.fetchAreaNearbyMerchants = fetchAreaNearbyMerchants;
+
+      // 3. Hook manual location calibration & GPS updates so merchants switch immediately
+      const _origSetManualAnchor = window.setManualAnchorCoords;
+      if (typeof _origSetManualAnchor === 'function') {
+        window.setManualAnchorCoords = function(lat, lng, label, stateVal) {
+          try { sessionStorage.removeItem('dama_posts_fast_cache_v1'); } catch (_) {}
+          const ret = _origSetManualAnchor.apply(this, arguments);
+          const resolvedSt = stateVal || (typeof inferStateFromCoords === 'function' ? inferStateFromCoords(Number(lat), Number(lng))?.value : '') || '';
+          fetchAreaNearbyMerchants(Number(lat), Number(lng), label, resolvedSt);
+          if (typeof showDmjtToast === 'function') {
+            const lang = window.currentLang || localStorage.getItem('dama_lang') || 'zh';
+            showDmjtToast(lang === 'en' ? `📍 Switched to ${label}` : (lang === 'ms' ? `📍 Lokasi ditukar ke ${label}` : `📍 已切换至「${label}」，周边商家已更新`));
+          }
+          return ret;
+        };
+      }
+
+      const _origApplyDetected = window.applyDetectedPosition;
+      if (typeof _origApplyDetected === 'function') {
+        window.applyDetectedPosition = function(pos, syncDropdownIfAll, forceOverrideManual) {
+          const prevLat = window.nearbyUserCoords?.lat;
+          const prevLng = window.nearbyUserCoords?.lng;
+          const ret = _origApplyDetected.apply(this, arguments);
+          const newLat = window.nearbyUserCoords?.lat;
+          const newLng = window.nearbyUserCoords?.lng;
+          if (typeof newLat === 'number' && typeof newLng === 'number') {
+            const moved = (typeof prevLat !== 'number') || (typeof calcDistanceKm === 'function' && calcDistanceKm(prevLat, prevLng, newLat, newLng) >= 0.8);
+            if (moved || forceOverrideManual) {
+              const st = (typeof inferStateFromCoords === 'function' ? inferStateFromCoords(newLat, newLng)?.value : '') || '';
+              fetchAreaNearbyMerchants(newLat, newLng, window.liveAreaLabel || '', st);
+            }
+          }
+          return ret;
+        };
+      }
+
+      // 4. Enforce proximity-first sorting over preference weights when user location is active
+      const _prevRenderPostsV4 = window.renderPosts;
+      window.renderPosts = function(immediateDiscovery) {
+        const out = _prevRenderPostsV4 ? _prevRenderPostsV4.apply(this, arguments) : undefined;
+        const kw = (document.getElementById('searchInput')?.value || '').trim();
+        const sortModeNow = document.getElementById('allSortBy')?.value || 'default';
+        if (!kw && window.nearbyUserCoords && (sortModeNow === 'default' || sortModeNow === 'nearest') && Array.isArray(window.lastFilteredList) && window.lastFilteredList.length > 1) {
+          const mySet = typeof getMyOwnedPostIdsSet === 'function' ? getMyOwnedPostIdsSet() : new Set();
+          window.lastFilteredList.sort((a, b) => {
+            const ownA = mySet.has(String(a.id)) ? 1 : 0;
+            const ownB = mySet.has(String(b.id)) ? 1 : 0;
+            if (ownB !== ownA) return ownB - ownA;
+
+            const da = typeof a._distKm === 'number' ? a._distKm : 9999;
+            const db = typeof b._distKm === 'number' ? b._distKm : 9999;
+            const hasDistA = da < 9000 ? 1 : 0;
+            const hasDistB = db < 9000 ? 1 : 0;
+            if (hasDistB !== hasDistA) return hasDistB - hasDistA;
+            if (hasDistA && hasDistB && Math.abs(da - db) > 0.15) return da - db;
+            return 0;
+          });
+          if (typeof paintVisibleSlice === 'function') {
+            paintVisibleSlice();
+          }
+        }
+        return out;
+      };
+
+      // Trigger initial area fetch if user already had a saved location
+      if (window.nearbyUserCoords && typeof window.nearbyUserCoords.lat === 'number') {
+        const initSt = (typeof inferStateFromCoords === 'function' ? inferStateFromCoords(window.nearbyUserCoords.lat, window.nearbyUserCoords.lng)?.value : '') || '';
+        setTimeout(() => fetchAreaNearbyMerchants(window.nearbyUserCoords.lat, window.nearbyUserCoords.lng, window.liveAreaLabel || '', initSt), 300);
+      }
+    })();
+  </script>
+
 </body>
 </html>
