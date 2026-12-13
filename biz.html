@@ -2448,5 +2448,51 @@
     })();
   </script>
 
+
+  <!-- ==================== DamaJitong V4 Biz Live Location Switch Fix ==================== -->
+  <script>
+    (function() {
+      const _origLocateNearby = window.locateNearby;
+      if (typeof _origLocateNearby === 'function') {
+        window.locateNearby = function() {
+          try { sessionStorage.removeItem('dama_biz_fast_240_v1'); } catch (_) {}
+          return _origLocateNearby.apply(this, arguments);
+        };
+      }
+      const _origOnFilterChange = window.onFilterChange;
+      if (typeof _origOnFilterChange === 'function') {
+        window.onFilterChange = function() {
+          const stVal = document.getElementById('bizStateSelect')?.value || '全马';
+          if (stVal && stVal !== '全马' && typeof supabaseClient !== 'undefined') {
+            supabaseClient
+              .from('posts')
+              .select('id,created_at,category,city,title,title_zh,title_en,title_ms,price,price_zh,price_en,price_ms,whatsapp,description,desc_zh,desc_en,desc_ms,image_url,is_pinned')
+              .eq('city', stVal)
+              .order('is_pinned', { ascending: false })
+              .order('id', { ascending: false })
+              .limit(200)
+              .then(function(res) {
+                if (!res.error && Array.isArray(res.data) && res.data.length > 0) {
+                  const seen = new Set((allRows || []).map(x => x.id));
+                  let added = 0;
+                  res.data.forEach(r => {
+                    if (r && !seen.has(r.id)) {
+                      seen.add(r.id);
+                      allRows.push(typeof autoNormalizeRowCategory === 'function' ? autoNormalizeRowCategory(r) : r);
+                      added++;
+                    }
+                  });
+                  if (added > 0 && typeof window.renderBizList === 'function') {
+                    window.renderBizList();
+                  }
+                }
+              }).catch(function() {});
+          }
+          return _origOnFilterChange.apply(this, arguments);
+        };
+      }
+    })();
+  </script>
+
 </body>
 </html>
