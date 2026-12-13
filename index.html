@@ -1485,8 +1485,18 @@
     }
 
     function selectPortalTile(cat, filterMode = 'all', key = 'all') {
-      const targetUrl = (!key || key === 'all') ? '/biz.html' : `/biz.html?type=${encodeURIComponent(key)}`;
-      window.location.href = targetUrl;
+      activePortalKey = key || 'all';
+      activeSubIndustry = '';
+      currentCategory = cat || '全部';
+      renderDisplayLimit = 80;
+      renderPortalIconGrid();
+      syncSubFilterVisibility(currentCategory);
+      renderPosts(false);
+      const bar = document.getElementById('subCategoryCapsuleBar');
+      const anchor = (bar && !bar.classList.contains('hidden')) ? bar : document.getElementById('feedAnchor');
+      if (anchor) {
+        anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
 
     function openCarTradeFilter() {
