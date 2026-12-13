@@ -2146,5 +2146,87 @@ ${oldMapMatch[0]}`;
       }
     })();
   </script>
+
+  <!-- ==================== DamaJitong V4 Merchant Referral, Coupon & Safety Guard ==================== -->
+  <script>
+    (function() {
+      const mBtn = document.getElementById('mSubmitBtn');
+      const mForm = document.getElementById('merchantForm');
+      if (mForm && mBtn && !document.getElementById('mV4ReferralCouponBox')) {
+        const refBox = document.createElement('div');
+        refBox.id = 'mV4ReferralCouponBox';
+        refBox.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-amber-50/70 border border-amber-200/80 rounded-2xl p-3';
+        refBox.innerHTML = `
+          <div>
+            <label id="mV4StaffLbl" class="block text-[11px] font-bold text-amber-950 mb-1">业务员推荐码（选填）</label>
+            <input type="text" id="mStaffCode" maxlength="20" placeholder="例如：EMP01" class="w-full border border-amber-200 bg-white rounded-xl px-3 py-2 text-xs uppercase font-mono" />
+          </div>
+          <div>
+            <label id="mV4CouponLbl" class="block text-[11px] font-bold text-amber-950 mb-1">到店优惠 / 专属券码（选填）</label>
+            <input type="text" id="mCouponOffer" maxlength="80" placeholder="例如：凭大马吉通送饮料 / 码：DMJT10" class="w-full border border-amber-200 bg-white rounded-xl px-3 py-2 text-xs" />
+          </div>
+        `;
+        mForm.insertBefore(refBox, mBtn);
+      }
+
+      const HIGH_RISK_MERCHANT_RX = /(918kiss|mega888|pussy888|xe88|jili|scr888|winbox|bk8|12play|judi|kasino|slot|togel|网赌|博彩|赌博|老虎机|大耳窿|高利贷|非法借贷|洗钱|裸聊|约炮|色情|18禁|援交)/i;
+
+      const origSetMLang = window.setMerchantLang;
+      if (typeof origSetMLang === 'function') {
+        window.setMerchantLang = function(lang) {
+          origSetMLang.apply(this, arguments);
+          const l = lang || 'zh';
+          const sLbl = document.getElementById('mV4StaffLbl');
+          const cLbl = document.getElementById('mV4CouponLbl');
+          if (sLbl) sLbl.textContent = l === 'en' ? 'Staff Referral Code (Optional)' : (l === 'ms' ? 'Kod Rujukan Staf (Pilihan)' : '业务员推荐码（选填）');
+          if (cLbl) cLbl.textContent = l === 'en' ? 'Store Coupon / Promo (Optional)' : (l === 'ms' ? 'Baucar / Promosi Kedai (Pilihan)' : '到店优惠 / 专属券码（选填）');
+        };
+      }
+
+      const origSubmitMerchant = window.submitMerchant;
+      if (typeof origSubmitMerchant === 'function') {
+        window.submitMerchant = async function(ev) {
+          const nameV = document.getElementById('mName')?.value || '';
+          const addrV = document.getElementById('mExactAddress')?.value || '';
+          const promoV = document.getElementById('mPromo')?.value || '';
+          const descV = document.getElementById('mDesc')?.value || '';
+          const staffV = (document.getElementById('mStaffCode')?.value || '').trim().toUpperCase();
+          const couponV = (document.getElementById('mCouponOffer')?.value || '').trim();
+
+          if (HIGH_RISK_MERCHANT_RX.test(`${nameV} ${addrV} ${promoV} ${descV} ${couponV}`)) {
+            alert('⚠️ 检测到网赌、借贷或色情等高危违规内容，系统已自动拦截提交。');
+            return;
+          }
+          const descEl = document.getElementById('mDesc');
+          if (descEl) {
+            let extra = descEl.value;
+            if (couponV && !extra.includes(couponV)) extra += `
+🎁 到店优惠：${couponV}`;
+            if (staffV && !extra.includes(staffV)) extra += `
+🏷️ 业务员编号：${staffV}`;
+            descEl.value = extra.trim();
+          }
+          const ret = await origSubmitMerchant.apply(this, arguments);
+          try {
+            const notifs = JSON.parse(localStorage.getItem('dama_notif_custom_items_v1') || '[]');
+            notifs.unshift({
+              id: 'm-sub-' + Date.now(),
+              type: 'merchant',
+              titleZh: '🏪 商家入驻资料已提交',
+              titleEn: '🏪 Merchant Listing Submitted',
+              titleMs: '🏪 Maklumat Peniaga Dihantar',
+              bodyZh: `门店「${nameV.trim()}」已提交并生成管理凭证。`,
+              bodyEn: `Shop "${nameV.trim()}" has been submitted.`,
+              bodyMs: `Kedai "${nameV.trim()}" telah dihantar.`,
+              href: '/merchant.html'
+            });
+            localStorage.setItem('dama_notif_custom_items_v1', JSON.stringify(notifs.slice(0, 20)));
+          } catch (_) {}
+          return ret;
+        };
+      }
+    })();
+  </script>
+
 </body>
 </html>
