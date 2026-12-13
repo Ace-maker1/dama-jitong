@@ -274,7 +274,12 @@
         dirBadge: '🛂 签证陪读目录',
         defaultPrice: '免费评估 · 透明报价',
         defaultDesc: '专注马来西亚陪读签、学生签、MM2H及各类居留准证咨询办理。',
-        detailBtn: '📍 详情与地图',
+        detailBtn: '📍 详情与翻译',
+        translateBtn: '🌐 翻译成中文',
+        translatingBtn: '⏳ 翻译中...',
+        translatedBadge: '✅ 已翻译',
+        modalClose: '关闭',
+        modalMapLink: '🗺️ 打开完整详情与地图导航',
         waBtn: '💬 WhatsApp 咨询',
         callBtn: (d) => `📞 拨打 +${d}`,
         askCsBtn: '💬 咨询客服对接',
@@ -323,7 +328,12 @@
         dirBadge: '🛂 Visa & Study Directory',
         defaultPrice: 'Free Assessment · Transparent Fee',
         defaultDesc: 'Malaysia Guardian Pass, Student Pass, MM2H, LTSVP & document attestation consultation.',
-        detailBtn: '📍 Info & Map',
+        detailBtn: '📍 Info & Translate',
+        translateBtn: '🌐 Translate',
+        translatingBtn: '⏳ Translating...',
+        translatedBadge: '✅ Translated',
+        modalClose: 'Close',
+        modalMapLink: '🗺️ Full Details & Map Navigation',
         waBtn: '💬 WhatsApp',
         callBtn: (d) => `📞 Call +${d}`,
         askCsBtn: '💬 Ask via Support',
@@ -372,7 +382,12 @@
         dirBadge: '🛂 Direktori Visa & Pelajar',
         defaultPrice: 'Penilaian Percuma · Harga Telus',
         defaultDesc: 'Khidmat nasihat Pas Penjaga, Pas Pelajar, MM2H, LTSVP & pengesahan dokumen di Malaysia.',
-        detailBtn: '📍 Butiran & Peta',
+        detailBtn: '📍 Butiran & Terjemah',
+        translateBtn: '🌐 Terjemah BM',
+        translatingBtn: '⏳ Menterjemah...',
+        translatedBadge: '✅ Diterjemah',
+        modalClose: 'Tutup',
+        modalMapLink: '🗺️ Butiran Penuh & Navigasi Peta',
         waBtn: '💬 WhatsApp',
         callBtn: (d) => `📞 Panggil +${d}`,
         askCsBtn: '💬 Tanya Melalui Admin',
@@ -515,6 +530,193 @@
       renderVisaListings();
     }
 
+    const _visaTransCache = {};
+    let _activeModalPost = null;
+
+    async function translateVisaText(text, targetLang) {
+      const clean = String(text || '').trim();
+      if (!clean) return '';
+      const tl = targetLang === 'ms' ? 'ms' : (targetLang === 'en' ? 'en' : 'zh-CN');
+      const key = `${tl}::${clean}`;
+      if (_visaTransCache[key]) return _visaTransCache[key];
+
+      try {
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${tl}&dt=t&q=${encodeURIComponent(clean)}`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const json = await res.json();
+          const out = (json[0] || []).map(x => x[0]).join('').trim();
+          if (out) {
+            const polished = out
+              .replace(/我的第二家园/g, '第二家园(MM2H)')
+              .replace(/监护人通行证/g, '陪读签证(Guardian Pass)')
+              .replace(/学生通行证/g, '学生签证(Student Pass)');
+            _visaTransCache[key] = polished;
+            return polished;
+          }
+        }
+      } catch (_) {}
+      return clean;
+    }
+
+    function extractCoverUrl(p) {
+      let coverUrl = (typeof p.image_url === 'string' && p.image_url.trim()) ? p.image_url.trim() : '';
+      if (!coverUrl) {
+        const imgMatch = `${p.description || ''} ${p.desc_zh || ''}`.match(/\[\[IMGS:(\[[\s\S]*?\])\]\]/);
+        if (imgMatch) {
+          try {
+            const arr = JSON.parse(imgMatch[1]);
+            if (Array.isArray(arr) && arr[0]) coverUrl = String(arr[0]).trim();
+          } catch (_) {}
+        }
+      }
+      return coverUrl;
+    }
+
+    async function translateCardInline(postId, btnEl) {
+      const p = cloudVisaPosts.find(x => String(x.id) === String(postId));
+      if (!p) return;
+      const t = VISA_I18N[currentLang];
+      const titleEl = document.getElementById(`vCardTitle-${postId}`);
+      const descEl = document.getElementById(`vCardDesc-${postId}`);
+      if (!titleEl || !descEl) return;
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = t.translatingBtn;
+      }
+
+      const rawTitle = titleEl.textContent.trim();
+      const rawDesc = descEl.textContent.trim();
+      const [tTitle, tDesc] = await Promise.all([
+        translateVisaText(rawTitle, currentLang),
+        translateVisaText(rawDesc, currentLang)
+      ]);
+
+      if (tTitle && tTitle !== rawTitle) {
+        titleEl.textContent = currentLang === 'zh' && !rawTitle.includes(tTitle)
+          ? `${tTitle} (${rawTitle})`
+          : tTitle;
+      }
+      if (tDesc) {
+        descEl.textContent = tDesc;
+      }
+      if (btnEl) {
+        btnEl.textContent = t.translatedBadge;
+        btnEl.className = 'text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0';
+      }
+    }
+
+    async function autoTranslateVisibleVisaCards() {
+      const targetLang = currentLang;
+      const cards = document.querySelectorAll('[data-visa-card-id]');
+      let batchCount = 0;
+      for (const card of cards) {
+        if (batchCount >= 12) break;
+        const pid = card.getAttribute('data-visa-card-id');
+        const titleEl = document.getElementById(`vCardTitle-${pid}`);
+        const descEl = document.getElementById(`vCardDesc-${pid}`);
+        const btnEl = document.getElementById(`vCardTransBtn-${pid}`);
+        if (!titleEl || titleEl.dataset.autoDone === targetLang) continue;
+
+        const txt = titleEl.textContent.trim();
+        const needsZh = targetLang === 'zh' && !/[\u4e00-\u9fa5]{2,}/.test(txt);
+        const needsEn = targetLang === 'en' && /[\u4e00-\u9fa5]{2,}/.test(txt);
+        const needsMs = targetLang === 'ms' && /[\u4e00-\u9fa5]{2,}/.test(txt);
+
+        if (needsZh || needsEn || needsMs) {
+          titleEl.dataset.autoDone = targetLang;
+          batchCount++;
+          translateCardInline(pid, btnEl);
+        }
+      }
+    }
+
+    function openVisaDetailModal(postId) {
+      const p = cloudVisaPosts.find(x => String(x.id) === String(postId));
+      if (!p) {
+        window.location.href = `/detail.html?id=${postId}`;
+        return;
+      }
+      _activeModalPost = p;
+      renderVisaModalBody(p, currentLang);
+      document.getElementById('visaAgentDetailModal')?.classList.remove('hidden');
+    }
+
+    function closeVisaDetailModal() {
+      document.getElementById('visaAgentDetailModal')?.classList.add('hidden');
+    }
+
+    async function translateModalContent(targetLang) {
+      if (!_activeModalPost) return;
+      await renderVisaModalBody(_activeModalPost, targetLang, true);
+    }
+
+    async function renderVisaModalBody(p, targetLang, forceTranslate = false) {
+      const t = VISA_I18N[targetLang] || VISA_I18N[currentLang];
+      const bodyEl = document.getElementById('visaAgentDetailBody');
+      if (!bodyEl) return;
+
+      const rawTitle = (targetLang === 'en' ? p.title_en : (targetLang === 'ms' ? p.title_ms : p.title_zh)) || p.title || '';
+      let cleanTitle = rawTitle.replace(/^【[^】]+】\s*/g, '').replace(/^\[[^\]]+\]\s*/g, '').trim() || rawTitle;
+      const rawDesc = (targetLang === 'en' ? p.desc_en : (targetLang === 'ms' ? p.desc_ms : p.desc_zh)) || p.description || '';
+      let cleanDesc = rawDesc.replace(/\[\[[^\]]+\]\]/g, '').trim() || t.defaultDesc;
+      const priceTxt = (targetLang === 'en' ? p.price_en : (targetLang === 'ms' ? p.price_ms : p.price_zh)) || p.price || t.defaultPrice;
+      const cityDisplay = getLocalizedCityName(p.city, targetLang);
+      const coverUrl = extractCoverUrl(p);
+
+      const digits = normalizePhone(p.whatsapp);
+      const isMobile = digits.startsWith('601') && digits.length >= 10 && digits.length <= 12;
+      const isLandline = digits.startsWith('60') && !digits.startsWith('601') && digits.length >= 9;
+      const parentMsg = targetLang === 'en'
+        ? `Hi, I found "${cleanTitle}" on DamaJitong (damajitong.com). I'd like to inquire about Malaysia Guardian Pass / Student Visa services.`
+        : (targetLang === 'ms'
+            ? `Hai, saya jumpa "${cleanTitle}" di DamaJitong (damajitong.com). Saya ingin bertanya mengenai servis Visa / Pas Penjaga Malaysia.`
+            : `你好，我在【大马吉通 damajitong.com】看到你们的「${cleanTitle}」，我想咨询马来西亚陪读/签证办理（孩子年龄/学校：___），请问怎么收费和准备材料？`);
+      const contactHref = isMobile
+        ? `https://wa.me/${digits}?text=${encodeURIComponent(parentMsg)}`
+        : (isLandline ? `tel:+${digits}` : `https://wa.me/${OFFICIAL_WA}?text=${encodeURIComponent(parentMsg)}`);
+      const contactLabel = isMobile ? t.waBtn : (isLandline ? t.callBtn(digits) : t.askCsBtn);
+
+      bodyEl.innerHTML = `
+        ${coverUrl ? `<div class="aspect-[16/9] w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200"><img src="${coverUrl}" class="w-full h-full object-cover" /></div>` : ''}
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-xs font-bold text-violet-800 bg-violet-100 px-2.5 py-0.5 rounded-full">📍 ${cityDisplay}</span>
+          <span class="text-xs font-black text-rose-600">${priceTxt}</span>
+        </div>
+        <h3 id="vModalTitleText" class="font-black text-base text-slate-900 leading-snug">${cleanTitle}</h3>
+        <div id="vModalDescText" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-xs text-slate-700 whitespace-pre-line leading-relaxed">${cleanDesc}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+          <a href="${contactHref}" target="_blank" rel="noopener noreferrer"
+             onclick="supabaseClient.rpc('track_post_event',{p_post_id:${Number(p.id)||0},p_event:'whatsapp'}).catch(()=>{})"
+             class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs text-center shadow-xs transition">${contactLabel}</a>
+          <a href="/detail.html?id=${p.id}"
+             class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-xs text-center transition">${t.modalMapLink}</a>
+        </div>
+      `;
+
+      const needsAuto = forceTranslate
+        || (targetLang === 'zh' && (!/[\u4e00-\u9fa5]{2,}/.test(cleanTitle) || !/[\u4e00-\u9fa5]{4,}/.test(cleanDesc)))
+        || (targetLang !== 'zh' && (/[\u4e00-\u9fa5]{2,}/.test(cleanTitle) || /[\u4e00-\u9fa5]{4,}/.test(cleanDesc)));
+
+      if (needsAuto) {
+        const [trTitle, trDesc] = await Promise.all([
+          translateVisaText(cleanTitle, targetLang),
+          translateVisaText(cleanDesc, targetLang)
+        ]);
+        const tEl = document.getElementById('vModalTitleText');
+        const dEl = document.getElementById('vModalDescText');
+        if (tEl && trTitle && trTitle !== cleanTitle) {
+          tEl.textContent = targetLang === 'zh' && !cleanTitle.includes(trTitle)
+            ? `${trTitle} (${cleanTitle})`
+            : trTitle;
+        }
+        if (dEl && trDesc) {
+          dEl.textContent = trDesc;
+        }
+      }
+    }
+
     function renderVisaListings() {
       const grid = document.getElementById('visaListGrid');
       const badge = document.getElementById('visaCountBadge');
@@ -559,6 +761,32 @@
         const cleanDesc = rawDesc.replace(/\[\[[^\]]+\]\]/g, '').trim() || t.defaultDesc;
         const priceTxt = (currentLang === 'en' ? p.price_en : (currentLang === 'ms' ? p.price_ms : p.price_zh)) || p.price || t.defaultPrice;
         const cityDisplay = getLocalizedCityName(p.city, currentLang);
+        const coverUrl = extractCoverUrl(p);
+
+        const coverBlock = coverUrl
+          ? `<div onclick="openVisaDetailModal(${p.id})" class="cursor-pointer relative aspect-[16/9] w-full bg-slate-100 overflow-hidden border-b border-slate-100">
+               <img src="${coverUrl}" alt="${cleanTitle}" loading="lazy"
+                    onerror="this.parentElement.innerHTML='<div class=\\'w-full h-full bg-gradient-to-br from-violet-600 via-indigo-700 to-purple-800 flex flex-col items-center justify-center text-white p-3 text-center\\'><span class=\\'text-2xl mb-1\\'>🛂</span><span class=\\'text-xs font-black line-clamp-1\\'>${cleanTitle.replace(/'/g, '')}</span></div>'"
+                    class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
+               <span class="absolute top-2.5 left-2.5 text-[10px] font-black px-2 py-0.5 rounded-full shadow-xs ${p.is_pinned ? 'bg-amber-400 text-slate-950' : 'bg-black/65 text-white backdrop-blur-xs'}">
+                 ${p.is_pinned ? t.pinnedBadge : t.dirBadge}
+               </span>
+               <span class="absolute bottom-2 left-2.5 bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-[10px] font-black px-2 py-0.5 rounded-md shadow-xs">
+                 ${priceTxt}
+               </span>
+             </div>`
+          : `<div onclick="openVisaDetailModal(${p.id})" class="cursor-pointer relative aspect-[16/9] w-full bg-gradient-to-br from-violet-50 via-indigo-50 to-purple-100/80 overflow-hidden border-b border-slate-100 p-3.5 flex flex-col justify-between">
+               <div class="flex items-center justify-between gap-1.5">
+                 <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${p.is_pinned ? 'bg-amber-400 text-slate-950' : 'bg-violet-600 text-white'}">
+                   ${p.is_pinned ? t.pinnedBadge : t.dirBadge}
+                 </span>
+                 <span class="text-[11px] font-black text-rose-600 bg-white/90 px-2 py-0.5 rounded-md shadow-2xs">${priceTxt}</span>
+               </div>
+               <div class="flex items-center gap-2.5 my-auto">
+                 <span class="w-10 h-10 rounded-2xl bg-white shadow-xs flex items-center justify-center text-xl shrink-0">🛂</span>
+                 <div class="font-black text-slate-900 text-xs leading-snug line-clamp-2">${cleanTitle}</div>
+               </div>
+             </div>`;
 
         const digits = normalizePhone(p.whatsapp);
         const isMobile = digits.startsWith('601') && digits.length >= 10 && digits.length <= 12;
@@ -578,24 +806,25 @@
         const claimHref = `https://wa.me/${OFFICIAL_WA}?text=${encodeURIComponent(claimMsg)}`;
 
         return `
-          <article class="card-hover bg-white rounded-2xl p-4 shadow-xs border ${p.is_pinned ? 'border-amber-300 ring-1 ring-amber-200' : 'border-slate-200/80'} flex flex-col justify-between space-y-3">
-            <div class="space-y-2">
-              <div class="flex items-center justify-between gap-1.5 flex-wrap">
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${p.is_pinned ? 'bg-amber-400 text-slate-950' : 'bg-violet-100 text-violet-800'}">
-                    ${p.is_pinned ? t.pinnedBadge : t.dirBadge}
-                  </span>
-                  <span class="text-[11px] font-bold text-slate-500">📍 ${cityDisplay}</span>
+          <article data-visa-card-id="${p.id}" class="card-hover bg-white rounded-2xl overflow-hidden shadow-xs border ${p.is_pinned ? 'border-amber-300 ring-1 ring-amber-200' : 'border-slate-200/80'} flex flex-col justify-between">
+            <div>
+              ${coverBlock}
+              <div class="p-3.5 pb-2 space-y-1.5">
+                <div class="flex items-center justify-between gap-1.5 text-[11px] font-bold text-slate-500">
+                  <span>📍 ${cityDisplay}</span>
+                  <button type="button" id="vCardTransBtn-${p.id}" onclick="translateCardInline(${p.id}, this)"
+                          class="text-[10px] font-extrabold text-violet-700 bg-violet-50 hover:bg-violet-100 border border-violet-200 px-2 py-0.5 rounded-full shrink-0 transition">
+                    ${t.translateBtn}
+                  </button>
                 </div>
-                <span class="text-[11px] font-black text-rose-600">${priceTxt}</span>
+                <h3 id="vCardTitle-${p.id}" onclick="openVisaDetailModal(${p.id})" class="cursor-pointer font-black text-slate-900 text-sm leading-snug line-clamp-2 hover:text-violet-700 transition">${cleanTitle}</h3>
+                <p id="vCardDesc-${p.id}" onclick="openVisaDetailModal(${p.id})" class="cursor-pointer text-xs text-slate-600 leading-relaxed line-clamp-2 whitespace-pre-line">${cleanDesc}</p>
               </div>
-              <h3 class="font-black text-slate-900 text-sm leading-snug line-clamp-2">${cleanTitle}</h3>
-              <p class="text-xs text-slate-600 leading-relaxed line-clamp-3 whitespace-pre-line">${cleanDesc}</p>
             </div>
 
-            <div class="pt-2 border-t border-slate-100 space-y-1.5">
+            <div class="px-3.5 pb-3.5 pt-2 border-t border-slate-100 space-y-1.5">
               <div class="grid grid-cols-2 gap-2 text-xs font-black">
-                <a href="/detail.html?id=${p.id}" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-center transition">${t.detailBtn}</a>
+                <button type="button" onclick="openVisaDetailModal(${p.id})" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-center transition">${t.detailBtn}</button>
                 <a href="${contactHref}" target="_blank" rel="noopener noreferrer"
                    onclick="supabaseClient.rpc('track_post_event',{p_post_id:${Number(p.id)||0},p_event:'whatsapp'}).catch(()=>{})"
                    class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-center shadow-2xs transition">${contactLabel}</a>
@@ -608,6 +837,8 @@
           </article>
         `;
       }).join('');
+
+      setTimeout(autoTranslateVisibleVisaCards, 120);
     }
 
     function openVisaSubmitModal() {
@@ -684,5 +915,21 @@
     setVisaLang(currentLang);
     fetchVisaCloudPosts();
   </script>
+
+  <!-- 代理详情与一键三语翻译弹窗 -->
+  <div id="visaAgentDetailModal" onclick="if(event.target===this) closeVisaDetailModal()" class="fixed inset-0 bg-black/65 z-50 hidden flex items-end sm:items-center justify-center p-3">
+    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-lg rounded-3xl p-5 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto relative">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+        <div class="flex items-center gap-1.5 text-[11px] font-black">
+          <button type="button" onclick="translateModalContent('zh')" class="px-2.5 py-1 rounded-full bg-violet-100 hover:bg-violet-200 text-violet-900 transition">译成中文</button>
+          <button type="button" onclick="translateModalContent('en')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 transition">English</button>
+          <button type="button" onclick="translateModalContent('ms')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 transition">Bahasa Melayu</button>
+        </div>
+        <button type="button" onclick="closeVisaDetailModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+      </div>
+      <div id="visaAgentDetailBody" class="space-y-3"></div>
+    </div>
+  </div>
+
 </body>
 </html>
