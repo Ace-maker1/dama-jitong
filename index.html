@@ -4587,6 +4587,75 @@ Direktori Tempatan DamaJitong
       }
     }
 
+    const TITLE_TAG_MAP = {
+      '汽车维修': { en: 'Auto Care', ms: 'Bengkel Kereta' },
+      '冷气水电': { en: 'Aircond & Repair', ms: 'Aircond & Baik Pulih' },
+      '室内设计与装修工程': { en: 'Renovation', ms: 'Ubah Suai' },
+      '清洁服务': { en: 'Cleaning', ms: 'Pembersihan' },
+      '签证办理': { en: 'Visa Service', ms: 'Perkhidmatan Visa' },
+      '便民医疗': { en: 'Clinic & Health', ms: 'Klinik & Kesihatan' },
+      '本地美食': { en: 'Food & Dining', ms: 'Makanan & Minuman' },
+      '美容美发': { en: 'Beauty & Hair', ms: 'Kecantikan & Rambut' },
+      '学校教育': { en: 'Education', ms: 'Pendidikan' },
+      '超市便利': { en: 'Mart & Retail', ms: 'Pasar & Kedai' },
+      '生活服务': { en: 'Local Services', ms: 'Khidmat Tempatan' }
+    };
+
+    const EN_TO_ZH_TAG = {
+      'auto care': '汽车维修',
+      'aircond & repair': '冷气水电',
+      'renovation': '室内设计与装修工程',
+      'cleaning': '清洁服务',
+      'visa service': '签证办理',
+      'clinic & health': '便民医疗',
+      'food & dining': '本地美食',
+      'beauty & hair': '美容美发',
+      'education': '学校教育',
+      'mart & retail': '超市便利',
+      'local services': '生活服务'
+    };
+
+    const MS_TO_ZH_TAG = {
+      'bengkel kereta': '汽车维修',
+      'aircond & baik pulih': '冷气水电',
+      'ubah suai': '室内设计与装修工程',
+      'pembersihan': '清洁服务',
+      'perkhidmatan visa': '签证办理',
+      'klinik & kesihatan': '便民医疗',
+      'makanan & minuman': '本地美食',
+      'kecantikan & rambut': '美容美发',
+      'pendidikan': '学校教育',
+      'pasar & kedai': '超市便利',
+      'khidmat tempatan': '生活服务'
+    };
+
+    function localizeCardTitle(rawTitle, lang = currentLang, post = {}) {
+      let s = String(rawTitle || '').trim();
+      if (!s) return '';
+
+      if (lang === 'zh') {
+        s = s.replace(/^\[([^\]]+)\]\s*/, (_, tag) => {
+          const mapped = EN_TO_ZH_TAG[String(tag || '').trim().toLowerCase()] || MS_TO_ZH_TAG[String(tag || '').trim().toLowerCase()];
+          return mapped ? `【${mapped}】` : `【${tag}】`;
+        });
+        return s;
+      }
+
+      const tagMatch = s.match(/^【([^】]+)】\s*(.*)$/);
+      if (tagMatch) {
+        const cnTag = tagMatch[1].trim();
+        const rest = tagMatch[2].trim();
+        const mapped = TITLE_TAG_MAP[cnTag];
+        if (mapped) {
+          const locTag = lang === 'ms' ? mapped.ms : mapped.en;
+          return `[${locTag}] ${rest}`;
+        }
+        return `[${cnTag}] ${rest}`;
+      }
+
+      return s;
+    }
+
     function createPostCardHTML(post) {
       const t = I18N[currentLang];
       const vis = getCategoryVisual(post.category, post);
