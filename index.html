@@ -3163,22 +3163,33 @@ Direktori Tempatan DamaJitong
       if (inp) inp.blur();
       document.getElementById('searchHistoryBar')?.classList.add('hidden');
       renderPosts(true);
-      const targetScroll = document.getElementById('searchIntentBannerStrip') || document.getElementById('feedAnchor');
-      if (targetScroll) {
-        targetScroll.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      setTimeout(() => {
+        const targetScroll = document.getElementById('smartDiscoverySection') && !document.getElementById('smartDiscoverySection').classList.contains('hidden')
+          ? document.getElementById('smartDiscoverySection')
+          : (document.getElementById('searchIntentBannerStrip') || document.getElementById('feedAnchor'));
+        if (targetScroll) {
+          targetScroll.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 60);
     }
 
+    let _liveSearchDebounce = null;
     function onSearchInput() {
       const val = document.getElementById('searchInput').value;
       const trimmed = val.trim();
       document.getElementById('clearSearchBtn').classList.toggle('hidden', !trimmed);
+      clearTimeout(_liveSearchDebounce);
       if (!trimmed) {
         showSearchHistoryBar();
         renderDisplayLimit = 80;
         renderPosts(false);
       } else {
         document.getElementById('searchHistoryBar')?.classList.add('hidden');
+        _liveSearchDebounce = setTimeout(() => {
+          ensureMainTabVisible();
+          renderDisplayLimit = 80;
+          renderPosts(false);
+        }, 280);
       }
     }
 
@@ -5245,6 +5256,7 @@ Direktori Tempatan DamaJitong
               <button type="button" onclick="resetAllFilters()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black transition">${showAllLabel}</button>
             </div>
           </div>`;
+        scheduleSmartDiscovery(rawKeyword, city, 0, immediateDiscovery, 0);
         return;
       }
 
@@ -6401,11 +6413,15 @@ Direktori Tempatan DamaJitong
             data.forEach(row => {
               if (row && !existingIds.has(row.id)) {
                 existingIds.add(row.id);
-                allPosts.push(row);
+                if (typeof allPosts !== 'undefined' && Array.isArray(allPosts)) {
+                  allPosts.push(row);
+                } else if (Array.isArray(window.allPosts)) {
+                  window.allPosts.push(row);
+                }
                 added++;
               }
             });
-            if (added > 0 && typeof window.renderPosts === 'function') {
+            if ((added > 0 || (Array.isArray(window.lastFilteredList) && window.lastFilteredList.length === 0)) && typeof window.renderPosts === 'function') {
               window.renderPosts(false);
             }
           }
