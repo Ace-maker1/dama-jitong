@@ -4120,8 +4120,6 @@ Direktori Tempatan DamaJitong
       updateLiveLocationBadgeUI();
       const autoBtn = document.getElementById('autoStateBtn');
       if (autoBtn) autoBtn.innerText = t.autoLocBtn;
-      const calBtn = document.getElementById('calibrateLocBtn');
-      if (calBtn) calBtn.innerText = t.calibrateBtn;
       if (document.getElementById('hotChipNearbyAll')) document.getElementById('hotChipNearbyAll').innerText = t.hotNearbyAll;
       if (document.getElementById('hotChipFood')) document.getElementById('hotChipFood').innerText = t.hotFood;
       if (document.getElementById('hotChipMart')) document.getElementById('hotChipMart').innerText = t.hotMart;
@@ -6459,7 +6457,7 @@ Direktori Tempatan DamaJitong
           promoBody: 'Temu 马来西亚新客券包 + 30% 折扣码 rfb287758，结账可用；还有 50+ 平台实时神券。',
           promoCode: 'rfb287758',
           nearbyTitle: (area, pref) => `📍 ${area || '您所在地区'}附近优选推荐`,
-          nearbyBody: (pref) => pref ? `根据您常看的【${pref}】偏好与当前位置，已为您优先排好附近好店与导航入口。` : '已为您优先排好周边门店与一键导航入口，随时可点「🎯校准」锁定街区。'
+          nearbyBody: (pref) => pref ? `根据您常看的【${pref}】偏好与当前位置，已为您优先排好附近好店与导航入口。` : '已为您优先排好周边门店与一键导航入口，随时可点顶部当前地标文字切换街区。'
         },
         en: {
           title: 'Notifications & Promo Center',
