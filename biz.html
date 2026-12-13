@@ -1754,6 +1754,25 @@
       );
     }
   </script>
+
+  <!-- V4 频道页通知铃铛 🔔 弹窗（三语同步） -->
+  <div id="bizV4NotifModal" onclick="if(event.target===this) closeBizV4NotifModal()" class="fixed inset-0 bg-black/60 z-[65] hidden flex items-start sm:items-center justify-end sm:justify-center p-2 sm:p-4">
+    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden mt-12 sm:mt-0 max-h-[82vh] flex flex-col">
+      <div class="bg-gradient-to-r from-red-600 via-rose-600 to-orange-500 text-white px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span>🔔</span>
+          <h3 id="bizV4NotifTitle" class="font-black text-sm">精选优惠码与附近提醒</h3>
+        </div>
+        <button type="button" onclick="closeBizV4NotifModal()" class="w-7 h-7 rounded-full bg-black/25 text-white text-xs font-bold flex items-center justify-center">✕</button>
+      </div>
+      <div id="bizV4NotifBody" class="p-3.5 overflow-y-auto space-y-2.5 text-xs"></div>
+      <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px]">
+        <span id="bizV4NotifNote" class="text-slate-500">三语同步 · 附近好店优先</span>
+        <a href="/promos.html" id="bizV4NotifGoPromos" class="font-black text-rose-600 hover:underline">🎟️ 前往神券中心 ›</a>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast 轻提示 -->
   <div id="bizToastWrap" class="fixed top-16 inset-x-0 z-[70] flex justify-center pointer-events-none px-4">
     <div id="bizToastBox" class="hidden bg-slate-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl border border-white/15 backdrop-blur-md"></div>
@@ -2343,5 +2362,91 @@
   <!-- DamaJitong Smooth Performance Line #077 -->
   <!-- DamaJitong Smooth Performance Line #078 -->
   <!-- DamaJitong Smooth Performance Line #079 -->
+
+  <!-- ==================== DamaJitong V4 Biz Channel Enhancements (Bell · Preference · Trilingual) ==================== -->
+  <script>
+    (function() {
+      function injectBizBell() {
+        const langBox = document.getElementById('bLang-zh')?.parentElement;
+        if (!langBox || document.getElementById('bizV4BellBtn')) return;
+        const bell = document.createElement('button');
+        bell.type = 'button';
+        bell.id = 'bizV4BellBtn';
+        bell.onclick = openBizV4NotifModal;
+        bell.className = 'relative w-8 h-8 rounded-full bg-black/20 hover:bg-black/30 border border-white/15 flex items-center justify-center text-sm shrink-0 ml-1.5 transition';
+        bell.innerHTML = '<span>🔔</span><span id="bizV4BellDot" class="hidden absolute -top-0.5 -right-0.5 min-w-[14px] h-3.5 px-1 rounded-full bg-amber-400 text-slate-950 text-[9px] font-black flex items-center justify-center">2</span>';
+        langBox.parentNode.insertBefore(bell, langBox.nextSibling);
+        refreshBizBellBadge();
+      }
+
+      function refreshBizBellBadge() {
+        let readIds = [];
+        try { readIds = JSON.parse(localStorage.getItem('dama_notif_read_ids_v1') || '[]'); } catch (_) {}
+        const unread = ['v4-promo-temu', 'v4-nearby-smart'].filter(id => !readIds.includes(id)).length;
+        const dot = document.getElementById('bizV4BellDot');
+        if (dot) {
+          if (unread > 0) {
+            dot.textContent = String(unread);
+            dot.classList.remove('hidden');
+          } else {
+            dot.classList.add('hidden');
+          }
+        }
+      }
+
+      window.openBizV4NotifModal = function() {
+        const lang = window.currentLang || localStorage.getItem('dama_lang') || 'zh';
+        document.getElementById('bizV4NotifTitle').textContent = lang === 'en' ? 'Promo Codes & Nearby Alerts' : (lang === 'ms' ? 'Kod Baucar & Info Berdekatan' : '精选优惠码与附近提醒');
+        document.getElementById('bizV4NotifNote').textContent = lang === 'en' ? 'Trilingual sync · Nearby first' : (lang === 'ms' ? 'Segerak 3 bahasa · Berdekatan' : '三语同步 · 附近好店优先');
+        document.getElementById('bizV4NotifGoPromos').textContent = lang === 'en' ? '🎟️ Daily Promos ›' : (lang === 'ms' ? '🎟️ Baucar Harian ›' : '🎟️ 前往神券中心 ›');
+
+        const c1Title = lang === 'en' ? '🎁 Temu MY Voucher + 30% OFF Code' : (lang === 'ms' ? '🎁 Baucar Temu MY + Kod Diskaun 30%' : '🎁 Temu 马来西亚神券 + 30% 折扣码');
+        const c1Body = lang === 'en' ? 'Use code rfb287758 at checkout or browse 50+ partner vouchers.' : (lang === 'ms' ? 'Gunakan kod rfb287758 semasa bayar atau semak 50+ tawaran.' : '结账输入优惠码 rfb287758 享折扣，另可直达每日神券中心领券。');
+        const c2Title = lang === 'en' ? '📍 Smart Proximity & Preference Active' : (lang === 'ms' ? '📍 Susunan Pintar Berdekatan Aktif' : '📍 附近优先与浏览偏好已启用');
+        const c2Body = lang === 'en' ? 'Tap 📍 Nearby anytime to rank shops closest to your current location.' : (lang === 'ms' ? 'Tekan 📍 Dekat untuk susun kedai paling hampir dengan anda.' : '点击顶部「📍 附近」可按当前所在位置优先排列周边商家。');
+
+        document.getElementById('bizV4NotifBody').innerHTML = `
+          <div class="rounded-2xl p-3 bg-rose-50/50 border border-rose-200/80 space-y-1.5">
+            <div class="font-black text-slate-900">${c1Title}</div>
+            <p class="text-[11px] text-slate-600 leading-relaxed">${c1Body}</p>
+            <div class="flex items-center justify-between pt-1">
+              <button type="button" onclick="navigator.clipboard?.writeText('rfb287758').catch(()=>{}); alert('rfb287758');" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-black text-[10px]">📋 rfb287758</button>
+              <a href="/promos.html" class="text-[11px] font-black text-red-600 hover:underline">🎟️ ›</a>
+            </div>
+          </div>
+          <div class="rounded-2xl p-3 bg-slate-50 border border-slate-200/80 space-y-1">
+            <div class="font-black text-slate-900">${c2Title}</div>
+            <p class="text-[11px] text-slate-600 leading-relaxed">${c2Body}</p>
+          </div>
+        `;
+        try {
+          localStorage.setItem('dama_notif_read_ids_v1', JSON.stringify(['v4-promo-temu', 'v4-nearby-smart']));
+        } catch (_) {}
+        refreshBizBellBadge();
+        document.getElementById('bizV4NotifModal')?.classList.remove('hidden');
+      };
+
+      window.closeBizV4NotifModal = function() {
+        document.getElementById('bizV4NotifModal')?.classList.add('hidden');
+      };
+
+      // 记录频道与搜索偏好，二次/三次打开自动轻微加权
+      const origSwitchChannel = window.switchChannel;
+      if (typeof origSwitchChannel === 'function') {
+        window.switchChannel = function(typeKey) {
+          try {
+            const prefs = JSON.parse(localStorage.getItem('dama_user_pref_weights_v1') || '{"cats":{},"tiles":{},"keywords":{}}');
+            prefs.tiles = prefs.tiles || {};
+            prefs.tiles[typeKey] = (prefs.tiles[typeKey] || 0) + 1.5;
+            localStorage.setItem('dama_user_pref_weights_v1', JSON.stringify(prefs));
+          } catch (_) {}
+          return origSwitchChannel.apply(this, arguments);
+        };
+      }
+
+      injectBizBell();
+    })();
+  </script>
+
 </body>
 </html>
