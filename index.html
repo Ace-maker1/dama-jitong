@@ -256,7 +256,7 @@
   </header>
 
   <!-- 悬浮胶囊搜索框 + 三项快捷入口条（浏览记录 / 我的收藏 / 我的帖子） -->
-  <div id="homeSearchCard" class="relative z-20 -mt-5 md:-mt-7 mx-3 md:mx-auto md:max-w-4xl bg-white rounded-2xl shadow-[0_8px_28px_rgba(15,23,42,0.07)] border border-slate-200/75 p-3.5 md:p-4">
+  <div id="homeSearchCard" class="relative z-40 -mt-5 md:-mt-7 mx-3 md:mx-auto md:max-w-4xl bg-white rounded-2xl shadow-[0_8px_28px_rgba(15,23,42,0.07)] border border-slate-200/75 p-3.5 md:p-4">
     <div id="searchBoxWrapper" class="relative">
       <form onsubmit="handleSearchSubmit(event)" class="relative mb-2 flex items-center gap-1.5">
         <div class="relative flex-1">
@@ -2459,9 +2459,8 @@
       clearTimeout(discoveryTimer);
 
       const coreQuery = cleanSearchIntent(rawKeyword);
-      const effectiveNearCount = nearbyUserCoords ? nearLocalCount : localMatchCount;
       const isTravelOrHotelOrNearbyKw = /(酒店|宾馆|旅馆|民宿|度假村|住宿|订房|客栈|机票|航班|订机票|飞机票|机酒|旅游|旅行|自由行|包车|附近|周围|周边|吃饭|吃的|美食|hotel|hotels|resort|homestay|guesthouse|stay|accommodation|flight|flights|airfare|airline|travel|ticket|tour|nearby|berdekatan|food|makan)/i.test(`${coreQuery} ${rawKeyword}`);
-      if (!coreQuery || coreQuery.length < 1 || (effectiveNearCount >= 4 && !isTravelOrHotelOrNearbyKw)) {
+      if (!coreQuery || coreQuery.length < 1) {
         if (sec) sec.classList.add('hidden');
         return;
       }
@@ -2584,35 +2583,7 @@
 
         if (seq !== discoverySeq) return;
 
-        if (effectiveNearCount >= 4 && isTravelOrHotelOrNearbyKw) {
-          if (listEl) {
-            const qEnc = encodeURIComponent(coreQuery);
-            if (isHotelQuery || isFlightQuery) {
-              listEl.innerHTML = `
-                <a href="/travel.html?q=${qEnc}"
-                   class="block rounded-xl bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 text-white p-3.5 shadow-xs hover:opacity-95 transition">
-                  <div class="flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                      <div class="text-[10px] font-black bg-white/20 inline-block px-2 py-0.5 rounded-full mb-1">✈️ 机票 · 酒店比价专页</div>
-                      <div class="font-black text-xs leading-snug">已为您筛出下方「${coreQuery}」相关匹配信息，也可点此直达机酒比价页</div>
-                    </div>
-                    <span class="bg-white text-blue-700 text-xs font-black px-3 py-1.5 rounded-lg shrink-0">去比价 ›</span>
-                  </div>
-                </a>
-              `;
-            } else {
-              listEl.innerHTML = `
-                <div class="rounded-xl bg-amber-50/90 border border-amber-200 px-3 py-2.5 flex items-center justify-between gap-2 text-xs">
-                  <div class="text-amber-950 font-bold truncate">
-                    ✅ 已为您在下方列出「${coreQuery}」相关结果（共 ${localMatchCount} 条）
-                  </div>
-                  <a href="/map.html?q=${qEnc}" class="bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shrink-0">🗺️ 地图查路线</a>
-                </div>
-              `;
-            }
-          }
-          return;
-        }
+
 
         if (normalizedList.length === 0) {
           if (isHotelQuery || isFlightQuery) {
@@ -3188,10 +3159,14 @@ Direktori Tempatan DamaJitong
 
     let _liveSearchDebounce = null;
     function onSearchInput() {
-      const val = document.getElementById('searchInput').value;
+      const inp = document.getElementById('searchInput');
+      const val = inp ? inp.value : '';
       const trimmed = val.trim();
-      document.getElementById('clearSearchBtn').classList.toggle('hidden', !trimmed);
+      document.getElementById('clearSearchBtn')?.classList.toggle('hidden', !trimmed);
       clearTimeout(_liveSearchDebounce);
+      if (typeof window.renderLiveSearchDropdown === 'function') {
+        window.renderLiveSearchDropdown(trimmed, null);
+      }
       if (!trimmed) {
         showSearchHistoryBar();
         renderDisplayLimit = 80;
@@ -7369,7 +7344,80 @@ Direktori Tempatan DamaJitong
         return dd;
       }
 
-      function renderLiveSearchDropdown(rawKw) {
+      const _ddNearbyCache = new Map();
+      let _ddFetchSeq = 0;
+
+      async function fetchLiveNearbyForDropdown(kw) {
+        const cleanQ = typeof cleanSearchIntent === 'function' ? cleanSearchIntent(kw) : String(kw || '').trim();
+        if (!cleanQ) return [];
+        const cityVal = document.getElementById('cityFilter')?.value || '全马';
+        const activeCoords = (typeof nearbyUserCoords !== 'undefined' && nearbyUserCoords)
+          ? nearbyUserCoords
+          : (typeof MY_REGIONS !== 'undefined' && MY_REGIONS.find(r => r.value === cityVal && r.lat && r.lng)
+              ? { lat: MY_REGIONS.find(r => r.value === cityVal).lat, lng: MY_REGIONS.find(r => r.value === cityVal).lng }
+              : { lat: 5.4141, lng: 100.3288 });
+
+        const cacheKey = `${cleanQ.toLowerCase()}|${activeCoords.lat.toFixed(2)},${activeCoords.lng.toFixed(2)}|${cityVal}`;
+        if (_ddNearbyCache.has(cacheKey)) return _ddNearbyCache.get(cacheKey);
+
+        const isAllNearby = /^(附近|周围|周边|附近全部|附近商店|附近店面|nearby|berdekatan)$/i.test(cleanQ);
+        const isDining = /^(吃饭|吃的|找吃的|去吃饭|肚子饿|美食|餐厅|餐馆|food|makan|restaurant)$/i.test(cleanQ);
+        const queryText = isAllNearby
+          ? 'restaurant convenience store supermarket pharmacy clinic 附近'
+          : (isDining ? 'restaurant food cafe kopitiam 餐厅 美食' : cleanQ);
+
+        let placesOut = [];
+        try {
+          const res = await fetch('/api/geo-proxy', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'places_search',
+              textQuery: `${queryText} Malaysia`,
+              languageCode: (window.currentLang === 'ms' ? 'ms' : (window.currentLang === 'en' ? 'en' : 'zh-CN')),
+              regionCode: 'MY',
+              maxResultCount: 6,
+              rankByDistance: true,
+              lat: activeCoords.lat,
+              lng: activeCoords.lng,
+              radius: 3000.0
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const rawPlaces = Array.isArray(data?.places) ? data.places : [];
+            placesOut = rawPlaces.map(pl => {
+              const pLat = pl.location?.latitude;
+              const pLng = pl.location?.longitude;
+              const name = (pl.displayName?.text || '').trim();
+              const addr = (pl.formattedAddress || '').trim();
+              const distKm = (typeof pLat === 'number' && typeof pLng === 'number' && typeof calcDistanceKm === 'function')
+                ? calcDistanceKm(activeCoords.lat, activeCoords.lng, pLat, pLng)
+                : null;
+              return { name, addr, lat: pLat, lng: pLng, distKm };
+            }).filter(x => x.name && typeof x.lat === 'number' && typeof x.lng === 'number');
+          }
+        } catch (_) {}
+
+        if (placesOut.length === 0 && typeof fallbackNominatimPlaces === 'function') {
+          try {
+            const nom = await fallbackNominatimPlaces(cleanQ, cityVal === '全马' ? 'Malaysia' : cityVal, null);
+            placesOut = (nom || []).slice(0, 5).map(x => ({
+              name: x.name,
+              addr: x.addr,
+              lat: x.lat,
+              lng: x.lng,
+              distKm: (typeof calcDistanceKm === 'function') ? calcDistanceKm(activeCoords.lat, activeCoords.lng, x.lat, x.lng) : null
+            }));
+          } catch (_) {}
+        }
+
+        placesOut.sort((a, b) => (a.distKm ?? 9999) - (b.distKm ?? 9999));
+        _ddNearbyCache.set(cacheKey, placesOut);
+        return placesOut;
+      }
+
+      function renderLiveSearchDropdown(rawKw, nearbyItems = null) {
         const dd = ensureLiveSearchDropdown();
         if (!dd) return;
         const kw = String(rawKw || '').trim();
@@ -7397,53 +7445,76 @@ Direktori Tempatan DamaJitong
             ? scorePostAgainstQuery(p, bBlob, tBlob, plan)
             : { matched: bBlob.includes(kw.toLowerCase()), score: bBlob.includes(kw.toLowerCase()) ? 60 : 0 };
           if (r.matched) {
-            scored.push({ post: p, score: r.score });
+            const distPenalty = typeof p._distKm === 'number' ? Math.min(p._distKm, 50) : 30;
+            scored.push({ post: p, score: r.score - distPenalty });
           }
         }
 
         scored.sort((a, b) => b.score - a.score);
-        const topItems = scored.slice(0, 6).map(x => x.post);
+        const topLocal = scored.slice(0, 4).map(x => x.post);
+        const liveNearby = Array.isArray(nearbyItems) ? nearbyItems.slice(0, 4) : [];
 
-        const isHotelOrTravel = /(酒店|宾馆|旅馆|民宿|度假村|住宿|订房|机票|航班|hotel|resort|homestay|flight|travel)/i.test(kw);
-        const qEnc = encodeURIComponent(kw);
         const lang = window.currentLang || localStorage.getItem('dama_lang') || 'zh';
+        const areaHint = (typeof liveAreaLabel === 'string' && liveAreaLabel) ? liveAreaLabel : (lang === 'en' ? 'Nearby' : (lang === 'ms' ? 'Berdekatan' : '当前定位附近'));
 
         const headerTxt = lang === 'en'
-          ? `Instant Matches for "${kw}" (${scored.length})`
-          : (lang === 'ms' ? `Hasil Pantas "${kw}" (${scored.length})` : `「${kw}」实时匹配结果（共 ${scored.length} 条）`);
+          ? `Nearby & Local Matches for "${kw}"`
+          : (lang === 'ms' ? `Padanan Berdekatan "${kw}"` : `「${kw}」附近好店与本地匹配`);
 
-        const travelShortcut = isHotelOrTravel
-          ? `<a href="/travel.html?q=${qEnc}" class="flex items-center justify-between px-3 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 text-white font-black text-[11px] mb-1.5">
-               <span>✈️ ${lang === 'en' ? 'Open Flight & Hotel Price Comparison' : (lang === 'ms' ? 'Buka Perbandingan Tiket & Hotel' : '直达机票 · 酒店比价专页')}</span>
-               <span>›</span>
-             </a>`
+        const localHtml = topLocal.map(p => {
+          const rawT = (lang === 'en' ? p.title_en : (lang === 'ms' ? p.title_ms : p.title_zh)) || p.title || '';
+          const cleanT = String(rawT).replace(/^【[^】]+】\s*/g, '').replace(/^\[[^\]]+\]\s*/g, '').trim() || rawT;
+          const distStr = (typeof p._distKm === 'number' && typeof formatShortDist === 'function')
+            ? formatShortDist(p._distKm)
+            : (typeof getRegionDisplayName === 'function' ? getRegionDisplayName(p.city, lang) : (p.city || ''));
+          return `
+            <button type="button" onclick="closeV4LiveDropdown(); openDetailModal(${p.id});"
+                    class="w-full text-left px-2.5 py-2 rounded-xl hover:bg-rose-50/80 border border-transparent hover:border-rose-200/70 flex items-center justify-between gap-2 transition">
+              <div class="min-w-0 flex-1">
+                <div class="font-bold text-slate-900 text-xs truncate">${cleanT}</div>
+                <div class="text-[10px] text-slate-500 truncate">📍 ${distStr}</div>
+              </div>
+              <span class="text-[10px] font-black text-red-600 bg-red-50 px-2 py-0.5 rounded-md shrink-0">${lang === 'en' ? 'Details' : (lang === 'ms' ? 'Info' : '查看')}</span>
+            </button>
+          `;
+        }).join('');
+
+        const nearbySectionHtml = nearbyItems === null
+          ? `<div class="px-2.5 py-2 text-[11px] text-amber-700 bg-amber-50/70 rounded-xl animate-pulse">
+               📡 ${lang === 'en' ? `Finding nearby "${kw}" around ${areaHint}...` : (lang === 'ms' ? `Mencari "${kw}" berdekatan ${areaHint}...` : `正在抓取「${areaHint}」周边的「${kw}」...`)}
+             </div>`
+          : (liveNearby.length > 0
+              ? liveNearby.map(item => {
+                  const dBadge = (typeof item.distKm === 'number' && typeof formatShortDist === 'function')
+                    ? `<span class="text-[10px] font-black text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded shrink-0">📍 ${formatShortDist(item.distKm)}</span>`
+                    : '';
+                  const mapUrl = `/map.html?dest=${encodeURIComponent(item.name + ', ' + item.addr)}&lat=${item.lat}&lng=${item.lng}`;
+                  return `
+                    <a href="${mapUrl}" onclick="recordSearchHistory(${JSON.stringify(kw)})"
+                       class="w-full text-left px-2.5 py-2 rounded-xl bg-amber-50/60 hover:bg-amber-100/70 border border-amber-200/70 flex items-center justify-between gap-2 transition">
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5">
+                          <span class="font-bold text-slate-900 text-xs truncate">${item.name}</span>
+                          ${dBadge}
+                        </div>
+                        <div class="text-[10px] text-slate-500 truncate mt-0.5">${item.addr}</div>
+                      </div>
+                      <span class="text-[10px] font-black text-white bg-emerald-600 px-2 py-1 rounded-lg shrink-0">📍 ${lang === 'en' ? 'Go' : (lang === 'ms' ? 'Pergi' : '导航')}</span>
+                    </a>
+                  `;
+                }).join('')
+              : '');
+
+        const emptyHint = (!localHtml && nearbyItems !== null && liveNearby.length === 0)
+          ? `<div class="px-3 py-2.5 text-center text-slate-500 text-[11px]">
+               ${lang === 'en' ? `No instant results for "${kw}". Tap Search below.` : (lang === 'ms' ? `Tiada hasil pantas untuk "${kw}".` : `暂未匹配到「${kw}」，可点击下方「搜索」或切换校准位置`)}
+             </div>`
           : '';
-
-        const rowsHtml = topItems.length > 0
-          ? topItems.map(p => {
-              const rawT = (lang === 'en' ? p.title_en : (lang === 'ms' ? p.title_ms : p.title_zh)) || p.title || '';
-              const cleanT = String(rawT).replace(/^【[^】]+】\s*/g, '').replace(/^\[[^\]]+\]\s*/g, '').trim() || rawT;
-              const priceStr = (lang === 'en' ? p.price_en : (lang === 'ms' ? p.price_ms : p.price_zh)) || p.price || '';
-              const cityStr = typeof getRegionDisplayName === 'function' ? getRegionDisplayName(p.city, lang) : (p.city || '');
-              return `
-                <button type="button" onclick="closeV4LiveDropdown(); openDetailModal(${p.id});"
-                        class="w-full text-left px-2.5 py-2 rounded-xl hover:bg-rose-50/80 border border-transparent hover:border-rose-200/70 flex items-center justify-between gap-2 transition">
-                  <div class="min-w-0 flex-1">
-                    <div class="font-bold text-slate-900 text-xs truncate">${cleanT}</div>
-                    <div class="text-[10px] text-slate-500 truncate">📍 ${cityStr}</div>
-                  </div>
-                  <span class="text-[10px] font-black text-orange-600 bg-orange-50 px-2 py-0.5 rounded-md shrink-0">${priceStr}</span>
-                </button>
-              `;
-            }).join('')
-          : `<div class="px-3 py-3 text-center text-slate-500 text-[11px]">
-               ${lang === 'en' ? `Searching listings & nearby spots for "${kw}"...` : (lang === 'ms' ? `Mencari "${kw}" di pangkalan data & berdekatan...` : `正在检索「${kw}」相关商家与周边结果，可点「搜索」查看全部`)}
-             </div>`;
 
         const footerHtml = `
           <div class="pt-1.5 mt-1 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px]">
             <button type="button" onclick="handleSearchSubmit()" class="flex-1 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black text-center transition">
-              🔍 ${lang === 'en' ? 'View All Results' : (lang === 'ms' ? 'Lihat Semua Hasil' : '查看全部搜索结果')}
+              🔍 ${lang === 'en' ? 'View All Results' : (lang === 'ms' ? 'Lihat Semua Hasil' : '查看全部结果')}
             </button>
             <button type="button" onclick="closeV4LiveDropdown()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">
               ✕
@@ -7454,40 +7525,56 @@ Direktori Tempatan DamaJitong
         dd.innerHTML = `
           <div class="px-2 py-1 text-[10px] font-extrabold text-slate-500 flex items-center justify-between">
             <span>${headerTxt}</span>
+            <span class="text-emerald-700 font-bold">📍 ${areaHint}</span>
           </div>
-          ${travelShortcut}
-          <div class="space-y-1">${rowsHtml}</div>
+          <div class="space-y-1">
+            ${nearbySectionHtml}
+            ${localHtml}
+            ${emptyHint}
+          </div>
           ${footerHtml}
         `;
         dd.classList.remove('hidden');
+
+        if (nearbyItems === null) {
+          const seq = ++_ddFetchSeq;
+          setTimeout(async () => {
+            if (seq !== _ddFetchSeq) return;
+            const fetched = await fetchLiveNearbyForDropdown(kw);
+            if (seq !== _ddFetchSeq) return;
+            const curVal = (document.getElementById('searchInput')?.value || '').trim();
+            if (curVal === kw) {
+              renderLiveSearchDropdown(kw, fetched);
+            }
+          }, 260);
+        }
       }
 
       window.closeV4LiveDropdown = function() {
         document.getElementById('v4LiveSearchDropdown')?.classList.add('hidden');
       };
 
-      const _origOnSearchInput = window.onSearchInput;
-      window.onSearchInput = function() {
-        const res = _origOnSearchInput ? _origOnSearchInput.apply(this, arguments) : undefined;
-        const val = (document.getElementById('searchInput')?.value || '').trim();
-        renderLiveSearchDropdown(val);
-        return res;
-      };
+      window.renderLiveSearchDropdown = renderLiveSearchDropdown;
+      const _inpEl = document.getElementById('searchInput');
+      if (_inpEl && !_inpEl.dataset.v4Bound) {
+        _inpEl.dataset.v4Bound = '1';
+        const _triggerDd = () => {
+          const v = (_inpEl.value || '').trim();
+          renderLiveSearchDropdown(v, null);
+        };
+        _inpEl.addEventListener('input', _triggerDd);
+        _inpEl.addEventListener('compositionend', _triggerDd);
+        _inpEl.addEventListener('keyup', _triggerDd);
+        _inpEl.addEventListener('focus', () => {
+          const v = (_inpEl.value || '').trim();
+          if (v) renderLiveSearchDropdown(v, null);
+        });
+      }
 
       const _origHandleSearchSubmit = window.handleSearchSubmit;
       window.handleSearchSubmit = function() {
         closeV4LiveDropdown();
         return _origHandleSearchSubmit ? _origHandleSearchSubmit.apply(this, arguments) : undefined;
-      };
-
-      const _origRenderPostsDropdown = window.renderPosts;
-      window.renderPosts = function() {
-        const out = _origRenderPostsDropdown ? _origRenderPostsDropdown.apply(this, arguments) : undefined;
-        const inp = document.getElementById('searchInput');
-        if (inp && document.activeElement === inp && inp.value.trim()) {
-          renderLiveSearchDropdown(inp.value.trim());
-        }
-        return out;
       };
 
       document.addEventListener('click', function(ev) {
@@ -7499,5 +7586,325 @@ Direktori Tempatan DamaJitong
       });
     })();
   </script>
+
+  <!-- ==================== 大马吉通全能搜索与附近实时弹窗（单文件独立闭环） ==================== -->
+  <script>
+    (function() {
+      const SEARCH_INPUT_ID = 'searchInput';
+      const WRAPPER_ID = 'searchBoxWrapper';
+      const DROPDOWN_ID = 'v4LiveSearchDropdown';
+
+      function getSearchInputEl() {
+        return document.getElementById(SEARCH_INPUT_ID);
+      }
+
+      function getPostsPool() {
+        if (typeof allPosts !== 'undefined' && Array.isArray(allPosts) && allPosts.length > 0) {
+          return allPosts;
+        }
+        if (Array.isArray(window.allPosts) && window.allPosts.length > 0) {
+          return window.allPosts;
+        }
+        return [];
+      }
+
+      function getCurrentLangSafe() {
+        if (typeof currentLang === 'string' && currentLang) return currentLang;
+        try { return localStorage.getItem('dama_lang') || 'zh'; } catch (_) { return 'zh'; }
+      }
+
+      function getActiveAreaLabelSafe() {
+        if (typeof liveAreaLabel === 'string' && liveAreaLabel.trim()) return liveAreaLabel.trim();
+        if (typeof window.liveAreaLabel === 'string' && window.liveAreaLabel.trim()) return window.liveAreaLabel.trim();
+        const citySel = document.getElementById('cityFilter');
+        const cVal = citySel ? citySel.value : '全马';
+        if (cVal && cVal !== '全马') return cVal;
+        return '槟城·全马';
+      }
+
+      function getActiveCoordsSafe() {
+        if (typeof nearbyUserCoords === 'object' && nearbyUserCoords && typeof nearbyUserCoords.lat === 'number' && typeof nearbyUserCoords.lng === 'number') {
+          return nearbyUserCoords;
+        }
+        if (window.nearbyUserCoords && typeof window.nearbyUserCoords.lat === 'number' && typeof window.nearbyUserCoords.lng === 'number') {
+          return window.nearbyUserCoords;
+        }
+        const citySel = document.getElementById('cityFilter');
+        const cVal = citySel ? citySel.value : '全马';
+        if (typeof MY_REGIONS !== 'undefined' && Array.isArray(MY_REGIONS)) {
+          const hit = MY_REGIONS.find(r => r.value === cVal && typeof r.lat === 'number' && typeof r.lng === 'number');
+          if (hit) return { lat: hit.lat, lng: hit.lng };
+        }
+        return { lat: 5.4141, lng: 100.3288 };
+      }
+
+      function ensureDropdownNode() {
+        const wrapper = document.getElementById(WRAPPER_ID) || getSearchInputEl()?.parentElement;
+        if (!wrapper) return null;
+        if (getComputedStyle(wrapper).position === 'static') {
+          wrapper.style.position = 'relative';
+        }
+        let dd = document.getElementById(DROPDOWN_ID);
+        if (!dd) {
+          dd = document.createElement('div');
+          dd.id = DROPDOWN_ID;
+          dd.style.cssText = 'position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:9999;background:#ffffff;border:2px solid #f87171;border-radius:18px;box-shadow:0 16px 40px rgba(15,23,42,0.18);max-height:360px;overflow-y:auto;padding:10px;font-size:12px;';
+          wrapper.appendChild(dd);
+        }
+        return dd;
+      }
+
+      function hideDropdownNode() {
+        const dd = document.getElementById(DROPDOWN_ID);
+        if (dd) dd.style.display = 'none';
+      }
+
+      function showDropdownNode() {
+        const dd = ensureDropdownNode();
+        if (dd) dd.style.display = 'block';
+      }
+
+      function computeQuickMatches(kw) {
+        const q = String(kw || '').trim().toLowerCase();
+        if (!q) return [];
+        const stripped = q
+          .replace(/^(我想找|我要找|想找|想吃|我想吃|想喝|想修|想剪|找一下|帮我找|哪里有|附近有|附近|请问|有没有)+/gi, '')
+          .replace(/(在哪里|怎么去|推荐|一下|吧|呀|呢)+$/gi, '')
+          .trim() || q;
+
+        const pool = getPostsPool();
+        const results = [];
+        for (let i = 0; i < pool.length; i++) {
+          const p = pool[i];
+          if (!p) continue;
+          const title = String(p.title || p.title_zh || p.title_en || p.title_ms || '');
+          const desc = String(p.description || p.desc_zh || p.desc_en || p.desc_ms || '');
+          const city = String(p.city || '');
+          const price = String(p.price || p.price_zh || '');
+          const tLow = title.toLowerCase();
+          const allLow = `${title} ${desc} ${city} ${price}`.toLowerCase();
+
+          let score = 0;
+          if (tLow.includes(q)) score += 120;
+          else if (tLow.includes(stripped)) score += 100;
+          else if (allLow.includes(q)) score += 70;
+          else if (allLow.includes(stripped)) score += 55;
+
+          if (score > 0) {
+            if (typeof p._distKm === 'number') score -= Math.min(p._distKm, 40);
+            results.push({ post: p, score });
+          }
+        }
+        results.sort((a, b) => b.score - a.score);
+        return results.slice(0, 5).map(r => r.post);
+      }
+
+      async function fetchGeoNearbyQuick(kw) {
+        const coords = getActiveCoordsSafe();
+        const q = String(kw || '').trim();
+        const stripped = q
+          .replace(/^(我想找|我要找|想找|想吃|我想吃|想喝|想修|想剪|找一下|帮我找|哪里有|附近有|附近|请问|有没有)+/gi, '')
+          .replace(/(在哪里|怎么去|推荐|一下|吧|呀|呢)+$/gi, '')
+          .trim() || q;
+
+        const queryStr = /^(附近|周围|周边|附近吃饭|吃饭|吃的|美食)$/i.test(q)
+          ? 'restaurant food cafe kopitiam Malaysia'
+          : `${stripped} Malaysia`;
+
+        try {
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), 2800) : null;
+          const res = await fetch('/api/geo-proxy', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'places_search',
+              textQuery: queryStr,
+              languageCode: getCurrentLangSafe() === 'en' ? 'en' : (getCurrentLangSafe() === 'ms' ? 'ms' : 'zh-CN'),
+              regionCode: 'MY',
+              maxResultCount: 5,
+              rankByDistance: true,
+              lat: coords.lat,
+              lng: coords.lng,
+              radius: 3000.0
+            }),
+            signal: ctrl ? ctrl.signal : undefined
+          });
+          if (timer) clearTimeout(timer);
+          if (!res.ok) return [];
+          const data = await res.json();
+          const places = Array.isArray(data?.places) ? data.places : [];
+          return places.map(pl => {
+            const lat = pl.location?.latitude;
+            const lng = pl.location?.longitude;
+            const name = (pl.displayName?.text || '').trim();
+            const addr = (pl.formattedAddress || '').trim();
+            let distText = '';
+            if (typeof lat === 'number' && typeof lng === 'number' && typeof calcDistanceKm === 'function') {
+              const km = calcDistanceKm(coords.lat, coords.lng, lat, lng);
+              if (typeof km === 'number' && !Number.isNaN(km)) {
+                distText = km < 1 ? `${Math.max(Math.round(km * 1000), 10)}m` : `${km.toFixed(1)}km`;
+              }
+            }
+            return { name, addr, lat, lng, distText };
+          }).filter(x => x.name && typeof x.lat === 'number' && typeof x.lng === 'number');
+        } catch (_) {
+          return [];
+        }
+      }
+
+      let _popupSeq = 0;
+
+      function renderInstantSearchPopup(rawKw, geoPlaces = null) {
+        const kw = String(rawKw || '').trim();
+        if (!kw) {
+          hideDropdownNode();
+          return;
+        }
+
+        const lang = getCurrentLangSafe();
+        const area = getActiveAreaLabelSafe();
+        const localMatches = computeQuickMatches(kw);
+        const geoList = Array.isArray(geoPlaces) ? geoPlaces.slice(0, 4) : [];
+
+        const localRows = localMatches.map(p => {
+          const tStr = String(p.title || p.title_zh || p.title_en || p.title_ms || '').replace(/^【[^】]+】\s*/g, '').trim();
+          const cStr = String(p.city || '');
+          const prStr = String(p.price || p.price_zh || '');
+          return `
+            <div onclick="window.__dmjtClosePopup(); if(typeof openDetailModal==='function') openDetailModal(${p.id});"
+                 style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:12px;cursor:pointer;background:#f8fafc;margin-bottom:4px;">
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${tStr}</div>
+                <div style="font-size:10px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">📍 ${cStr}${prStr ? ' · ' + prStr : ''}</div>
+              </div>
+              <span style="font-size:10px;font-weight:800;color:#dc2626;background:#fee2e2;padding:3px 8px;border-radius:8px;flex-shrink:0;">详情</span>
+            </div>
+          `;
+        }).join('');
+
+        const geoRows = geoList.map(g => {
+          const mapHref = `/map.html?dest=${encodeURIComponent(g.name + ', ' + g.addr)}&lat=${g.lat}&lng=${g.lng}`;
+          return `
+            <a href="${mapHref}"
+               style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:12px;text-decoration:none;background:#fffbeb;border:1px solid #fde68a;margin-bottom:4px;">
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                  ${g.name} ${g.distText ? `<span style="color:#059669;font-size:10px;font-weight:900;">📍${g.distText}</span>` : ''}
+                </div>
+                <div style="font-size:10px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${g.addr}</div>
+              </div>
+              <span style="font-size:10px;font-weight:800;color:#ffffff;background:#059669;padding:4px 8px;border-radius:8px;flex-shrink:0;">导航</span>
+            </a>
+          `;
+        }).join('');
+
+        const statusLine = geoPlaces === null
+          ? `<div style="padding:6px 10px;font-size:11px;color:#b45309;background:#fef3c7;border-radius:10px;margin-bottom:6px;">📡 正在查找「${area}」附近与「${kw}」相关的结果...</div>`
+          : ((!localRows && !geoRows)
+              ? `<div style="padding:8px 10px;font-size:11px;color:#475569;text-align:center;">已搜索「${kw}」(${area})，点击下方「立即搜索全部」查看完整列表或校准位置</div>`
+              : '');
+
+        const dd = ensureDropdownNode();
+        if (!dd) return;
+
+        dd.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 6px 6px;font-size:10px;font-weight:800;color:#475569;">
+            <span>🔍 「${kw}」实时匹配与附近结果</span>
+            <span style="color:#059669;">📍 ${area}</span>
+          </div>
+          ${statusLine}
+          <div>${geoRows}${localRows}</div>
+          <div style="display:flex;gap:6px;padding-top:6px;border-top:1px solid #f1f5f9;margin-top:4px;">
+            <button type="button" onclick="window.__dmjtRunFullSearch();"
+                    style="flex:1;padding:7px 10px;border-radius:10px;background:#dc2626;color:#ffffff;font-weight:800;font-size:11px;border:none;cursor:pointer;">
+              立即搜索「${kw}」全部结果
+            </button>
+            <button type="button" onclick="window.__dmjtClosePopup();"
+                    style="padding:7px 10px;border-radius:10px;background:#f1f5f9;color:#475569;font-weight:700;font-size:11px;border:none;cursor:pointer;">
+              关闭
+            </button>
+          </div>
+        `;
+        showDropdownNode();
+
+        if (geoPlaces === null) {
+          const curSeq = ++_popupSeq;
+          setTimeout(async () => {
+            if (curSeq !== _popupSeq) return;
+            const latestVal = (getSearchInputEl()?.value || '').trim();
+            if (latestVal !== kw) return;
+            const found = await fetchGeoNearbyQuick(kw);
+            if (curSeq !== _popupSeq) return;
+            const afterVal = (getSearchInputEl()?.value || '').trim();
+            if (afterVal === kw) {
+              renderInstantSearchPopup(kw, found);
+            }
+          }, 180);
+        }
+      }
+
+      window.__dmjtClosePopup = hideDropdownNode;
+      window.__dmjtRunFullSearch = function() {
+        hideDropdownNode();
+        const inp = getSearchInputEl();
+        const kw = (inp?.value || '').trim();
+        if (kw && typeof recordSearchHistory === 'function') recordSearchHistory(kw);
+        if (typeof ensureMainTabVisible === 'function') ensureMainTabVisible();
+        if (typeof renderPosts === 'function') renderPosts(true);
+        const target = document.getElementById('smartDiscoverySection') || document.getElementById('feedAnchor');
+        if (target && typeof target.scrollIntoView === 'function') {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      };
+
+      window.renderLiveSearchDropdown = function(kw, places) {
+        renderInstantSearchPopup(kw, places);
+      };
+
+      function bindSearchBoxEvents() {
+        const inp = getSearchInputEl();
+        if (!inp || inp.dataset.dmjtInstantBound === '1') return;
+        inp.dataset.dmjtInstantBound = '1';
+
+        const trigger = () => {
+          const v = (inp.value || '').trim();
+          const clr = document.getElementById('clearSearchBtn');
+          if (clr) clr.classList.toggle('hidden', !v);
+          if (!v) {
+            hideDropdownNode();
+            if (typeof renderPosts === 'function') renderPosts(false);
+            return;
+          }
+          renderInstantSearchPopup(v, null);
+          if (typeof renderPosts === 'function') renderPosts(false);
+        };
+
+        inp.addEventListener('input', trigger);
+        inp.addEventListener('compositionend', trigger);
+        inp.addEventListener('keyup', trigger);
+        inp.addEventListener('focus', () => {
+          const v = (inp.value || '').trim();
+          if (v) renderInstantSearchPopup(v, null);
+        });
+      }
+
+      document.addEventListener('click', function(ev) {
+        const box = document.getElementById(WRAPPER_ID);
+        const dd = document.getElementById(DROPDOWN_ID);
+        if (box && dd && !box.contains(ev.target)) {
+          dd.style.display = 'none';
+        }
+      });
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindSearchBoxEvents);
+      } else {
+        bindSearchBoxEvents();
+      }
+      setTimeout(bindSearchBoxEvents, 400);
+    })();
+  </script>
+
 </body>
 </html>
