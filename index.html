@@ -189,6 +189,7 @@
         <a href="/" id="pcNavHome" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl bg-red-50 text-red-600 transition">🏠 首页</a>
         <a href="/property.html" id="pcNavProp" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl hover:bg-slate-100 transition">🏢 房屋出租</a>
         <a href="/cars.html" id="pcNavCars" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl hover:bg-slate-100 transition">🚗 二手车</a>
+        <a href="/visa.html" id="pcNavVisa" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl hover:bg-violet-50 text-violet-700 transition">🛂 签证陪读</a>
         <a href="/biz.html" id="pcNavBiz" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl hover:bg-slate-100 transition">🏪 本地黄页</a>
         <a href="/promos.html" id="pcNavPromos" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl hover:bg-slate-100 text-rose-600 transition">🎟️ 每日神券</a>
         <a href="/travel.html" id="pcNavTravel" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl hover:bg-slate-100 transition">✈️ 机酒比价</a>
@@ -225,11 +226,10 @@
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5">
             <span id="brandTitle" class="font-black text-[15px] tracking-tight truncate">大马吉通</span>
-            <select id="cityFilter" onchange="onCityDropdownChange()" class="bg-white/15 rounded-full px-2 py-0.5 text-white text-[11px] font-semibold focus:outline-none cursor-pointer max-w-[100px] truncate">
+            <select id="cityFilter" onchange="onCityDropdownChange()" class="bg-white/15 rounded-full px-2 py-0.5 text-white text-[11px] font-semibold focus:outline-none cursor-pointer max-w-[115px] truncate">
             </select>
-            <button onclick="openLocationCalibrateModal()" id="calibrateLocBtn" title="手动校准当前所在街区/地标" class="text-[10px] bg-amber-300/25 hover:bg-amber-300/40 text-amber-100 px-1.5 py-0.5 rounded-full font-bold shrink-0 transition">🎯校准</button>
           </div>
-          <div id="liveLocationBadge" onclick="openLocationCalibrateModal()" title="点击手动校准位置" class="hidden cursor-pointer underline decoration-dotted text-[10px] text-amber-100/95 font-medium mt-0.5 truncate max-w-[215px]"></div>
+          <div id="liveLocationBadge" onclick="openLocationCalibrateModal()" title="点击切换或校准所在街区" class="hidden cursor-pointer inline-flex items-center gap-0.5 text-[10px] text-amber-100/95 hover:text-white font-medium mt-0.5 truncate max-w-[235px]"></div>
         </div>
       </div>
 
@@ -267,24 +267,19 @@
         </div>
         <button type="submit" id="searchSubmitBtn" class="theme-accent-btn bg-gradient-to-r from-red-600 to-orange-600 hover:opacity-95 text-white text-xs font-bold px-4 py-2.5 rounded-full shrink-0 shadow-xs transition">搜索</button>
       </form>
-      <div id="smartIntentQuickBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1.5 text-[10px]">
-        <button type="button" id="quickIntentHotel" onclick="applySearchHistoryTerm(I18N[currentLang].quickIntentHotelQ || '酒店')" class="px-2 py-0.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 font-bold shrink-0 transition">🏨 搜酒店</button>
-        <button type="button" id="quickIntentFlight" onclick="applySearchHistoryTerm(I18N[currentLang].quickIntentFlightQ || '机票')" class="px-2 py-0.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 font-bold shrink-0 transition">✈️ 搜机票</button>
+      <div id="smartIntentQuickBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5 text-[10px]">
+        <a href="/visa.html" id="quickIntentVisa" class="px-2.5 py-0.5 rounded-full bg-violet-600 text-white font-black shrink-0 shadow-2xs transition">🛂 签证陪读 ›</a>
         <button type="button" id="quickIntentRent" onclick="applySearchHistoryTerm(I18N[currentLang].quickIntentRentQ || '租房')" class="px-2 py-0.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/80 font-bold shrink-0 transition">🏠 租房</button>
         <button type="button" id="quickIntentCar" onclick="applySearchHistoryTerm(I18N[currentLang].quickIntentCarQ || '二手车')" class="px-2 py-0.5 rounded-full bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200/80 font-bold shrink-0 transition">🚗 二手车</button>
-        <button type="button" id="quickIntentFood" onclick="applySearchHistoryTerm(I18N[currentLang].quickIntentFoodQ || '美食')" class="px-2 py-0.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 font-bold shrink-0 transition">🍜 美食</button>
-        <a href="/travel.html" id="quickIntentTravelPage" class="px-2 py-0.5 rounded-full bg-gradient-to-r from-sky-600 to-blue-600 text-white font-black shrink-0 transition">🧳 机酒比价页 ›</a>
+        <button type="button" id="quickIntentHotel" onclick="applySearchHistoryTerm(I18N[currentLang].quickIntentHotelQ || '酒店')" class="px-2 py-0.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 font-bold shrink-0 transition">🏨 搜酒店</button>
+        <button type="button" id="quickIntentFlight" onclick="applySearchHistoryTerm(I18N[currentLang].quickIntentFlightQ || '机票')" class="px-2 py-0.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 font-bold shrink-0 transition">✈️ 搜机票</button>
+        <button type="button" id="hotChipNearbyAll" onclick="applySearchHistoryTerm(I18N[currentLang].hotNearbyAllQ)" class="px-2 py-0.5 rounded-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold shrink-0 transition">✨ 附近好店</button>
+        <button type="button" id="hotChipClinic" onclick="applySearchHistoryTerm(I18N[currentLang].hotClinicQ)" class="px-2 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 font-bold shrink-0 transition">🏥 医院药房</button>
+        <button type="button" id="hotChipSchool" onclick="applySearchHistoryTerm(I18N[currentLang].hotSchoolQ)" class="px-2 py-0.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200/80 font-bold shrink-0 transition">🎓 国际学校</button>
+        <button type="button" onclick="openLeaderboardModal()" id="hotLeaderboardChip" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-black shrink-0 transition">🏆 探索榜 · 0分</button>
       </div>
     </div>
-    <div id="searchHistoryBar" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-1.5 border-b border-gray-100"></div>
-    <div id="quickHotSearchBar" class="flex flex-wrap items-center gap-1.5 pt-1 text-[10px]">
-      <button type="button" onclick="openLeaderboardModal()" id="hotLeaderboardChip" class="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-2xs font-black shrink-0 transition">🏆 探索榜 · 0分</button>
-      <button type="button" id="hotChipNearbyAll" onclick="applySearchHistoryTerm(I18N[currentLang].hotNearbyAllQ)" class="px-2 py-0.5 rounded-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-extrabold shrink-0 transition">✨ 附近好店</button>
-      <button type="button" id="hotChipFood" onclick="applySearchHistoryTerm(I18N[currentLang].hotFoodQ)" class="px-2 py-0.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 font-bold shrink-0 transition">🍜 附近美食</button>
-      <button type="button" id="hotChipMart" onclick="applySearchHistoryTerm(I18N[currentLang].hotMartQ)" class="px-2 py-0.5 rounded-full bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200/80 font-bold shrink-0 transition">🛒 便利店/myNEWS</button>
-      <button type="button" id="hotChipClinic" onclick="applySearchHistoryTerm(I18N[currentLang].hotClinicQ)" class="px-2 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 font-bold shrink-0 transition">🏥 医院药房</button>
-      <button type="button" id="hotChipSchool" onclick="applySearchHistoryTerm(I18N[currentLang].hotSchoolQ)" class="px-2 py-0.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200/80 font-bold shrink-0 transition">🎓 学校</button>
-    </div>
+    <div id="searchHistoryBar" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5 mt-1.5 border-t border-gray-100"></div>
   </div>
 
   <!-- 主页面内容 -->
@@ -1119,21 +1114,20 @@
     // 10 宫格大类金刚区（覆盖餐饮、汽车、医疗、居家维修、装修建材、美业、商超、专业商务、教育、酒店运动/房产）
     const PORTAL_TILES = [
       {
-        key: 'food', cat: '本地优惠', filterMode: 'type_food',
-        zh: '美食餐饮', en: 'Food & Dining', ms: 'Makanan',
-        badge: { zh: 'HOT', en: 'HOT', ms: 'HOT', bg: 'bg-orange-500 text-white' },
-        svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 md:w-13 md:h-13 drop-shadow-[0_4px_6px_rgba(234,88,12,0.22)]">
+        key: 'visa', cat: '本地优惠', filterMode: 'page_visa', href: '/visa.html',
+        zh: '签证陪读', en: 'Visa & Study', ms: 'Visa & Pelajar',
+        badge: { zh: 'HOT', en: 'HOT', ms: 'HOT', bg: 'bg-violet-600 text-white' },
+        svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 md:w-13 md:h-13 drop-shadow-[0_4px_6px_rgba(124,58,237,0.25)]">
           <defs>
-            <linearGradient id="gFoodBowl" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FF7A3D"/><stop offset="100%" stop-color="#E11D48"/></linearGradient>
-            <linearGradient id="gFoodRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF7ED"/><stop offset="100%" stop-color="#FED7AA"/></linearGradient>
-            <linearGradient id="gFoodLid" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FBBF24"/><stop offset="100%" stop-color="#F97316"/></linearGradient>
+            <linearGradient id="gPassport" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#4C1D95"/></linearGradient>
+            <linearGradient id="gPassGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FDE047"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient>
           </defs>
-          <ellipse cx="32" cy="54" rx="18" ry="4" fill="#CBD5E1" opacity="0.45"/>
-          <path d="M12 31h40c0 12.5-8.5 21-20 21S12 43.5 12 31z" fill="url(#gFoodBowl)"/>
-          <ellipse cx="32" cy="31" rx="20" ry="5" fill="url(#gFoodRim)"/>
-          <path d="M15 24c1.5-8 8.5-13 17-13s15.5 5 17 13H15z" fill="url(#gFoodLid)"/>
-          <circle cx="32" cy="9.5" r="3.2" fill="#F59E0B"/>
-          <path d="M23 19c3-2.5 15-2.5 18 0" stroke="#FEF3C7" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
+          <ellipse cx="32" cy="55" rx="18" ry="3.8" fill="#CBD5E1" opacity="0.45"/>
+          <rect x="16" y="10" width="32" height="41" rx="6" fill="url(#gPassport)"/>
+          <rect x="20" y="14" width="24" height="33" rx="3.5" fill="none" stroke="#DDD6FE" stroke-width="1.3" opacity="0.65"/>
+          <circle cx="32" cy="27" r="7.5" fill="none" stroke="url(#gPassGold)" stroke-width="2.2"/>
+          <path d="M24.5 27h15M32 19.5v15" stroke="url(#gPassGold)" stroke-width="1.6"/>
+          <rect x="24" y="39" width="16" height="3.2" rx="1.6" fill="url(#gPassGold)"/>
         </svg>`
       },
       {
@@ -1155,21 +1149,6 @@
           <circle cx="47" cy="34" r="3.4" fill="#FEF08A"/>
           <rect x="14" y="42" width="8" height="6" rx="2.5" fill="#1E293B"/>
           <rect x="42" y="42" width="8" height="6" rx="2.5" fill="#1E293B"/>
-        </svg>`
-      },
-      {
-        key: 'clinic', cat: '本地优惠', filterMode: 'type_clinic',
-        zh: '医疗健康', en: 'Clinic & Health', ms: 'Klinik & Kesihatan',
-        badge: null,
-        svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 md:w-13 md:h-13 drop-shadow-[0_4px_6px_rgba(13,148,136,0.22)]">
-          <defs>
-            <linearGradient id="gMedBox" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F8FAFC"/><stop offset="100%" stop-color="#E2E8F0"/></linearGradient>
-            <linearGradient id="gMedCross" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2DD4BF"/><stop offset="100%" stop-color="#0D9488"/></linearGradient>
-          </defs>
-          <ellipse cx="32" cy="55" rx="19" ry="3.8" fill="#CBD5E1" opacity="0.45"/>
-          <path d="M24 16v-3c0-2.2 1.8-4 4-4h8c2.2 0 4 1.8 4 4v3" fill="none" stroke="#0F766E" stroke-width="3.5" stroke-linecap="round"/>
-          <rect x="11" y="16" width="42" height="33" rx="9" fill="url(#gMedBox)" stroke="#CBD5E1" stroke-width="1.2"/>
-          <path d="M29 23h6v6h6v6h-6v6h-6v-6h-6v-6h6v-6z" fill="url(#gMedCross)"/>
         </svg>`
       },
       {
@@ -1202,6 +1181,55 @@
           <path d="M9 30L32 11l23 19c1.2 1 .5 3-1.1 3H10.1c-1.6 0-2.3-2-1.1-3z" fill="url(#gRoof)"/>
           <rect x="27" y="36" width="10" height="16" rx="2.5" fill="#D97706"/>
           <circle cx="34.5" cy="44" r="1.2" fill="#FEF3C7"/>
+        </svg>`
+      },
+      {
+        key: 'clinic', cat: '本地优惠', filterMode: 'type_clinic',
+        zh: '医疗健康', en: 'Clinic & Health', ms: 'Klinik & Kesihatan',
+        badge: null,
+        svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 md:w-13 md:h-13 drop-shadow-[0_4px_6px_rgba(13,148,136,0.22)]">
+          <defs>
+            <linearGradient id="gMedBox" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F8FAFC"/><stop offset="100%" stop-color="#E2E8F0"/></linearGradient>
+            <linearGradient id="gMedCross" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2DD4BF"/><stop offset="100%" stop-color="#0D9488"/></linearGradient>
+          </defs>
+          <ellipse cx="32" cy="55" rx="19" ry="3.8" fill="#CBD5E1" opacity="0.45"/>
+          <path d="M24 16v-3c0-2.2 1.8-4 4-4h8c2.2 0 4 1.8 4 4v3" fill="none" stroke="#0F766E" stroke-width="3.5" stroke-linecap="round"/>
+          <rect x="11" y="16" width="42" height="33" rx="9" fill="url(#gMedBox)" stroke="#CBD5E1" stroke-width="1.2"/>
+          <path d="M29 23h6v6h6v6h-6v6h-6v-6h-6v-6h6v-6z" fill="url(#gMedCross)"/>
+        </svg>`
+      },
+      {
+        key: 'education', cat: '本地优惠', filterMode: 'type_edu',
+        zh: '学校教育', en: 'Education', ms: 'Pendidikan',
+        badge: null,
+        svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 md:w-13 md:h-13 drop-shadow-[0_4px_6px_rgba(79,70,229,0.22)]">
+          <defs>
+            <linearGradient id="gCapTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#4F46E5"/></linearGradient>
+            <linearGradient id="gCapBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6366F1"/><stop offset="100%" stop-color="#312E81"/></linearGradient>
+          </defs>
+          <ellipse cx="32" cy="55" rx="18" ry="3.8" fill="#CBD5E1" opacity="0.45"/>
+          <path d="M18 29v11c0 4.5 6.3 8 14 8s14-3.5 14-8V29l-14 7-14-7z" fill="url(#gCapBase)"/>
+          <path d="M32 12L7 24l25 12 25-12-25-12z" fill="url(#gCapTop)"/>
+          <path d="M51 26v13" stroke="#FBBF24" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="51" cy="40" r="2.8" fill="#F59E0B"/>
+        </svg>`
+      },
+      {
+        key: 'food', cat: '本地优惠', filterMode: 'type_food',
+        zh: '美食餐饮', en: 'Food & Dining', ms: 'Makanan',
+        badge: null,
+        svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 md:w-13 md:h-13 drop-shadow-[0_4px_6px_rgba(234,88,12,0.22)]">
+          <defs>
+            <linearGradient id="gFoodBowl" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FF7A3D"/><stop offset="100%" stop-color="#E11D48"/></linearGradient>
+            <linearGradient id="gFoodRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF7ED"/><stop offset="100%" stop-color="#FED7AA"/></linearGradient>
+            <linearGradient id="gFoodLid" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FBBF24"/><stop offset="100%" stop-color="#F97316"/></linearGradient>
+          </defs>
+          <ellipse cx="32" cy="54" rx="18" ry="4" fill="#CBD5E1" opacity="0.45"/>
+          <path d="M12 31h40c0 12.5-8.5 21-20 21S12 43.5 12 31z" fill="url(#gFoodBowl)"/>
+          <ellipse cx="32" cy="31" rx="20" ry="5" fill="url(#gFoodRim)"/>
+          <path d="M15 24c1.5-8 8.5-13 17-13s15.5 5 17 13H15z" fill="url(#gFoodLid)"/>
+          <circle cx="32" cy="9.5" r="3.2" fill="#F59E0B"/>
+          <path d="M23 19c3-2.5 15-2.5 18 0" stroke="#FEF3C7" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
         </svg>`
       },
       {
@@ -1239,39 +1267,8 @@
         </svg>`
       },
       {
-        key: 'biz_pro', cat: '本地优惠', filterMode: 'type_pro',
-        zh: '专业商务', en: 'Business & Legal', ms: 'Khidmat Profesional',
-        badge: null,
-        svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 md:w-13 md:h-13 drop-shadow-[0_4px_6px_rgba(124,58,237,0.22)]">
-          <defs>
-            <linearGradient id="gBrief" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#A78BFA"/><stop offset="100%" stop-color="#6D28D9"/></linearGradient>
-          </defs>
-          <ellipse cx="32" cy="55" rx="19" ry="3.8" fill="#CBD5E1" opacity="0.45"/>
-          <path d="M24 18v-3c0-2.2 1.8-4 4-4h8c2.2 0 4 1.8 4 4v3" fill="none" stroke="#5B21B6" stroke-width="3.5"/>
-          <rect x="11" y="18" width="42" height="31" rx="8" fill="url(#gBrief)"/>
-          <path d="M11 28c13 5 29 5 42 0" fill="none" stroke="#DDD6FE" stroke-width="2" opacity="0.65"/>
-          <rect x="28" y="27" width="8" height="7" rx="2" fill="#FDE047"/>
-        </svg>`
-      },
-      {
-        key: 'education', cat: '本地优惠', filterMode: 'type_edu',
-        zh: '教育培训', en: 'Education', ms: 'Pendidikan',
-        badge: null,
-        svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 md:w-13 md:h-13 drop-shadow-[0_4px_6px_rgba(79,70,229,0.22)]">
-          <defs>
-            <linearGradient id="gCapTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#4F46E5"/></linearGradient>
-            <linearGradient id="gCapBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6366F1"/><stop offset="100%" stop-color="#312E81"/></linearGradient>
-          </defs>
-          <ellipse cx="32" cy="55" rx="18" ry="3.8" fill="#CBD5E1" opacity="0.45"/>
-          <path d="M18 29v11c0 4.5 6.3 8 14 8s14-3.5 14-8V29l-14 7-14-7z" fill="url(#gCapBase)"/>
-          <path d="M32 12L7 24l25 12 25-12-25-12z" fill="url(#gCapTop)"/>
-          <path d="M51 26v13" stroke="#FBBF24" stroke-width="3" stroke-linecap="round"/>
-          <circle cx="51" cy="40" r="2.8" fill="#F59E0B"/>
-        </svg>`
-      },
-      {
         key: 'all', cat: '全部', filterMode: 'all',
-        zh: '全部信息', en: 'All Listings', ms: 'Semua',
+        zh: '全部黄页', en: 'All Directory', ms: 'Semua',
         badge: null,
         svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 md:w-13 md:h-13 drop-shadow-[0_4px_6px_rgba(15,23,42,0.16)]">
           <ellipse cx="32" cy="55" rx="18" ry="3.8" fill="#CBD5E1" opacity="0.45"/>
@@ -1459,6 +1456,10 @@
     }
 
     function selectPortalTile(cat, filterMode = 'all', key = 'all') {
+      if (key === 'visa' || filterMode === 'page_visa') {
+        window.location.href = '/visa.html';
+        return;
+      }
       if (key === 'all' || filterMode === 'all') {
         window.location.href = '/biz.html';
         return;
@@ -1851,13 +1852,13 @@
 
       if (badge) {
         if (nearbyUserCoords && liveAreaLabel) {
-          badge.textContent = `${prefixIcon} ${liveAreaLabel}${accHint}`;
+          badge.textContent = `${prefixIcon} ${liveAreaLabel} ▾`;
           badge.classList.remove('hidden');
         } else if (nearbyUserCoords) {
-          badge.textContent = `${prefixIcon} ${nearbyUserCoords.lat.toFixed(4)}, ${nearbyUserCoords.lng.toFixed(4)}${accHint}`;
+          badge.textContent = `${prefixIcon} ${nearbyUserCoords.lat.toFixed(4)}, ${nearbyUserCoords.lng.toFixed(4)} ▾`;
           badge.classList.remove('hidden');
         } else {
-          badge.textContent = (I18N[currentLang] && I18N[currentLang].locUnset) || '⚠️ 未获取到精确定位 · 点此校准位置';
+          badge.textContent = (I18N[currentLang] && I18N[currentLang].locUnset) || '📍 选择或定位街区 ▾';
           badge.classList.remove('hidden');
         }
       }
@@ -3373,7 +3374,7 @@ Direktori Tempatan DamaJitong
         favedBtn: '⭐ 已收藏',
         waBtn: '💬 一键联系 WhatsApp',
         safetyTip: '安全提示：线下交易请核实对方身份，切勿在未见面前提前转账定金。',
-        waGreeting: (title) => `你好，我在【大马吉通】看到你发布的：${title}，请问还在吗？`,
+        waGreeting: (title) => `你好，我在【大马吉通 damajitong.com】看到你们的「${title}」，想进一步咨询办理详情与报价，请问方便吗？`,
         navHome: '首页',
         navNews: '实时新闻',
         navPost: '发布',
@@ -4132,6 +4133,7 @@ Direktori Tempatan DamaJitong
       if (document.getElementById('quickIntentCar')) document.getElementById('quickIntentCar').innerText = t.quickIntentCar;
       if (document.getElementById('quickIntentFood')) document.getElementById('quickIntentFood').innerText = t.quickIntentFood;
       if (document.getElementById('quickIntentTravelPage')) document.getElementById('quickIntentTravelPage').innerText = t.quickIntentTravelPage;
+      if (document.getElementById('quickIntentVisa')) document.getElementById('quickIntentVisa').innerText = (lang === 'en' ? '🛂 Visa & Study ›' : (lang === 'ms' ? '🛂 Visa & Pelajar ›' : '🛂 签证陪读 ›'));
       refreshExplorerPointsBadge();
 
       const hotLabel = document.getElementById('hotCityLabel');
@@ -4272,7 +4274,7 @@ Direktori Tempatan DamaJitong
       const pcMap = {
         zh: {
           pcBrandTitle: '大马吉通', pcBrandSub: '全马本地生活 · 房产 · 二手车 · 神券与导航门户',
-          pcNavHome: '🏠 首页', pcNavProp: '🏢 房屋出租', pcNavCars: '🚗 二手车', pcNavBiz: '🏪 本地黄页',
+          pcNavHome: '🏠 首页', pcNavProp: '🏢 房屋出租', pcNavCars: '🚗 二手车', pcNavVisa: '🛂 签证陪读', pcNavBiz: '🏪 本地黄页',
           pcNavPromos: '🎟️ 每日神券', pcNavTravel: '✈️ 机酒比价', pcNavMap: '🧭 出行导航', pcNavForum: '💬 吹水站',
           pcPostCta: '+ 免费发布',
           bigCardTravelTitle: '机票酒店比价', bigCardTravelSub: '直达比价 省钱出行',
@@ -4284,7 +4286,7 @@ Direktori Tempatan DamaJitong
         },
         en: {
           pcBrandTitle: 'DamaJitong', pcBrandSub: 'Malaysia Local Life · Property · Cars · Promos & Navigation',
-          pcNavHome: '🏠 Home', pcNavProp: '🏢 Property', pcNavCars: '🚗 Used Cars', pcNavBiz: '🏪 Directory',
+          pcNavHome: '🏠 Home', pcNavProp: '🏢 Property', pcNavCars: '🚗 Used Cars', pcNavVisa: '🛂 Visa & Study', pcNavBiz: '🏪 Directory',
           pcNavPromos: '🎟️ Promos', pcNavTravel: '✈️ Travel', pcNavMap: '🧭 Navigate', pcNavForum: '💬 Forum',
           pcPostCta: '+ Post Ad',
           bigCardTravelTitle: 'Flights & Hotels', bigCardTravelSub: 'Smart partner comparison',
@@ -4296,7 +4298,7 @@ Direktori Tempatan DamaJitong
         },
         ms: {
           pcBrandTitle: 'DamaJitong', pcBrandSub: 'Komuniti Tempatan MY · Hartanah · Kereta · Baucar & Navigasi',
-          pcNavHome: '🏠 Utama', pcNavProp: '🏢 Rumah Sewa', pcNavCars: '🚗 Kereta', pcNavBiz: '🏪 Direktori',
+          pcNavHome: '🏠 Utama', pcNavProp: '🏢 Rumah Sewa', pcNavCars: '🚗 Kereta', pcNavVisa: '🛂 Visa & Pelajar', pcNavBiz: '🏪 Direktori',
           pcNavPromos: '🎟️ Baucar', pcNavTravel: '✈️ Tiket & Hotel', pcNavMap: '🧭 Navigasi', pcNavForum: '💬 Forum',
           pcPostCta: '+ Iklan',
           bigCardTravelTitle: 'Tiket & Hotel', bigCardTravelSub: 'Banding harga rakan rasmi',
