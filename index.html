@@ -7291,17 +7291,17 @@ Direktori Tempatan DamaJitong
               return Number(b.id || 0) - Number(a.id || 0);
             }
 
-            // Default: nearby (within 25km if user coords exist) + has photo + newest
-            if (window.nearbyUserCoords) {
-              const da = typeof a._distKm === 'number' ? a._distKm : 9999;
-              const db = typeof b._distKm === 'number' ? b._distKm : 9999;
-              const nearA = da <= 25 ? 1 : 0;
-              const nearB = db <= 25 ? 1 : 0;
-              if (nearB !== nearA) return nearB - nearA;
-            }
+            // Default: has photo first + nearby (within 15km if user coords exist) + newest
             const imgA = hasPhoto(a);
             const imgB = hasPhoto(b);
             if (imgB !== imgA) return imgB - imgA;
+            if (window.nearbyUserCoords) {
+              const da = typeof a._distKm === 'number' ? a._distKm : 9999;
+              const db = typeof b._distKm === 'number' ? b._distKm : 9999;
+              const nearA = da <= 15 ? 1 : 0;
+              const nearB = db <= 15 ? 1 : 0;
+              if (nearB !== nearA) return nearB - nearA;
+            }
             if (window.nearbyUserCoords) {
               const da = typeof a._distKm === 'number' ? a._distKm : 9999;
               const db = typeof b._distKm === 'number' ? b._distKm : 9999;
