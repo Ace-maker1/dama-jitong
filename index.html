@@ -1270,6 +1270,155 @@
       }
     ];
 
+    // 二级细分业态词库（按一级大类联动）
+    const SUB_INDUSTRIES_BY_TILE = {
+      food: [
+        { key: '', zh: '全部餐饮', en: 'All Food', ms: 'Semua Makanan', rx: null },
+        { key: 'kopitiam', zh: '茶室咖啡店', en: 'Kopitiam', ms: 'Kopitiam', rx: /茶室|咖啡店|kopitiam|tea\s*shop/i },
+        { key: 'hawker', zh: '小贩大排档', en: 'Hawker', ms: 'Medan Selera', rx: /小贩|大排档|美食中心|hawker|food\s*court/i },
+        { key: 'chinese', zh: '中餐酒楼海鲜', en: 'Chinese & Seafood', ms: 'Restoran Cina', rx: /酒楼|海鲜|煮炒|点心|chinese|seafood|dim\s*sum/i },
+        { key: 'mamak', zh: '扁担饭嘛嘛档', en: 'Nasi Kandar', ms: 'Nasi Kandar', rx: /扁担饭|嘛嘛|nasi\s*kandar|mamak|warung/i },
+        { key: 'cafe_western', zh: '西餐咖啡馆', en: 'Cafe & Western', ms: 'Kafe & Barat', rx: /西餐|咖啡馆|cafe|western|bistro/i },
+        { key: 'asian', zh: '日韩泰料理', en: 'Japanese/Korean/Thai', ms: 'Jepun/Korea/Thai', rx: /日|韩|泰|寿司|拉面|烤肉|japanese|korean|thai|sushi|ramen/i },
+        { key: 'dessert_bakery', zh: '奶茶甜品饼家', en: 'Tea & Bakery', ms: 'Minuman & Kek', rx: /奶茶|甜品|糖水|面包|蛋糕|饼家|bakery|cake|dessert|tea/i },
+        { key: 'veg', zh: '素食馆', en: 'Vegetarian', ms: 'Vegetarian', rx: /素食|vegetarian|vegan/i }
+      ],
+      auto: [
+        { key: '', zh: '全部汽车', en: 'All Auto', ms: 'Semua Kereta', rx: null },
+        { key: 'workshop', zh: '综合修车厂', en: 'Workshop', ms: 'Bengkel Kereta', rx: /修车|维修|保养|黑油|workshop|repair|service|bengkel/i },
+        { key: 'car_aircond', zh: '汽车冷气', en: 'Car Aircond', ms: 'Aircond Kereta', rx: /汽车冷气|冷气|加雪种|aircond|air-cond/i },
+        { key: 'tyre', zh: '轮胎定位电箱', en: 'Tyre & Alignment', ms: 'Kedai Tayar', rx: /轮胎|定位|电箱|tyre|tire|alignment|battery/i },
+        { key: 'spray', zh: '喷漆钣金', en: 'Spray & Body', ms: 'Cat & Ketuk', rx: /喷漆|钣金|spray|bodywork|paint/i },
+        { key: 'wash', zh: '洗车镀膜隔热膜', en: 'Car Wash & Tint', ms: 'Cuci & Tinted', rx: /洗车|镀膜|隔热膜|car\s*wash|detailing|coating|tinting/i },
+        { key: 'moto', zh: '摩托车行', en: 'Motorcycle', ms: 'Motosikal', rx: /摩托|摩哆|motorcycle|motor/i }
+      ],
+      clinic: [
+        { key: '', zh: '全部医疗', en: 'All Health', ms: 'Semua Kesihatan', rx: null },
+        { key: 'hospital', zh: '专科医院', en: 'Hospital', ms: 'Hospital', rx: /医院|hospital|medical\s*centre/i },
+        { key: 'gp', zh: '全科诊所', en: 'Clinic', ms: 'Klinik', rx: /诊所|klinik|clinic|poliklinik/i },
+        { key: 'dental', zh: '牙科诊所', en: 'Dental', ms: 'Pergigian', rx: /牙科|dental|pergigian/i },
+        { key: 'pharmacy', zh: '西药房', en: 'Pharmacy', ms: 'Farmasi', rx: /药房|药剂|pharmacy|farmasi/i },
+        { key: 'tcm', zh: '中医针灸推拿', en: 'TCM & Rehab', ms: 'TCM & Fisioterapi', rx: /中医|针灸|推拿|理疗|tcm|acupuncture|physiotherapy|chiro/i },
+        { key: 'optical', zh: '眼科眼镜店', en: 'Optical', ms: 'Cermin Mata', rx: /眼镜|眼科|optical|optometrist/i }
+      ],
+      home_fix: [
+        { key: '', zh: '全部维修', en: 'All Repair', ms: 'Semua Baik Pulih', rx: null },
+        { key: 'home_aircond', zh: '家用空调清洗', en: 'Home Aircond', ms: 'Aircond Rumah', rx: /空调|冷气|aircond|air-cond|air\s*cond/i },
+        { key: 'plumber_elec', zh: '水电开锁', en: 'Plumber & Elec', ms: 'Paip & Elektrik', rx: /水电|电工|水管|通渠|开锁|plumber|electrician|locksmith/i },
+        { key: 'hardware', zh: '五金建材', en: 'Hardware', ms: 'Hardware', rx: /五金|建材|hardware/i },
+        { key: 'mover_clean', zh: '搬家罗里除虫保洁', en: 'Mover & Clean', ms: 'Pindah & Cuci', rx: /搬家|罗里|除虫|保洁|清洁|mover|lorry|pest|cleaning/i }
+      ],
+      reno: [
+        { key: '', zh: '全部装修', en: 'All Reno', ms: 'Semua Ubah Suai', rx: null },
+        { key: 'interior', zh: '室内设计与装修', en: 'Renovation', ms: 'Ubah Suai', rx: /装修|设计|renovation|interior|contractor/i },
+        { key: 'grill_glass', zh: '铁花铝业玻璃自动门', en: 'Grill & Glass', ms: 'Gril & Kaca', rx: /铁花|铝业|玻璃|自动门|grill|aluminium|glass|autogate/i },
+        { key: 'furniture', zh: '家具床褥', en: 'Furniture', ms: 'Perabot', rx: /家具|床褥|furniture|mattress/i },
+        { key: 'lighting', zh: '灯饰卫浴电器', en: 'Lighting & Elec', ms: 'Lampu & Elektrik', rx: /灯饰|卫浴|电器|lighting|sanitary|appliance/i }
+      ],
+      beauty: [
+        { key: '', zh: '全部美业', en: 'All Beauty', ms: 'Semua Kecantikan', rx: null },
+        { key: 'hair', zh: '理发店发廊', en: 'Hair & Barber', ms: 'Salun Rambut', rx: /理发|发廊|剪发|hair|salon|barber/i },
+        { key: 'facial_nail', zh: '美容医美美甲', en: 'Facial & Nail', ms: 'Kecantikan & Kuku', rx: /美容|医美|美甲|美睫|facial|nail|eyelash|aesthetic/i },
+        { key: 'massage_laundry', zh: '按摩足疗自助洗衣', en: 'Massage & Laundry', ms: 'Urut & Dobi', rx: /按摩|足疗|spa|洗衣|dobi|massage|laundry/i }
+      ],
+      mart: [
+        { key: '', zh: '全部商超', en: 'All Retail', ms: 'Semua Kedai', rx: null },
+        { key: 'supermart', zh: '超市便利店', en: 'Mart & Grocery', ms: 'Pasar & Runcit', rx: /超市|便利店|杂货|迷你市场|supermarket|mart|grocery|convenience|lotus|aeon|speedmart|99|kk|7-eleven/i },
+        { key: 'fashion_gold', zh: '服装鞋包金店', en: 'Fashion & Gold', ms: 'Fesyen & Emas', rx: /服装|鞋|包|金店|珠宝|boutique|shoe|gold|jewellery/i },
+        { key: 'phone_pc_pet', zh: '手机电脑宠物花店', en: 'Tech & Pet', ms: 'Gajet & Haiwan', rx: /手机|电脑|维修|宠物|花店|母婴|phone|laptop|computer|pet|vet|florist/i }
+      ],
+      biz_pro: [
+        { key: '', zh: '全部商务', en: 'All Business', ms: 'Semua Perniagaan', rx: null },
+        { key: 'legal_acc', zh: '律师会计税务', en: 'Legal & Tax', ms: 'Guaman & Cukai', rx: /律师|会计|税务|秘书|law|lawyer|account|tax|secretary/i },
+        { key: 'ins_prop', zh: '保险房产中介', en: 'Insurance & Prop', ms: 'Insurans & Hartanah', rx: /保险|房产|中介|insurance|property|real\s*estate/i },
+        { key: 'print_courier', zh: '广告招牌快递物流', en: 'Print & Courier', ms: 'Cetak & Kurier', rx: /招牌|印刷|广告|快递|物流|printing|signboard|courier|logistics/i }
+      ],
+      education: [
+        { key: '', zh: '全部教育', en: 'All Education', ms: 'Semua Pendidikan', rx: null },
+        { key: 'kindy_tuition', zh: '幼儿园托儿补习', en: 'Kindy & Tuition', ms: 'Tadika & Tuisyen', rx: /幼儿园|托儿|补习|安亲|tadika|taska|kindergarten|tuition/i },
+        { key: 'arts_sports', zh: '才艺艺术体育班', en: 'Arts & Sports', ms: 'Seni & Sukan', rx: /钢琴|舞蹈|绘画|游泳|羽毛球|武术|music|art|dance|swim|badminton|academy/i }
+      ]
+    };
+
+    // 槟城 16 个核心片区快捷筛选（槟岛 + 威省）
+    const PENANG_DISTRICT_CHIPS = [
+      { key: '', zh: '全槟城', en: 'All Penang', ms: 'Semua Penang', rx: null },
+      { key: 'georgetown', zh: '乔治市', en: 'George Town', ms: 'George Town', rx: /乔治市|george\s*town/i },
+      { key: 'gurney_pulautikus', zh: '葛尼/浮罗池滑', en: 'Gurney/Pulau Tikus', ms: 'Gurney/Pulau Tikus', rx: /葛尼|浮罗池滑|gurney|pulau\s*tikus/i },
+      { key: 'tokong_bungah', zh: '丹绒道光/武雅', en: 'Tanjung Tokong/Bungah', ms: 'Tanjung Tokong', rx: /丹绒道光|丹绒武雅|tanjung\s*tokong|tanjung\s*bungah/i },
+      { key: 'airitam_farlim', zh: '亚依淡/发林', en: 'Air Itam/Farlim', ms: 'Air Itam/Farlim', rx: /亚依淡|发林|air\s*itam|farlim/i },
+      { key: 'jelutong_gelugor', zh: '日落洞/牛汝莪', en: 'Jelutong/Gelugor', ms: 'Jelutong/Gelugor', rx: /日落洞|牛汝莪|jelutong|gelugor/i },
+      { key: 'bayanbaru_lepas', zh: '峇央峇鲁/峇六拜', en: 'Bayan Baru/Lepas', ms: 'Bayan Baru/Lepas', rx: /峇央峇鲁|峇六拜|双溪赖|bayan\s*baru|bayan\s*lepas|sungai\s*dua/i },
+      { key: 'butterworth_rajauda', zh: '北海/Raja Uda', en: 'Butterworth/Raja Uda', ms: 'Butterworth/Raja Uda', rx: /北海|拉惹乌达|峇眼赖|butterworth|raja\s*uda|bagan/i },
+      { key: 'seberang_jaya', zh: '诗布朗再也', en: 'Seberang Jaya', ms: 'Seberang Jaya', rx: /诗布朗再也|seberang\s*jaya/i },
+      { key: 'bm_alma', zh: '大山脚/Alma', en: 'Bukit Mertajam/Alma', ms: 'Bukit Mertajam/Alma', rx: /大山脚|alma|bukit\s*mertajam/i },
+      { key: 'simpang_ampat', zh: '新邦安拔/爪夷', en: 'Simpang Ampat/Jawi', ms: 'Simpang Ampat', rx: /新邦安拔|爪夷|simpang\s*ampat|jawi/i },
+      { key: 'nibong_tebal', zh: '高渊/双溪峇甲', en: 'Nibong Tebal/Sg Bakap', ms: 'Nibong Tebal', rx: /高渊|双溪峇甲|峇都交湾|nibong\s*tebal|sungai\s*bakap|batu\s*kawan/i }
+    ];
+
+    function renderSubCategoryCapsuleBar() {
+      const bar = document.getElementById('subCategoryCapsuleBar');
+      const subBox = document.getElementById('subIndustryChips');
+      const distBox = document.getElementById('penangDistrictChips');
+      if (!bar || !subBox || !distBox) return;
+
+      const subList = SUB_INDUSTRIES_BY_TILE[activePortalKey] || [];
+      const cityVal = document.getElementById('cityFilter')?.value || '全马';
+      const showDist = (cityVal === '槟城') || (activePortalKey !== 'all' && subList.length > 0);
+
+      if (subList.length === 0 && !showDist) {
+        bar.classList.add('hidden');
+        return;
+      }
+
+      bar.classList.remove('hidden');
+
+      if (subList.length > 0) {
+        subBox.classList.remove('hidden');
+        subBox.innerHTML = subList.map(item => {
+          const active = activeSubIndustry === item.key;
+          const label = item[currentLang] || item.zh;
+          return `<button type="button" onclick="selectSubIndustry('${item.key}')"
+            class="px-2.5 py-1 rounded-full shrink-0 font-bold transition ${active ? 'bg-red-600 text-white shadow-2xs' : 'bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200/70'}">${label}</button>`;
+        }).join('');
+      } else {
+        subBox.classList.add('hidden');
+      }
+
+      if (showDist) {
+        distBox.classList.remove('hidden');
+        distBox.innerHTML = PENANG_DISTRICT_CHIPS.map(d => {
+          const active = activePenangDistrict === d.key;
+          const label = d[currentLang] || d.zh;
+          return `<button type="button" onclick="selectPenangDistrict('${d.key}')"
+            class="px-2 py-0.5 rounded-full shrink-0 font-semibold transition ${active ? 'bg-slate-800 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}">${label}</button>`;
+        }).join('');
+      } else {
+        distBox.classList.add('hidden');
+      }
+    }
+
+    function selectSubIndustry(key) {
+      activeSubIndustry = key || '';
+      renderDisplayLimit = 80;
+      renderSubCategoryCapsuleBar();
+      renderPosts();
+    }
+
+    function selectPenangDistrict(key) {
+      activePenangDistrict = key || '';
+      if (activePenangDistrict) {
+        const citySel = document.getElementById('cityFilter');
+        if (citySel && citySel.value !== '槟城') {
+          citySel.value = '槟城';
+          syncQuickCityButtons('槟城');
+        }
+      }
+      renderDisplayLimit = 80;
+      renderSubCategoryCapsuleBar();
+      renderPosts();
+    }
+
     function renderPortalIconGrid() {
       const grid = document.getElementById('portalIconGrid');
       if (!grid) return;
@@ -6414,7 +6563,7 @@ Direktori Tempatan DamaJitong
       };
 
       function injectNotificationBells() {
-        const mobileLangBox = document.querySelector('#homeHeader .md\:hidden.flex.items-center');
+        const mobileLangBox = document.querySelector('#homeHeader .md\\:hidden.flex.items-center');
         if (mobileLangBox && !document.getElementById('v4NotifBellMobile')) {
           const wrap = document.createElement('div');
           wrap.className = 'flex items-center gap-1.5 shrink-0';
