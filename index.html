@@ -1623,6 +1623,9 @@
         inp.value = kw;
         document.getElementById('clearSearchBtn')?.classList.remove('hidden');
       }
+      if (typeof window.renderLiveSearchDropdown === 'function') {
+        window.renderLiveSearchDropdown(kw, null);
+      }
       ensureMainTabVisible();
       renderDisplayLimit = 80;
       renderPosts(true);
@@ -6493,7 +6496,12 @@ Direktori Tempatan DamaJitong
       function getPrefWeights() {
         try {
           const raw = JSON.parse(localStorage.getItem(PREF_STORAGE_KEY) || '{}');
-          return raw && typeof raw === 'object' ? raw : { cats: {}, tiles: {}, keywords: {}, updatedAt: Date.now() };
+          const safe = (raw && typeof raw === 'object') ? raw : {};
+          if (!safe.cats || typeof safe.cats !== 'object') safe.cats = {};
+          if (!safe.tiles || typeof safe.tiles !== 'object') safe.tiles = {};
+          if (!safe.keywords || typeof safe.keywords !== 'object') safe.keywords = {};
+          if (!safe.updatedAt) safe.updatedAt = Date.now();
+          return safe;
         } catch (_) {
           return { cats: {}, tiles: {}, keywords: {}, updatedAt: Date.now() };
         }
@@ -6507,7 +6515,7 @@ Direktori Tempatan DamaJitong
         const decay = Math.pow(0.92, Math.min(daysElapsed, 30));
 
         ['cats', 'tiles', 'keywords'].forEach(bucket => {
-          const obj = prefs[bucket] || {};
+          const obj = prefs[bucket];
           Object.keys(obj).forEach(k => {
             obj[k] = Number((obj[k] * decay).toFixed(3));
             if (obj[k] < 0.05) delete obj[k];
