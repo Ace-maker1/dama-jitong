@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN" translate="no" class="notranslate">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="google" content="notranslate">
+  <title>马来西亚陪读与签证服务中心 - 大马吉通 DamaJitong</title>
+  <meta name="description" content="大马吉通马来西亚陪读签证(Guardian Pass)、学生签(Student Pass)、第二家园(MM2H)、配偶签(LTSVP)与文件翻译认证本地代理黄页与直连服务。">
+  <link rel="icon" type="image/png" sizes="1024x1024" href="/icon.png?v=4">
+  <link rel="apple-touch-icon" sizes="1024x1024" href="/icon.png?v=4">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      background-color: #f5f6f8;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .card-hover { transition: transform 0.16s ease, box-shadow 0.16s ease; }
+    .card-hover:active { transform: scale(0.992); }
+  </style>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4770023285363817" crossorigin="anonymous"></script>
+</head>
+<body class="min-h-screen flex flex-col pb-20">
+
+  <!-- 顶部导航栏 -->
+  <header class="sticky top-0 z-40 bg-gradient-to-r from-violet-900 via-indigo-900 to-purple-800 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-3.5 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="/" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm font-black shrink-0 transition">←</a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 id="pageTitle" class="font-black text-base tracking-tight truncate">🛂 陪读与签证服务中心</h1>
+            <span class="text-[10px] font-black bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded shrink-0">MY VISA</span>
+          </div>
+          <p id="pageSub" class="text-[11px] text-violet-200 truncate">陪读签 · 学生签 · MM2H · 直连本地顾问（0%抽佣）</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="flex items-center bg-black/25 rounded-full p-0.5 text-[10px] font-bold border border-white/15">
+          <button type="button" onclick="setVisaLang('zh')" id="vLang-zh" class="px-2 py-0.5 rounded-full bg-white text-violet-900 transition">CN</button>
+          <button type="button" onclick="setVisaLang('en')" id="vLang-en" class="px-2 py-0.5 rounded-full text-white/85 transition">EN</button>
+          <button type="button" onclick="setVisaLang('ms')" id="vLang-ms" class="px-2 py-0.5 rounded-full text-white/85 transition">BM</button>
+        </div>
+        <button type="button" onclick="openVisaSubmitModal()" id="topAddAgentBtn"
+                class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs px-3 py-1.5 rounded-xl shadow-xs shrink-0 transition">
+          + 录入代理
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 pt-3.5 space-y-3.5">
+
+    <!-- 搜索与州属筛选卡片 -->
+    <section class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-200/80 space-y-2.5">
+      <div class="flex items-center gap-2">
+        <div class="relative flex-1">
+          <input type="search" id="visaSearchInput" oninput="renderVisaListings()"
+                 placeholder="搜索代理机构名、陪读签、MM2H、Uplands、双认证..."
+                 class="w-full bg-slate-100 text-slate-900 text-xs rounded-full pl-9 pr-4 py-2.5 focus:bg-white focus:ring-2 focus:ring-violet-500/30 focus:outline-none font-medium">
+          <span class="absolute left-3.5 top-2.5 text-slate-400 text-xs">🔍</span>
+        </div>
+        <select id="visaCityFilter" onchange="renderVisaListings()"
+                class="bg-violet-50 text-violet-900 border border-violet-200 text-xs font-extrabold rounded-full px-3 py-2.5 focus:outline-none shrink-0">
+          <option value="全马">📍 全马地区</option>
+          <option value="槟城">📍 槟城·威省</option>
+          <option value="吉隆坡">📍 吉隆坡 KL</option>
+          <option value="雪兰莪">📍 雪兰莪</option>
+          <option value="柔佛">📍 柔佛新山</option>
+          <option value="霹雳">📍 霹雳怡保</option>
+          <option value="马六甲">📍 马六甲</option>
+          <option value="沙巴">📍 沙巴</option>
+          <option value="砂拉越">📍 砂拉越</option>
+        </select>
+      </div>
+
+      <!-- 办理类型分类胶囊 -->
+      <div id="visaTypePills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px] pt-0.5"></div>
+    </section>
+
+    <!-- 陪读家长办理周期与防坑速查条（可展开/收起） -->
+    <section class="bg-gradient-to-r from-amber-50 via-orange-50 to-yellow-50 rounded-2xl border border-amber-200/90 p-3.5 space-y-2">
+      <div class="flex items-center justify-between gap-2 cursor-pointer" onclick="document.getElementById('visaGuideDetails').classList.toggle('hidden')">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-lg shrink-0">📋</span>
+          <div class="min-w-0">
+            <h2 id="guideHeaderTitle" class="font-black text-xs text-amber-950 truncate">2026 马来西亚陪读签 / 学生签 / MM2H 材料与避坑速查</h2>
+            <p id="guideHeaderSub" class="text-[10.5px] text-amber-800 truncate">点击展开查看常见办理周期、必备双认证文件与防骗核验要点</p>
+          </div>
+        </div>
+        <span id="guideToggleBadge" class="text-[10px] font-black bg-amber-200/80 text-amber-950 px-2.5 py-1 rounded-full shrink-0">展开速查 ▾</span>
+      </div>
+
+      <div id="visaGuideDetails" class="hidden pt-2 border-t border-amber-200/70 grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px] text-slate-700">
+        <div class="bg-white/90 rounded-xl p-2.5 border border-amber-100 space-y-1">
+          <div class="font-black text-violet-900">👩‍👧 陪读签 (Guardian Pass)</div>
+          <div>• <b>适用对象</b>：孩子已获大马国际学校/学院正式 Student Pass 的父或母（通常限一位监护人）。</div>
+          <div>• <b>常见材料</b>：出生证中英文公证双认证、结婚证双认证、学校在读证明、银行存款/流水证明、本地担保或保证金。</div>
+          <div>• <b>参考周期</b>：约 3–6 周（视州属移民局审批进度）。</div>
+        </div>
+        <div class="bg-white/90 rounded-xl p-2.5 border border-amber-100 space-y-1">
+          <div class="font-black text-indigo-900">🎓 学生签 & 第二家园 (MM2H)</div>
+          <div>• <b>学生签</b>：需先拿到国际学校 Offer Letter 并由学校向 EMGS / 移民局递交。</div>
+          <div>• <b>新版 MM2H</b>：分铂金/黄金/白银及金融特区档位，涉及定期存款与购置房产要求，务必找持有旅游部 (MOTAC) 执照的正规代理。</div>
+          <div>• <b>参考周期</b>：学生签约 4–8 周；MM2H 约 2–4 个月。</div>
+        </div>
+        <div class="bg-white/90 rounded-xl p-2.5 border border-rose-200 space-y-1">
+          <div class="font-black text-rose-700">🛡️ 家长防踩坑安全准则</div>
+          <div>• <b>核验资质</b>：签约前要求查看代理公司 SSM 注册号及过往批文案例（打码版）。</div>
+          <div>• <b>分期付款</b>：优先选择按阶段付款（递交前/获批贴签后），切勿向无收据个人账户一次性转全款。</div>
+          <div>• <b>平台声明</b>：大马吉通仅提供本地信息检索与直连展示，不参与任何费用代收。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 列表统计栏 -->
+    <div class="flex items-center justify-between px-1">
+      <div class="flex items-center gap-2">
+        <span class="w-1.5 h-4 bg-violet-600 rounded-full"></span>
+        <h2 id="listTitle" class="font-black text-sm text-slate-900">全马签证与陪读服务机构</h2>
+        <span id="visaCountBadge" class="text-[11px] font-bold bg-violet-100 text-violet-800 px-2 py-0.5 rounded-full">0</span>
+      </div>
+      <a href="/merchant.html" id="agencyJoinLink" class="text-xs font-extrabold text-violet-700 hover:underline">代理免费入驻 / 置顶 ›</a>
+    </div>
+
+    <!-- 代理卡片列表 -->
+    <section id="visaListGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div class="bg-white rounded-2xl p-5 text-center text-xs text-slate-400 col-span-full border border-slate-100">
+        正在加载全马签证与陪读服务目录...
+      </div>
+    </section>
+
+    <!-- 陪读家庭一站式关联服务导流 -->
+    <section class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-2.5">
+      <div id="crossTitle" class="font-black text-xs text-slate-800">🎒 陪读安家一站式配套（家长常逛）</div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+        <a href="/property.html" class="flex items-center gap-2 p-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200/70 transition">
+          <span class="text-lg">🏢</span>
+          <div class="min-w-0">
+            <div class="font-extrabold text-slate-900 truncate">国际学校周边租房</div>
+            <div class="text-[10px] text-slate-500 truncate">Gurney · Tanjung Tokong · KL</div>
+          </div>
+        </a>
+        <a href="/cars.html" class="flex items-center gap-2 p-2.5 rounded-xl bg-orange-50 hover:bg-orange-100 border border-orange-200/70 transition">
+          <span class="text-lg">🚗</span>
+          <div class="min-w-0">
+            <div class="font-extrabold text-slate-900 truncate">接送娃代步二手车</div>
+            <div class="text-[10px] text-slate-500 truncate">精选车商直连</div>
+          </div>
+        </a>
+        <a href="/biz.html" class="flex items-center gap-2 p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/70 transition">
+          <span class="text-lg">🏥</span>
+          <div class="min-w-0">
+            <div class="font-extrabold text-slate-900 truncate">全科诊所与体检</div>
+            <div class="text-[10px] text-slate-500 truncate">入学与签证体检</div>
+          </div>
+        </a>
+        <a href="/ai.html" class="flex items-center gap-2 p-2.5 rounded-xl bg-violet-50 hover:bg-violet-100 border border-violet-200/70 transition">
+          <span class="text-lg">🤖</span>
+          <div class="min-w-0">
+            <div class="font-extrabold text-slate-900 truncate">AI 陪读签证问答</div>
+            <div class="text-[10px] text-slate-500 truncate">24小时免费查政策</div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- 免责声明 -->
+    <footer class="text-center text-[11px] text-slate-400 pt-2 pb-6 space-y-1">
+      <p>⚠️ 安全提醒：大马吉通仅提供本地信息收录与直连服务，办理签证及居留准证前请核验代理机构 SSM 资质，切勿向个人账户转无收据大额款项。</p>
+      <p>© 2026 DamaJitong.com · Malaysia Local Portal</p>
+    </footer>
+  </main>
+
+  <!-- 快速录入/推荐签证代理弹窗 -->
+  <div id="visaSubmitModal" onclick="if(event.target===this) closeVisaSubmitModal()" class="fixed inset-0 bg-black/60 z-50 hidden flex items-end sm:items-center justify-center p-3">
+    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-base text-slate-900">🛂 录入 / 入驻签证与陪读代理</h3>
+        <button type="button" onclick="closeVisaSubmitModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <p class="text-[11px] text-slate-500">支持代理自行入驻或收录合规咨询机构，上线后陪读家长可直接通过 WhatsApp 联系。</p>
+      <form onsubmit="submitVisaAgent(event)" class="space-y-2.5 text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">所在州属 *</label>
+            <select id="vFormCity" required class="w-full border border-slate-200 bg-slate-50 rounded-xl p-2.5">
+              <option value="槟城">槟城·威省</option>
+              <option value="吉隆坡">吉隆坡</option>
+              <option value="雪兰莪">雪兰莪</option>
+              <option value="柔佛">柔佛</option>
+              <option value="霹雳">霹雳</option>
+              <option value="马六甲">马六甲</option>
+              <option value="沙巴">沙巴</option>
+              <option value="砂拉越">砂拉越</option>
+              <option value="全马">全马服务</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">主打业务 *</label>
+            <select id="vFormType" required class="w-full border border-slate-200 bg-slate-50 rounded-xl p-2.5">
+              <option value="陪读签证 Guardian Pass">陪读签证 Guardian Pass</option>
+              <option value="学生签与国际学校申请">学生签与国际学校申请</option>
+              <option value="第二家园 MM2H">第二家园 MM2H</option>
+              <option value="配偶签与长期签证 LTSVP">配偶签与长期签证 LTSVP</option>
+              <option value="工作准证 EP/PVP">工作准证 EP/PVP</option>
+              <option value="文件双认证与驾照转换">文件双认证与驾照转换</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">机构 / 顾问名称 *</label>
+          <input type="text" id="vFormName" required placeholder="例如：槟城顺达国际教育与陪读签证中心" class="w-full border border-slate-200 bg-slate-50 rounded-xl p-2.5">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">WhatsApp / 电话 *</label>
+            <input type="text" id="vFormPhone" required placeholder="0123456789" class="w-full border border-slate-200 bg-slate-50 rounded-xl p-2.5">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">参考费用 / 周期</label>
+            <input type="text" id="vFormPrice" placeholder="免费评估 / 2-4周出签" class="w-full border border-slate-200 bg-slate-50 rounded-xl p-2.5">
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">办公地址 / 服务片区</label>
+          <input type="text" id="vFormAddr" placeholder="例如：Tanjung Tokong / Gurney, Penang" class="w-full border border-slate-200 bg-slate-50 rounded-xl p-2.5">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">服务详情（支持语言、过往案例说明）</label>
+          <textarea id="vFormDesc" rows="3" placeholder="例如：专注槟城 Uplands、Stonyhurst、Dalat 国际学校陪读签、学生签续签、出生证双认证代办，中文一对一服务。" class="w-full border border-slate-200 bg-slate-50 rounded-xl p-2.5"></textarea>
+        </div>
+        <button type="submit" id="vFormSubmitBtn" class="w-full py-3 rounded-xl bg-violet-700 hover:bg-violet-800 text-white font-black text-xs shadow-md transition">
+          立即提交上线
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://uhgukdqggvyaepkvlugg.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_mJ6eEsaqtRcuikGbQiUEPQ_-tLIRrHU';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const OFFICIAL_WA = '601125534643';
+
+    let currentLang = localStorage.getItem('dama_lang') || 'zh';
+    let activeVisaType = 'all';
+    let cloudVisaPosts = [];
+
+    const VISA_TYPES = [
+      { key: 'all', zh: '全部服务', en: 'All Visa Services', ms: 'Semua Servis', rx: null },
+      { key: 'guardian', zh: '👩‍👧 陪读签证 Guardian Pass', en: 'Guardian Pass', ms: 'Pas Penjaga', rx: /陪读|guardian|监护/i },
+      { key: 'student', zh: '🎓 学生签 / 国际学校', en: 'Student Pass', ms: 'Pas Pelajar', rx: /学生签|student\s*pass|emgs|国际学校|留学/i },
+      { key: 'mm2h', zh: '🏡 第二家园 MM2H', en: 'MM2H', ms: 'MM2H', rx: /mm2h|第二家园/i },
+      { key: 'ltsvp', zh: '💑 配偶签 / 长期签 LTSVP', en: 'Spouse / LTSVP', ms: 'Pas Pasangan / LTSVP', rx: /配偶|ltsvp|社交访问|长期签|pl\(s\)/i },
+      { key: 'work', zh: '💼 工作准证 EP/PVP', en: 'Work Permit / EP', ms: 'Permit Kerja / EP', rx: /工作准证|就业准证|employment\s*pass|ep|pvp|permit/i },
+      { key: 'docs', zh: '📄 双认证 / 驾照转换', en: 'Attestation & License', ms: 'Pengesahan & Lesen', rx: /双认证|公证|翻译|驾照|attestation|translation|license/i }
+    ];
+
+    function normalizePhone(raw) {
+      let d = String(raw || '').replace(/[^0-9]/g, '');
+      if (d.startsWith('01')) d = '60' + d.slice(1);
+      if (d.startsWith('1') && d.length >= 9 && d.length <= 10) d = '60' + d;
+      return d;
+    }
+
+    function setVisaLang(lang) {
+      currentLang = lang || 'zh';
+      localStorage.setItem('dama_lang', currentLang);
+      ['zh', 'en', 'ms'].forEach(l => {
+        const b = document.getElementById('vLang-' + l);
+        if (!b) return;
+        b.className = l === currentLang
+          ? 'px-2 py-0.5 rounded-full bg-white text-violet-900 font-black transition'
+          : 'px-2 py-0.5 rounded-full text-white/85 font-bold transition';
+      });
+      const titles = {
+        zh: { t: '🛂 陪读与签证服务中心', s: '陪读签 · 学生签 · MM2H · 直连本地顾问（0%抽佣）', btn: '+ 录入代理', ph: '搜索代理机构名、陪读签、MM2H、Uplands、双认证...' },
+        en: { t: '🛂 Malaysia Visa & Study Center', s: 'Guardian Pass · Student Pass · MM2H · Direct Local Agents', btn: '+ Add Agent', ph: 'Search visa agency, Guardian Pass, MM2H, Student Pass...' },
+        ms: { t: '🛂 Pusat Visa & Pelajar Malaysia', s: 'Pas Penjaga · Pas Pelajar · MM2H · Terus Ejen Tempatan', btn: '+ Daftar Ejen', ph: 'Cari agensi visa, Pas Penjaga, MM2H, Pas Pelajar...' }
+      };
+      const pack = titles[currentLang] || titles.zh;
+      document.getElementById('pageTitle').textContent = pack.t;
+      document.getElementById('pageSub').textContent = pack.s;
+      document.getElementById('topAddAgentBtn').textContent = pack.btn;
+      document.getElementById('visaSearchInput').placeholder = pack.ph;
+      renderVisaTypePills();
+      renderVisaListings();
+    }
+
+    function renderVisaTypePills() {
+      const box = document.getElementById('visaTypePills');
+      if (!box) return;
+      box.innerHTML = VISA_TYPES.map(vt => {
+        const active = activeVisaType === vt.key;
+        const label = vt[currentLang] || vt.zh;
+        return `<button type="button" onclick="selectVisaType('${vt.key}')"
+          class="px-3 py-1.5 rounded-full shrink-0 font-extrabold transition ${active ? 'bg-violet-700 text-white shadow-2xs' : 'bg-slate-100 hover:bg-violet-50 text-slate-700'}">${label}</button>`;
+      }).join('');
+    }
+
+    function selectVisaType(key) {
+      activeVisaType = key || 'all';
+      renderVisaTypePills();
+      renderVisaListings();
+    }
+
+    async function fetchVisaCloudPosts() {
+      try {
+        const { data, error } = await supabaseClient
+          .from('posts')
+          .select('id,created_at,category,city,title,title_zh,title_en,title_ms,price,price_zh,price_en,price_ms,whatsapp,description,desc_zh,desc_en,desc_ms,image_url,is_pinned')
+          .or('title.ilike.%签证%,title.ilike.%陪读%,title.ilike.%MM2H%,title.ilike.%visa%,title.ilike.%Guardian%,title.ilike.%护照%,title.ilike.%双认证%,description.ilike.%签证%,description.ilike.%陪读%,description.ilike.%MM2H%,description.ilike.%visa%')
+          .order('is_pinned', { ascending: false })
+          .order('id', { ascending: false })
+          .limit(160);
+        if (!error && Array.isArray(data)) {
+          cloudVisaPosts = data;
+        }
+      } catch (_) {}
+      renderVisaListings();
+    }
+
+    function renderVisaListings() {
+      const grid = document.getElementById('visaListGrid');
+      const badge = document.getElementById('visaCountBadge');
+      const cityVal = document.getElementById('visaCityFilter')?.value || '全马';
+      const kw = (document.getElementById('visaSearchInput')?.value || '').trim().toLowerCase();
+      const typeObj = VISA_TYPES.find(v => v.key === activeVisaType);
+
+      const filtered = cloudVisaPosts.filter(p => {
+        if (cityVal !== '全马' && p.city !== cityVal) return false;
+        const blob = `${p.title || ''} ${p.title_zh || ''} ${p.title_en || ''} ${p.description || ''} ${p.desc_zh || ''} ${p.city || ''}`.toLowerCase();
+        if (typeObj && typeObj.rx && !typeObj.rx.test(blob)) return false;
+        if (kw && !blob.includes(kw)) return false;
+        return true;
+      });
+
+      if (badge) badge.textContent = `${filtered.length} 家`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl p-8 text-center border border-slate-200/80 space-y-3">
+            <div class="text-3xl">🛂</div>
+            <div class="font-black text-sm text-slate-900">当前筛选条件下暂无已收录的该类代理</div>
+            <p class="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+              你可以切换「全马地区」查看所有机构，或点击下方直接联系大马吉通客服免费协助对接本地合规顾问。
+            </p>
+            <div class="flex items-center justify-center gap-2 pt-1">
+              <button type="button" onclick="document.getElementById('visaCityFilter').value='全马'; activeVisaType='all'; renderVisaTypePills(); renderVisaListings();"
+                      class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">查看全马全部</button>
+              <a href="https://wa.me/${OFFICIAL_WA}?text=${encodeURIComponent('你好，我在【大马吉通 damajitong.com】陪读签证专区，想咨询马来西亚陪读签/学生签办理对接')}"
+                 target="_blank" rel="noopener noreferrer"
+                 class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black">💬 联系客服免费对接</a>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const rawTitle = (currentLang === 'en' ? p.title_en : (currentLang === 'ms' ? p.title_ms : p.title_zh)) || p.title || '';
+        const cleanTitle = rawTitle.replace(/^【[^】]+】\s*/g, '').replace(/^\[[^\]]+\]\s*/g, '').trim() || rawTitle;
+        const rawDesc = (currentLang === 'en' ? p.desc_en : (currentLang === 'ms' ? p.desc_ms : p.desc_zh)) || p.description || '';
+        const cleanDesc = rawDesc.replace(/\[\[[^\]]+\]\]/g, '').trim() || '专注马来西亚陪读签、学生签、MM2H及各类居留准证咨询办理。';
+        const priceTxt = (currentLang === 'en' ? p.price_en : (currentLang === 'ms' ? p.price_ms : p.price_zh)) || p.price || '免费评估 · 透明报价';
+
+        const digits = normalizePhone(p.whatsapp);
+        const isMobile = digits.startsWith('601') && digits.length >= 10 && digits.length <= 12;
+        const isLandline = digits.startsWith('60') && !digits.startsWith('601') && digits.length >= 9;
+
+        const parentMsg = `你好，我在【大马吉通 damajitong.com】看到你们的「${cleanTitle}」，我想咨询马来西亚陪读/签证办理（孩子年龄/学校：___），请问怎么收费和准备材料？`;
+        const contactHref = isMobile
+          ? `https://wa.me/${digits}?text=${encodeURIComponent(parentMsg)}`
+          : (isLandline ? `tel:+${digits}` : `https://wa.me/${OFFICIAL_WA}?text=${encodeURIComponent('你好，我想咨询大马吉通收录的签证机构：' + cleanTitle)}`);
+        const contactLabel = isMobile ? '💬 WhatsApp 咨询' : (isLandline ? `📞 拨打 +${digits}` : '💬 咨询客服对接');
+
+        const claimMsg = `你好大马吉通，我是「${cleanTitle}」的负责人/顾问，我想认领并置顶我们的签证服务主页！`;
+        const claimHref = `https://wa.me/${OFFICIAL_WA}?text=${encodeURIComponent(claimMsg)}`;
+
+        return `
+          <article class="card-hover bg-white rounded-2xl p-4 shadow-xs border ${p.is_pinned ? 'border-amber-300 ring-1 ring-amber-200' : 'border-slate-200/80'} flex flex-col justify-between space-y-3">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${p.is_pinned ? 'bg-amber-400 text-slate-950' : 'bg-violet-100 text-violet-800'}">
+                    ${p.is_pinned ? '👑 认证置顶代理' : '🛂 签证陪读目录'}
+                  </span>
+                  <span class="text-[11px] font-bold text-slate-500">📍 ${p.city || '全马'}</span>
+                </div>
+                <span class="text-[11px] font-black text-rose-600">${priceTxt}</span>
+              </div>
+              <h3 class="font-black text-slate-900 text-sm leading-snug line-clamp-2">${cleanTitle}</h3>
+              <p class="text-xs text-slate-600 leading-relaxed line-clamp-3 whitespace-pre-line">${cleanDesc}</p>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 space-y-1.5">
+              <div class="grid grid-cols-2 gap-2 text-xs font-black">
+                <a href="/detail.html?id=${p.id}" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-center transition">📍 详情与地图</a>
+                <a href="${contactHref}" target="_blank" rel="noopener noreferrer"
+                   onclick="supabaseClient.rpc('track_post_event',{p_post_id:${Number(p.id)||0},p_event:'whatsapp'}).catch(()=>{})"
+                   class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-center shadow-2xs transition">${contactLabel}</a>
+              </div>
+              <div class="flex items-center justify-between text-[10px] text-slate-400 pt-0.5">
+                <span>公开黄页收录 · 欢迎核验SSM</span>
+                <a href="${claimHref}" target="_blank" rel="noopener noreferrer" class="text-violet-700 font-bold hover:underline">🏷️ 我是代理 · 认领/置顶</a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openVisaSubmitModal() {
+      document.getElementById('visaSubmitModal')?.classList.remove('hidden');
+    }
+    function closeVisaSubmitModal() {
+      document.getElementById('visaSubmitModal')?.classList.add('hidden');
+    }
+
+    async function submitVisaAgent(e) {
+      e.preventDefault();
+      const btn = document.getElementById('vFormSubmitBtn');
+      const city = document.getElementById('vFormCity').value;
+      const vType = document.getElementById('vFormType').value;
+      const name = document.getElementById('vFormName').value.trim();
+      const rawPhone = document.getElementById('vFormPhone').value.trim();
+      const price = document.getElementById('vFormPrice').value.trim() || '免费评估 · 透明报价';
+      const addr = document.getElementById('vFormAddr').value.trim();
+      const desc = document.getElementById('vFormDesc').value.trim();
+
+      const digits = normalizePhone(rawPhone);
+      if (!digits || digits.length < 9) {
+        alert('请输入有效的马来西亚联系电话或 WhatsApp 号码');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '正在写入云端...';
+
+      const fullTitle = `【签证办理】${name}（${vType}）`;
+      const fullDesc = [
+        addr ? `📍 地址：${addr}` : '',
+        `🛂 业务范围：${vType}`,
+        desc || '提供马来西亚陪读签、学生签、MM2H及文件公证双认证一对一咨询服务。'
+      ].filter(Boolean).join('\n');
+
+      const payload = {
+        category: '本地优惠',
+        city,
+        title: fullTitle,
+        title_zh: fullTitle,
+        title_en: `[Visa Service] ${name} (${vType})`,
+        title_ms: `[Perkhidmatan Visa] ${name} (${vType})`,
+        price,
+        price_zh: price,
+        price_en: price,
+        price_ms: price,
+        whatsapp: digits,
+        description: fullDesc,
+        desc_zh: fullDesc,
+        desc_en: fullDesc,
+        desc_ms: fullDesc,
+        image_url: null,
+        is_pinned: false
+      };
+
+      const { data, error } = await supabaseClient.from('posts').insert([payload]).select('*');
+      btn.disabled = false;
+      btn.textContent = '立即提交上线';
+
+      if (error) {
+        alert('提交失败：' + error.message);
+        return;
+      }
+
+      if (data && data[0]) {
+        cloudVisaPosts.unshift(data[0]);
+      }
+      closeVisaSubmitModal();
+      renderVisaListings();
+      alert('✅ 签证与陪读机构信息已上线！');
+    }
+
+    setVisaLang(currentLang);
+    fetchVisaCloudPosts();
+  </script>
+</body>
+</html>
