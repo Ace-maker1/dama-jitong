@@ -3637,6 +3637,7 @@ Direktori Tempatan DamaJitong
 
     let currentLang = localStorage.getItem('dama_lang') || 'zh';
     let allPosts = [];
+    window.allPosts = allPosts;
     let currentCategory = '全部';
     let savedIds = JSON.parse(localStorage.getItem('dama_favs') || '[]');
     let translationCache = {};
@@ -4291,6 +4292,7 @@ Direktori Tempatan DamaJitong
       clearTimeout(skeletonGuardTimer);
       totalCloudPostCount = typeof exactCount === 'number' ? exactCount : merged.length;
       allPosts = merged;
+      window.allPosts = allPosts;
       renderPosts();
 
       try {
@@ -5191,6 +5193,7 @@ Direktori Tempatan DamaJitong
         ...payload
       };
       allPosts = [newLocalPost, ...allPosts.filter(x => String(x.id) !== String(newLocalPost.id))];
+      window.allPosts = allPosts;
 
       postPhotoItems = [];
       capturedPostCoords = null;
@@ -6096,7 +6099,8 @@ Direktori Tempatan DamaJitong
           const { data, error } = await q;
           _cloudSearchInFlight = false;
           if (!error && Array.isArray(data) && data.length > 0) {
-            const existingIds = new Set((allPosts || []).map(p => p.id));
+            const _curAll = (typeof allPosts !== 'undefined' && Array.isArray(allPosts) && allPosts.length) ? allPosts : (window.allPosts || []);
+          const existingIds = new Set(_curAll.map(p => p.id));
             let added = 0;
             data.forEach(row => {
               if (row && !existingIds.has(row.id)) {
@@ -6891,7 +6895,8 @@ Direktori Tempatan DamaJitong
         if (tasks.length === 0) return;
         try {
           const results = await Promise.all(tasks);
-          const existingIds = new Set((allPosts || []).map(p => p.id));
+          const _curAll = (typeof allPosts !== 'undefined' && Array.isArray(allPosts) && allPosts.length) ? allPosts : (window.allPosts || []);
+          const existingIds = new Set(_curAll.map(p => p.id));
           let added = 0;
           results.forEach(r => {
             if (!r.error && Array.isArray(r.data)) {
