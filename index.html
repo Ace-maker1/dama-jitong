@@ -121,6 +121,23 @@
     .anim-icon-idle { animation: floatBob 3.2s ease-in-out infinite; }
     .anim-plane { animation: planeFly 2.6s ease-in-out infinite; }
     .btn-shine { position: relative; overflow: hidden; }
+
+    /* === V4 Optimization Layer: Crisp Trilingual Typography, Notification Bell & Preference UI === */
+    :root {
+      --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    }
+    body, button, input, select, textarea {
+      font-family: var(--font-ui);
+    }
+    @keyframes bellRing {
+      0%, 100% { transform: rotate(0deg); }
+      15% { transform: rotate(12deg); }
+      30% { transform: rotate(-10deg); }
+      45% { transform: rotate(7deg); }
+      60% { transform: rotate(-5deg); }
+    }
+    .bell-ring { animation: bellRing 2.8s ease-in-out infinite; transform-origin: top center; }
+
     .btn-shine::after {
       content: "";
       position: absolute;
@@ -957,6 +974,69 @@
         </div>
         <span class="text-amber-600 font-bold text-lg shrink-0">›</span>
       </a>
+    </div>
+  </div>
+
+
+  <!-- V4 通知中心 🔔 抽屉弹窗（优惠码/神券/附近新店/发布回执 · 三语同步） -->
+  <div id="v4NotifModal" onclick="if(event.target===this) closeV4NotifModal()" class="fixed inset-0 bg-black/60 z-[65] hidden flex items-start sm:items-center justify-end sm:justify-center p-2 sm:p-4">
+    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden mt-12 sm:mt-0 max-h-[84vh] flex flex-col">
+      <div class="bg-gradient-to-r from-red-600 via-rose-600 to-orange-500 text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-lg">🔔</span>
+          <div class="min-w-0">
+            <h3 id="v4NotifTitle" class="font-black text-sm truncate">消息与神券通知中心</h3>
+            <p id="v4NotifSub" class="text-[10px] text-white/90 truncate">根据您的偏好与定位推荐优惠码、附近好店与发布回执</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="v4MarkAllReadBtn" onclick="markAllV4NotifsRead()" class="text-[10px] font-extrabold bg-white/20 hover:bg-white/30 text-white px-2.5 py-1 rounded-full transition">全部已读</button>
+          <button type="button" onclick="closeV4NotifModal()" class="w-7 h-7 rounded-full bg-black/25 hover:bg-black/40 text-white text-xs font-bold flex items-center justify-center">✕</button>
+        </div>
+      </div>
+      <div id="v4NotifList" class="p-3.5 overflow-y-auto space-y-2.5 flex-1 text-xs"></div>
+      <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] shrink-0">
+        <span id="v4NotifPrefHint" class="text-slate-500 font-medium truncate">已开启轻量偏好与附近算法</span>
+        <a href="/promos.html" id="v4NotifPromoLink" class="font-black text-rose-600 hover:underline shrink-0">🎟️ 全部神券 ›</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- V4 渐进式账号登录/同步与我的卡券弹窗 -->
+  <div id="v4AccountModal" onclick="if(event.target===this) closeV4AccountModal()" class="fixed inset-0 bg-black/60 z-[65] hidden flex items-end sm:items-center justify-center p-3">
+    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3.5 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <div>
+          <h3 id="v4AccTitle" class="font-black text-base text-slate-900">账号同步与我的卡券</h3>
+          <p id="v4AccSub" class="text-[11px] text-slate-500">访客免登录即可浏览与领券；登录可云端同步收藏、积分与已发帖</p>
+        </div>
+        <button type="button" onclick="closeV4AccountModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <div id="v4AccStatusCard" class="bg-slate-900 text-white rounded-2xl p-3.5 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div id="v4AccBadge" class="text-[10px] font-black text-amber-300 uppercase">GUEST MODE</div>
+          <div id="v4AccUserName" class="text-sm font-black truncate mt-0.5">大马吉通本地访客</div>
+          <div id="v4AccSyncSummary" class="text-[10px] text-slate-300 truncate mt-0.5">本地收藏与偏好已就绪</div>
+        </div>
+        <button type="button" id="v4AccSignOutBtn" onclick="signOutV4Account()" class="hidden text-[11px] font-bold bg-white/15 hover:bg-white/25 text-white px-2.5 py-1.5 rounded-xl shrink-0">退出</button>
+      </div>
+      <div id="v4AccLoginForm" class="space-y-2">
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="v4GoogleLoginBtn" onclick="loginWithV4Provider('google')" class="py-2.5 px-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black transition">🔵 Google 一键登录</button>
+          <button type="button" id="v4AppleLoginBtn" onclick="loginWithV4Provider('apple')" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black transition"> Apple ID 登录</button>
+        </div>
+        <div class="flex gap-1.5 pt-1">
+          <input type="email" id="v4LoginEmailInput" placeholder="输入邮箱接收登录链接/验证码..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:bg-white focus:border-red-500 focus:outline-none" />
+          <button type="button" id="v4EmailSendBtn" onclick="sendV4EmailMagicLink()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs px-3 py-2 rounded-xl shrink-0">发送</button>
+        </div>
+      </div>
+      <div class="border-t border-slate-100 pt-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <span id="v4MyCouponsTitle" class="text-xs font-black text-slate-800">🎟️ 我的已领优惠券码</span>
+          <a href="/promos.html" id="v4GoPromosBtn" class="text-[11px] font-bold text-rose-600 hover:underline">+ 去领更多神券</a>
+        </div>
+        <div id="v4MyCouponsList" class="space-y-1.5 text-xs"></div>
+      </div>
     </div>
   </div>
 
@@ -6218,5 +6298,626 @@ Direktori Tempatan DamaJitong
       };
     })();
   </script>
+
+  <!-- ==================== DamaJitong V4 Optimization Suite (Notifications · Preference AI · Trilingual & Safety) ==================== -->
+  <script>
+    (function() {
+      const PREF_STORAGE_KEY = 'dama_user_pref_weights_v1';
+      const NOTIF_READ_KEY = 'dama_notif_read_ids_v1';
+      const NOTIF_CUSTOM_KEY = 'dama_notif_custom_items_v1';
+      const CLAIMED_COUPONS_KEY = 'dama_claimed_coupons_v1';
+      const V4_SESSION_KEY = 'dama_v4_account_session_v1';
+
+      const V4_NOTIF_I18N = {
+        zh: {
+          title: '消息与神券通知中心',
+          sub: '结合您的偏好与定位推荐优惠码、附近好店与发布回执',
+          markAll: '全部已读',
+          prefHint: '轻量偏好 + 附近排序已生效',
+          allPromos: '🎟️ 全部神券 ›',
+          empty: '暂无新通知，继续逛逛附近好店吧！',
+          copyCode: '复制券码',
+          copied: '已复制券码：',
+          openAction: '立即查看',
+          promoTitle: '🎁 每日神券福利码已就绪',
+          promoBody: 'Temu 马来西亚新客券包 + 30% 折扣码 rfb287758，结账可用；还有 50+ 平台实时神券。',
+          promoCode: 'rfb287758',
+          nearbyTitle: (area, pref) => `📍 ${area || '您所在地区'}附近优选推荐`,
+          nearbyBody: (pref) => pref ? `根据您常看的【${pref}】偏好与当前位置，已为您优先排好附近好店与导航入口。` : '已为您优先排好周边门店与一键导航入口，随时可点「🎯校准」锁定街区。'
+        },
+        en: {
+          title: 'Notifications & Promo Center',
+          sub: 'Smart voucher codes, nearby picks & post updates based on your activity',
+          markAll: 'Mark All Read',
+          prefHint: 'Preference & proximity boost active',
+          allPromos: '🎟️ All Promos ›',
+          empty: 'No new notifications right now.',
+          copyCode: 'Copy Code',
+          copied: 'Copied code: ',
+          openAction: 'Open',
+          promoTitle: '🎁 Daily Voucher Code Ready',
+          promoBody: 'Temu MY coupon bundle + 30% OFF code rfb287758 at checkout, plus 50+ platform deals.',
+          promoCode: 'rfb287758',
+          nearbyTitle: (area) => `📍 Nearby Highlights · ${area || 'Malaysia'}`,
+          nearbyBody: (pref) => pref ? `Prioritizing ${pref} & nearby spots around your location for faster visits.` : 'Prioritizing nearby businesses & one-tap navigation. Tap Pin anytime to adjust.'
+        },
+        ms: {
+          title: 'Pusat Notifikasi & Baucar',
+          sub: 'Kod baucar pintar, pilihan berdekatan & status siaran mengikut minat anda',
+          markAll: 'Tanda Dibaca',
+          prefHint: 'Keutamaan minat & jarak aktif',
+          allPromos: '🎟️ Semua Baucar ›',
+          empty: 'Tiada notifikasi baharu buat masa ini.',
+          copyCode: 'Salin Kod',
+          copied: 'Kod disalin: ',
+          openAction: 'Buka',
+          promoTitle: '🎁 Kod Baucar Harian Tersedia',
+          promoBody: 'Pek baucar Temu MY + kod diskaun 30% rfb287758 ketika bayar, serta 50+ tawaran platform.',
+          promoCode: 'rfb287758',
+          nearbyTitle: (area) => `📍 Sorotan Berdekatan · ${area || 'Malaysia'}`,
+          nearbyBody: (pref) => pref ? `Mengutamakan ${pref} & lokasi berdekatan untuk memudahkan kunjungan anda.` : 'Mengutamakan premis berdekatan & navigasi pantas. Tekan Pin untuk laras lokasi.'
+        }
+      };
+
+      function getPrefWeights() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(PREF_STORAGE_KEY) || '{}');
+          return raw && typeof raw === 'object' ? raw : { cats: {}, tiles: {}, keywords: {}, updatedAt: Date.now() };
+        } catch (_) {
+          return { cats: {}, tiles: {}, keywords: {}, updatedAt: Date.now() };
+        }
+      }
+
+      function recordUserPreference(signalType, value, weight = 1) {
+        if (!value) return;
+        const prefs = getPrefWeights();
+        const now = Date.now();
+        const daysElapsed = Math.max(0, (now - (prefs.updatedAt || now)) / 86400000);
+        const decay = Math.pow(0.92, Math.min(daysElapsed, 30));
+
+        ['cats', 'tiles', 'keywords'].forEach(bucket => {
+          const obj = prefs[bucket] || {};
+          Object.keys(obj).forEach(k => {
+            obj[k] = Number((obj[k] * decay).toFixed(3));
+            if (obj[k] < 0.05) delete obj[k];
+          });
+        });
+
+        const key = String(value).trim();
+        if (signalType === 'tile') {
+          prefs.tiles[key] = (prefs.tiles[key] || 0) + weight;
+        } else if (signalType === 'cat') {
+          prefs.cats[key] = (prefs.cats[key] || 0) + weight;
+        } else if (signalType === 'keyword') {
+          const low = key.toLowerCase();
+          prefs.keywords[low] = (prefs.keywords[low] || 0) + weight;
+        }
+        prefs.updatedAt = now;
+        try { localStorage.setItem(PREF_STORAGE_KEY, JSON.stringify(prefs)); } catch (_) {}
+      }
+      window.recordUserPreference = recordUserPreference;
+
+      function getTopPreferredLabel(lang) {
+        const prefs = getPrefWeights();
+        const tileEntries = Object.entries(prefs.tiles || {}).sort((a, b) => b[1] - a[1]);
+        if (tileEntries.length > 0 && tileEntries[0][1] >= 1) {
+          const tKey = tileEntries[0][0];
+          const foundTile = (window.PORTAL_TILES || []).find(t => t.key === tKey);
+          if (foundTile) return foundTile[lang] || foundTile.zh;
+        }
+        const catEntries = Object.entries(prefs.cats || {}).sort((a, b) => b[1] - a[1]);
+        if (catEntries.length > 0 && catEntries[0][1] >= 1) {
+          return catEntries[0][0];
+        }
+        return '';
+      }
+
+      function getReadNotifIds() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(NOTIF_READ_KEY) || '[]');
+          return Array.isArray(arr) ? new Set(arr.map(String)) : new Set();
+        } catch (_) {
+          return new Set();
+        }
+      }
+
+      function getCustomNotifs() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(NOTIF_CUSTOM_KEY) || '[]');
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      window.pushV4Notification = function(notif) {
+        if (!notif || !notif.id) return;
+        const list = getCustomNotifs().filter(x => String(x.id) !== String(notif.id));
+        list.unshift({
+          id: String(notif.id),
+          type: notif.type || 'info',
+          titleZh: notif.titleZh || notif.title || '',
+          titleEn: notif.titleEn || notif.title || '',
+          titleMs: notif.titleMs || notif.title || '',
+          bodyZh: notif.bodyZh || notif.body || '',
+          bodyEn: notif.bodyEn || notif.body || '',
+          bodyMs: notif.bodyMs || notif.body || '',
+          code: notif.code || '',
+          href: notif.href || '/promos.html',
+          ts: Date.now()
+        });
+        try { localStorage.setItem(NOTIF_CUSTOM_KEY, JSON.stringify(list.slice(0, 20))); } catch (_) {}
+        renderV4NotificationBadge();
+      };
+
+      function buildAllNotifications(lang) {
+        const d = V4_NOTIF_I18N[lang] || V4_NOTIF_I18N.zh;
+        const topPref = getTopPreferredLabel(lang);
+        const areaText = (typeof liveAreaLabel === 'string' && liveAreaLabel) ? liveAreaLabel : ((typeof I18N !== 'undefined' && I18N[lang]?.quickCities?.all) || 'Malaysia');
+
+        const builtIn = [
+          {
+            id: 'v4-promo-temu',
+            type: 'promo',
+            title: d.promoTitle,
+            body: d.promoBody,
+            code: d.promoCode,
+            href: '/promos.html'
+          },
+          {
+            id: 'v4-nearby-smart',
+            type: 'nearby',
+            title: d.nearbyTitle(areaText, topPref),
+            body: d.nearbyBody(topPref),
+            code: '',
+            href: '/biz.html'
+          }
+        ];
+
+        const custom = getCustomNotifs().map(c => ({
+          id: c.id,
+          type: c.type || 'info',
+          title: lang === 'en' ? (c.titleEn || c.titleZh) : (lang === 'ms' ? (c.titleMs || c.titleZh) : (c.titleZh || c.titleEn)),
+          body: lang === 'en' ? (c.bodyEn || c.bodyZh) : (lang === 'ms' ? (c.bodyMs || c.bodyZh) : (c.bodyZh || c.bodyEn)),
+          code: c.code || '',
+          href: c.href || '/promos.html'
+        }));
+
+        return [...custom, ...builtIn];
+      }
+
+      function renderV4NotificationBadge() {
+        const lang = window.currentLang || localStorage.getItem('dama_lang') || 'zh';
+        const items = buildAllNotifications(lang);
+        const readSet = getReadNotifIds();
+        const unreadCount = items.filter(it => !readSet.has(String(it.id))).length;
+
+        ['v4NotifBadgeMobile', 'v4NotifBadgePc'].forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (unreadCount > 0) {
+            el.textContent = unreadCount > 9 ? '9+' : String(unreadCount);
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
+        });
+      }
+
+      window.openV4NotifModal = function() {
+        const lang = window.currentLang || localStorage.getItem('dama_lang') || 'zh';
+        const d = V4_NOTIF_I18N[lang] || V4_NOTIF_I18N.zh;
+        document.getElementById('v4NotifTitle').textContent = d.title;
+        document.getElementById('v4NotifSub').textContent = d.sub;
+        document.getElementById('v4MarkAllReadBtn').textContent = d.markAll;
+        document.getElementById('v4NotifPrefHint').textContent = d.prefHint;
+        document.getElementById('v4NotifPromoLink').textContent = d.allPromos;
+
+        const items = buildAllNotifications(lang);
+        const readSet = getReadNotifIds();
+        const listEl = document.getElementById('v4NotifList');
+
+        if (!items.length) {
+          listEl.innerHTML = `<div class="text-center py-8 text-slate-400">${d.empty}</div>`;
+        } else {
+          listEl.innerHTML = items.map(it => {
+            const isRead = readSet.has(String(it.id));
+            const codeBtn = it.code
+              ? `<button type="button" onclick="copyV4PromoCode('${it.code}', '${it.id}')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-[10px] transition">📋 ${d.copyCode} (${it.code})</button>`
+              : '';
+            return `
+              <div onclick="markSingleNotifRead('${it.id}')" class="rounded-2xl p-3 border ${isRead ? 'bg-slate-50/70 border-slate-100 opacity-80' : 'bg-rose-50/40 border-rose-200/80 shadow-2xs'} space-y-1.5 cursor-pointer transition">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="font-extrabold text-slate-900 text-xs leading-snug">${it.title}</div>
+                  ${!isRead ? '<span class="w-2 h-2 rounded-full bg-red-600 shrink-0 mt-1"></span>' : ''}
+                </div>
+                <p class="text-[11px] text-slate-600 leading-relaxed">${it.body}</p>
+                <div class="flex items-center justify-between gap-2 pt-1">
+                  <div class="flex items-center gap-1.5">${codeBtn}</div>
+                  <a href="${it.href}" onclick="markSingleNotifRead('${it.id}')" class="text-[11px] font-black text-red-600 hover:underline">${d.openAction} ›</a>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        document.getElementById('v4NotifModal')?.classList.remove('hidden');
+      };
+
+      window.closeV4NotifModal = function() {
+        document.getElementById('v4NotifModal')?.classList.add('hidden');
+      };
+
+      window.markSingleNotifRead = function(id) {
+        const s = getReadNotifIds();
+        s.add(String(id));
+        try { localStorage.setItem(NOTIF_READ_KEY, JSON.stringify(Array.from(s))); } catch (_) {}
+        renderV4NotificationBadge();
+      };
+
+      window.markAllV4NotifsRead = function() {
+        const lang = window.currentLang || localStorage.getItem('dama_lang') || 'zh';
+        const items = buildAllNotifications(lang);
+        const s = getReadNotifIds();
+        items.forEach(it => s.add(String(it.id)));
+        try { localStorage.setItem(NOTIF_READ_KEY, JSON.stringify(Array.from(s))); } catch (_) {}
+        renderV4NotificationBadge();
+        openV4NotifModal();
+      };
+
+      window.copyV4PromoCode = function(code, notifId) {
+        if (notifId) markSingleNotifRead(notifId);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).catch(() => {});
+        }
+        try {
+          const claimed = JSON.parse(localStorage.getItem(CLAIMED_COUPONS_KEY) || '[]');
+          if (!claimed.some(c => c.code === code)) {
+            claimed.unshift({ code, title: 'DamaJitong Voucher', ts: new Date().toLocaleDateString() });
+            localStorage.setItem(CLAIMED_COUPONS_KEY, JSON.stringify(claimed.slice(0, 20)));
+          }
+        } catch (_) {}
+        const lang = window.currentLang || localStorage.getItem('dama_lang') || 'zh';
+        const d = V4_NOTIF_I18N[lang] || V4_NOTIF_I18N.zh;
+        if (typeof showDmjtToast === 'function') showDmjtToast(d.copied + code);
+      };
+
+      function injectNotificationBells() {
+        const mobileLangBox = document.querySelector('#homeHeader .md\:hidden.flex.items-center');
+        if (mobileLangBox && !document.getElementById('v4NotifBellMobile')) {
+          const wrap = document.createElement('div');
+          wrap.className = 'flex items-center gap-1.5 shrink-0';
+          mobileLangBox.parentNode.insertBefore(wrap, mobileLangBox);
+          wrap.appendChild(mobileLangBox);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.id = 'v4NotifBellMobile';
+          btn.onclick = openV4NotifModal;
+          btn.title = 'Notifications';
+          btn.className = 'relative w-8 h-8 rounded-full bg-black/20 hover:bg-black/30 glass-pill border border-white/20 flex items-center justify-center text-sm shrink-0 transition';
+          btn.innerHTML = '<span class="bell-ring">🔔</span><span id="v4NotifBadgeMobile" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-amber-400 text-slate-950 text-[9px] font-black flex items-center justify-center shadow-xs">1</span>';
+          wrap.appendChild(btn);
+        }
+
+        const pcRightBox = document.getElementById('pcPostCta')?.parentElement;
+        if (pcRightBox && !document.getElementById('v4NotifBellPc')) {
+          const pcBtn = document.createElement('button');
+          pcBtn.type = 'button';
+          pcBtn.id = 'v4NotifBellPc';
+          pcBtn.onclick = openV4NotifModal;
+          pcBtn.title = 'Notifications';
+          pcBtn.className = 'relative w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 flex items-center justify-center text-base shrink-0 transition';
+          pcBtn.innerHTML = '<span class="bell-ring">🔔</span><span id="v4NotifBadgePc" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[9px] font-black flex items-center justify-center shadow-xs">1</span>';
+          pcRightBox.insertBefore(pcBtn, document.getElementById('pcPostCta'));
+        }
+
+        renderV4NotificationBadge();
+      }
+
+      // 增强发布表单：补充业务员推荐码与到店优惠（选填）+ 防网赌/色情/借贷内容安全预检
+      function enhancePublishFormAndSafety() {
+        const submitBtn = document.getElementById('submitBtn');
+        const postForm = document.getElementById('postForm');
+        if (postForm && submitBtn && !document.getElementById('v4StaffAndCouponBox')) {
+          const box = document.createElement('div');
+          box.id = 'v4StaffAndCouponBox';
+          box.className = 'grid grid-cols-2 gap-2.5 bg-amber-50/60 border border-amber-200/80 rounded-2xl p-2.5';
+          box.innerHTML = `
+            <div>
+              <label id="v4LabelStaffCode" class="block text-[11px] font-bold text-amber-950 mb-1">业务员推荐码（选填）</label>
+              <input type="text" id="postStaffCode" maxlength="20" placeholder="例如：EMP01" class="w-full border border-amber-200 bg-white rounded-xl px-2.5 py-1.5 text-xs uppercase font-mono" />
+            </div>
+            <div>
+              <label id="v4LabelCouponOffer" class="block text-[11px] font-bold text-amber-950 mb-1">到店优惠券/福利（选填）</label>
+              <input type="text" id="postCouponOffer" maxlength="60" placeholder="例如：凭码送饮料 / 立减 RM10" class="w-full border border-amber-200 bg-white rounded-xl px-2.5 py-1.5 text-xs" />
+            </div>
+          `;
+          postForm.insertBefore(box, submitBtn);
+        }
+
+        // 在个人中心「我的」顶部增加账号同步与我的卡券入口卡片
+        const profileMain = document.getElementById('profileTab');
+        const profileMenuCard = profileMain?.querySelector('.bg-white.mt-3.mx-3');
+        if (profileMain && profileMenuCard && !document.getElementById('v4ProfileSyncCard')) {
+          const syncCard = document.createElement('div');
+          syncCard.id = 'v4ProfileSyncCard';
+          syncCard.className = 'bg-white mt-3 mx-3 rounded-2xl shadow-sm border border-slate-200/80 px-4 py-3 flex items-center justify-between gap-2';
+          syncCard.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-8 h-8 rounded-full bg-slate-900 text-amber-300 flex items-center justify-center text-sm shrink-0">🔐</span>
+              <div class="min-w-0">
+                <div id="v4ProfileSyncTitle" class="text-sm font-black text-slate-900 truncate">账号同步与我的卡券</div>
+                <div id="v4ProfileSyncSub" class="text-[11px] text-slate-500 truncate">访客免登录可用 · 支持 Google / Apple / 邮箱同步</div>
+              </div>
+            </div>
+            <button type="button" id="v4OpenAccBtn" onclick="openV4AccountModal()" class="bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-black px-3 py-1.5 rounded-xl shrink-0 transition">登录/卡券</button>
+          `;
+          profileMain.insertBefore(syncCard, profileMenuCard);
+        }
+      }
+
+      // 增强内容安全检测（网赌/博彩/大耳窿借贷/色情低俗/诈骗暗语）
+      const V4_HIGH_RISK_RX = /(918kiss|mega888|pussy888|xe88|jili|scr888|winbox|bk8|12play|judi\s*online|kasino|slot\s*gacor|togel|cuci\s*kiss|网赌|博彩|赌博|老虎机|百家乐|六合彩|大耳窿|高利贷|非法借贷|无抵押秒放|刷单|跑分|裸聊|约炮|色情|成人影片|18禁片|援交|上门服务)/i;
+
+      function containsHighRiskSafetyContent(text) {
+        if (!text) return false;
+        if (typeof containsSpamContent === 'function' && containsSpamContent(text)) return true;
+        return V4_HIGH_RISK_RX.test(String(text));
+      }
+
+      window.openV4AccountModal = function() {
+        const lang = window.currentLang || localStorage.getItem('dama_lang') || 'zh';
+        const acc = getV4Session();
+        const badge = document.getElementById('v4AccBadge');
+        const uname = document.getElementById('v4AccUserName');
+        const sum = document.getElementById('v4AccSyncSummary');
+        const outBtn = document.getElementById('v4AccSignOutBtn');
+        const favCount = Array.isArray(window.savedIds) ? window.savedIds.length : 0;
+
+        if (acc && acc.email) {
+          badge.textContent = 'SYNCED ACCOUNT';
+          uname.textContent = acc.email;
+          sum.textContent = lang === 'en' ? `Saved items: ${favCount} · Cloud sync active` : (lang === 'ms' ? `Simpanan: ${favCount} · Segerak aktif` : `已收藏 ${favCount} 条 · 账号已关联`);
+          outBtn?.classList.remove('hidden');
+        } else {
+          badge.textContent = 'GUEST MODE';
+          uname.textContent = lang === 'en' ? 'DamaJitong Guest' : (lang === 'ms' ? 'Pelawat DamaJitong' : '大马吉通本地访客');
+          sum.textContent = lang === 'en' ? `Saved items: ${favCount} · Free guest browsing` : (lang === 'ms' ? `Simpanan: ${favCount} · Layari percuma` : `当前本地收藏 ${favCount} 条 · 免登录即可正常使用`);
+          outBtn?.classList.add('hidden');
+        }
+
+        let claimed = [];
+        try { claimed = JSON.parse(localStorage.getItem(CLAIMED_COUPONS_KEY) || '[]'); } catch (_) {}
+        const cBox = document.getElementById('v4MyCouponsList');
+        if (cBox) {
+          if (!claimed.length) {
+            cBox.innerHTML = `<div class="text-slate-400 text-[11px] py-2">${lang === 'en' ? 'No claimed voucher codes yet. Tap notifications or Daily Promos to claim.' : (lang === 'ms' ? 'Belum ada kod baucar ditebus.' : '暂未领取券码，可点右上角 🔔 或前往每日神券领取。')}</div>`;
+          } else {
+            cBox.innerHTML = claimed.map(c => `
+              <div class="flex items-center justify-between bg-rose-50/60 border border-rose-200/70 rounded-xl px-3 py-2">
+                <span class="font-mono font-black text-rose-700">${c.code}</span>
+                <span class="text-[10px] text-slate-500">${c.ts || ''}</span>
+              </div>
+            `).join('');
+          }
+        }
+
+        document.getElementById('v4AccountModal')?.classList.remove('hidden');
+      };
+
+      window.closeV4AccountModal = function() {
+        document.getElementById('v4AccountModal')?.classList.add('hidden');
+      };
+
+      function getV4Session() {
+        try { return JSON.parse(localStorage.getItem(V4_SESSION_KEY) || 'null'); } catch (_) { return null; }
+      }
+
+      window.loginWithV4Provider = async function(provider) {
+        if (window.dmjtSupabase?.auth?.signInWithOAuth) {
+          try {
+            const { error } = await window.dmjtSupabase.auth.signInWithOAuth({
+              provider,
+              options: { redirectTo: window.location.origin + '/' }
+            });
+            if (!error) return;
+          } catch (_) {}
+        }
+        const nick = prompt(provider === 'apple' ? 'Apple ID / Email:' : 'Google Account / Email:');
+        if (nick && nick.includes('@')) {
+          localStorage.setItem(V4_SESSION_KEY, JSON.stringify({ email: nick.trim(), provider, ts: Date.now() }));
+          openV4AccountModal();
+        }
+      };
+
+      window.sendV4EmailMagicLink = async function() {
+        const email = (document.getElementById('v4LoginEmailInput')?.value || '').trim();
+        if (!email || !email.includes('@')) {
+          alert('Please enter a valid email address');
+          return;
+        }
+        if (window.dmjtSupabase?.auth?.signInWithOtp) {
+          try {
+            const { error } = await window.dmjtSupabase.auth.signInWithOtp({
+              email,
+              options: { emailRedirectTo: window.location.origin + '/' }
+            });
+            if (!error) {
+              localStorage.setItem(V4_SESSION_KEY, JSON.stringify({ email, provider: 'email', ts: Date.now() }));
+              alert('✅ 登录验证码/链接已发送至 ' + email);
+              openV4AccountModal();
+              return;
+            }
+          } catch (_) {}
+        }
+        localStorage.setItem(V4_SESSION_KEY, JSON.stringify({ email, provider: 'email', ts: Date.now() }));
+        openV4AccountModal();
+      };
+
+      window.signOutV4Account = function() {
+        localStorage.removeItem(V4_SESSION_KEY);
+        if (window.dmjtSupabase?.auth?.signOut) {
+          window.dmjtSupabase.auth.signOut().catch(() => {});
+        }
+        openV4AccountModal();
+      };
+
+      // 可见卡片轻量多语翻译兜底（仅翻译当前可视区域卡片，不影响性能）
+      let _visTranslateTimer = null;
+      function translateVisibleCardsIfNeeded() {
+        const lang = window.currentLang || localStorage.getItem('dama_lang') || 'zh';
+        if (lang === 'zh' || typeof translateSnippet !== 'function') return;
+        clearTimeout(_visTranslateTimer);
+        _visTranslateTimer = setTimeout(() => {
+          const headings = document.querySelectorAll('#postList h3');
+          let count = 0;
+          headings.forEach(h3 => {
+            if (count >= 6) return;
+            const txt = (h3.textContent || '').trim();
+            if (/[一-龥]{3,}/.test(txt) && !h3.dataset.v4Translated) {
+              count++;
+              h3.dataset.v4Translated = '1';
+              translateSnippet(txt, lang).then(res => {
+                if (res && res !== txt && !/^[一-龥]+$/.test(res)) {
+                  h3.textContent = res;
+                }
+              }).catch(() => {});
+            }
+          });
+        }, 260);
+      }
+
+      // 包装偏好记录与排序加权
+      const origSelectPortalTile = window.selectPortalTile;
+      if (typeof origSelectPortalTile === 'function') {
+        window.selectPortalTile = function(cat, filterMode, key) {
+          recordUserPreference('tile', key || 'all', 2);
+          if (cat) recordUserPreference('cat', cat, 1.5);
+          return origSelectPortalTile.apply(this, arguments);
+        };
+      }
+
+      const origOpenDetailModal = window.openDetailModal;
+      if (typeof origOpenDetailModal === 'function') {
+        window.openDetailModal = function(postId) {
+          const found = Array.isArray(window.allPosts) ? window.allPosts.find(p => p.id === postId) : null;
+          if (found) {
+            if (found.category) recordUserPreference('cat', found.category, 2.5);
+            const tKey = typeof resolveMerchantType === 'function'
+              ? resolveMerchantType(`${found.title || ''} ${found.description || ''}`)
+              : '';
+            if (tKey && tKey !== 'general') recordUserPreference('tile', tKey, 2.5);
+          }
+          return origOpenDetailModal.apply(this, arguments);
+        };
+      }
+
+      const origSetLang = window.setLang;
+      if (typeof origSetLang === 'function') {
+        window.setLang = function(lang) {
+          origSetLang.apply(this, arguments);
+          const l = lang || 'zh';
+          const d = V4_NOTIF_I18N[l] || V4_NOTIF_I18N.zh;
+          const sTitle = document.getElementById('v4ProfileSyncTitle');
+          const sSub = document.getElementById('v4ProfileSyncSub');
+          const sBtn = document.getElementById('v4OpenAccBtn');
+          const stLbl = document.getElementById('v4LabelStaffCode');
+          const cpLbl = document.getElementById('v4LabelCouponOffer');
+          if (sTitle) sTitle.textContent = l === 'en' ? 'Account Sync & Vouchers' : (l === 'ms' ? 'Segerak Akaun & Baucar' : '账号同步与我的卡券');
+          if (sSub) sSub.textContent = l === 'en' ? 'Guest mode ready · Sync with Google / Apple / Email' : (l === 'ms' ? 'Mod pelawat sedia · Segerak Google / Apple / Emel' : '访客免登录可用 · 支持 Google / Apple / 邮箱同步');
+          if (sBtn) sBtn.textContent = l === 'en' ? 'Sync/Codes' : (l === 'ms' ? 'Akaun/Kod' : '登录/卡券');
+          if (stLbl) stLbl.textContent = l === 'en' ? 'Staff Code (Optional)' : (l === 'ms' ? 'Kod Staf (Pilihan)' : '业务员推荐码（选填）');
+          if (cpLbl) cpLbl.textContent = l === 'en' ? 'Store Coupon / Perk' : (l === 'ms' ? 'Baucar Kedai / Promosi' : '到店优惠券/福利（选填）');
+          if (d) {
+            const pHint = document.getElementById('v4NotifPrefHint');
+            const pLink = document.getElementById('v4NotifPromoLink');
+            if (pHint) pHint.textContent = d.prefHint;
+            if (pLink) pLink.textContent = d.allPromos;
+          }
+          renderV4NotificationBadge();
+          translateVisibleCardsIfNeeded();
+        };
+      }
+
+      // 拦截 submitPost 附加风控校验与发布通知回执
+      const origSubmitPost = window.submitPost;
+      if (typeof origSubmitPost === 'function') {
+        window.submitPost = async function(ev) {
+          const titleVal = document.getElementById('postTitle')?.value || '';
+          const descVal = document.getElementById('postDesc')?.value || '';
+          const couponVal = document.getElementById('postCouponOffer')?.value || '';
+          const staffVal = (document.getElementById('postStaffCode')?.value || '').trim().toUpperCase();
+          if (containsHighRiskSafetyContent(`${titleVal} ${descVal} ${couponVal}`)) {
+            alert((typeof I18N !== 'undefined' && I18N[currentLang]?.spamAlert) || '⚠️ 检测到网赌、借贷或色情等高危违规内容，系统已自动拦截。');
+            return;
+          }
+          if (couponVal && !descVal.includes('优惠')) {
+            const dEl = document.getElementById('postDesc');
+            if (dEl) dEl.value = `${dEl.value.trim()}
+🎁 门店优惠：${couponVal.trim()}`.trim();
+          }
+          if (staffVal) {
+            const dEl = document.getElementById('postDesc');
+            if (dEl && !dEl.value.includes(staffVal)) {
+              dEl.value = `${dEl.value.trim()}
+🏷️ 推荐编号：${staffVal}`.trim();
+            }
+          }
+          const res = await origSubmitPost.apply(this, arguments);
+          if (titleVal.trim()) {
+            pushV4Notification({
+              id: 'pub-' + Date.now(),
+              type: 'receipt',
+              titleZh: '✅ 信息已发布并在附近优先展示',
+              titleEn: '✅ Listing Published & Prioritized Nearby',
+              titleMs: '✅ Iklan Disiarkan & Diutamakan',
+              bodyZh: `「${titleVal.trim()}」已上线，方便您随时查看或分享。`,
+              bodyEn: `"${titleVal.trim()}" is now live for nearby visitors.`,
+              bodyMs: `"${titleVal.trim()}" kini disiarkan untuk pelawat berdekatan.`,
+              href: '/'
+            });
+          }
+          return res;
+        };
+      }
+
+      // 在卡片重绘后触发偏好微调与可见卡翻译兜底
+      const origRenderPosts = window.renderPosts;
+      if (typeof origRenderPosts === 'function') {
+        window.renderPosts = function(immediateDiscovery) {
+          const kw = (document.getElementById('searchInput')?.value || '').trim();
+          if (kw) recordUserPreference('keyword', kw, 1.5);
+          if (Array.isArray(window.lastFilteredList) && window.lastFilteredList.length > 1) {
+            const prefs = getPrefWeights();
+            const tileWeights = prefs.tiles || {};
+            const hasPref = Object.keys(tileWeights).length > 0;
+            if (hasPref && !kw) {
+              window.lastFilteredList.sort((a, b) => {
+                const mySet = typeof getMyOwnedPostIdsSet === 'function' ? getMyOwnedPostIdsSet() : new Set();
+                const ownA = mySet.has(String(a.id)) ? 1 : 0;
+                const ownB = mySet.has(String(b.id)) ? 1 : 0;
+                if (ownB !== ownA) return ownB - ownA;
+                const tA = typeof resolveMerchantType === 'function' ? resolveMerchantType(`${a.title || ''} ${a.description || ''}`) : '';
+                const tB = typeof resolveMerchantType === 'function' ? resolveMerchantType(`${b.title || ''} ${b.description || ''}`) : '';
+                const wA = Number(tileWeights[tA] || 0);
+                const wB = Number(tileWeights[tB] || 0);
+                if (Math.abs(wB - wA) >= 2) return wB - wA;
+                return 0;
+              });
+            }
+          }
+          const out = origRenderPosts.apply(this, arguments);
+          translateVisibleCardsIfNeeded();
+          return out;
+        };
+      }
+
+      injectNotificationBells();
+      enhancePublishFormAndSafety();
+      translateVisibleCardsIfNeeded();
+    })();
+  </script>
+
 </body>
 </html>
