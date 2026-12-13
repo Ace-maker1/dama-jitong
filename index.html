@@ -1108,362 +1108,167 @@
       {
         key: 'food', cat: '本地优惠', filterMode: 'type_food',
         zh: '美食餐饮', en: 'Food & Dining', ms: 'Makanan',
-        bg: 'from-red-500 to-orange-500',
-        svg: '<path d="M4 12h16a8 8 0 01-16 0zm3-5h2v3H7V7zm4-1h2v4h-2V6zm4 1h2v3h-2V7z" fill="white"/>'
+        badge: { zh: 'HOT', en: 'HOT', ms: 'HOT', bg: 'bg-orange-500 text-white' },
+        svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 md:w-13 md:h-13 drop-shadow-[0_4px_6px_rgba(234,88,12,0.22)]">
+          <defs>
+            <linearGradient id="gFoodBowl" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FF7A3D"/><stop offset="100%" stop-color="#E11D48"/></linearGradient>
+            <linearGradient id="gFoodRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF7ED"/><stop offset="100%" stop-color="#FED7AA"/></linearGradient>
+            <linearGradient id="gFoodLid" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FBBF24"/><stop offset="100%" stop-color="#F97316"/></linearGradient>
+          </defs>
+          <ellipse cx="32" cy="54" rx="18" ry="4" fill="#CBD5E1" opacity="0.45"/>
+          <path d="M12 31h40c0 12.5-8.5 21-20 21S12 43.5 12 31z" fill="url(#gFoodBowl)"/>
+          <ellipse cx="32" cy="31" rx="20" ry="5" fill="url(#gFoodRim)"/>
+          <path d="M15 24c1.5-8 8.5-13 17-13s15.5 5 17 13H15z" fill="url(#gFoodLid)"/>
+          <circle cx="32" cy="9.5" r="3.2" fill="#F59E0B"/>
+          <path d="M23 19c3-2.5 15-2.5 18 0" stroke="#FEF3C7" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
+        </svg>`
       },
       {
         key: 'auto', cat: '本地优惠', filterMode: 'type_auto',
         zh: '汽车出行', en: 'Auto Care', ms: 'Bengkel Kereta',
-        bg: 'from-emerald-500 to-green-600',
-        svg: '<path d="M5 11l2-5h10l2 5v6h-2v-2H7v2H5v-6zm3 1a1.5 1.5 0 100 3 1.5 1.5 0 000-3zm8 0a1.5 1.5 0 100 3 1.5 1.5 0 000-3z" fill="white"/>'
+        badge: null,
+        svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 md:w-13 md:h-13 drop-shadow-[0_4px_6px_rgba(16,185,129,0.22)]">
+          <defs>
+            <linearGradient id="gCarBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34D399"/><stop offset="100%" stop-color="#059669"/></linearGradient>
+            <linearGradient id="gCarTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#A7F3D0"/><stop offset="100%" stop-color="#10B981"/></linearGradient>
+            <linearGradient id="gCarGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1E293B"/><stop offset="100%" stop-color="#334155"/></linearGradient>
+          </defs>
+          <ellipse cx="32" cy="54" rx="21" ry="4" fill="#CBD5E1" opacity="0.45"/>
+          <path d="M16 28l4.5-11c1-2.3 3.2-3.8 5.7-3.8h11.6c2.5 0 4.7 1.5 5.7 3.8L48 28H16z" fill="url(#gCarTop)"/>
+          <path d="M20 27l3.2-8.2c.5-1.2 1.7-2 3-2h11.6c1.3 0 2.5.8 3 2L44 27H20z" fill="url(#gCarGlass)"/>
+          <rect x="10" y="26" width="44" height="17" rx="6.5" fill="url(#gCarBody)"/>
+          <rect x="24" y="32" width="16" height="4" rx="2" fill="#ECFDF5" opacity="0.85"/>
+          <circle cx="17" cy="34" r="3.4" fill="#FEF08A"/>
+          <circle cx="47" cy="34" r="3.4" fill="#FEF08A"/>
+          <rect x="14" y="42" width="8" height="6" rx="2.5" fill="#1E293B"/>
+          <rect x="42" y="42" width="8" height="6" rx="2.5" fill="#1E293B"/>
+        </svg>`
       },
       {
         key: 'clinic', cat: '本地优惠', filterMode: 'type_clinic',
         zh: '医疗健康', en: 'Clinic & Health', ms: 'Klinik & Kesihatan',
-        bg: 'from-teal-500 to-emerald-600',
-        svg: '<path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6V4z" fill="white"/>'
+        badge: null,
+        svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 md:w-13 md:h-13 drop-shadow-[0_4px_6px_rgba(13,148,136,0.22)]">
+          <defs>
+            <linearGradient id="gMedBox" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F8FAFC"/><stop offset="100%" stop-color="#E2E8F0"/></linearGradient>
+            <linearGradient id="gMedCross" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2DD4BF"/><stop offset="100%" stop-color="#0D9488"/></linearGradient>
+          </defs>
+          <ellipse cx="32" cy="55" rx="19" ry="3.8" fill="#CBD5E1" opacity="0.45"/>
+          <path d="M24 16v-3c0-2.2 1.8-4 4-4h8c2.2 0 4 1.8 4 4v3" fill="none" stroke="#0F766E" stroke-width="3.5" stroke-linecap="round"/>
+          <rect x="11" y="16" width="42" height="33" rx="9" fill="url(#gMedBox)" stroke="#CBD5E1" stroke-width="1.2"/>
+          <path d="M29 23h6v6h6v6h-6v6h-6v-6h-6v-6h6v-6z" fill="url(#gMedCross)"/>
+        </svg>`
       },
       {
         key: 'home_fix', cat: '本地优惠', filterMode: 'type_home_fix',
         zh: '居家维修', en: 'Home Repair', ms: 'Baik Pulih',
-        bg: 'from-indigo-500 to-blue-700',
-        svg: '<path d="M14.7 6.3a4 4 0 00-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 005.4-5.4l-2.2 2.2-2-2 2.2-2.2z" fill="white"/>'
+        badge: null,
+        svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 md:w-13 md:h-13 drop-shadow-[0_4px_6px_rgba(37,99,235,0.22)]">
+          <defs>
+            <linearGradient id="gTool1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60A5FA"/><stop offset="100%" stop-color="#2563EB"/></linearGradient>
+            <linearGradient id="gTool2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FBBF24"/><stop offset="100%" stop-color="#EA580C"/></linearGradient>
+          </defs>
+          <ellipse cx="32" cy="55" rx="18" ry="3.8" fill="#CBD5E1" opacity="0.45"/>
+          <path d="M44.5 14.5a9.5 9.5 0 00-12.1 11.4L16 42.3a4.2 4.2 0 006 6l16.4-16.4a9.5 9.5 0 0011.4-12.1l-5.6 5.6-4.8-1.3-1.3-4.8 6.4-4.8z" fill="url(#gTool1)"/>
+          <path d="M18 15l7 7-4 4-7-7 4-4z" fill="url(#gTool2)"/>
+          <path d="M23 20l21 21" stroke="url(#gTool2)" stroke-width="5.5" stroke-linecap="round"/>
+          <circle cx="46" cy="43" r="4.5" fill="#F97316"/>
+        </svg>`
       },
       {
         key: 'reno', cat: '本地优惠', filterMode: 'type_reno',
         zh: '装修建材', en: 'Renovation', ms: 'Ubah Suai',
-        bg: 'from-amber-500 to-orange-600',
-        svg: '<path d="M12 3L3 10v11h6v-6h6v6h6V10l-9-7z" fill="white"/>'
+        badge: null,
+        svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 md:w-13 md:h-13 drop-shadow-[0_4px_6px_rgba(217,119,6,0.22)]">
+          <defs>
+            <linearGradient id="gRoof" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FB923C"/><stop offset="100%" stop-color="#DC2626"/></linearGradient>
+            <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FEF3C7"/><stop offset="100%" stop-color="#FDE68A"/></linearGradient>
+          </defs>
+          <ellipse cx="32" cy="55" rx="19" ry="3.8" fill="#CBD5E1" opacity="0.45"/>
+          <path d="M15 28h34v20a4 4 0 01-4 4H19a4 4 0 01-4-4V28z" fill="url(#gWall)"/>
+          <path d="M9 30L32 11l23 19c1.2 1 .5 3-1.1 3H10.1c-1.6 0-2.3-2-1.1-3z" fill="url(#gRoof)"/>
+          <rect x="27" y="36" width="10" height="16" rx="2.5" fill="#D97706"/>
+          <circle cx="34.5" cy="44" r="1.2" fill="#FEF3C7"/>
+        </svg>`
       },
       {
         key: 'beauty', cat: '本地优惠', filterMode: 'type_beauty',
         zh: '丽人美业', en: 'Beauty & Spa', ms: 'Kecantikan',
-        bg: 'from-pink-500 to-rose-600',
-        svg: '<path d="M12 4a4 4 0 014 4c0 1.5-.8 2.8-2 3.5l3 6.5H7l3-6.5A4 4 0 018 8a4 4 0 014-4z" fill="white"/>'
+        badge: null,
+        svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 md:w-13 md:h-13 drop-shadow-[0_4px_6px_rgba(225,29,72,0.22)]">
+          <defs>
+            <linearGradient id="gLipBase" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F472B6"/><stop offset="100%" stop-color="#DB2777"/></linearGradient>
+            <linearGradient id="gLipStick" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FB7185"/><stop offset="100%" stop-color="#E11D48"/></linearGradient>
+            <linearGradient id="gGoldRing" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#FDE047"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient>
+          </defs>
+          <ellipse cx="32" cy="55" rx="17" ry="3.8" fill="#CBD5E1" opacity="0.45"/>
+          <path d="M26 24V13c0-2.5 12-6 12-1v12H26z" fill="url(#gLipStick)"/>
+          <rect x="23" y="23" width="18" height="7" rx="2" fill="url(#gGoldRing)"/>
+          <rect x="21" y="29" width="22" height="21" rx="5" fill="url(#gLipBase)"/>
+          <path d="M47 16l1.5 3.5L52 21l-3.5 1.5L47 26l-1.5-3.5L42 21l3.5-1.5L47 16z" fill="#FBBF24"/>
+        </svg>`
       },
       {
         key: 'mart', cat: '本地优惠', filterMode: 'type_mart',
         zh: '购物商超', en: 'Retail & Mart', ms: 'Pasar & Kedai',
-        bg: 'from-cyan-600 to-blue-600',
-        svg: '<path d="M6 7h12l-1 12H7L6 7zm3-2a3 3 0 016 0v2H9V5z" fill="white"/>'
+        badge: { zh: '省钱', en: 'DEAL', ms: 'JIMAT', bg: 'bg-emerald-500 text-white' },
+        svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 md:w-13 md:h-13 drop-shadow-[0_4px_6px_rgba(2,132,199,0.22)]">
+          <defs>
+            <linearGradient id="gBasket" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
+          </defs>
+          <ellipse cx="32" cy="55" rx="19" ry="3.8" fill="#CBD5E1" opacity="0.45"/>
+          <rect x="19" y="13" width="10" height="16" rx="3" fill="#FBBF24"/>
+          <circle cx="40" cy="20" r="7" fill="#FB7185"/>
+          <path d="M38 12c2-2 5-2 6 0" stroke="#16A34A" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          <path d="M11 26h42l-4 21a4 4 0 01-4 3H19a4 4 0 01-4-3l-4-21z" fill="url(#gBasket)"/>
+          <rect x="9" y="24" width="46" height="5" rx="2.5" fill="#7DD3FC"/>
+          <path d="M23 34v9M32 34v9M41 34v9" stroke="#E0F2FE" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`
       },
       {
         key: 'biz_pro', cat: '本地优惠', filterMode: 'type_pro',
         zh: '专业商务', en: 'Business & Legal', ms: 'Khidmat Profesional',
-        bg: 'from-violet-500 to-purple-700',
-        svg: '<path d="M6 4h12v16H6V4zm3 4h6v1.5H9V8zm0 3.5h6V13H9v-1.5zm0 3.5h4v1.5H9V15z" fill="white"/>'
+        badge: null,
+        svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 md:w-13 md:h-13 drop-shadow-[0_4px_6px_rgba(124,58,237,0.22)]">
+          <defs>
+            <linearGradient id="gBrief" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#A78BFA"/><stop offset="100%" stop-color="#6D28D9"/></linearGradient>
+          </defs>
+          <ellipse cx="32" cy="55" rx="19" ry="3.8" fill="#CBD5E1" opacity="0.45"/>
+          <path d="M24 18v-3c0-2.2 1.8-4 4-4h8c2.2 0 4 1.8 4 4v3" fill="none" stroke="#5B21B6" stroke-width="3.5"/>
+          <rect x="11" y="18" width="42" height="31" rx="8" fill="url(#gBrief)"/>
+          <path d="M11 28c13 5 29 5 42 0" fill="none" stroke="#DDD6FE" stroke-width="2" opacity="0.65"/>
+          <rect x="28" y="27" width="8" height="7" rx="2" fill="#FDE047"/>
+        </svg>`
       },
       {
         key: 'education', cat: '本地优惠', filterMode: 'type_edu',
         zh: '教育培训', en: 'Education', ms: 'Pendidikan',
-        bg: 'from-sky-500 to-indigo-600',
-        svg: '<path d="M12 4L2 9l10 5 8-4v6h2V9L12 4zm-6 8.5v4.5c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5l-6 3-6-3z" fill="white"/>'
+        badge: null,
+        svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 md:w-13 md:h-13 drop-shadow-[0_4px_6px_rgba(79,70,229,0.22)]">
+          <defs>
+            <linearGradient id="gCapTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#4F46E5"/></linearGradient>
+            <linearGradient id="gCapBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6366F1"/><stop offset="100%" stop-color="#312E81"/></linearGradient>
+          </defs>
+          <ellipse cx="32" cy="55" rx="18" ry="3.8" fill="#CBD5E1" opacity="0.45"/>
+          <path d="M18 29v11c0 4.5 6.3 8 14 8s14-3.5 14-8V29l-14 7-14-7z" fill="url(#gCapBase)"/>
+          <path d="M32 12L7 24l25 12 25-12-25-12z" fill="url(#gCapTop)"/>
+          <path d="M51 26v13" stroke="#FBBF24" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="51" cy="40" r="2.8" fill="#F59E0B"/>
+        </svg>`
       },
       {
         key: 'all', cat: '全部', filterMode: 'all',
         zh: '全部信息', en: 'All Listings', ms: 'Semua',
-        bg: 'from-slate-700 to-slate-900',
-        svg: '<path d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 0h6v6h-6v-6z" fill="white"/>'
+        badge: null,
+        svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 md:w-13 md:h-13 drop-shadow-[0_4px_6px_rgba(15,23,42,0.16)]">
+          <ellipse cx="32" cy="55" rx="18" ry="3.8" fill="#CBD5E1" opacity="0.45"/>
+          <rect x="13" y="13" width="16" height="16" rx="5" fill="#F97316"/>
+          <rect x="35" y="13" width="16" height="16" rx="5" fill="#10B981"/>
+          <rect x="13" y="35" width="16" height="16" rx="5" fill="#3B82F6"/>
+          <rect x="35" y="35" width="16" height="16" rx="5" fill="#FBBF24"/>
+        </svg>`
       }
     ];
-
-    // 二级细分业态词库（按一级大类联动）
-    const SUB_INDUSTRIES_BY_TILE = {
-      food: [
-        { key: '', zh: '全部餐饮', en: 'All Food', ms: 'Semua Makanan', rx: null },
-        { key: 'kopitiam', zh: '茶室咖啡店', en: 'Kopitiam', ms: 'Kopitiam', rx: /茶室|咖啡店|kopitiam|tea\s*shop/i },
-        { key: 'hawker', zh: '小贩大排档', en: 'Hawker', ms: 'Medan Selera', rx: /小贩|大排档|美食中心|hawker|food\s*court/i },
-        { key: 'chinese', zh: '中餐酒楼海鲜', en: 'Chinese & Seafood', ms: 'Restoran Cina', rx: /酒楼|海鲜|煮炒|点心|chinese|seafood|dim\s*sum/i },
-        { key: 'mamak', zh: '扁担饭嘛嘛档', en: 'Nasi Kandar', ms: 'Nasi Kandar', rx: /扁担饭|嘛嘛|nasi\s*kandar|mamak|warung/i },
-        { key: 'cafe_western', zh: '西餐咖啡馆', en: 'Cafe & Western', ms: 'Kafe & Barat', rx: /西餐|咖啡馆|cafe|western|bistro/i },
-        { key: 'asian', zh: '日韩泰料理', en: 'Japanese/Korean/Thai', ms: 'Jepun/Korea/Thai', rx: /日|韩|泰|寿司|拉面|烤肉|japanese|korean|thai|sushi|ramen/i },
-        { key: 'dessert_bakery', zh: '奶茶甜品饼家', en: 'Tea & Bakery', ms: 'Minuman & Kek', rx: /奶茶|甜品|糖水|面包|蛋糕|饼家|bakery|cake|dessert|tea/i },
-        { key: 'veg', zh: '素食馆', en: 'Vegetarian', ms: 'Vegetarian', rx: /素食|vegetarian|vegan/i }
-      ],
-      auto: [
-        { key: '', zh: '全部汽车', en: 'All Auto', ms: 'Semua Kereta', rx: null },
-        { key: 'workshop', zh: '综合修车厂', en: 'Workshop', ms: 'Bengkel Kereta', rx: /修车|维修|保养|黑油|workshop|repair|service|bengkel/i },
-        { key: 'car_aircond', zh: '汽车冷气', en: 'Car Aircond', ms: 'Aircond Kereta', rx: /汽车冷气|冷气|加雪种|aircond|air-cond/i },
-        { key: 'tyre', zh: '轮胎定位电箱', en: 'Tyre & Alignment', ms: 'Kedai Tayar', rx: /轮胎|定位|电箱|tyre|tire|alignment|battery/i },
-        { key: 'spray', zh: '喷漆钣金', en: 'Spray & Body', ms: 'Cat & Ketuk', rx: /喷漆|钣金|spray|bodywork|paint/i },
-        { key: 'wash', zh: '洗车镀膜隔热膜', en: 'Car Wash & Tint', ms: 'Cuci & Tinted', rx: /洗车|镀膜|隔热膜|car\s*wash|detailing|coating|tinting/i },
-        { key: 'moto', zh: '摩托车行', en: 'Motorcycle', ms: 'Motosikal', rx: /摩托|摩哆|motorcycle|motor/i }
-      ],
-      clinic: [
-        { key: '', zh: '全部医疗', en: 'All Health', ms: 'Semua Kesihatan', rx: null },
-        { key: 'hospital', zh: '专科医院', en: 'Hospital', ms: 'Hospital', rx: /医院|hospital|medical\s*centre/i },
-        { key: 'gp', zh: '全科诊所', en: 'Clinic', ms: 'Klinik', rx: /诊所|klinik|clinic|poliklinik/i },
-        { key: 'dental', zh: '牙科诊所', en: 'Dental', ms: 'Pergigian', rx: /牙科|dental|pergigian/i },
-        { key: 'pharmacy', zh: '西药房', en: 'Pharmacy', ms: 'Farmasi', rx: /药房|药剂|pharmacy|farmasi/i },
-        { key: 'tcm', zh: '中医针灸推拿', en: 'TCM & Rehab', ms: 'TCM & Fisioterapi', rx: /中医|针灸|推拿|理疗|tcm|acupuncture|physiotherapy|chiro/i },
-        { key: 'optical', zh: '眼科眼镜店', en: 'Optical', ms: 'Cermin Mata', rx: /眼镜|眼科|optical|optometrist/i }
-      ],
-      home_fix: [
-        { key: '', zh: '全部维修', en: 'All Repair', ms: 'Semua Baik Pulih', rx: null },
-        { key: 'home_aircond', zh: '家用空调清洗', en: 'Home Aircond', ms: 'Aircond Rumah', rx: /空调|冷气|aircond|air-cond|air\s*cond/i },
-        { key: 'plumber_elec', zh: '水电开锁', en: 'Plumber & Elec', ms: 'Paip & Elektrik', rx: /水电|电工|水管|通渠|开锁|plumber|electrician|locksmith/i },
-        { key: 'hardware', zh: '五金建材', en: 'Hardware', ms: 'Hardware', rx: /五金|建材|hardware/i },
-        { key: 'mover_clean', zh: '搬家罗里除虫保洁', en: 'Mover & Clean', ms: 'Pindah & Cuci', rx: /搬家|罗里|除虫|保洁|清洁|mover|lorry|pest|cleaning/i }
-      ],
-      reno: [
-        { key: '', zh: '全部装修', en: 'All Reno', ms: 'Semua Ubah Suai', rx: null },
-        { key: 'interior', zh: '室内设计与装修', en: 'Renovation', ms: 'Ubah Suai', rx: /装修|设计|renovation|interior|contractor/i },
-        { key: 'grill_glass', zh: '铁花铝业玻璃自动门', en: 'Grill & Glass', ms: 'Gril & Kaca', rx: /铁花|铝业|玻璃|自动门|grill|aluminium|glass|autogate/i },
-        { key: 'furniture', zh: '家具床褥', en: 'Furniture', ms: 'Perabot', rx: /家具|床褥|furniture|mattress/i },
-        { key: 'lighting', zh: '灯饰卫浴电器', en: 'Lighting & Elec', ms: 'Lampu & Elektrik', rx: /灯饰|卫浴|电器|lighting|sanitary|appliance/i }
-      ],
-      beauty: [
-        { key: '', zh: '全部美业', en: 'All Beauty', ms: 'Semua Kecantikan', rx: null },
-        { key: 'hair', zh: '理发店发廊', en: 'Hair & Barber', ms: 'Salun Rambut', rx: /理发|发廊|剪发|hair|salon|barber/i },
-        { key: 'facial_nail', zh: '美容医美美甲', en: 'Facial & Nail', ms: 'Kecantikan & Kuku', rx: /美容|医美|美甲|美睫|facial|nail|eyelash|aesthetic/i },
-        { key: 'massage_laundry', zh: '按摩足疗自助洗衣', en: 'Massage & Laundry', ms: 'Urut & Dobi', rx: /按摩|足疗|spa|洗衣|dobi|massage|laundry/i }
-      ],
-      mart: [
-        { key: '', zh: '全部商超', en: 'All Retail', ms: 'Semua Kedai', rx: null },
-        { key: 'supermart', zh: '超市便利店', en: 'Mart & Grocery', ms: 'Pasar & Runcit', rx: /超市|便利店|杂货|迷你市场|supermarket|mart|grocery|convenience|lotus|aeon|speedmart|99|kk|7-eleven/i },
-        { key: 'fashion_gold', zh: '服装鞋包金店', en: 'Fashion & Gold', ms: 'Fesyen & Emas', rx: /服装|鞋|包|金店|珠宝|boutique|shoe|gold|jewellery/i },
-        { key: 'phone_pc_pet', zh: '手机电脑宠物花店', en: 'Tech & Pet', ms: 'Gajet & Haiwan', rx: /手机|电脑|维修|宠物|花店|母婴|phone|laptop|computer|pet|vet|florist/i }
-      ],
-      biz_pro: [
-        { key: '', zh: '全部商务', en: 'All Business', ms: 'Semua Perniagaan', rx: null },
-        { key: 'legal_acc', zh: '律师会计税务', en: 'Legal & Tax', ms: 'Guaman & Cukai', rx: /律师|会计|税务|秘书|law|lawyer|account|tax|secretary/i },
-        { key: 'ins_prop', zh: '保险房产中介', en: 'Insurance & Prop', ms: 'Insurans & Hartanah', rx: /保险|房产|中介|insurance|property|real\s*estate/i },
-        { key: 'print_courier', zh: '广告招牌快递物流', en: 'Print & Courier', ms: 'Cetak & Kurier', rx: /招牌|印刷|广告|快递|物流|printing|signboard|courier|logistics/i }
-      ],
-      education: [
-        { key: '', zh: '全部教育', en: 'All Education', ms: 'Semua Pendidikan', rx: null },
-        { key: 'kindy_tuition', zh: '幼儿园托儿补习', en: 'Kindy & Tuition', ms: 'Tadika & Tuisyen', rx: /幼儿园|托儿|补习|安亲|tadika|taska|kindergarten|tuition/i },
-        { key: 'arts_sports', zh: '才艺艺术体育班', en: 'Arts & Sports', ms: 'Seni & Sukan', rx: /钢琴|舞蹈|绘画|游泳|羽毛球|武术|music|art|dance|swim|badminton|academy/i }
-      ]
-    };
-
-    // 槟城 16 个核心片区快捷筛选（槟岛 + 威省）
-    const PENANG_DISTRICT_CHIPS = [
-      { key: '', zh: '全槟城', en: 'All Penang', ms: 'Semua Penang', rx: null },
-      { key: 'georgetown', zh: '乔治市', en: 'George Town', ms: 'George Town', rx: /乔治市|george\s*town/i },
-      { key: 'gurney_pulautikus', zh: '葛尼/浮罗池滑', en: 'Gurney/Pulau Tikus', ms: 'Gurney/Pulau Tikus', rx: /葛尼|浮罗池滑|gurney|pulau\s*tikus/i },
-      { key: 'tokong_bungah', zh: '丹绒道光/武雅', en: 'Tanjung Tokong/Bungah', ms: 'Tanjung Tokong', rx: /丹绒道光|丹绒武雅|tanjung\s*tokong|tanjung\s*bungah/i },
-      { key: 'airitam_farlim', zh: '亚依淡/发林', en: 'Air Itam/Farlim', ms: 'Air Itam/Farlim', rx: /亚依淡|发林|air\s*itam|farlim/i },
-      { key: 'jelutong_gelugor', zh: '日落洞/牛汝莪', en: 'Jelutong/Gelugor', ms: 'Jelutong/Gelugor', rx: /日落洞|牛汝莪|jelutong|gelugor/i },
-      { key: 'bayanbaru_lepas', zh: '峇央峇鲁/峇六拜', en: 'Bayan Baru/Lepas', ms: 'Bayan Baru/Lepas', rx: /峇央峇鲁|峇六拜|双溪赖|bayan\s*baru|bayan\s*lepas|sungai\s*dua/i },
-      { key: 'butterworth_rajauda', zh: '北海/Raja Uda', en: 'Butterworth/Raja Uda', ms: 'Butterworth/Raja Uda', rx: /北海|拉惹乌达|峇眼赖|butterworth|raja\s*uda|bagan/i },
-      { key: 'seberang_jaya', zh: '诗布朗再也', en: 'Seberang Jaya', ms: 'Seberang Jaya', rx: /诗布朗再也|seberang\s*jaya/i },
-      { key: 'bm_alma', zh: '大山脚/Alma', en: 'Bukit Mertajam/Alma', ms: 'Bukit Mertajam/Alma', rx: /大山脚|alma|bukit\s*mertajam/i },
-      { key: 'simpang_ampat', zh: '新邦安拔/爪夷', en: 'Simpang Ampat/Jawi', ms: 'Simpang Ampat', rx: /新邦安拔|爪夷|simpang\s*ampat|jawi/i },
-      { key: 'nibong_tebal', zh: '高渊/双溪峇甲', en: 'Nibong Tebal/Sg Bakap', ms: 'Nibong Tebal', rx: /高渊|双溪峇甲|峇都交湾|nibong\s*tebal|sungai\s*bakap|batu\s*kawan/i }
-    ];
-
-    function renderSubCategoryCapsuleBar() {
-      const bar = document.getElementById('subCategoryCapsuleBar');
-      const subBox = document.getElementById('subIndustryChips');
-      const distBox = document.getElementById('penangDistrictChips');
-      if (!bar || !subBox || !distBox) return;
-
-      const subList = SUB_INDUSTRIES_BY_TILE[activePortalKey] || [];
-      const cityVal = document.getElementById('cityFilter')?.value || '全马';
-      const showDist = (cityVal === '槟城') || (activePortalKey !== 'all' && subList.length > 0);
-
-      if (subList.length === 0 && !showDist) {
-        bar.classList.add('hidden');
-        return;
-      }
-
-      bar.classList.remove('hidden');
-
-      if (subList.length > 0) {
-        subBox.classList.remove('hidden');
-        subBox.innerHTML = subList.map(item => {
-          const active = activeSubIndustry === item.key;
-          const label = item[currentLang] || item.zh;
-          return `<button type="button" onclick="selectSubIndustry('${item.key}')"
-            class="px-2.5 py-1 rounded-full shrink-0 font-bold transition ${active ? 'bg-red-600 text-white shadow-2xs' : 'bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200/70'}">${label}</button>`;
-        }).join('');
-      } else {
-        subBox.classList.add('hidden');
-      }
-
-      if (showDist) {
-        distBox.classList.remove('hidden');
-        distBox.innerHTML = PENANG_DISTRICT_CHIPS.map(d => {
-          const active = activePenangDistrict === d.key;
-          const label = d[currentLang] || d.zh;
-          return `<button type="button" onclick="selectPenangDistrict('${d.key}')"
-            class="px-2 py-0.5 rounded-full shrink-0 font-semibold transition ${active ? 'bg-slate-800 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}">${label}</button>`;
-        }).join('');
-      } else {
-        distBox.classList.add('hidden');
-      }
-    }
-
-    function selectSubIndustry(key) {
-      activeSubIndustry = key || '';
-      renderDisplayLimit = 80;
-      renderSubCategoryCapsuleBar();
-      renderPosts();
-    }
-
-    function selectPenangDistrict(key) {
-      activePenangDistrict = key || '';
-      if (activePenangDistrict) {
-        const citySel = document.getElementById('cityFilter');
-        if (citySel && citySel.value !== '槟城') {
-          citySel.value = '槟城';
-          syncQuickCityButtons('槟城');
-        }
-      }
-      renderDisplayLimit = 80;
-      renderSubCategoryCapsuleBar();
-      renderPosts();
-    }
-
-    const TITLE_TAG_MAP = {
-      '本地美食': { zh: '本地美食', en: 'Food & Dining', ms: 'Makanan' },
-      '茶室咖啡店': { zh: '茶室咖啡店', en: 'Kopitiam', ms: 'Kopitiam' },
-      '小贩中心大排档': { zh: '小贩中心大排档', en: 'Hawker', ms: 'Medan Selera' },
-      '中餐酒楼海鲜': { zh: '中餐酒楼海鲜', en: 'Chinese & Seafood', ms: 'Restoran Cina' },
-      '扁担饭嘛嘛档': { zh: '扁担饭嘛嘛档', en: 'Nasi Kandar', ms: 'Nasi Kandar' },
-      '西餐精品咖啡馆': { zh: '西餐精品咖啡馆', en: 'Cafe & Western', ms: 'Kafe & Barat' },
-      '日韩泰异国料理': { zh: '日韩泰异国料理', en: 'Japanese/Korean/Thai', ms: 'Jepun/Korea/Thai' },
-      '火锅烧烤店': { zh: '火锅烧烤店', en: 'Steamboat & BBQ', ms: 'Steamboat & BBQ' },
-      '奶茶甜品面包饼家': { zh: '奶茶甜品面包饼家', en: 'Tea & Bakery', ms: 'Minuman & Kek' },
-      '清吧酒馆Livehouse': { zh: '清吧酒馆Livehouse', en: 'Bar & Bistro', ms: 'Bar & Bistro' },
-      '素食馆': { zh: '素食馆', en: 'Vegetarian', ms: 'Vegetarian' },
-      '综合修车厂': { zh: '综合修车厂', en: 'Car Workshop', ms: 'Bengkel Kereta' },
-      '汽车冷气维修': { zh: '汽车冷气维修', en: 'Car Aircond', ms: 'Aircond Kereta' },
-      '轮胎定位电箱': { zh: '轮胎定位电箱', en: 'Tyre & Alignment', ms: 'Kedai Tayar' },
-      '汽车喷漆钣金': { zh: '汽车喷漆钣金', en: 'Spray & Body', ms: 'Cat & Ketuk' },
-      '洗车镀膜隔热膜': { zh: '洗车镀膜隔热膜', en: 'Car Wash & Tint', ms: 'Cuci & Tinted' },
-      '摩托车维修买卖': { zh: '摩托车维修买卖', en: 'Motorcycle', ms: 'Motosikal' },
-      '生活服务': { zh: '生活服务', en: 'Services', ms: 'Servis' },
-      '冷气水电': { zh: '冷气水电', en: 'Aircond & Fix', ms: 'Baik Pulih' },
-      '家用空调清洗安装': { zh: '家用空调清洗安装', en: 'Home Aircond', ms: 'Aircond Rumah' },
-      '水电维修与开锁': { zh: '水电维修与开锁', en: 'Plumber & Elec', ms: 'Paip & Elektrik' },
-      '室内设计与装修工程': { zh: '室内设计与装修工程', en: 'Renovation', ms: 'Ubah Suai' },
-      '清洁服务': { zh: '清洁服务', en: 'Cleaning', ms: 'Cuci' },
-      '便民医疗': { zh: '便民医疗', en: 'Clinic & Health', ms: 'Klinik & Kesihatan' },
-      '全科社区诊所': { zh: '全科社区诊所', en: 'Medical Clinic', ms: 'Klinik' },
-      '牙科诊所': { zh: '牙科诊所', en: 'Dental Clinic', ms: 'Klinik Pergigian' },
-      '西药房药剂行': { zh: '西药房药剂行', en: 'Pharmacy', ms: 'Farmasi' },
-      '美容美发': { zh: '美容美发', en: 'Beauty & Spa', ms: 'Kecantikan' },
-      '理发店与造型发廊': { zh: '理发店与造型发廊', en: 'Hair & Barber', ms: 'Salun Rambut' },
-      '汽车维修': { zh: '汽车维修', en: 'Auto Care', ms: 'Bengkel Kereta' },
-      '汽车服务': { zh: '汽车维修', en: 'Auto Care', ms: 'Bengkel Kereta' },
-      '签证办理': { zh: '签证办理', en: 'Visa Services', ms: 'Perkhidmatan Visa' },
-      '学校教育': { zh: '学校教育', en: 'Education & School', ms: 'Sekolah & Pendidikan' },
-      '超市便利': { zh: '超市便利', en: 'Grocery & Mart', ms: 'Pasar & Kedai' },
-      '收录商户': { zh: '收录商户', en: 'Directory', ms: 'Direktori' }
-    };
-
-    const TYPE_TO_CN_TAG = {
-      auto: '汽车维修',
-      home_fix: '冷气水电',
-      reno: '室内设计与装修工程',
-      clean: '清洁服务',
-      visa: '签证办理',
-      clinic: '便民医疗',
-      food: '本地美食',
-      beauty: '美容美发',
-      education: '学校教育',
-      mart: '超市便利',
-      pro: '生活服务',
-      general: '生活服务'
-    };
-
-    function resolveMerchantType(rawText) {
-      const cleaned = String(rawText || '')
-        .replace(/【收录商户[^】]*】/g, ' ')
-        .replace(/\[(?:local directory|direktori tempatan)[^\]]*\]/gi, ' ')
-        .toLowerCase();
-
-      if (/(homestay|hotel|resort|guesthouse|guest\s*house|hostel|motel|suites|inn|酒店|民宿|度假村|客栈|旅馆)/i.test(cleaned)) {
-        return 'lodging';
-      }
-      const isDentalOrClinic = /(klinik|poliklinik|clinic|dental|pergigian|invisalign|braces|orthodontic|pharmacy|farmasi|hospital|诊所|牙科|药房|医院|中医)/.test(cleaned);
-      if (isDentalOrClinic || /(医疗|养生|保健|推拿|针灸|体检)/.test(cleaned)) {
-        return 'clinic';
-      }
-
-      if (/ (visa|mm2h|passport|pasport|permit|immigration|imigresen) /.test(cleaned) || /(签证|第二家园|工作准证|学生签|旅游签|护照|续签|移民代办)/.test(cleaned)) {
-        return 'visa';
-      }
-
-      if (/(car\s*aircond|auto\s*aircond|automotive|car\s*wash|car\s*care|car\s*repair|car\s*service|workshop|bengkel|tyre|tire|alignment|exhaust|gearbox|battery\s*car|panel\s*beating|spray\s*paint|used\s*car|motor\s*service|修车|汽车|汽修|洗车|轮胎|汽车冷气|保养|喷漆|钣金|机油|电箱|摩哆维修|摩托车维修)/.test(cleaned)) {
-        return 'auto';
-      }
-
-      const hasDiningWord = /(kitchen|laksa|cafe|kopitiam|restaurant|restoran|seafood|food|makan|nasi|mee|dim\s*sum|bakery|bistro|steamboat|bbq|kafe|warung|mamak|茶室|美食|餐厅|饭店|海鲜|酒楼|火锅|烧烤|咖啡|奶茶|烧腊|鸡饭|板面|点心|面包|小炒|大炒|海鲜阁|冷气阁|冷气房|素食)/.test(cleaned);
-      const hasRepairAction = /(安装|维修|修理|清洗|加雪|加氟|检修|上门|水电|电工|水管|通渠|装修|油漆|搬家|搬运|罗里|开锁|防水|屋顶|service|repair|install|plumber|wiring|electrical|electrician|renovation|contractor|mover)/.test(cleaned);
-      if (hasDiningWord && !hasRepairAction) {
-        return 'food';
-      }
-
-      if (/(cleaning\s*service|house\s*cleaning|office\s*cleaning|carpet\s*cleaning|sofa\s*cleaning|cuci\s*rumah|cuci\s*sofa|clean\s*service|清洁|保洁|洗地毯|洗沙发|钟点女佣|家政清洁)/.test(cleaned)) {
-        return 'clean';
-      }
-
-      if (/(interior\s*design|renovation|contractor|grill|aluminium|glass|autogate|furniture|mattress|lighting|sanitary|装修|设计|铁花|铝业|玻璃|自动门|家具|床褥|灯饰|卫浴)/.test(cleaned)) {
-        return 'reno';
-      }
-
-      if (/(aircond|air-cond|air\s*cond|plumber|plumbing|wiring|electrical|electrician|roofing|waterproofing|locksmith|mover|lori\s*sewa|pindah\s*rumah|冷气|空调|水电|电工|水管|通渠|搬家|搬运|罗里|开锁|五金|建材)/.test(cleaned)) {
-        return 'home_fix';
-      }
-
-      if (hasDiningWord) {
-        return 'food';
-      }
-
-      if (/(salon|saloon|hair|barber|beauty|spa|facial|nail|eyelash|massage|理发|美发|剪发|烫染|美容|美甲|美睫|护肤|按摩)/.test(cleaned)) {
-        return 'beauty';
-      }
-
-      if (/( school | sekolah | sjk | smk | sk |tadika|taska|kindergarten|preschool|montessori|academy|tuition|college|university|universiti|学校|小学|中学|独中|国际学校|幼儿园|托儿所|补习|学院|大学)/.test(cleaned)) {
-        return 'education';
-      }
-
-      if (/(mynews|7-eleven|7\s*eleven|七十一|kk\s*super\s*mart|99\s*speedmart|speedmart|good\s*express|lotus'?s|aeon|jaya\s*grocer|village\s*grocer|supermarket|convenience\s*store|convenience|grocery|pasar\s*mini|kedai\s*runcit|mart |超市|便利店|杂货店|百货|迷你市场|金店|珠宝|花店|宠物)/.test(cleaned)) {
-        return 'mart';
-      }
-
-      if (/(law\s*firm|lawyer|advocate|accounting|tax|audit|secretary|insurance|property|real\s*estate|printing|signboard|courier|logistics|律师|会计|税务|保险|房产|中介|招牌|印刷|快递|物流)/.test(cleaned)) {
-        return 'pro';
-      }
-
-      return 'general';
-    }
-
-    function localizeCardTitle(rawTitle, lang = currentLang, fullPost = null) {
-      let s = String(rawTitle || '').trim();
-      if (!s) return s;
-
-      if (fullPost && /^【收录商户/.test(s)) {
-        const blob = `${fullPost.title || ''} ${fullPost.description || ''}`;
-        const realType = resolveMerchantType(blob);
-        const realCnTag = TYPE_TO_CN_TAG[realType] || '生活服务';
-        s = s.replace(/^【收录商户[^】]*】/, `【${realCnTag}】`);
-      }
-
-      if (lang === 'zh') return s;
-
-      s = s.replace(/【([^】]+)】/g, (_, inner) => {
-        const parts = inner.split(/[·・/]/).map(x => x.trim()).filter(Boolean);
-        const mapped = parts.map(p => TITLE_TAG_MAP[p]?.[lang] || (/[一-龥]/.test(p) ? (lang === 'ms' ? 'Direktori' : 'Directory') : p));
-        return `[${mapped.join(' · ')}] `;
-      });
-
-      s = s.replace(/\[([^\]]+)\]/g, (_, inner) => {
-        const parts = inner.split(/[·・/]/).map(x => x.trim()).filter(Boolean);
-        const mapped = parts.map(p => TITLE_TAG_MAP[p]?.[lang] || (/[一-龥]/.test(p) ? (lang === 'ms' ? 'Direktori' : 'Directory') : p));
-        return `[${mapped.join(' · ')}]`;
-      });
-
-      s = s.replace(/·[一-龥]+/g, (m) => {
-        const word = m.slice(1);
-        return TITLE_TAG_MAP[word]?.[lang] ? ` · ${TITLE_TAG_MAP[word][lang]}` : '';
-      });
-
-      return s.replace(/\s{2,}/g, ' ').trim();
-    }
 
     function renderPortalIconGrid() {
       const grid = document.getElementById('portalIconGrid');
@@ -1471,13 +1276,20 @@
       grid.innerHTML = PORTAL_TILES.map(tile => {
         const isActive = activePortalKey === tile.key;
         const label = tile[currentLang] || tile.zh;
+        const badgeObj = tile.badge;
+        const badgeText = badgeObj ? (badgeObj[currentLang] || badgeObj.zh) : '';
+        const badgeHtml = badgeText
+          ? `<span class="absolute -top-1 -right-1.5 z-10 px-1.5 py-0.2 rounded-full text-[9px] font-black leading-tight shadow-xs ${badgeObj.bg}">${badgeText}</span>`
+          : '';
         return `
           <button type="button" onclick="selectPortalTile('${tile.cat}', '${tile.filterMode}', '${tile.key}')"
-                  class="flex flex-col items-center group focus:outline-none">
-            <div style="animation-delay: ${(Math.abs(tile.key.charCodeAt(0)) % 5) * 0.25}s;" class="anim-icon-idle w-11 h-11 md:w-12 md:h-12 rounded-2xl bg-gradient-to-br ${tile.bg} flex items-center justify-center shadow-sm transition-transform group-hover:scale-110 group-active:scale-95 ${isActive ? 'ring-2 ring-offset-2 ring-red-500 scale-105' : ''}">
-              <svg class="anim-wiggle w-6 h-6 md:w-7 md:h-7" viewBox="0 0 24 24" fill="none">${tile.svg}</svg>
+                  class="flex flex-col items-center group focus:outline-none py-1">
+            <div style="animation-delay: ${(Math.abs(tile.key.charCodeAt(0)) % 5) * 0.25}s;"
+                 class="relative anim-icon-idle w-13 h-13 md:w-14 md:h-14 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-110 group-active:scale-95 ${isActive ? 'bg-red-50/90 ring-2 ring-red-500 scale-105' : 'bg-transparent'}">
+              ${badgeHtml}
+              <div class="anim-wiggle flex items-center justify-center">${tile.svg}</div>
             </div>
-            <span class="text-[11px] md:text-xs mt-1.5 leading-tight truncate max-w-full ${isActive ? 'font-black text-red-600' : 'font-semibold text-gray-700 group-hover:text-red-600'}">${label}</span>
+            <span class="text-[11px] md:text-xs mt-1 leading-tight truncate max-w-full ${isActive ? 'font-black text-red-600' : 'font-bold text-slate-800 group-hover:text-red-600'}">${label}</span>
           </button>
         `;
       }).join('');
@@ -7134,26 +6946,67 @@ Direktori Tempatan DamaJitong
         };
       }
 
-      // 4. Enforce proximity-first sorting over preference weights when user location is active
+      // 4. Enforce sort selector behavior (default: nearby + has photo + newest; nearest: distance first; price_asc/price_desc: price first)
       const _prevRenderPostsV4 = window.renderPosts;
       window.renderPosts = function(immediateDiscovery) {
         const out = _prevRenderPostsV4 ? _prevRenderPostsV4.apply(this, arguments) : undefined;
         const kw = (document.getElementById('searchInput')?.value || '').trim();
         const sortModeNow = document.getElementById('allSortBy')?.value || 'default';
-        if (!kw && window.nearbyUserCoords && (sortModeNow === 'default' || sortModeNow === 'nearest') && Array.isArray(window.lastFilteredList) && window.lastFilteredList.length > 1) {
+        if (!kw && Array.isArray(window.lastFilteredList) && window.lastFilteredList.length > 1) {
           const mySet = typeof getMyOwnedPostIdsSet === 'function' ? getMyOwnedPostIdsSet() : new Set();
+          const hasPhoto = (p) => {
+            if (p && typeof p.image_url === 'string' && p.image_url.trim()) return 1;
+            const desc = `${p?.description || ''} ${p?.desc_zh || ''}`;
+            return /\[\[IMGS:\s*\[\s*"https?:/i.test(desc) ? 1 : 0;
+          };
+          const priceVal = (p) => {
+            if (typeof parseNumberFromText === 'function') {
+              const v = parseNumberFromText(p?.price);
+              if (typeof v === 'number' && !Number.isNaN(v)) return v;
+            }
+            const m = String(p?.price || '').replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
+            return m ? Number(m[1]) : null;
+          };
+
           window.lastFilteredList.sort((a, b) => {
             const ownA = mySet.has(String(a.id)) ? 1 : 0;
             const ownB = mySet.has(String(b.id)) ? 1 : 0;
             if (ownB !== ownA) return ownB - ownA;
 
-            const da = typeof a._distKm === 'number' ? a._distKm : 9999;
-            const db = typeof b._distKm === 'number' ? b._distKm : 9999;
-            const hasDistA = da < 9000 ? 1 : 0;
-            const hasDistB = db < 9000 ? 1 : 0;
-            if (hasDistB !== hasDistA) return hasDistB - hasDistA;
-            if (hasDistA && hasDistB && Math.abs(da - db) > 0.15) return da - db;
-            return 0;
+            if (sortModeNow === 'price_asc') {
+              const pa = priceVal(a) ?? 999999999;
+              const pb = priceVal(b) ?? 999999999;
+              return pa - pb;
+            }
+            if (sortModeNow === 'price_desc') {
+              const pa = priceVal(a) ?? -1;
+              const pb = priceVal(b) ?? -1;
+              return pb - pa;
+            }
+            if (sortModeNow === 'nearest') {
+              const da = typeof a._distKm === 'number' ? a._distKm : 9999;
+              const db = typeof b._distKm === 'number' ? b._distKm : 9999;
+              if (da !== db) return da - db;
+              return Number(b.id || 0) - Number(a.id || 0);
+            }
+
+            // Default: nearby (within 25km if user coords exist) + has photo + newest
+            if (window.nearbyUserCoords) {
+              const da = typeof a._distKm === 'number' ? a._distKm : 9999;
+              const db = typeof b._distKm === 'number' ? b._distKm : 9999;
+              const nearA = da <= 25 ? 1 : 0;
+              const nearB = db <= 25 ? 1 : 0;
+              if (nearB !== nearA) return nearB - nearA;
+            }
+            const imgA = hasPhoto(a);
+            const imgB = hasPhoto(b);
+            if (imgB !== imgA) return imgB - imgA;
+            if (window.nearbyUserCoords) {
+              const da = typeof a._distKm === 'number' ? a._distKm : 9999;
+              const db = typeof b._distKm === 'number' ? b._distKm : 9999;
+              if (da <= 25 && db <= 25 && Math.abs(da - db) > 0.3) return da - db;
+            }
+            return Number(b.id || 0) - Number(a.id || 0);
           });
           if (typeof paintVisibleSlice === 'function') {
             paintVisibleSlice();
