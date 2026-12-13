@@ -145,6 +145,19 @@
       background: linear-gradient(90deg, transparent, rgba(255,255,255,0.42), transparent);
       animation: shineSweep 3.2s infinite;
     }
+      #v4LiveSearchDropdown {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      z-index: 55;
+      background: #ffffff;
+      border: 1.5px solid #fecaca;
+      border-radius: 18px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
+      max-height: 320px;
+      overflow-y: auto;
+    }
   </style>
   <!-- Google AdSense 自动广告与审核验证脚本 -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4770023285363817"
@@ -7340,5 +7353,151 @@ Direktori Tempatan DamaJitong
     })();
   </script>
 
+
+  <script>
+    (function() {
+      function ensureLiveSearchDropdown() {
+        const wrapper = document.getElementById('searchBoxWrapper');
+        if (!wrapper) return null;
+        let dd = document.getElementById('v4LiveSearchDropdown');
+        if (!dd) {
+          dd = document.createElement('div');
+          dd.id = 'v4LiveSearchDropdown';
+          dd.className = 'hidden p-2.5 space-y-1.5 text-xs';
+          wrapper.appendChild(dd);
+        }
+        return dd;
+      }
+
+      function renderLiveSearchDropdown(rawKw) {
+        const dd = ensureLiveSearchDropdown();
+        if (!dd) return;
+        const kw = String(rawKw || '').trim();
+        if (!kw) {
+          dd.classList.add('hidden');
+          dd.innerHTML = '';
+          return;
+        }
+
+        const pool = (typeof allPosts !== 'undefined' && Array.isArray(allPosts) && allPosts.length)
+          ? allPosts
+          : (Array.isArray(window.allPosts) ? window.allPosts : []);
+
+        const plan = typeof buildQueryMatchPlan === 'function'
+          ? buildQueryMatchPlan(kw)
+          : { primary: [kw.toLowerCase()], synonyms: [] };
+
+        const scored = [];
+        for (let i = 0; i < pool.length; i++) {
+          const p = pool[i];
+          if (!p) continue;
+          const tBlob = `${p.title || ''} ${p.title_zh || ''} ${p.title_en || ''} ${p.title_ms || ''}`.toLowerCase();
+          const bBlob = `${tBlob} ${p.description || ''} ${p.desc_zh || ''} ${p.desc_en || ''} ${p.price || ''} ${p.city || ''}`.toLowerCase();
+          const r = typeof scorePostAgainstQuery === 'function'
+            ? scorePostAgainstQuery(p, bBlob, tBlob, plan)
+            : { matched: bBlob.includes(kw.toLowerCase()), score: bBlob.includes(kw.toLowerCase()) ? 60 : 0 };
+          if (r.matched) {
+            scored.push({ post: p, score: r.score });
+          }
+        }
+
+        scored.sort((a, b) => b.score - a.score);
+        const topItems = scored.slice(0, 6).map(x => x.post);
+
+        const isHotelOrTravel = /(酒店|宾馆|旅馆|民宿|度假村|住宿|订房|机票|航班|hotel|resort|homestay|flight|travel)/i.test(kw);
+        const qEnc = encodeURIComponent(kw);
+        const lang = window.currentLang || localStorage.getItem('dama_lang') || 'zh';
+
+        const headerTxt = lang === 'en'
+          ? `Instant Matches for "${kw}" (${scored.length})`
+          : (lang === 'ms' ? `Hasil Pantas "${kw}" (${scored.length})` : `「${kw}」实时匹配结果（共 ${scored.length} 条）`);
+
+        const travelShortcut = isHotelOrTravel
+          ? `<a href="/travel.html?q=${qEnc}" class="flex items-center justify-between px-3 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 text-white font-black text-[11px] mb-1.5">
+               <span>✈️ ${lang === 'en' ? 'Open Flight & Hotel Price Comparison' : (lang === 'ms' ? 'Buka Perbandingan Tiket & Hotel' : '直达机票 · 酒店比价专页')}</span>
+               <span>›</span>
+             </a>`
+          : '';
+
+        const rowsHtml = topItems.length > 0
+          ? topItems.map(p => {
+              const rawT = (lang === 'en' ? p.title_en : (lang === 'ms' ? p.title_ms : p.title_zh)) || p.title || '';
+              const cleanT = String(rawT).replace(/^【[^】]+】\s*/g, '').replace(/^\[[^\]]+\]\s*/g, '').trim() || rawT;
+              const priceStr = (lang === 'en' ? p.price_en : (lang === 'ms' ? p.price_ms : p.price_zh)) || p.price || '';
+              const cityStr = typeof getRegionDisplayName === 'function' ? getRegionDisplayName(p.city, lang) : (p.city || '');
+              return `
+                <button type="button" onclick="closeV4LiveDropdown(); openDetailModal(${p.id});"
+                        class="w-full text-left px-2.5 py-2 rounded-xl hover:bg-rose-50/80 border border-transparent hover:border-rose-200/70 flex items-center justify-between gap-2 transition">
+                  <div class="min-w-0 flex-1">
+                    <div class="font-bold text-slate-900 text-xs truncate">${cleanT}</div>
+                    <div class="text-[10px] text-slate-500 truncate">📍 ${cityStr}</div>
+                  </div>
+                  <span class="text-[10px] font-black text-orange-600 bg-orange-50 px-2 py-0.5 rounded-md shrink-0">${priceStr}</span>
+                </button>
+              `;
+            }).join('')
+          : `<div class="px-3 py-3 text-center text-slate-500 text-[11px]">
+               ${lang === 'en' ? `Searching listings & nearby spots for "${kw}"...` : (lang === 'ms' ? `Mencari "${kw}" di pangkalan data & berdekatan...` : `正在检索「${kw}」相关商家与周边结果，可点「搜索」查看全部`)}
+             </div>`;
+
+        const footerHtml = `
+          <div class="pt-1.5 mt-1 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px]">
+            <button type="button" onclick="handleSearchSubmit()" class="flex-1 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black text-center transition">
+              🔍 ${lang === 'en' ? 'View All Results' : (lang === 'ms' ? 'Lihat Semua Hasil' : '查看全部搜索结果')}
+            </button>
+            <button type="button" onclick="closeV4LiveDropdown()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">
+              ✕
+            </button>
+          </div>
+        `;
+
+        dd.innerHTML = `
+          <div class="px-2 py-1 text-[10px] font-extrabold text-slate-500 flex items-center justify-between">
+            <span>${headerTxt}</span>
+          </div>
+          ${travelShortcut}
+          <div class="space-y-1">${rowsHtml}</div>
+          ${footerHtml}
+        `;
+        dd.classList.remove('hidden');
+      }
+
+      window.closeV4LiveDropdown = function() {
+        document.getElementById('v4LiveSearchDropdown')?.classList.add('hidden');
+      };
+
+      const _origOnSearchInput = window.onSearchInput;
+      window.onSearchInput = function() {
+        const res = _origOnSearchInput ? _origOnSearchInput.apply(this, arguments) : undefined;
+        const val = (document.getElementById('searchInput')?.value || '').trim();
+        renderLiveSearchDropdown(val);
+        return res;
+      };
+
+      const _origHandleSearchSubmit = window.handleSearchSubmit;
+      window.handleSearchSubmit = function() {
+        closeV4LiveDropdown();
+        return _origHandleSearchSubmit ? _origHandleSearchSubmit.apply(this, arguments) : undefined;
+      };
+
+      const _origRenderPostsDropdown = window.renderPosts;
+      window.renderPosts = function() {
+        const out = _origRenderPostsDropdown ? _origRenderPostsDropdown.apply(this, arguments) : undefined;
+        const inp = document.getElementById('searchInput');
+        if (inp && document.activeElement === inp && inp.value.trim()) {
+          renderLiveSearchDropdown(inp.value.trim());
+        }
+        return out;
+      };
+
+      document.addEventListener('click', function(ev) {
+        const box = document.getElementById('searchBoxWrapper');
+        const dd = document.getElementById('v4LiveSearchDropdown');
+        if (box && dd && !box.contains(ev.target)) {
+          dd.classList.add('hidden');
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
