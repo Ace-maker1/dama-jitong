@@ -1485,6 +1485,10 @@
     }
 
     function selectPortalTile(cat, filterMode = 'all', key = 'all') {
+      if (key === 'all' || filterMode === 'all') {
+        window.location.href = '/biz.html';
+        return;
+      }
       activePortalKey = key || 'all';
       activeSubIndustry = '';
       currentCategory = cat || '全部';
@@ -1596,9 +1600,10 @@
         if (!sameCity) return false;
         const normOld = normalizeShopName(p.title || p.title_zh || '');
         if (!normOld) return false;
-        const nameMatch = normOld === normNew || (normNew.length >= 4 && normOld.includes(normNew)) || (normOld.length >= 4 && normNew.includes(normOld));
-        const addrMatch = addrKey.length >= 6 && String(p.description || '').toLowerCase().includes(addrKey);
-        return nameMatch || (addrMatch && normOld.slice(0, 3) === normNew.slice(0, 3));
+        const oldDescLower = String(p.description || '').toLowerCase();
+        const nameMatch = normOld === normNew;
+        const addrMatch = addrKey.length >= 8 && oldDescLower.includes(addrKey);
+        return nameMatch && addrMatch;
       }) || null;
     }
 
