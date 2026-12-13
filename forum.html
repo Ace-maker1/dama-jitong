@@ -13,6 +13,13 @@
       document.documentElement.setAttribute('lang', l === 'ms' ? 'ms' : (l === 'en' ? 'en' : 'zh-CN'));
     })();
   </script>
+
+  <style>
+    body, button, input, select, textarea {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    }
+  </style>
+
 </head>
 <body class="bg-slate-100 text-slate-900 overflow-x-hidden">
   <!-- 电脑端宽屏顶部导航栏 -->
@@ -1630,5 +1637,26 @@
 
     })();
   </script>
+
+  <!-- ==================== DamaJitong V4 Forum High-Risk Safety & Notification Hook ==================== -->
+  <script>
+    (function() {
+      const EXTRA_HIGH_RISK_RX = /(918kiss|mega888|pussy888|xe88|jili|scr888|winbox|bk8|12play|judi\s*online|kasino|slot\s*gacor|togel|cuci\s*kiss|网赌|博彩|赌博|老虎机|百家乐|六合彩|大耳窿|高利贷|非法借贷|无抵押秒放|跑分|裸聊|约炮|色情|成人影片|18禁片|援交|上门服务)/i;
+
+      function guardHighRiskInput(ev) {
+        const titleVal = document.getElementById('postTitleInput')?.value || '';
+        const contentVal = document.getElementById('postContentInput')?.value || '';
+        if (EXTRA_HIGH_RISK_RX.test(`${titleVal} ${contentVal}`)) {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          alert('⚠️ 检测到网赌、借贷或色情等高危违规内容，社区系统已自动拦截。');
+          return false;
+        }
+      }
+
+      document.getElementById('submitPostBtn')?.addEventListener('click', guardHighRiskInput, true);
+    })();
+  </script>
+
 </body>
 </html>
