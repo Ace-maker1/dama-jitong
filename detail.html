@@ -14,6 +14,13 @@
       document.documentElement.setAttribute('lang', l === 'ms' ? 'ms' : (l === 'en' ? 'en' : 'zh-CN'));
     })();
   </script>
+
+  <style>
+    body, button, input, select, textarea {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    }
+  </style>
+
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
   <div class="w-full flex-1 flex flex-col">
@@ -892,5 +899,80 @@
       });
     })();
   </script>
+
+  <!-- ==================== DamaJitong V4 Detail Enhancements (Staff/Coupon Display · Preference · Safety) ==================== -->
+  <script>
+    (function() {
+      const PREF_STORAGE_KEY = 'dama_user_pref_weights_v1';
+      const CLAIMED_COUPONS_KEY = 'dama_claimed_coupons_v1';
+
+      function bumpDetailPreference(post) {
+        if (!post) return;
+        try {
+          const prefs = JSON.parse(localStorage.getItem(PREF_STORAGE_KEY) || '{"cats":{},"tiles":{},"keywords":{}}');
+          prefs.cats = prefs.cats || {};
+          if (post.category) {
+            prefs.cats[post.category] = (prefs.cats[post.category] || 0) + 2;
+          }
+          prefs.updatedAt = Date.now();
+          localStorage.setItem(PREF_STORAGE_KEY, JSON.stringify(prefs));
+        } catch (_) {}
+      }
+
+      function renderDetailCouponCardIfAny(post) {
+        if (!post || document.getElementById('v4DetailCouponCard')) return;
+        const raw = `${post.description || ''} ${post.desc_zh || ''}`;
+        const m = raw.match(/🎁\s*门店优惠[：:]\s*([^
+\[]+)/);
+        if (!m) return;
+        const offerText = m[1].trim();
+        const descCard = document.getElementById('postDesc')?.parentElement;
+        if (!descCard) return;
+
+        const lang = localStorage.getItem('dama_lang') || 'zh';
+        const titleTxt = lang === 'en' ? '🎟️ In-Store Voucher / Perk' : (lang === 'ms' ? '🎟️ Baucar / Promosi Kedai' : '🎟️ 到店专属优惠福利');
+        const btnTxt = lang === 'en' ? 'Save Voucher' : (lang === 'ms' ? 'Simpan Baucar' : '领取到卡券包');
+        const savedTxt = lang === 'en' ? '✅ Saved to Wallet' : (lang === 'ms' ? '✅ Disimpan' : '✅ 已存入我的卡券');
+
+        const box = document.createElement('section');
+        box.id = 'v4DetailCouponCard';
+        box.className = 'bg-gradient-to-r from-rose-50 to-orange-50 border border-rose-200 rounded-2xl p-4 flex items-center justify-between gap-3';
+        box.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-[11px] font-black text-rose-700">${titleTxt}</div>
+            <div class="text-sm font-extrabold text-slate-900 mt-0.5">${offerText}</div>
+          </div>
+          <button type="button" id="v4ClaimDetailCouponBtn" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-black px-3 py-2 rounded-xl shrink-0 shadow-2xs transition">${btnTxt}</button>
+        `;
+        descCard.parentNode.insertBefore(box, descCard);
+
+        document.getElementById('v4ClaimDetailCouponBtn')?.addEventListener('click', function() {
+          try {
+            const list = JSON.parse(localStorage.getItem(CLAIMED_COUPONS_KEY) || '[]');
+            const codeVal = `DMJT-${post.id}`;
+            if (!list.some(x => x.code === codeVal)) {
+              list.unshift({ code: codeVal, title: `${post.title || ''} - ${offerText}`, ts: new Date().toLocaleDateString() });
+              localStorage.setItem(CLAIMED_COUPONS_KEY, JSON.stringify(list.slice(0, 25)));
+            }
+          } catch (_) {}
+          this.textContent = savedTxt;
+          this.className = 'bg-emerald-600 text-white text-xs font-black px-3 py-2 rounded-xl shrink-0';
+          if (typeof showDetailToast === 'function') showDetailToast(savedTxt);
+        });
+      }
+
+      if (typeof window.renderDetailPage === 'function') {
+        const prevRender = window.renderDetailPage;
+        window.renderDetailPage = function() {
+          prevRender();
+          if (typeof currentPost !== 'undefined' && currentPost) {
+            bumpDetailPreference(currentPost);
+            renderDetailCouponCardIfAny(currentPost);
+          }
+        };
+      }
+    })();
+  </script>
+
 </body>
 </html>
