@@ -1806,5 +1806,47 @@
       });
     })();
   </script>
+
+  <!-- ==================== DamaJitong V4 Cars Staff Referral & Safety Guard ==================== -->
+  <script>
+    (function() {
+      const form = document.getElementById('sellCarForm');
+      const btn = document.getElementById('carSubmitBtn');
+      if (form && btn && !document.getElementById('carV4StaffBox')) {
+        const box = document.createElement('div');
+        box.id = 'carV4StaffBox';
+        box.className = 'bg-amber-50/70 border border-amber-200/80 rounded-xl p-2.5';
+        box.innerHTML = `
+          <label id="carV4StaffLbl" class="block font-bold text-amber-950 mb-1">业务员推荐码（选填 / Staff Code）</label>
+          <input type="text" id="fCarStaffCode" maxlength="20" placeholder="例如：EMP01" class="w-full border border-amber-200 bg-white rounded-xl px-2.5 py-1.5 text-xs uppercase font-mono">
+        `;
+        form.insertBefore(box, btn);
+      }
+
+      const HIGH_RISK_CAR_RX = /(918kiss|mega888|pussy888|xe88|jili|scr888|winbox|bk8|12play|judi|kasino|slot|togel|网赌|博彩|赌博|老虎机|大耳窿|高利贷|非法借贷|无抵押秒放|洗钱|裸聊|约炮|色情)/i;
+
+      const origSubmitCar = window.submitCarListing;
+      if (typeof origSubmitCar === 'function') {
+        window.submitCarListing = async function(ev) {
+          const titleV = document.getElementById('fModelTitle')?.value || '';
+          const descV = document.getElementById('fCarDesc')?.value || '';
+          const addrV = document.getElementById('fCarAddr')?.value || '';
+          const staffV = (document.getElementById('fCarStaffCode')?.value || '').trim().toUpperCase();
+          if (HIGH_RISK_CAR_RX.test(`${titleV} ${descV} ${addrV}`)) {
+            ev.preventDefault();
+            alert('⚠️ 检测到违规敏感内容，系统已自动拦截提交。');
+            return;
+          }
+          const dEl = document.getElementById('fCarDesc');
+          if (dEl && staffV && !dEl.value.includes(staffV)) {
+            dEl.value = `${dEl.value.trim()}
+🏷️ 推荐编号：${staffV}`.trim();
+          }
+          return origSubmitCar.apply(this, arguments);
+        };
+      }
+    })();
+  </script>
+
 </body>
 </html>
