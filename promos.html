@@ -15,6 +15,12 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* === V4 Promos Enhancements === */
+    body, button, input, select, textarea {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    }
+
     .glass-pill { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
     .card-elevated { transition: transform 0.16s ease, box-shadow 0.16s ease; }
     .card-elevated:active { transform: scale(0.992); }
@@ -2103,5 +2109,59 @@
     setPromoLang(currentLang);
 
   </script>
+
+  <!-- ==================== DamaJitong V4 Promos Sync & Notification Hook ==================== -->
+  <script>
+    (function() {
+      const CLAIMED_COUPONS_KEY = 'dama_claimed_coupons_v1';
+      const NOTIF_CUSTOM_KEY = 'dama_notif_custom_items_v1';
+
+      function saveClaimedCodeAndNotify(item) {
+        if (!item) return;
+        const codeStr = item.code || (item.offerBigZh || item.badgeZh || 'PROMO');
+        try {
+          const claimed = JSON.parse(localStorage.getItem(CLAIMED_COUPONS_KEY) || '[]');
+          const filtered = claimed.filter(c => c.id !== item.id);
+          filtered.unshift({
+            id: item.id,
+            code: codeStr,
+            title: item.titleZh || item.titleEn || '',
+            ts: new Date().toLocaleDateString()
+          });
+          localStorage.setItem(CLAIMED_COUPONS_KEY, JSON.stringify(filtered.slice(0, 25)));
+        } catch (_) {}
+
+        try {
+          const notifs = JSON.parse(localStorage.getItem(NOTIF_CUSTOM_KEY) || '[]');
+          const nid = 'promo-claim-' + item.id;
+          const next = notifs.filter(n => n.id !== nid);
+          next.unshift({
+            id: nid,
+            type: 'promo',
+            titleZh: `🎟️ 已领神券：${item.badgeZh || item.id}`,
+            titleEn: `🎟️ Claimed Deal: ${item.badgeEn || item.id}`,
+            titleMs: `🎟️ Baucar Ditebus: ${item.badgeMs || item.id}`,
+            bodyZh: item.perkZh || item.titleZh || '',
+            bodyEn: item.perkEn || item.titleEn || '',
+            bodyMs: item.perkMs || item.titleMs || '',
+            code: item.code || '',
+            href: '/promos.html',
+            ts: Date.now()
+          });
+          localStorage.setItem(NOTIF_CUSTOM_KEY, JSON.stringify(next.slice(0, 20)));
+        } catch (_) {}
+      }
+
+      const origTrigger = window.triggerPromo;
+      if (typeof origTrigger === 'function') {
+        window.triggerPromo = function(id) {
+          const found = Array.isArray(window.PROMO_ITEMS) ? window.PROMO_ITEMS.find(x => x.id === id) : null;
+          if (found) saveClaimedCodeAndNotify(found);
+          return origTrigger.apply(this, arguments);
+        };
+      }
+    })();
+  </script>
+
 </body>
 </html>
