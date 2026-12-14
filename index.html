@@ -1061,7 +1061,7 @@
     const OFFICIAL_WHATSAPP_NUMBER = '601125534643';
     window.DAMA_OFFICIAL_WHATSAPP = OFFICIAL_WHATSAPP_NUMBER;
 
-    const SUPABASE_URL = 'https://uhgukdqggvyaepkvlugg.supabase.co';
+    const SUPABASE_URL = 'https://auth.damajitong.com';
     const SUPABASE_ANON_KEY = 'sb_publishable_mJ6eEsaqtRcuikGbQiUEPQ_-tLIRrHU';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     window.dmjtSupabase = supabaseClient;
@@ -7066,6 +7066,70 @@ Direktori Tempatan DamaJitong
           translateVisibleCardsIfNeeded();
           return out;
         };
+      }
+
+
+      // V4 Supabase Auth Session Sync (Google OAuth / Magic Link -> Top & Profile UI)
+      function applyAuthUserToUI(user) {
+        const lang = window.currentLang || localStorage.getItem('dama_lang') || 'zh';
+        const profWelcome = document.getElementById('profileWelcome');
+        const profSub = document.getElementById('profileSub');
+        const profAvatar = document.querySelector('#profileTab > div:first-child img');
+        const sTitle = document.getElementById('v4ProfileSyncTitle');
+        const sSub = document.getElementById('v4ProfileSyncSub');
+        const sBtn = document.getElementById('v4OpenAccBtn');
+        const pcProfileBtn = document.getElementById('pcNavProfile');
+        const navProfileText = document.getElementById('navProfileText');
+
+        if (user && user.email) {
+          const meta = user.user_metadata || {};
+          const displayName = meta.full_name || meta.name || user.email.split('@')[0];
+          const avatarUrl = meta.avatar_url || meta.picture || '';
+          try {
+            localStorage.setItem(V4_SESSION_KEY, JSON.stringify({
+              email: user.email,
+              name: displayName,
+              avatar: avatarUrl,
+              provider: (user.app_metadata && user.app_metadata.provider) || 'google',
+              ts: Date.now()
+            }));
+          } catch (_) {}
+
+          if (profWelcome) profWelcome.textContent = displayName;
+          if (profSub) profSub.textContent = user.email;
+          if (profAvatar && avatarUrl) {
+            profAvatar.src = avatarUrl;
+          }
+          if (sTitle) sTitle.textContent = displayName;
+          if (sSub) sSub.textContent = lang === 'en' ? `Synced: ${user.email}` : (lang === 'ms' ? `Disegerak: ${user.email}` : `已同步账号：${user.email}`);
+          if (sBtn) sBtn.textContent = lang === 'en' ? 'Account' : (lang === 'ms' ? 'Akaun' : '已登录');
+          if (pcProfileBtn) pcProfileBtn.textContent = `👤 ${displayName.slice(0, 10)}`;
+          if (navProfileText) navProfileText.textContent = displayName.slice(0, 6);
+        } else {
+          if (profAvatar) profAvatar.src = '/icon.png?v=4';
+          if (pcProfileBtn) pcProfileBtn.textContent = lang === 'en' ? '👤 Me' : (lang === 'ms' ? '👤 Saya' : '👤 我的');
+          if (navProfileText) navProfileText.textContent = lang === 'en' ? 'Me' : (lang === 'ms' ? 'Saya' : '我的');
+        }
+      }
+
+      if (window.dmjtSupabase && window.dmjtSupabase.auth) {
+        window.dmjtSupabase.auth.getSession().then(function(res) {
+          const user = res && res.data && res.data.session ? res.data.session.user : null;
+          if (user) applyAuthUserToUI(user);
+        }).catch(function() {});
+
+        window.dmjtSupabase.auth.onAuthStateChange(function(event, session) {
+          const user = session && session.user ? session.user : null;
+          if (user) {
+            applyAuthUserToUI(user);
+            if (event === 'SIGNED_IN' && typeof showDmjtToast === 'function') {
+              const lang = window.currentLang || localStorage.getItem('dama_lang') || 'zh';
+              showDmjtToast(lang === 'en' ? `✅ Signed in as ${user.email}` : (lang === 'ms' ? `✅ Log masuk sebagai ${user.email}` : `✅ 登录成功：${user.email}`));
+            }
+          } else if (event === 'SIGNED_OUT') {
+            applyAuthUserToUI(null);
+          }
+        });
       }
 
       injectNotificationBells();
