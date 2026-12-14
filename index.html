@@ -195,6 +195,9 @@
         <a href="/travel.html" id="pcNavTravel" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl hover:bg-slate-100 transition">✈️ 机酒比价</a>
         <a href="/map.html" id="pcNavMap" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl hover:bg-slate-100 transition">🧭 出行导航</a>
         <a href="/forum.html" id="pcNavForum" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl hover:bg-slate-100 transition">💬 吹水站</a>
+        <a href="/news.html" id="pcNavNews" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl hover:bg-slate-100 transition">📰 新闻</a>
+        <button type="button" onclick="switchTab('fav')" id="pcNavFav" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl hover:bg-slate-100 transition">🔖 收藏</button>
+        <button type="button" onclick="switchTab('profile')" id="pcNavProfile" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl hover:bg-slate-100 transition">👤 我的</button>
       </nav>
 
       <div class="flex items-center gap-2 shrink-0">
@@ -4273,7 +4276,7 @@ Direktori Tempatan DamaJitong
         zh: {
           pcBrandTitle: '大马吉通', pcBrandSub: '全马本地生活 · 房产 · 二手车 · 神券与导航门户',
           pcNavHome: '🏠 首页', pcNavProp: '🏢 房屋出租', pcNavCars: '🚗 二手车', pcNavVisa: '🛂 签证陪读', pcNavBiz: '🏪 本地黄页',
-          pcNavPromos: '🎟️ 每日神券', pcNavTravel: '✈️ 机酒比价', pcNavMap: '🧭 出行导航', pcNavForum: '💬 吹水站',
+          pcNavPromos: '🎟️ 每日神券', pcNavTravel: '✈️ 机酒比价', pcNavMap: '🧭 出行导航', pcNavForum: '💬 吹水站', pcNavNews: '📰 新闻', pcNavFav: '🔖 收藏', pcNavProfile: '👤 我的',
           pcPostCta: '+ 免费发布',
           bigCardTravelTitle: '机票酒店比价', bigCardTravelSub: '直达比价 省钱出行',
           bigCardBizTitle: '商家入驻认证', bigCardBizSub: 'AI建店 地图精准曝光',
@@ -4285,7 +4288,7 @@ Direktori Tempatan DamaJitong
         en: {
           pcBrandTitle: 'DamaJitong', pcBrandSub: 'Malaysia Local Life · Property · Cars · Promos & Navigation',
           pcNavHome: '🏠 Home', pcNavProp: '🏢 Property', pcNavCars: '🚗 Used Cars', pcNavVisa: '🛂 Visa & Study', pcNavBiz: '🏪 Directory',
-          pcNavPromos: '🎟️ Promos', pcNavTravel: '✈️ Travel', pcNavMap: '🧭 Navigate', pcNavForum: '💬 Forum',
+          pcNavPromos: '🎟️ Promos', pcNavTravel: '✈️ Travel', pcNavMap: '🧭 Navigate', pcNavForum: '💬 Forum', pcNavNews: '📰 News', pcNavFav: '🔖 Saved', pcNavProfile: '👤 Me',
           pcPostCta: '+ Post Ad',
           bigCardTravelTitle: 'Flights & Hotels', bigCardTravelSub: 'Smart partner comparison',
           bigCardBizTitle: 'Merchant Center', bigCardBizSub: 'AI listing & map visibility',
@@ -4297,7 +4300,7 @@ Direktori Tempatan DamaJitong
         ms: {
           pcBrandTitle: 'DamaJitong', pcBrandSub: 'Komuniti Tempatan MY · Hartanah · Kereta · Baucar & Navigasi',
           pcNavHome: '🏠 Utama', pcNavProp: '🏢 Rumah Sewa', pcNavCars: '🚗 Kereta', pcNavVisa: '🛂 Visa & Pelajar', pcNavBiz: '🏪 Direktori',
-          pcNavPromos: '🎟️ Baucar', pcNavTravel: '✈️ Tiket & Hotel', pcNavMap: '🧭 Navigasi', pcNavForum: '💬 Forum',
+          pcNavPromos: '🎟️ Baucar', pcNavTravel: '✈️ Tiket & Hotel', pcNavMap: '🧭 Navigasi', pcNavForum: '💬 Forum', pcNavNews: '📰 Berita', pcNavFav: '🔖 Simpanan', pcNavProfile: '👤 Saya',
           pcPostCta: '+ Iklan',
           bigCardTravelTitle: 'Tiket & Hotel', bigCardTravelSub: 'Banding harga rakan rasmi',
           bigCardBizTitle: 'Pusat Peniaga', bigCardBizSub: 'Daftar kedai & paparan peta',
@@ -6854,20 +6857,33 @@ Direktori Tempatan DamaJitong
       }
 
       window.loginWithV4Provider = async function(provider) {
+        const lang = window.currentLang || localStorage.getItem('dama_lang') || 'zh';
+        const provLabel = provider === 'apple' ? 'Apple ID' : 'Google';
+        // Check if OAuth provider is enabled in Supabase before redirecting so user never hits a raw JSON error page
         if (window.dmjtSupabase?.auth?.signInWithOAuth) {
           try {
-            const { error } = await window.dmjtSupabase.auth.signInWithOAuth({
+            const { data, error } = await window.dmjtSupabase.auth.signInWithOAuth({
               provider,
-              options: { redirectTo: window.location.origin + '/' }
+              options: { redirectTo: window.location.origin + '/', skipBrowserRedirect: true }
             });
-            if (!error) return;
+            if (!error && data && data.url) {
+              window.location.href = data.url;
+              return;
+            }
           } catch (_) {}
         }
-        const nick = prompt(provider === 'apple' ? 'Apple ID / Email:' : 'Google Account / Email:');
-        if (nick && nick.includes('@')) {
-          localStorage.setItem(V4_SESSION_KEY, JSON.stringify({ email: nick.trim(), provider, ts: Date.now() }));
-          openV4AccountModal();
+        const msg = lang === 'en'
+          ? `${provLabel} sign-in is being configured. Please use Email verification below or continue as Guest.`
+          : (lang === 'ms'
+              ? `Log masuk ${provLabel} sedang dikonfigurasi. Sila guna e-mel di bawah atau teruskan sebagai Pelawat.`
+              : `${provLabel} 快捷登录正在配置中，暂未开放跳转；请直接在下方输入邮箱接收登录链接/验证码，或免登录继续使用。`);
+        if (typeof showDmjtToast === 'function') {
+          showDmjtToast(msg);
+        } else {
+          alert(msg);
         }
+        const emailInp = document.getElementById('v4LoginEmailInput');
+        if (emailInp) emailInp.focus();
       };
 
       window.sendV4EmailMagicLink = async function() {
