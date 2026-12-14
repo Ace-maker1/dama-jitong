@@ -2,7 +2,7 @@
    大马吉通 (DaMaJitong MY) Supabase 核心接口 & 公共工具 api.js
    ========================================================= */
 const DMJT_CONFIG = {
-  SUPABASE_URL: 'https://uhgukdqggvyaepkvlugg.supabase.co',
+  SUPABASE_URL: 'https://auth.damajitong.com',
   SUPABASE_ANON_KEY: 'sb_publishable_mJ6eEsaqtRcuikGbQiUEPQ_-tLIRrHU'
 };
 
