@@ -191,6 +191,13 @@
       </div>
       <p id="mSub" class="text-[11px] text-slate-500">支持代理自行入驻或收录合规咨询机构，上线后陪读家长可直接通过 WhatsApp 联系。</p>
       <form onsubmit="submitVisaAgent(event)" class="space-y-2.5 text-xs">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label id="mLblPhoto" class="block font-bold text-slate-700">上传门店 / 名片 / 资质照片（最多 4 张，首张为封面）</label>
+            <span id="vPhotoBadge" class="text-[10px] font-black text-violet-700 bg-violet-50 px-2 py-0.5 rounded-full">0 / 4</span>
+          </div>
+          <div id="vPhotoGrid" class="grid grid-cols-4 gap-2"></div>
+        </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label id="mLblCity" class="block font-bold text-slate-700 mb-1">所在州属 *</label>
@@ -533,6 +540,13 @@
         cross4Sub: '24小时免费查政策',
         footerDisclaimer: '⚠️ 安全提醒：大马吉通仅提供本地信息收录与直连服务，办理签证及居留准证前请核验代理机构 SSM 资质，切勿向个人账户转无收据大额款项。',
         mTitle: '🛂 录入 / 入驻签证与陪读代理',
+        mLblPhoto: '上传门店 / 名片 / 资质照片（最多 4 张，首张为封面）',
+        mAddPhoto: '添加照片',
+        mCoverTag: '封面',
+        mUploadingPhoto: '⏳ 正在压缩上传照片...',
+        mSavingCloud: '⏳ 正在生成三语并提交上线...',
+        mInvalidPhone: '请输入有效的马来西亚联系电话或 WhatsApp 号码',
+        mSuccessMsg: '✅ 已提交上线！',
         mSub: '支持代理自行入驻或收录合规咨询机构，上线后陪读家长可直接通过 WhatsApp 联系。',
         mLblCity: '所在州属 *',
         mLblType: '主打业务 *',
@@ -601,6 +615,13 @@
         cross4Sub: '24/7 free policy guide',
         footerDisclaimer: '⚠️ Safety Notice: DamaJitong provides local directory search and direct links only. Always verify agency SSM credentials before transferring deposits.',
         mTitle: '🛂 Add / Register Visa & Study Agency',
+        mLblPhoto: 'Upload Storefront / Card / License Photos (Up to 4, 1st is Cover)',
+        mAddPhoto: 'Add Photo',
+        mCoverTag: 'COVER',
+        mUploadingPhoto: '⏳ Compressing & uploading photos...',
+        mSavingCloud: '⏳ Generating trilingual & publishing...',
+        mInvalidPhone: 'Please enter a valid Malaysia phone or WhatsApp number',
+        mSuccessMsg: '✅ Published successfully!',
         mSub: 'Add a compliant visa consultant or agency so parents can contact directly via WhatsApp.',
         mLblCity: 'State *',
         mLblType: 'Primary Service *',
@@ -669,6 +690,13 @@
         cross4Sub: 'Panduan percuma 24 jam',
         footerDisclaimer: '⚠️ Peringatan: DamaJitong hanya menyediakan direktori carian tempatan. Sila semak pendaftaran SSM agensi sebelum membuat sebarang bayaran.',
         mTitle: '🛂 Daftar / Tambah Agensi Visa & Pelajar',
+        mLblPhoto: 'Muat Naik Gambar Kedai / Kad Nama / Lesen (Maks 4, Pertama Kulit)',
+        mAddPhoto: 'Tambah',
+        mCoverTag: 'KULIT',
+        mUploadingPhoto: '⏳ Memampat & memuat naik gambar...',
+        mSavingCloud: '⏳ Menjana 3 bahasa & menerbitkan...',
+        mInvalidPhone: 'Sila masukkan nombor telefon atau WhatsApp Malaysia yang sah',
+        mSuccessMsg: '✅ Berjaya diterbitkan!',
         mSub: 'Tambah perunding atau agensi visa sah supaya ibu bapa boleh hubungi terus melalui WhatsApp.',
         mLblCity: 'Negeri *',
         mLblType: 'Perkhidmatan Utama *',
@@ -889,6 +917,8 @@
       if (document.getElementById('vFormDesc')) document.getElementById('vFormDesc').placeholder = t.mPhDesc;
       document.getElementById('vFormSubmitBtn').textContent = t.mSubmit;
 
+      if (document.getElementById('mLblPhoto')) document.getElementById('mLblPhoto').textContent = t.mLblPhoto;
+      renderVisaPhotoGrid();
       populateFormSelects();
       populateVisaCityDropdown();
       renderVisaTypePills();
@@ -1251,8 +1281,93 @@
       setTimeout(autoTranslateVisibleVisaCards, 120);
     }
 
+    const MAX_VISA_PHOTOS = 4;
+    let visaPhotoItems = [];
+
+    function readVisaFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => resolve(ev.target.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function compressVisaImage(file, maxWidth = 1080, quality = 0.8) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (e) => {
+          const img = new Image();
+          img.src = e.target.result;
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            canvas.toBlob((blob) => resolve(blob), 'image/jpeg', quality);
+          };
+        };
+      });
+    }
+
+    function renderVisaPhotoGrid() {
+      const grid = document.getElementById('vPhotoGrid');
+      const badge = document.getElementById('vPhotoBadge');
+      const t = VISA_I18N[currentLang] || VISA_I18N.zh;
+      if (!grid) return;
+      if (badge) badge.textContent = `${visaPhotoItems.length} / ${MAX_VISA_PHOTOS}`;
+
+      const cards = visaPhotoItems.map((item, idx) => `
+        <div class="relative aspect-square rounded-2xl overflow-hidden border ${idx === 0 ? 'border-2 border-violet-600' : 'border-slate-200'} bg-slate-100">
+          <img src="${item.dataUrl}" class="w-full h-full object-cover" />
+          ${idx === 0 ? `<span class="absolute top-1 left-1 bg-violet-700 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full">${t.mCoverTag}</span>` : ''}
+          <button type="button" onclick="removeVisaPhoto(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-[10px] font-bold flex items-center justify-center">✕</button>
+        </div>
+      `).join('');
+
+      const addTile = visaPhotoItems.length < MAX_VISA_PHOTOS ? `
+        <label class="relative flex flex-col items-center justify-center aspect-square border-2 border-dashed border-slate-300 rounded-2xl bg-slate-50 hover:bg-violet-50/60 hover:border-violet-400 transition cursor-pointer overflow-hidden">
+          <span class="text-xl mb-0.5">📷</span>
+          <span class="text-[10px] font-bold text-slate-500 px-1 text-center leading-tight">${t.mAddPhoto}</span>
+          <input type="file" accept="image/*" multiple onchange="previewVisaImages(event)" class="hidden" />
+        </label>
+      ` : '';
+
+      grid.innerHTML = cards + addTile;
+    }
+
+    async function previewVisaImages(event) {
+      const files = Array.from(event.target.files || []);
+      event.target.value = '';
+      if (!files.length) return;
+      const remain = MAX_VISA_PHOTOS - visaPhotoItems.length;
+      if (remain <= 0) return;
+
+      for (const f of files.slice(0, remain)) {
+        try {
+          const dataUrl = await readVisaFileAsDataUrl(f);
+          visaPhotoItems.push({ file: f, dataUrl });
+        } catch (_) {}
+      }
+      renderVisaPhotoGrid();
+    }
+
+    function removeVisaPhoto(idx) {
+      visaPhotoItems.splice(idx, 1);
+      renderVisaPhotoGrid();
+    }
+
     function openVisaSubmitModal() {
       populateFormSelects();
+      renderVisaPhotoGrid();
       document.getElementById('visaSubmitModal')?.classList.remove('hidden');
     }
     function closeVisaSubmitModal() {
@@ -1261,54 +1376,94 @@
 
     async function submitVisaAgent(e) {
       e.preventDefault();
+      const t = VISA_I18N[currentLang] || VISA_I18N.zh;
       const btn = document.getElementById('vFormSubmitBtn');
       const city = document.getElementById('vFormCity').value;
       const vType = document.getElementById('vFormType').value;
       const name = document.getElementById('vFormName').value.trim();
       const rawPhone = document.getElementById('vFormPhone').value.trim();
-      const price = document.getElementById('vFormPrice').value.trim() || '免费评估 · 透明报价';
+      const price = document.getElementById('vFormPrice').value.trim() || t.defaultPrice;
       const addr = document.getElementById('vFormAddr').value.trim();
       const desc = document.getElementById('vFormDesc').value.trim();
 
       const digits = normalizePhone(rawPhone);
       if (!digits || digits.length < 9) {
-        alert('请输入有效的马来西亚联系电话或 WhatsApp 号码');
+        alert(t.mInvalidPhone);
         return;
       }
 
       btn.disabled = true;
-      btn.textContent = '...';
+      const uploadedUrls = [];
 
-      const fullTitle = `【签证办理】${name}（${vType}）`;
-      const fullDesc = [
+      if (visaPhotoItems.length > 0) {
+        btn.textContent = t.mUploadingPhoto;
+        try {
+          for (const item of visaPhotoItems) {
+            const compressedBlob = await compressVisaImage(item.file);
+            const fileName = `visa_${Date.now()}_${Math.random().toString(36).substring(2, 8)}.jpg`;
+            const { error: upErr } = await supabaseClient.storage
+              .from('images')
+              .upload(fileName, compressedBlob, { contentType: 'image/jpeg' });
+            if (upErr) throw upErr;
+            const { data: urlData } = supabaseClient.storage
+              .from('images')
+              .getPublicUrl(fileName);
+            if (urlData?.publicUrl) uploadedUrls.push(urlData.publicUrl);
+          }
+        } catch (err) {
+          alert('Upload Error: ' + err.message);
+          btn.disabled = false;
+          btn.textContent = t.mSubmit;
+          return;
+        }
+      }
+
+      btn.textContent = t.mSavingCloud;
+
+      const baseDescZh = [
         addr ? `📍 地址：${addr}` : '',
         `🛂 业务范围：${vType}`,
         desc || '提供马来西亚陪读签、学生签、MM2H及文件公证双认证一对一咨询服务。'
       ].filter(Boolean).join('\n');
 
+      const [nameZh, nameEn, nameMs, descEnTr, descMsTr, priceEnTr, priceMsTr] = await Promise.all([
+        translateVisaText(name, 'zh'),
+        translateVisaText(name, 'en'),
+        translateVisaText(name, 'ms'),
+        translateVisaText(baseDescZh, 'en'),
+        translateVisaText(baseDescZh, 'ms'),
+        translateVisaText(price, 'en'),
+        translateVisaText(price, 'ms')
+      ]);
+
+      const imgsTag = uploadedUrls.length > 1 ? `\n[[IMGS:${JSON.stringify(uploadedUrls)}]]` : '';
+      const finalTitleZh = `【签证办理】${nameZh || name}（${vType}）`;
+      const finalTitleEn = `[Visa Service] ${nameEn || name} (${vType})`;
+      const finalTitleMs = `[Perkhidmatan Visa] ${nameMs || name} (${vType})`;
+
       const payload = {
         category: '本地优惠',
         city,
-        title: fullTitle,
-        title_zh: fullTitle,
-        title_en: `[Visa Service] ${name} (${vType})`,
-        title_ms: `[Perkhidmatan Visa] ${name} (${vType})`,
+        title: finalTitleZh,
+        title_zh: finalTitleZh,
+        title_en: finalTitleEn,
+        title_ms: finalTitleMs,
         price,
         price_zh: price,
-        price_en: price,
-        price_ms: price,
+        price_en: priceEnTr || price,
+        price_ms: priceMsTr || price,
         whatsapp: digits,
-        description: fullDesc,
-        desc_zh: fullDesc,
-        desc_en: fullDesc,
-        desc_ms: fullDesc,
-        image_url: null,
+        description: baseDescZh + imgsTag,
+        desc_zh: baseDescZh + imgsTag,
+        desc_en: (descEnTr || baseDescZh) + imgsTag,
+        desc_ms: (descMsTr || baseDescZh) + imgsTag,
+        image_url: uploadedUrls[0] || null,
         is_pinned: false
       };
 
       const { data, error } = await supabaseClient.from('posts').insert([payload]).select('*');
       btn.disabled = false;
-      btn.textContent = VISA_I18N[currentLang].mSubmit;
+      btn.textContent = t.mSubmit;
 
       if (error) {
         alert('Error: ' + error.message);
@@ -1318,9 +1473,11 @@
       if (data && data[0]) {
         cloudVisaPosts.unshift(data[0]);
       }
+      visaPhotoItems = [];
+      e.target.reset();
       closeVisaSubmitModal();
       renderVisaListings();
-      alert('✅ 已提交上线！');
+      alert(t.mSuccessMsg);
     }
 
     setVisaLang(currentLang);
