@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN" translate="no" class="notranslate">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="google" content="notranslate">
+  <title>TNG 0.5% 手续费与回扣计算器 | Kalkulator Caj MDR TNG - 大马吉通</title>
+  <meta name="description" content="大马吉通 TNG eWallet 2027年1月1日 0.5% 商家手续费（MDR）在线计算器与避坑指南：一键测算月收款手续费、RM4,000 次月全额回扣规则及消费者防多收提醒。">
+  <link rel="icon" type="image/png" href="/icon.png?v=4">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f6f8; color: #0f172a; }
+    .num-tabular { font-variant-numeric: tabular-nums; }
+  </style>
+  <script>
+    (function(){ var l = localStorage.getItem('dama_lang') || 'zh'; document.documentElement.setAttribute('lang', l === 'ms' ? 'ms' : (l === 'en' ? 'en' : 'zh-CN')); })();
+  </script>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-gradient-to-r from-blue-800 via-blue-700 to-sky-600 text-white px-4 py-4 shadow-md">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="/" id="backBtn" class="bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-full text-xs font-black shrink-0">← 首页</a>
+        <h1 id="hdTitle" class="font-black text-base sm:text-xl truncate">💳 TNG 0.5% 手续费与回扣计算器</h1>
+      </div>
+      <div class="flex items-center bg-black/20 rounded-full p-0.5 text-[10px] font-bold shrink-0">
+        <button type="button" onclick="setLang('zh')" id="lang-zh" class="px-2.5 py-1 rounded-full bg-white text-blue-700">CN</button>
+        <button type="button" onclick="setLang('en')" id="lang-en" class="px-2.5 py-1 rounded-full text-white">EN</button>
+        <button type="button" onclick="setLang('ms')" id="lang-ms" class="px-2.5 py-1 rounded-full text-white">BM</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3 py-4 space-y-4">
+    <!-- 顶部一句话真相横幅 -->
+    <section class="rounded-2xl bg-amber-50 border-2 border-amber-300 p-3.5 sm:p-4 flex items-start gap-3">
+      <span class="text-2xl shrink-0">📢</span>
+      <div class="min-w-0 flex-1">
+        <div id="bannerTitle" class="font-black text-xs sm:text-sm text-amber-950">
+          2027年1月1日起生效：向「商家」征收 0.5% MDR，顾客扫 QR 照付原价！
+        </div>
+        <p id="bannerSub" class="text-[11px] sm:text-xs text-amber-900/90 mt-1 leading-relaxed">
+          单月累计 TNG 扫码收款 ≤ RM4,000 的商家，当月扣除的 0.5% 将在次月 20 号前获得 100% 全额回扣；超过 RM4,000 则按整月收款额承担 0.5%。
+        </p>
+      </div>
+    </section>
+
+    <!-- 互动计算器卡片 -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="calcHeading" class="font-black text-base text-slate-900">🧮 输入预计月收款，秒算扣多少 & 有无回扣</h2>
+        <button type="button" onclick="sharePage()" id="shareBtn" class="text-xs font-black bg-blue-50 hover:bg-blue-100 text-blue-700 px-3 py-1.5 rounded-xl shrink-0 transition">
+          📤 分享计算器
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <label id="inputLabel" for="monthlySales" class="block text-xs font-bold text-slate-700">
+          每月通过 TNG QR 预计收款总额（RM）：
+        </label>
+        <div class="flex items-center gap-2">
+          <span class="text-base font-black text-slate-500">RM</span>
+          <input id="monthlySales" type="number" min="0" step="100" value="4500" oninput="calcFee()"
+                 class="flex-1 bg-slate-100 rounded-xl px-3.5 py-2.5 text-lg font-black text-slate-900 num-tabular outline-none focus:bg-white focus:ring-2 focus:ring-blue-600/30">
+        </div>
+        <div class="flex flex-wrap gap-1.5 pt-1 text-[11px] font-bold">
+          <button type="button" onclick="setPreset(2500)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700">RM 2,500</button>
+          <button type="button" onclick="setPreset(4000)" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200">RM 4,000（回扣临界点）</button>
+          <button type="button" onclick="setPreset(6000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700">RM 6,000</button>
+          <button type="button" onclick="setPreset(15000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700">RM 15,000</button>
+          <button type="button" onclick="setPreset(30000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700">RM 30,000</button>
+        </div>
+      </div>
+
+      <!-- 4格测算结果 -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+        <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
+          <div id="lblGrossFee" class="text-[11px] font-bold text-slate-500">账面 0.5% 手续费</div>
+          <div id="valGrossFee" class="text-lg font-black text-slate-900 num-tabular mt-0.5">RM 22.50</div>
+        </div>
+        <div class="rounded-xl bg-emerald-50/80 border border-emerald-200 p-3">
+          <div id="lblRebate" class="text-[11px] font-bold text-emerald-800">次月预计回扣</div>
+          <div id="valRebate" class="text-lg font-black text-emerald-700 num-tabular mt-0.5">RM 0.00</div>
+        </div>
+        <div class="rounded-xl bg-rose-50/80 border border-rose-200 p-3">
+          <div id="lblNetMonthly" class="text-[11px] font-bold text-rose-800">实际净承担 / 月</div>
+          <div id="valNetMonthly" class="text-lg font-black text-rose-600 num-tabular mt-0.5">RM 22.50</div>
+        </div>
+        <div class="rounded-xl bg-amber-50/80 border border-amber-200 p-3">
+          <div id="lblNetYearly" class="text-[11px] font-bold text-amber-900">按此估算全年成本</div>
+          <div id="valNetYearly" class="text-lg font-black text-amber-800 num-tabular mt-0.5">RM 270.00</div>
+        </div>
+      </div>
+
+      <div id="resultAdvice" class="rounded-xl bg-blue-50/70 border border-blue-200 px-3.5 py-2.5 text-xs text-blue-950 font-semibold leading-relaxed"></div>
+    </section>
+
+    <!-- 3 张核心避坑与常见问题卡片 -->
+    <section id="faqCardsWrap" class="grid grid-cols-1 md:grid-cols-3 gap-3"></section>
+
+    <!-- 商家引流转化横幅（无缝导流回大马吉通黄页与补贴中心） -->
+    <section class="rounded-2xl bg-gradient-to-r from-red-600 via-rose-600 to-orange-500 text-white p-4 sm:p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="space-y-1">
+        <div id="ctaTitle" class="font-black text-base">🏪 小本生意更要精打细算！免费入驻大马吉通多拉客</div>
+        <p id="ctaSub" class="text-xs text-white/90">免费登录全马本地黄页，支持一键地图导航到店与 WhatsApp 接单，零抽成增加客源。</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="/merchant.html" id="ctaBtnMerchant" class="bg-white text-red-600 hover:bg-amber-50 font-black text-xs px-3.5 py-2.5 rounded-xl shadow-xs transition">
+          免费入驻黄页 ›
+        </a>
+        <a href="/subsidies.html" id="ctaBtnSubsidy" class="bg-black/25 hover:bg-black/35 text-white font-bold text-xs px-3 py-2.5 rounded-xl transition">
+          政府补贴指南 ›
+        </a>
+      </div>
+    </section>
+
+    <p id="noteTxt" class="text-[11px] text-slate-500 text-center pb-6">
+      测算结果基于 TNG eWallet 公布的 0.5% MDR 费率及单月 RM4,000 豁免回扣规则（不含额外金融税费，NGO 及宗教场所按官方核准豁免），仅供参考。
+    </p>
+  </main>
+
+  <div id="toastBox" class="fixed top-16 inset-x-0 z-50 flex justify-center pointer-events-none px-4">
+    <div id="toastMsg" class="hidden bg-slate-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl"></div>
+  </div>
+
+  <script>
+    let lang = localStorage.getItem('dama_lang') || 'zh';
+
+    const TEXT = {
+      zh: {
+        back: '← 首页',
+        hd: '💳 TNG 0.5% 手续费与回扣计算器',
+        bannerT: '2027年1月1日起生效：向「商家」征收 0.5% MDR，顾客扫 QR 照付原价！',
+        bannerS: '单月累计 TNG 扫码收款 ≤ RM4,000 的商家，当月扣除的 0.5% 将在次月 20 号前获得 100% 全额回扣；超过 RM4,000 则按整月收款额承担 0.5%。',
+        calcH: '🧮 输入预计月收款，秒算扣多少 & 有无回扣',
+        share: '📤 分享计算器',
+        copied: '✅ 已复制链接，可直接发到商家群或好友！',
+        inpLbl: '每月通过 TNG QR 预计收款总额（RM）：',
+        gFee: '账面 0.5% 手续费',
+        rebate: '次月预计回扣',
+        netM: '实际净承担 / 月',
+        netY: '按此估算全年成本',
+        advZero: '当前为 RM 0 收款，无任何手续费。',
+        advEligible: (s, f) => `✅ 恭喜！月收 RM ${s.toLocaleString()} 未超过 RM 4,000 门槛：当月先扣 RM ${f.toFixed(2)}，次月 20 号前将 100% 全额退回，实际净手续费为 RM 0！`,
+        advOver: (s, f, y) => `⚠️ 月收 RM ${s.toLocaleString()} 已超过 RM 4,000：不享回扣，整月需承担 0.5% 即 RM ${f.toFixed(2)}/月（一年约 RM ${y.toFixed(2)}）。提醒：不可在账单上向顾客额外加收附加费。`,
+        ctaT: '🏪 小本生意更要精打细算！免费入驻大马吉通多拉客',
+        ctaS: '免费登录全马本地黄页，支持一键地图导航到店与 WhatsApp 接单，零抽成增加客源。',
+        ctaBtnM: '免费入驻黄页 ›',
+        ctaBtnS: '政府补贴指南 ›',
+        note: '测算结果基于 TNG eWallet 公布的 0.5% MDR 费率及单月 RM4,000 豁免回扣规则（不含额外金融税费，NGO 及宗教场所按官方核准豁免），仅供参考。',
+        cards: [
+          {
+            icon: '🛒',
+            title: '顾客去吃喝购物会被多收 0.5% 吗？',
+            body: '不会！0.5% 是商家收款成本，支付规定严禁商家把电子钱包手续费转嫁或加在顾客账单上。如遇违规加收，可保留收据向官方投诉。'
+          },
+          {
+            icon: '🔄',
+            title: 'RM 4,000 回扣是直接不扣，还是先扣后退？',
+            body: '先扣后退！交易入账时会先按 0.5% 扣除，只要整个自然月累计 TNG 收款不超过 RM 4,000，系统会在次月 20 号前（遇周末顺延）把全额退回账户。'
+          },
+          {
+            icon: '💡',
+            title: '小贩与门市老板怎么应对最划算？',
+            body: '1）小摊贩月收在 RM4,000 以内基本零成本，放心继续用；2）高流水门市可合理支持现金/银行转账分流，同时入驻大马吉通黄页提高到店客流。'
+          }
+        ]
+      },
+      en: {
+        back: '← Home',
+        hd: '💳 TNG 0.5% MDR Fee & Rebate Calculator',
+        bannerT: 'Effective 1 Jan 2027: 0.5% MDR applies to MERCHANTS — customers still pay exact menu price!',
+        bannerS: 'Merchants with monthly TNG QR sales ≤ RM4,000 get a 100% rebate of the 0.5% fee by the 20th of the next month. Above RM4,000, the 0.5% fee applies to total monthly sales.',
+        calcH: '🧮 Estimate Your Monthly Fee & Rebate',
+        share: '📤 Share Tool',
+        copied: '✅ Link copied! Share it with friends or business groups.',
+        inpLbl: 'Estimated Monthly TNG QR Sales (RM):',
+        gFee: 'Gross 0.5% MDR',
+        rebate: 'Next-Month Rebate',
+        netM: 'Net Cost / Month',
+        netY: 'Est. Annual Cost',
+        advZero: 'Enter your monthly sales above to calculate.',
+        advEligible: (s, f) => `✅ Eligible for 100% Rebate! Monthly sales of RM ${s.toLocaleString()} are within the RM 4,000 cap: RM ${f.toFixed(2)} is deducted first and fully refunded by the 20th of next month (Net cost: RM 0).`,
+        advOver: (s, f, y) => `⚠️ Above RM 4,000 Cap: Monthly sales of RM ${s.toLocaleString()} do not qualify for the rebate. Net MDR cost is RM ${f.toFixed(2)}/month (~RM ${y.toFixed(2)}/year). Note: Surcharging customers is prohibited.`,
+        ctaT: '🏪 Grow Your Local Shop with Zero Commission on DamaJitong',
+        ctaS: 'List your shop on Malaysia’s trilingual directory with map navigation & direct WhatsApp leads.',
+        ctaBtnM: 'List Shop Free ›',
+        ctaBtnS: 'Gov Aid Guide ›',
+        note: 'Calculated using TNG eWallet’s 0.5% MDR rate and RM4,000 monthly rebate threshold (excluding applicable taxes; approved NGOs & religious bodies are exempted). For reference only.',
+        cards: [
+          {
+            icon: '🛒',
+            title: 'Will customers pay 0.5% extra when scanning?',
+            body: 'No. The 0.5% MDR is a merchant fee. Payment rules prohibit merchants from passing eWallet surcharges onto customers.'
+          },
+          {
+            icon: '🔄',
+            title: 'How does the RM 4,000 rebate work?',
+            body: 'The 0.5% fee is deducted per settlement, and if total monthly TNG QR sales stay ≤ RM 4,000, the full amount is rebated by the 20th of the following month.'
+          },
+          {
+            icon: '💡',
+            title: 'Practical tips for hawkers & retail shops',
+            body: '1) Micro-stalls under RM4,000/month still enjoy RM 0 net fee; 2) Higher-volume shops can offer multi-payment options and list on DamaJitong to boost foot traffic.'
+          }
+        ]
+      },
+      ms: {
+        back: '← Utama',
+        hd: '💳 Kalkulator Caj MDR 0.5% & Rebat TNG',
+        bannerT: 'Berkuat kuasa 1 Jan 2027: Caj 0.5% dikenakan kepada PENIAGA — pelanggan bayar harga asal!',
+        bannerS: 'Peniaga dengan jualan QR TNG bulanan ≤ RM4,000 layak menerima rebat 100% sebelum 20 haribulan bulan berikutnya. Melebihi RM4,000, caj 0.5% dikenakan atas jumlah jualan.',
+        calcH: '🧮 Kira Caj Bulanan & Kelayakan Rebat',
+        share: '📤 Kongsi',
+        copied: '✅ Pautan disalin! Kongsikan kepada rakan & peniaga.',
+        inpLbl: 'Anggaran Jualan QR TNG Bulanan (RM):',
+        gFee: 'Caj Kasar 0.5%',
+        rebate: 'Rebat Bulan Depan',
+        netM: 'Kos Bersih / Bulan',
+        netY: 'Anggaran Setahun',
+        advZero: 'Masukkan anggaran jualan bulanan anda di atas.',
+        advEligible: (s, f) => `✅ Layak Rebat 100%! Jualan RM ${s.toLocaleString()} tidak melebihi had RM 4,000: RM ${f.toFixed(2)} ditolak dahulu dan dipulangkan sepenuhnya sebelum 20hb bulan depan (Kos bersih: RM 0).`,
+        advOver: (s, f, y) => `⚠️ Melebihi Had RM 4,000: Jualan RM ${s.toLocaleString()} tidak layak menerima rebat. Kos bersih MDR ialah RM ${f.toFixed(2)}/bulan (~RM ${y.toFixed(2)}/tahun). Peniaga dilarang mengenakan caj tambahan kepada pelanggan.`,
+        ctaT: '🏪 Tingkatkan Pelanggan Kedai Anda Secara Percuma di DamaJitong',
+        ctaS: 'Senaraikan perniagaan anda dalam direktori 3 bahasa dengan navigasi peta & WhatsApp terus tanpa komisen.',
+        ctaBtnM: 'Daftar Kedai ›',
+        ctaBtnS: 'Bantuan Kerajaan ›',
+        note: 'Pengiraan berdasarkan kadar MDR 0.5% TNG eWallet dan had rebat bulanan RM4,000 (tidak termasuk cukai berkaitan; NGO & rumah ibadat berdaftar dikecualikan). Untuk rujukan sahaja.',
+        cards: [
+          {
+            icon: '🛒',
+            title: 'Adakah pelanggan perlu bayar lebih 0.5%?',
+            body: 'Tidak. Caj 0.5% adalah caj peniaga dan peniaga dilarang mengenakan surcaj eWallet kepada pelanggan.'
+          },
+          {
+            icon: '🔄',
+            title: 'Bagaimana rebat RM 4,000 dikreditkan?',
+            body: 'Caj 0.5% ditolak dahulu dan jika jumlah jualan bulanan ≤ RM 4,000, rebat penuh dikreditkan sebelum 20hb bulan berikutnya.'
+          },
+          {
+            icon: '💡',
+            title: 'Tip praktikal untuk penjaja & kedai',
+            body: '1) Penjaja kecil bawah RM4,000/bulan kekal RM 0 kos bersih; 2) Kedai jualan tinggi boleh sediakan pelbagai pilihan bayaran & daftar di DamaJitong untuk tarik lebih ramai pelanggan.'
+          }
+        ]
+      }
+    };
+
+    function setPreset(v) {
+      document.getElementById('monthlySales').value = v;
+      calcFee();
+    }
+
+    function calcFee() {
+      const t = TEXT[lang] || TEXT.zh;
+      const sales = Math.max(0, Number(document.getElementById('monthlySales').value || 0));
+      const gross = sales * 0.005;
+      const eligible = sales > 0 && sales <= 4000;
+      const rebate = eligible ? gross : 0;
+      const netM = gross - rebate;
+      const netY = netM * 12;
+
+      document.getElementById('valGrossFee').textContent = 'RM ' + gross.toFixed(2);
+      document.getElementById('valRebate').textContent = 'RM ' + rebate.toFixed(2);
+      document.getElementById('valNetMonthly').textContent = 'RM ' + netM.toFixed(2);
+      document.getElementById('valNetYearly').textContent = 'RM ' + netY.toFixed(2);
+
+      const advEl = document.getElementById('resultAdvice');
+      if (sales === 0) {
+        advEl.textContent = t.advZero;
+      } else if (eligible) {
+        advEl.textContent = t.advEligible(sales, gross);
+      } else {
+        advEl.textContent = t.advOver(sales, netM, netY);
+      }
+    }
+
+    function setLang(l) {
+      lang = l;
+      localStorage.setItem('dama_lang', l);
+      document.documentElement.setAttribute('lang', l === 'ms' ? 'ms' : (l === 'en' ? 'en' : 'zh-CN'));
+      ['zh', 'en', 'ms'].forEach(k => {
+        const b = document.getElementById('lang-' + k);
+        b.className = k === l ? 'px-2.5 py-1 rounded-full bg-white text-blue-700' : 'px-2.5 py-1 rounded-full text-white';
+      });
+      const t = TEXT[l] || TEXT.zh;
+      document.getElementById('backBtn').textContent = t.back;
+      document.getElementById('hdTitle').textContent = t.hd;
+      document.getElementById('bannerTitle').textContent = t.bannerT;
+      document.getElementById('bannerSub').textContent = t.bannerS;
+      document.getElementById('calcHeading').textContent = t.calcH;
+      document.getElementById('shareBtn').textContent = t.share;
+      document.getElementById('inputLabel').textContent = t.inpLbl;
+      document.getElementById('lblGrossFee').textContent = t.gFee;
+      document.getElementById('lblRebate').textContent = t.rebate;
+      document.getElementById('lblNetMonthly').textContent = t.netM;
+      document.getElementById('lblNetYearly').textContent = t.netY;
+      document.getElementById('ctaTitle').textContent = t.ctaT;
+      document.getElementById('ctaSub').textContent = t.ctaS;
+      document.getElementById('ctaBtnMerchant').textContent = t.ctaBtnM;
+      document.getElementById('ctaBtnSubsidy').textContent = t.ctaBtnS;
+      document.getElementById('noteTxt').textContent = t.note;
+
+      document.getElementById('faqCardsWrap').innerHTML = t.cards.map(c => `
+        <article class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-1.5">
+          <div class="text-xl">${c.icon}</div>
+          <h3 class="font-black text-sm text-slate-900 leading-snug">${c.title}</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">${c.body}</p>
+        </article>
+      `).join('');
+
+      calcFee();
+    }
+
+    function sharePage() {
+      const t = TEXT[lang] || TEXT.zh;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(window.location.href).catch(() => {});
+      }
+      const box = document.getElementById('toastMsg');
+      box.textContent = t.copied;
+      box.classList.remove('hidden');
+      clearTimeout(window._tngToast);
+      window._tngToast = setTimeout(() => box.classList.add('hidden'), 2400);
+    }
+
+    setLang(lang);
+  </script>
+</body>
+</html>
