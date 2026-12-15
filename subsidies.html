@@ -20,7 +20,7 @@
   <header class="bg-gradient-to-r from-red-600 via-rose-600 to-orange-500 text-white px-4 py-4 shadow-md">
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
-        <a href="/" class="bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-full text-xs font-black shrink-0">← 首页</a>
+        <a href="/" id="backBtn" class="bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-full text-xs font-black shrink-0">← 首页</a>
         <h1 id="hdTitle" class="font-black text-base sm:text-xl truncate">🇲🇾 全马政府补贴与援助卡片</h1>
       </div>
       <div class="flex items-center bg-black/20 rounded-full p-0.5 text-[10px] font-bold shrink-0">
@@ -134,10 +134,12 @@
     function setLang(l) {
       lang = l;
       localStorage.setItem('dama_lang', l);
+      document.documentElement.setAttribute('lang', l === 'ms' ? 'ms' : (l === 'en' ? 'en' : 'zh-CN'));
       ['zh', 'en', 'ms'].forEach(k => {
         const b = document.getElementById('lang-' + k);
         b.className = k === l ? 'px-2.5 py-1 rounded-full bg-white text-red-600' : 'px-2.5 py-1 rounded-full text-white';
       });
+      document.getElementById('backBtn').textContent = l === 'en' ? '← Home' : (l === 'ms' ? '← Utama' : '← 首页');
       document.getElementById('hdTitle').textContent = l === 'en' ? '🇲🇾 MY Government Aid Cards' : (l === 'ms' ? '🇲🇾 Kad Bantuan Kerajaan MY' : '🇲🇾 全马政府补贴与援助卡片');
       document.getElementById('qInput').placeholder = l === 'en' ? 'Search SARA, STR, diesel, school, MyKasih...' : (l === 'ms' ? 'Cari SARA, STR, diesel, sekolah, MyKasih...' : '搜 SARA / STR / 柴油 / 开学 / MyKasih...');
       document.getElementById('appBoxTitle').textContent = l === 'en' ? '📲 Official Portals & Apps' : (l === 'ms' ? '📲 Portal Rasmi & Aplikasi' : '📲 官方查询入口与指定 App 下载');
