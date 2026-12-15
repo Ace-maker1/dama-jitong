@@ -21,7 +21,7 @@
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <a href="/" id="backBtn" class="bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-full text-xs font-black shrink-0">← 首页</a>
-        <h1 id="hdTitle" class="font-black text-base sm:text-xl truncate">🇲🇾 全马政府补贴与操作教程</h1>
+        <h1 id="hdTitle" class="font-black text-base sm:text-xl truncate">🇲🇾 全马政府补贴与操作教程（10大福利全集）</h1>
       </div>
       <div class="flex items-center bg-black/20 rounded-full p-0.5 text-[10px] font-bold shrink-0">
         <button type="button" onclick="setLang('zh')" id="lang-zh" class="px-2.5 py-1 rounded-full bg-white text-red-600">CN</button>
@@ -33,7 +33,7 @@
 
   <div class="max-w-5xl w-full mx-auto px-3 -mt-3 z-10">
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3 flex flex-col sm:flex-row gap-2">
-      <input id="qInput" type="search" oninput="renderCards()" placeholder="搜 SARA / STR / 柴油 / 开学 / MyKasih..."
+      <input id="qInput" type="search" oninput="renderCards()" placeholder="搜 SARA / STR / 槟城 i-Sejahtera / 乐龄 / 医疗 / 柴油..."
              class="flex-1 bg-slate-100 rounded-xl px-3 py-2 text-xs sm:text-sm outline-none focus:bg-white focus:ring-2 focus:ring-red-500/30">
       <div id="filterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs font-bold"></div>
     </div>
@@ -57,7 +57,7 @@
     </div>
 
     <p id="noteTxt" class="text-[11px] text-slate-500 text-center pb-6">
-      信息整理自马来西亚官方公开渠道，仅供参考；具体资格与截止日期以官方公布为准，本站不收集 MyKad 或银行密码。
+      信息整理自马来西亚联邦及各州官方公开渠道，仅供参考；具体资格与截止日期以官方公布为准，本站不收集 MyKad 或银行密码。
     </p>
   </main>
 
@@ -66,9 +66,9 @@
     let filterType = 'all';
 
     const TABS = {
-      zh: { all: '全部', expiring: '⏰ 到期提醒', open: '📝 申请/查询' },
-      en: { all: 'All', expiring: '⏰ Expiry', open: '📝 Apply/Check' },
-      ms: { all: 'Semua', expiring: '⏰ Tarikh Tamat', open: '📝 Semak/Mohon' }
+      zh: { all: '全部 (10)', expiring: '⏰ 到期/年度', open: '📝 现金/生活', health: '🏥 医疗/退休', state: '🏛️ 州属福利' },
+      en: { all: 'All (10)', expiring: '⏰ Expiry/Annual', open: '📝 Cash/Living', health: '🏥 Health/EPF', state: '🏛️ State Aid' },
+      ms: { all: 'Semua (10)', expiring: '⏰ Tarikh Tamat', open: '📝 Tunai/Sara Hidup', health: '🏥 Kesihatan/KWSP', state: '🏛️ Bantuan Negeri' }
     };
 
     const CARDS = [
@@ -119,6 +119,78 @@
         how: { zh: '无需外部抢填，按校方安排领取', en: 'No external form; collected via school', ms: 'Tiada borang luar; melalui sekolah' },
         btn: { zh: '教育部说明 ›', en: 'MOE Info ›', ms: 'Info KPM ›' },
         url: 'https://www.moe.gov.my/bantuan-awal-persekolahan'
+      },
+      {
+        type: 'state',
+        badge: { zh: '🏛️ 槟城必领福利', en: '🏛️ Penang State Aid', ms: '🏛️ Bantuan Pulau Pinang' },
+        badgeCls: 'bg-indigo-100 text-indigo-800',
+        title: { zh: '槟城 i-Sejahtera 州福利计划', en: 'Penang i-Sejahtera Welfare', ms: 'Program i-Sejahtera Penang' },
+        tag: { zh: '乐龄 RM200 · 主妇 RM100 · 宝贝 RM200', en: 'Seniors RM200 · Homemakers RM100 · Baby RM200', ms: 'Warga Emas RM200 · Suri RM100 · Anak Emas RM200' },
+        who: { zh: '槟城选民/居民（60岁乐龄、主妇、单亲、OKU、新生儿）', en: 'Penang voters/residents (Seniors 60+, Homemakers, Single Moms, OKU, Newborns)', ms: 'Pengundi/penduduk Penang (Warga Emas 60+, Suri, Ibu Tunggal, OKU, Bayi)' },
+        time: { zh: '常年开放登记，每年分批自动汇款', en: 'Open year-round; annual batch payout', ms: 'Pendaftaran terbuka; bayaran tahunan' },
+        how: { zh: '登录 i-Sejahtera 官网提交资料或查状态', en: 'Register or check status on i-Sejahtera portal', ms: 'Daftar atau semak status di portal i-Sejahtera' },
+        btn: { zh: '槟城 i-Sejahtera 官网 ›', en: 'i-Sejahtera Portal ›', ms: 'Portal i-Sejahtera ›' },
+        url: 'https://isejahtera.penang.gov.my/'
+      },
+      {
+        type: 'health',
+        badge: { zh: '🩺 免费体检+器材', en: '🩺 Free Screening', ms: '🩺 Saringan Percuma' },
+        badgeCls: 'bg-teal-100 text-teal-800',
+        title: { zh: 'PeKa B40 免费健康体检与器材', en: 'PeKa B40 Health Screening & Aid', ms: 'Skim Peduli Kesihatan PeKa B40' },
+        tag: { zh: '免费验血 · 最高 RM20,000 医疗器材', en: 'Free Blood Test · Up to RM20k Medical Aid', ms: 'Ujian Darah Percuma · Bantuan Alat Hingga RM20k' },
+        who: { zh: '40岁及以上的 STR 受惠者及其配偶（自动符合）', en: 'STR recipients aged 40+ & spouses (auto-eligible)', ms: 'Penerima STR berumur 40+ & pasangan (layak automatik)' },
+        time: { zh: '全年有效，无需预先网上注册', en: 'Valid year-round; no prior registration needed', ms: 'Sah sepanjang tahun; tanpa pendaftaran awal' },
+        how: { zh: '带 MyKad 到贴有 PeKa B40 标志的诊所检查', en: 'Visit any PeKa B40 panel clinic with MyKad', ms: 'Kunjungi klinik panel PeKa B40 bersama MyKad' },
+        btn: { zh: 'PeKa B40 查询资格 ›', en: 'Check PeKa B40 ›', ms: 'Semak PeKa B40 ›' },
+        url: 'https://www.pekab40.com.my/'
+      },
+      {
+        type: 'health',
+        badge: { zh: '🛡️ 免费重疾住院险', en: '🛡️ Free Protection', ms: '🛡️ Perlindungan Percuma' },
+        badgeCls: 'bg-cyan-100 text-cyan-800',
+        title: { zh: 'MySalam 国家免费重疾与住院保障', en: 'MySalam Free Critical Illness & Hospital Aid', ms: 'Skim Perlindungan Nasional MySalam' },
+        tag: { zh: '重疾 RM8,000 · 住院 RM50/天', en: 'Critical Illness RM8k · Hospital RM50/day', ms: 'Penyakit Kritikal RM8k · Wad RM50/hari' },
+        who: { zh: '18–65岁 STR 受惠者（自动纳入免保费）', en: 'STR recipients aged 18–65 (auto-enrolled)', ms: 'Penerima STR 18–65 tahun (percuma automatik)' },
+        time: { zh: '全年保障，确诊或出院后线上索赔', en: 'Year-round cover; claim online after diagnosis/discharge', ms: 'Perlindungan sepanjang tahun; tuntut dalam talian' },
+        how: { zh: '登录 MySalam 官网用大马卡号查询与提交医院报告', en: 'Log in to MySalam portal with IC to check & claim', ms: 'Log masuk portal MySalam dengan MyKad untuk tuntutan' },
+        btn: { zh: 'MySalam 官网 ›', en: 'MySalam Portal ›', ms: 'Portal MySalam ›' },
+        url: 'https://www.mysalam.com.my/'
+      },
+      {
+        type: 'open',
+        badge: { zh: '👴 每月福利津贴', en: '👴 Monthly Welfare', ms: '👴 Bantuan Bulanan' },
+        badgeCls: 'bg-orange-100 text-orange-800',
+        title: { zh: 'JKM 社会福利部每月援金', en: 'JKM Monthly Welfare Assistance', ms: 'Bantuan Bulanan Kebajikan JKM' },
+        tag: { zh: '乐龄援金 · 儿童援金 · OKU 残障津贴', en: 'Senior Aid · Child Aid · OKU Allowance', ms: 'Bantuan Warga Emas · Kanak-Kanak · OKU' },
+        who: { zh: '60岁以上无固定收入长者、低收入家庭孩童、OKU 持卡人', en: 'Low-income seniors 60+, B40 children, OKU cardholders', ms: 'Warga emas 60+ berpendapatan rendah, kanak-kanak & OKU' },
+        time: { zh: '全年开放申请，批准后按月汇款', en: 'Open year-round; monthly payout upon approval', ms: 'Permohonan sepanjang tahun; bayaran bulanan' },
+        how: { zh: '线上 eBantuanJKM 填表后 14 天内交文件到县福利局', en: 'Apply on eBantuanJKM & submit docs to district JKM within 14 days', ms: 'Mohon di eBantuanJKM & hantar dokumen ke PKMD dalam 14 hari' },
+        btn: { zh: 'JKM 福利部申请 ›', en: 'eBantuan JKM ›', ms: 'Portal eBantuan JKM ›' },
+        url: 'https://ebantuanjkm.jkm.gov.my/'
+      },
+      {
+        type: 'health',
+        badge: { zh: '🏦 公积金配对补贴', en: '🏦 EPF Matching Aid', ms: '🏦 Insentif Padanan KWSP' },
+        badgeCls: 'bg-purple-100 text-purple-800',
+        title: { zh: 'KWSP i-Saraan / i-Suri 自愿缴纳补贴', en: 'KWSP i-Saraan / i-Suri Matching Incentive', ms: 'Insentif Caruman Sukarela KWSP i-Saraan / i-Suri' },
+        tag: { zh: '自雇/小贩/主妇存钱 · 政府额外补 15%–20%', en: 'Self-employed/Homemakers · 15%–20% Gov Match', ms: 'Bekerja sendiri/Suri rumah · Padanan Kerajaan 15%–20%' },
+        who: { zh: '60岁以下大马公民（无固定薪金自雇者或登记家庭主妇）', en: 'Malaysians under 60 (self-employed or registered homemakers)', ms: 'Warganegara bawah 60 tahun (bekerja sendiri / suri rumah)' },
+        time: { zh: '全年可随时自愿存入，按年度上限派发配对金', en: 'Contribute anytime; matching credited annually up to cap', ms: 'Carum bila-bila masa; insentif dikreditkan mengikut had tahunan' },
+        how: { zh: '通过 KWSP i-Akaun 登记 i-Saraan/i-Suri 后转账缴纳', en: 'Register via KWSP i-Akaun & top up anytime', ms: 'Daftar melalui KWSP i-Akaun & buat caruman' },
+        btn: { zh: 'KWSP 公积金官网 ›', en: 'KWSP Portal ›', ms: 'Portal KWSP ›' },
+        url: 'https://www.kwsp.gov.my/'
+      },
+      {
+        type: 'state',
+        badge: { zh: '🚌 交通/州属津贴', en: '🚌 Transit & State Aid', ms: '🚌 Pas Pengangkutan & Negeri' },
+        badgeCls: 'bg-lime-100 text-lime-800',
+        title: { zh: 'My50 无限次公交月票 & 州属关怀计划', en: 'My50 Unlimited Transit Pass & State Welfare', ms: 'Pas Bulanan My50 & Kebajikan Negeri' },
+        tag: { zh: 'Rapid KL / 槟城珍珠卡 · 雪州 ISP 福利', en: 'Rapid KL / Penang Mutiara Pass · Selangor ISP', ms: 'Rapid KL / Pas Mutiara Penang · Iltizam Selangor' },
+        who: { zh: '持有 MyKad 的大马公民（槟城/雪隆公交乘客及各州居民）', en: 'Malaysian citizens with MyKad (commuters & state residents)', ms: 'Warganegara Malaysia berMyKad (pengguna bas/rel & penduduk negeri)' },
+        time: { zh: '每30天续费一次（部分时段享公民免费乘搭补贴）', en: 'Renew every 30 days (selected promos offer free rides)', ms: 'Perbaharui setiap 30 hari' },
+        how: { zh: '带 MyKad 到柜台激活，雪州居民可查 Iltizam Selangor', en: 'Activate with MyKad at stations; check state portals', ms: 'Aktifkan guna MyKad di kaunter; semak portal negeri' },
+        btn: { zh: 'MyRapid 官方说明 ›', en: 'MyRapid Info ›', ms: 'Info MyRapid ›' },
+        url: 'https://myrapid.com.my/'
       }
     ];
 
@@ -178,6 +250,61 @@
             '2. Log Masuk atau Mohon Baharu: Pemohon sedia ada klik Log Masuk MySTR; pemohon baharu klik Permohonan Baharu.',
             '3. Semak Maklumat Penting: Pastikan status perkahwinan, maklumat anak, pendapatan isi rumah dan nombor akaun bank peribadi yang aktif adalah tepat.',
             '4. Hantar & Simpan Resit: Klik Hantar dan simpan tangkapan skrin nombor rujukan permohonan.'
+          ]
+        }
+      },
+      {
+        icon: '🏛️',
+        accent: 'border-indigo-200 bg-indigo-50/40',
+        title: {
+          zh: '槟城 i-Sejahtera 教程：乐龄/主妇/新生儿怎么申请？',
+          en: 'Penang i-Sejahtera Guide: How Seniors & Families Claim',
+          ms: 'Panduan i-Sejahtera Penang: Cara Daftar & Semak'
+        },
+        steps: {
+          zh: [
+            '1. 确认基本条件：申请者须为大马公民且在槟城登记选民（或符合居住年限条件），年满 60 岁可申请乐龄回馈金 RM200/年。',
+            '2. 线上填报：打开 isejahtera.penang.gov.my，点击 Permohonan Baru 选择对应项目（Warga Emas / Suri Emas / Anak Emas 等）。',
+            '3. 上传证明文件：上传申请人身份证副本、最新银行存折首页（需清楚显示姓名与账号），以及指定受益人资料。',
+            '4. 一次登记年年受惠：审核通过后，每年州政府派发时将直接汇入登记户口，无需每年重新排队。'
+          ],
+          en: [
+            '1. Check Eligibility: Must be a Malaysian citizen registered as a Penang voter (or meeting residency rules). Aged 60+ qualifies for RM200/year Senior Citizen Appreciation.',
+            '2. Apply Online: Go to isejahtera.penang.gov.my, click Permohonan Baru and choose your scheme (Warga Emas, Suri Emas, Anak Emas, etc.).',
+            '3. Upload Documents: Attach a clear copy of MyKad, bank statement header showing name & account number, and beneficiary details.',
+            '4. One-Time Registration: Once approved, annual payouts are credited automatically into your bank account each year.'
+          ],
+          ms: [
+            '1. Semak Syarat Kelayakan: Warganegara Malaysia dan pengundi berdaftar di Pulau Pinang. Berumur 60 tahun ke atas layak menerima RM200/tahun.',
+            '2. Daftar Dalam Talian: Layari isejahtera.penang.gov.my, klik Permohonan Baru dan pilih program (Warga Emas, Suri Emas, Anak Emas, dll.).',
+            '3. Muat Naik Dokumen: Lampirkan salinan MyKad, penyata bank yang jelas memaparkan nama & nombor akaun, serta maklumat waris.',
+            '4. Daftar Sekali Sahaja: Setelah diluluskan, bayaran tahunan akan dikreditkan terus ke akaun bank anda setiap tahun.'
+          ]
+        }
+      },
+      {
+        icon: '🩺',
+        accent: 'border-teal-200 bg-teal-50/40',
+        title: {
+          zh: 'PeKa B40 & MySalam 教程：免费体检与住院索赔',
+          en: 'PeKa B40 & MySalam Guide: Free Checkup & Claims',
+          ms: 'Panduan PeKa B40 & MySalam: Saringan & Tuntutan'
+        },
+        steps: {
+          zh: [
+            '1. PeKa B40 免费体检：只要年满 40 岁且是 STR 受惠者（含配偶），直接带 MyKad 到贴有 PeKa B40 贴纸的私人诊所即可免费验血验尿，无需提前上网申请。',
+            '2. 医疗器材津贴：若在政府医院医生建议下需要心脏支架、人工晶体、助听器等器材，可由医院社工协助申请最高 RM20,000 补贴。',
+            '3. MySalam 住院津贴：若入住政府医院、大学医院或军医院，出院后登录 mysalam.com.my 上传出院单（Discharge Note）即可申请每天 RM50 住院津贴。'
+          ],
+          en: [
+            '1. PeKa B40 Free Checkup: If you are 40+ and a STR recipient (or spouse), bring your MyKad to any clinic with the PeKa B40 sticker for free blood & urine tests—no prior online sign-up needed.',
+            '2. Medical Device Aid: If a government hospital doctor recommends stents, lenses, hearing aids, etc., hospital medical social workers can submit claims up to RM20,000.',
+            '3. MySalam Hospital Claim: After discharge from a government/university/military hospital, log in to mysalam.com.my and upload your Discharge Note to claim RM50/day.'
+          ],
+          ms: [
+            '1. Saringan Percuma PeKa B40: Jika berumur 40+ dan penerima STR (termasuk pasangan), bawa MyKad ke klinik berpelekat PeKa B40 untuk ujian darah & air kencing percuma tanpa pendaftaran awal.',
+            '2. Bantuan Alat Perubatan: Jika doktor hospital kerajaan mengesahkan keperluan stent, kanta mata atau alat bantuan pendengaran, tuntutan hingga RM20,000 boleh dipohon melalui kerja sosial perubatan.',
+            '3. Tuntutan Wad MySalam: Selepas keluar dari hospital kerajaan/universiti/tentera, log masuk mysalam.com.my dan muat naik Nota Discaj untuk tuntutan RM50/hari.'
           ]
         }
       },
@@ -247,9 +374,24 @@
         url: 'https://bantuantunai.hasil.gov.my/'
       },
       {
-        name: { zh: 'PADU / 政府数字门户', en: 'PADU & Gov Portals', ms: 'PADU & Portal Kerajaan' },
-        desc: { zh: '核对基本资料与政府服务', en: 'Verify profile & official services', ms: 'Semak profil & perkhidmatan rasmi' },
-        url: 'https://www.malaysia.gov.my/'
+        name: { zh: '槟城 i-Sejahtera 官网', en: 'Penang i-Sejahtera Portal', ms: 'Portal i-Sejahtera Penang' },
+        desc: { zh: '乐龄 RM200 / 主妇 / 新生儿申请', en: 'Penang senior, homemaker & baby aid', ms: 'Bantuan warga emas, suri & bayi Penang' },
+        url: 'https://isejahtera.penang.gov.my/'
+      },
+      {
+        name: { zh: 'PeKa B40 免费体检查询', en: 'PeKa B40 Eligibility Check', ms: 'Semakan Kelayakan PeKa B40' },
+        desc: { zh: '输入大马卡查是否符合免费体检', en: 'Check free health screening with IC', ms: 'Semak saringan percuma guna MyKad' },
+        url: 'https://www.pekab40.com.my/'
+      },
+      {
+        name: { zh: 'MySalam 免费保险索赔', en: 'MySalam Free Insurance', ms: 'Tuntutan Percuma MySalam' },
+        desc: { zh: '重疾 RM8,000 与住院津贴查询', en: 'Critical illness & hospital claim portal', ms: 'Portal tuntutan penyakit & wad' },
+        url: 'https://www.mysalam.com.my/'
+      },
+      {
+        name: { zh: 'JKM 福利部 eBantuan', en: 'JKM Welfare Portal', ms: 'Portal Kebajikan JKM' },
+        desc: { zh: '乐龄 / 儿童 / OKU 每月援金申请', en: 'Senior, child & OKU monthly aid', ms: 'Bantuan bulanan warga emas, kanak & OKU' },
+        url: 'https://ebantuanjkm.jkm.gov.my/'
       }
     ];
 
@@ -262,14 +404,14 @@
         b.className = k === l ? 'px-2.5 py-1 rounded-full bg-white text-red-600' : 'px-2.5 py-1 rounded-full text-white';
       });
       document.getElementById('backBtn').textContent = l === 'en' ? '← Home' : (l === 'ms' ? '← Utama' : '← 首页');
-      document.getElementById('hdTitle').textContent = l === 'en' ? '🇲🇾 MY Gov Aid & Step-by-Step Guide' : (l === 'ms' ? '🇲🇾 Bantuan Kerajaan & Panduan MY' : '🇲🇾 全马政府补贴与操作教程');
-      document.getElementById('qInput').placeholder = l === 'en' ? 'Search SARA, STR, diesel, school, MyKasih...' : (l === 'ms' ? 'Cari SARA, STR, diesel, sekolah, MyKasih...' : '搜 SARA / STR / 柴油 / 开学 / MyKasih...');
+      document.getElementById('hdTitle').textContent = l === 'en' ? '🇲🇾 MY Gov Aid & Step-by-Step Guide (All 10 Schemes)' : (l === 'ms' ? '🇲🇾 Bantuan Kerajaan & Panduan MY (10 Skim)' : '🇲🇾 全马政府补贴与操作教程（10大福利全集）');
+      document.getElementById('qInput').placeholder = l === 'en' ? 'Search SARA, STR, Penang i-Sejahtera, PeKa B40, JKM...' : (l === 'ms' ? 'Cari SARA, STR, i-Sejahtera, PeKa B40, JKM...' : '搜 SARA / STR / 槟城 i-Sejahtera / 乐龄 / 医疗 / 柴油...');
       document.getElementById('guideSecTitle').textContent = l === 'en' ? '📖 Step-by-Step Claim & Usage Guides' : (l === 'ms' ? '📖 Panduan Langkah Demi Langkah' : '📖 手把手领取与使用教程');
       document.getElementById('guideSecSub').textContent = l === 'en' ? 'Follow official steps safely' : (l === 'ms' ? 'Ikut langkah rasmi dengan selamat' : '按步骤操作 · 防踩坑防诈骗');
       document.getElementById('appBoxTitle').textContent = l === 'en' ? '📲 Official Portals & Apps' : (l === 'ms' ? '📲 Portal Rasmi & Aplikasi' : '📲 官方查询入口与指定 App 下载');
       document.getElementById('noteTxt').textContent = l === 'en'
-        ? 'Compiled from public Malaysian government info for reference only; check official portals for final eligibility & deadlines.'
-        : (l === 'ms' ? 'Dirujuk daripada maklumat awam rasmi sebagai rujukan; rujuk portal rasmi untuk kelayakan & tarikh terkini.' : '信息整理自马来西亚官方公开渠道，仅供参考；具体资格与截止日期以官方公布为准，本站不收集 MyKad 或银行密码。');
+        ? 'Compiled from public Malaysian federal & state government info for reference only; check official portals for final eligibility & deadlines.'
+        : (l === 'ms' ? 'Dirujuk daripada maklumat awam rasmi persekutuan & negeri sebagai rujukan; rujuk portal rasmi untuk kelayakan & tarikh terkini.' : '信息整理自马来西亚联邦及各州官方公开渠道，仅供参考；具体资格与截止日期以官方公布为准，本站不收集 MyKad 或银行密码。');
       renderTabs();
       renderCards();
     }
@@ -291,7 +433,7 @@
       const list = CARDS.filter(c => {
         if (filterType !== 'all' && c.type !== filterType) return false;
         if (!q) return true;
-        return `${c.title.zh} ${c.title.en} ${c.title.ms} ${c.tag.zh} ${c.who.zh} ${c.how.zh}`.toLowerCase().includes(q);
+        return `${c.title.zh} ${c.title.en} ${c.title.ms} ${c.tag.zh} ${c.tag.en} ${c.who.zh} ${c.how.zh}`.toLowerCase().includes(q);
       });
 
       document.getElementById('cardsWrap').innerHTML = list.map(c => `
