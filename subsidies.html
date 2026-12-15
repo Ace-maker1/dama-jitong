@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN" translate="no" class="notranslate">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="google" content="notranslate">
+  <title>全马政府补贴 | Bantuan Kerajaan MY - 大马吉通</title>
+  <link rel="icon" type="image/png" href="/icon.png?v=4">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f6f8; color: #0f172a; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+  <script>
+    (function(){ var l = localStorage.getItem('dama_lang') || 'zh'; document.documentElement.setAttribute('lang', l === 'ms' ? 'ms' : (l === 'en' ? 'en' : 'zh-CN')); })();
+  </script>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-gradient-to-r from-red-600 via-rose-600 to-orange-500 text-white px-4 py-4 shadow-md">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="/" class="bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-full text-xs font-black shrink-0">← 首页</a>
+        <h1 id="hdTitle" class="font-black text-base sm:text-xl truncate">🇲🇾 全马政府补贴与援助卡片</h1>
+      </div>
+      <div class="flex items-center bg-black/20 rounded-full p-0.5 text-[10px] font-bold shrink-0">
+        <button type="button" onclick="setLang('zh')" id="lang-zh" class="px-2.5 py-1 rounded-full bg-white text-red-600">CN</button>
+        <button type="button" onclick="setLang('en')" id="lang-en" class="px-2.5 py-1 rounded-full text-white">EN</button>
+        <button type="button" onclick="setLang('ms')" id="lang-ms" class="px-2.5 py-1 rounded-full text-white">BM</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-5xl w-full mx-auto px-3 -mt-3 z-10">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3 flex flex-col sm:flex-row gap-2">
+      <input id="qInput" type="search" oninput="renderCards()" placeholder="搜 SARA / STR / 柴油 / 开学 / MyKasih..."
+             class="flex-1 bg-slate-100 rounded-xl px-3 py-2 text-xs sm:text-sm outline-none focus:bg-white focus:ring-2 focus:ring-red-500/30">
+      <div id="filterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs font-bold"></div>
+    </div>
+  </div>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 py-4 space-y-4">
+    <div id="cardsWrap" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+
+    <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs space-y-2.5">
+      <div id="appBoxTitle" class="font-black text-sm text-slate-900">📲 官方查询入口与指定 App 下载</div>
+      <div id="appCardsWrap" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+    </div>
+
+    <p id="noteTxt" class="text-[11px] text-slate-500 text-center pb-6">
+      信息整理自马来西亚官方公开渠道，仅供参考；具体资格与截止日期以官方公布为准，本站不收集 MyKad 或银行密码。
+    </p>
+  </main>
+
+  <script>
+    let lang = localStorage.getItem('dama_lang') || 'zh';
+    let filterType = 'all';
+
+    const TABS = {
+      zh: { all: '全部', expiring: '⏰ 到期提醒', open: '📝 申请/查询' },
+      en: { all: 'All', expiring: '⏰ Expiry', open: '📝 Apply/Check' },
+      ms: { all: 'Semua', expiring: '⏰ Tarikh Tamat', open: '📝 Semak/Mohon' }
+    };
+
+    const CARDS = [
+      {
+        type: 'expiring',
+        badge: { zh: '⏰ 年底清零提醒', en: '⏰ Expiry Alert', ms: '⏰ Tamat Tempoh' },
+        badgeCls: 'bg-amber-100 text-amber-800',
+        title: { zh: 'SARA 慈悯基本援助金', en: 'SARA Basic Aid (MyKad)', ms: 'Bantuan SARA (MyKad)' },
+        tag: { zh: '刷大马卡 · 限购指定日用品', en: 'MyKad · Selected Essentials', ms: 'MyKad · Barang Asas' },
+        who: { zh: '符合 STR / 指定名册受惠者', en: 'Eligible STR / listed recipients', ms: 'Penerima STR / senarai layak' },
+        time: { zh: '年度余额须在 12月31日前用完', en: 'Unused balance expires Dec 31', ms: 'Baki tamat pada 31 Disember' },
+        how: { zh: '带 MyKad 去合作超市结账或查 MyKasih App', en: 'Use MyKad at partner stores / MyKasih App', ms: 'Guna MyKad di kedai rakan / MyKasih' },
+        btn: { zh: 'SARA 官网查询 ›', en: 'Check SARA ›', ms: 'Semak SARA ›' },
+        url: 'https://sara.gov.my/'
+      },
+      {
+        type: 'open',
+        badge: { zh: '📝 申请/更新中', en: '📝 Apply/Update', ms: '📝 Mohon/Kemas Kini' },
+        badgeCls: 'bg-emerald-100 text-emerald-800',
+        title: { zh: 'STR 慈悯现金援助', en: 'STR Cash Aid (Rahmah)', ms: 'Sumbangan Tunai Rahmah' },
+        tag: { zh: '汇入银行户口 / BSN 派现', en: 'Bank Transfer / BSN Payout', ms: 'Kredit Bank / Tunai BSN' },
+        who: { zh: '符合收入门槛家庭、乐龄与单身', en: 'B40/eligible households, seniors & singles', ms: 'Isi rumah, warga emas & bujang layak' },
+        time: { zh: '2027 申请自 2026-10-15 起开放', en: '2027 intake open from 15 Oct 2026', ms: 'Permohonan 2027 buka 15 Okt 2026' },
+        how: { zh: '登录 MySTR 官网申请或核对资料', en: 'Apply or update via MySTR portal', ms: 'Mohon atau kemas kini di portal MySTR' },
+        btn: { zh: 'MySTR 官网 ›', en: 'MySTR Portal ›', ms: 'Portal MySTR ›' },
+        url: 'https://bantuantunai.hasil.gov.my/'
+      },
+      {
+        type: 'open',
+        badge: { zh: '⛽ 持续办理', en: '⛽ Active', ms: '⛽ Aktif' },
+        badgeCls: 'bg-sky-100 text-sky-800',
+        title: { zh: 'BUDI MADANI 燃油补贴', en: 'BUDI MADANI Fuel Aid', ms: 'Subsidi BUDI MADANI' },
+        tag: { zh: '个人柴油 / 指定补贴机制', en: 'Diesel & targeted fuel subsidy', ms: 'Subsidi diesel & bahan api bersasar' },
+        who: { zh: '符合条件车主、小园主/农民等', en: 'Eligible vehicle owners & agro/smallholders', ms: 'Pemilik kenderaan & pekebun layak' },
+        time: { zh: '线上长期开放，按期/按月核发', en: 'Online open; periodic/monthly payout', ms: 'Permohonan terbuka; bayaran berkala' },
+        how: { zh: '前往 BUDI 官方门户查询与申请', en: 'Check & apply on official BUDI site', ms: 'Semak & mohon di laman rasmi BUDI' },
+        btn: { zh: 'BUDI 官网 ›', en: 'BUDI Site ›', ms: 'Laman BUDI ›' },
+        url: 'https://budimadani.gov.my/'
+      },
+      {
+        type: 'expiring',
+        badge: { zh: '🎓 开学补助', en: '🎓 School Aid', ms: '🎓 Bantuan Sekolah' },
+        badgeCls: 'bg-rose-100 text-rose-800',
+        title: { zh: 'BAP 开学援助金', en: 'School Aid (BAP)', ms: 'Bantuan Awal Persekolahan' },
+        tag: { zh: '中小学生补助 · 校方统筹', en: 'School students · Via school', ms: 'Murid sekolah · Melalui sekolah' },
+        who: { zh: '政府学校/资助校等大马籍学生', en: 'Eligible Malaysian school students', ms: 'Murid warganegara sekolah layak' },
+        time: { zh: '每学年年初发放，留意校方通知', en: 'Early school year; follow school notice', ms: 'Awal sesi persekolahan; rujuk sekolah' },
+        how: { zh: '无需外部抢填，按校方安排领取', en: 'No external form; collected via school', ms: 'Tiada borang luar; melalui sekolah' },
+        btn: { zh: '教育部说明 ›', en: 'MOE Info ›', ms: 'Info KPM ›' },
+        url: 'https://www.moe.gov.my/bantuan-awal-persekolahan'
+      }
+    ];
+
+    const OFFICIAL_APPS = [
+      {
+        name: { zh: 'MyKasih App（查 SARA）', en: 'MyKasih App (SARA)', ms: 'App MyKasih (SARA)' },
+        desc: { zh: '查余额与扫条码看可用商品', en: 'Check balance & scan eligible items', ms: 'Semak baki & imbas barangan layak' },
+        url: 'https://www.mykasih.com.my/'
+      },
+      {
+        name: { zh: 'MySTR 官方门户', en: 'MySTR Official Portal', ms: 'Portal Rasmi MySTR' },
+        desc: { zh: '查询 STR 申请状态与资料更新', en: 'Check STR status & update profile', ms: 'Semak status STR & kemas kini' },
+        url: 'https://bantuantunai.hasil.gov.my/'
+      },
+      {
+        name: { zh: 'PADU / 政府数字门户', en: 'PADU & Gov Portals', ms: 'PADU & Portal Kerajaan' },
+        desc: { zh: '核对基本资料与政府服务', en: 'Verify profile & official services', ms: 'Semak profil & perkhidmatan rasmi' },
+        url: 'https://www.malaysia.gov.my/'
+      }
+    ];
+
+    function setLang(l) {
+      lang = l;
+      localStorage.setItem('dama_lang', l);
+      ['zh', 'en', 'ms'].forEach(k => {
+        const b = document.getElementById('lang-' + k);
+        b.className = k === l ? 'px-2.5 py-1 rounded-full bg-white text-red-600' : 'px-2.5 py-1 rounded-full text-white';
+      });
+      document.getElementById('hdTitle').textContent = l === 'en' ? '🇲🇾 MY Government Aid Cards' : (l === 'ms' ? '🇲🇾 Kad Bantuan Kerajaan MY' : '🇲🇾 全马政府补贴与援助卡片');
+      document.getElementById('qInput').placeholder = l === 'en' ? 'Search SARA, STR, diesel, school, MyKasih...' : (l === 'ms' ? 'Cari SARA, STR, diesel, sekolah, MyKasih...' : '搜 SARA / STR / 柴油 / 开学 / MyKasih...');
+      document.getElementById('appBoxTitle').textContent = l === 'en' ? '📲 Official Portals & Apps' : (l === 'ms' ? '📲 Portal Rasmi & Aplikasi' : '📲 官方查询入口与指定 App 下载');
+      document.getElementById('noteTxt').textContent = l === 'en'
+        ? 'Compiled from public Malaysian government info for reference only; check official portals for final eligibility & deadlines.'
+        : (l === 'ms' ? 'Dirujuk daripada maklumat awam rasmi sebagai rujukan; rujuk portal rasmi untuk kelayakan & tarikh terkini.' : '信息整理自马来西亚官方公开渠道，仅供参考；具体资格与截止日期以官方公布为准，本站不收集 MyKad 或银行密码。');
+      renderTabs();
+      renderCards();
+    }
+
+    function renderTabs() {
+      const tb = TABS[lang] || TABS.zh;
+      document.getElementById('filterBar').innerHTML = Object.entries(tb).map(([k, lbl]) => `
+        <button type="button" onclick="filterType='${k}'; renderTabs(); renderCards();"
+                class="px-3 py-1.5 rounded-full shrink-0 transition ${filterType === k ? 'bg-red-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${lbl}</button>
+      `).join('');
+    }
+
+    function renderCards() {
+      const q = (document.getElementById('qInput').value || '').trim().toLowerCase();
+      const lblWho = lang === 'en' ? 'Eligible: ' : (lang === 'ms' ? 'Layak: ' : '适用：');
+      const lblTime = lang === 'en' ? 'Validity: ' : (lang === 'ms' ? 'Tempoh: ' : '时间/到期：');
+      const lblHow = lang === 'en' ? 'How: ' : (lang === 'ms' ? 'Cara: ' : '方式：');
+
+      const list = CARDS.filter(c => {
+        if (filterType !== 'all' && c.type !== filterType) return false;
+        if (!q) return true;
+        return `${c.title.zh} ${c.title.en} ${c.title.ms} ${c.tag.zh} ${c.who.zh} ${c.how.zh}`.toLowerCase().includes(q);
+      });
+
+      document.getElementById('cardsWrap').innerHTML = list.map(c => `
+        <article class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full ${c.badgeCls}">${c.badge[lang]}</span>
+              <span class="text-[11px] font-bold text-slate-500 truncate">${c.tag[lang]}</span>
+            </div>
+            <h2 class="font-black text-base text-slate-900">${c.title[lang]}</h2>
+            <div class="text-xs text-slate-600 space-y-1 leading-relaxed">
+              <div><b class="text-slate-800">${lblWho}</b>${c.who[lang]}</div>
+              <div><b class="text-slate-800">${lblTime}</b>${c.time[lang]}</div>
+              <div><b class="text-slate-800">${lblHow}</b>${c.how[lang]}</div>
+            </div>
+          </div>
+          <a href="${c.url}" target="_blank" rel="noopener noreferrer"
+             class="w-full py-2 px-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black text-center transition">
+            ${c.btn[lang]}
+          </a>
+        </article>
+      `).join('');
+
+      document.getElementById('appCardsWrap').innerHTML = OFFICIAL_APPS.map(a => `
+        <a href="${a.url}" target="_blank" rel="noopener noreferrer"
+           class="block rounded-xl bg-slate-50 hover:bg-red-50/60 border border-slate-200 p-3 transition">
+          <div class="font-black text-xs text-slate-900">${a.name[lang]}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">${a.desc[lang]}</div>
+        </a>
+      `).join('');
+    }
+
+    setLang(lang);
+  </script>
+</body>
+</html>
