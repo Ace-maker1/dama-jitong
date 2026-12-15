@@ -21,7 +21,7 @@
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <a href="/" id="backBtn" class="bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-full text-xs font-black shrink-0">← 首页</a>
-        <h1 id="hdTitle" class="font-black text-base sm:text-xl truncate">🇲🇾 全马政府补贴与援助卡片</h1>
+        <h1 id="hdTitle" class="font-black text-base sm:text-xl truncate">🇲🇾 全马政府补贴与操作教程</h1>
       </div>
       <div class="flex items-center bg-black/20 rounded-full p-0.5 text-[10px] font-bold shrink-0">
         <button type="button" onclick="setLang('zh')" id="lang-zh" class="px-2.5 py-1 rounded-full bg-white text-red-600">CN</button>
@@ -39,8 +39,17 @@
     </div>
   </div>
 
-  <main class="flex-1 max-w-5xl w-full mx-auto px-3 py-4 space-y-4">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 py-4 space-y-5">
     <div id="cardsWrap" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+
+    <!-- 手把手操作教程卡片区 -->
+    <section class="space-y-2.5">
+      <div class="flex items-center justify-between px-1">
+        <h2 id="guideSecTitle" class="font-black text-base text-slate-900">📖 手把手领取与使用教程</h2>
+        <span id="guideSecSub" class="text-[11px] font-bold text-slate-500">按步骤操作 · 防踩坑防诈骗</span>
+      </div>
+      <div id="guidesWrap" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+    </section>
 
     <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs space-y-2.5">
       <div id="appBoxTitle" class="font-black text-sm text-slate-900">📲 官方查询入口与指定 App 下载</div>
@@ -113,6 +122,119 @@
       }
     ];
 
+    const GUIDES = [
+      {
+        icon: '💳',
+        accent: 'border-amber-200 bg-amber-50/40',
+        title: {
+          zh: 'SARA 教程：如何查余额 & 去超市刷大马卡？',
+          en: 'SARA Guide: Check Balance & Pay with MyKad',
+          ms: 'Panduan SARA: Semak Baki & Bayar Guna MyKad'
+        },
+        steps: {
+          zh: [
+            '1. 查资格与余额：打开 sara.gov.my 或下载官方 MyKasih App，输入 12 位身份证号（不带 -）即可查看余额。',
+            '2. 挑指定商品：前往贴有 MyKasih 标志的合作超市（如 Lotus’s、Mydin、99 Speedmart、Econsave），挑选米、油、蛋、面、罐头、清洁用品等 13 类必需品。可用 App 扫条码确认商品符合资格。',
+            '3. 收银台刷卡：结账时告知收银员用 MyKasih / SARA，插入大马卡并输入 6 位 PIN 码（首次使用默认通常是身份证前 6 位，随后按提示设新密码）。',
+            '4. 防过期提醒：年度余额通常于 12 月 31 日清零，务必在截止前用完。'
+          ],
+          en: [
+            '1. Check Eligibility & Balance: Visit sara.gov.my or download the official MyKasih App, enter your 12-digit IC number (without dashes) to view remaining credit.',
+            '2. Pick Approved Items: Visit participating stores with the MyKasih logo (e.g. Lotus’s, Mydin, 99 Speedmart, Econsave) and select from 13 essential categories (rice, cooking oil, eggs, noodles, canned food, toiletries, etc.). Use the app barcode scanner to verify items.',
+            '3. Pay at Cashier: Inform the cashier you are paying via MyKasih/SARA, insert MyKad and enter your 6-digit PIN (first-time default is usually the first 6 digits of your IC; set a new PIN when prompted).',
+            '4. Expiry Reminder: Unused annual credit typically expires on Dec 31—spend it before the deadline.'
+          ],
+          ms: [
+            '1. Semak Kelayakan & Baki: Layari sara.gov.my atau muat turun aplikasi rasmi MyKasih, masukkan 12 digit nombor MyKad (tanpa sengkang) untuk semak baki.',
+            '2. Pilih Barangan Layak: Kunjungi kedai rakan berlogo MyKasih (seperti Lotus’s, Mydin, 99 Speedmart, Econsave) dan pilih daripada 13 kategori barangan asas (beras, minyak masak, telur, mi, makanan tin, sabun, dll.). Guna pengimbas kod bar dalam aplikasi untuk sahkan.',
+            '3. Bayar di Kaunter: Maklumkan juruwang bayaran guna MyKasih/SARA, masukkan MyKad dan 6 digit PIN (PIN lalai kali pertama biasanya 6 digit awal MyKad; tukar PIN baharu apabila diminta).',
+            '4. Peringatan Tamat Tempoh: Baki tahunan lazimnya tamat pada 31 Disember—habiskan sebelum tarikh tutup.'
+          ]
+        }
+      },
+      {
+        icon: '💵',
+        accent: 'border-emerald-200 bg-emerald-50/40',
+        title: {
+          zh: 'STR 教程：如何线上申请与更新银行资料？',
+          en: 'STR Guide: Online Application & Bank Update',
+          ms: 'Panduan STR: Permohonan & Kemas Kini Bank'
+        },
+        steps: {
+          zh: [
+            '1. 认准唯一官网：手动输入 bantuantunai.hasil.gov.my（切勿点 WhatsApp 陌生短链接）。',
+            '2. 登录或新申请：已有账号点 Log Masuk MySTR 输入身份证号与安全密码；首次申请点 Permohonan Baharu。',
+            '3. 核对关键资料：确认婚姻状况、孩子资料、家庭月收入以及活跃的本人银行户口号码，避免汇款失败。',
+            '4. 提交并保存回执：核对无误后点击 Hantar，建议截图或下载打印申请回执编号留存。'
+          ],
+          en: [
+            '1. Use Official URL Only: Open bantuantunai.hasil.gov.my directly (avoid unknown links sent via WhatsApp/SMS).',
+            '2. Login or Apply New: Existing applicants click Log Masuk MySTR with IC and security password; new applicants click Permohonan Baharu.',
+            '3. Verify Key Details: Check marital status, dependents, monthly household income, and an active personal bank account number.',
+            '4. Submit & Save Receipt: Click Hantar and save/screenshot your application reference slip.'
+          ],
+          ms: [
+            '1. Layari Portal Rasmi Sahaja: Buka bantuantunai.hasil.gov.my secara terus (elakkan pautan mencurigakan di WhatsApp/SMS).',
+            '2. Log Masuk atau Mohon Baharu: Pemohon sedia ada klik Log Masuk MySTR; pemohon baharu klik Permohonan Baharu.',
+            '3. Semak Maklumat Penting: Pastikan status perkahwinan, maklumat anak, pendapatan isi rumah dan nombor akaun bank peribadi yang aktif adalah tepat.',
+            '4. Hantar & Simpan Resit: Klik Hantar dan simpan tangkapan skrin nombor rujukan permohonan.'
+          ]
+        }
+      },
+      {
+        icon: '⛽',
+        accent: 'border-sky-200 bg-sky-50/40',
+        title: {
+          zh: 'BUDI MADANI 教程：柴油补贴申请与状态查询',
+          en: 'BUDI MADANI Guide: Diesel Aid Check & Apply',
+          ms: 'Panduan BUDI MADANI: Mohon & Semak Status'
+        },
+        steps: {
+          zh: [
+            '1. 进入官方系统：打开 budimadani.gov.my，按身份选择个人柴油（BUDI Individu）或农业小园主（BUDI Agri-Komoditi）。',
+            '2. 准备基本资料：核对大马卡号、注册车辆车牌号、有效路税（Roadtax）状态及银行户口资料。',
+            '3. 查询核发状态：提交后随时在官网首页点击 Semak Status，查看每月审核与入账记录。'
+          ],
+          en: [
+            '1. Open Official Portal: Go to budimadani.gov.my and select BUDI Individu (private diesel owners) or BUDI Agri-Komoditi (smallholders/farmers).',
+            '2. Prepare Details: Ensure your MyKad, vehicle registration number, active Roadtax, and bank account details match official records.',
+            '3. Track Payout Status: Click Semak Status on the portal anytime to check approval and monthly disbursement status.'
+          ],
+          ms: [
+            '1. Buka Portal Rasmi: Layari budimadani.gov.my dan pilih BUDI Individu atau BUDI Agri-Komoditi mengikut kategori.',
+            '2. Sediakan Maklumat: Pastikan nombor MyKad, nombor pendaftaran kenderaan, cukai jalan (Roadtax) aktif dan akaun bank sepadan.',
+            '3. Semak Status Bayaran: Klik Semak Status di laman utama untuk memantau kelulusan dan bayaran bulanan.'
+          ]
+        }
+      },
+      {
+        icon: '🎒',
+        accent: 'border-rose-200 bg-rose-50/40',
+        title: {
+          zh: 'BAP 开学援助金教程：家长注意事项',
+          en: 'BAP School Aid Guide: What Parents Should Do',
+          ms: 'Panduan BAP Sekolah: Tindakan Ibu Bapa'
+        },
+        steps: {
+          zh: [
+            '1. 无需外部填表：BAP 由教育部直接拨款至学校，千万不要在任何陌生网站填写银行密码或抢名额。',
+            '2. 留意学校通告：开学前后关注班级群或校方通告，确认领取日期、地点及需携带的父母/学生身份证件。',
+            '3. 领取方式：视学校安排，直接汇入家长登记银行户口或由家长/监护人到校签名领取全额补助。'
+          ],
+          en: [
+            '1. No External Form Needed: MOE channels BAP funds directly through schools—never enter banking passwords on third-party sites.',
+            '2. Follow School Notices: Watch for announcements from your child’s school/class teacher regarding collection dates and required IDs.',
+            '3. Collection Method: Depending on the school, funds are credited to the registered parent’s bank account or collected in person at school.'
+          ],
+          ms: [
+            '1. Tiada Borang Luar Diperlukan: Peruntukan BAP disalurkan terus oleh KPM melalui sekolah—jangan isi kata laluan bank di laman luar.',
+            '2. Ikuti Hebahan Sekolah: Semak makluman guru kelas atau pihak sekolah mengenai tarikh agihan dan dokumen pengenalan yang perlu dibawa.',
+            '3. Kaedah Agihan: Bergantung kepada pengurusan sekolah, sama ada dikreditkan ke akaun bank ibu bapa atau dituntut secara tunai di sekolah.'
+          ]
+        }
+      }
+    ];
+
     const OFFICIAL_APPS = [
       {
         name: { zh: 'MyKasih App（查 SARA）', en: 'MyKasih App (SARA)', ms: 'App MyKasih (SARA)' },
@@ -140,8 +262,10 @@
         b.className = k === l ? 'px-2.5 py-1 rounded-full bg-white text-red-600' : 'px-2.5 py-1 rounded-full text-white';
       });
       document.getElementById('backBtn').textContent = l === 'en' ? '← Home' : (l === 'ms' ? '← Utama' : '← 首页');
-      document.getElementById('hdTitle').textContent = l === 'en' ? '🇲🇾 MY Government Aid Cards' : (l === 'ms' ? '🇲🇾 Kad Bantuan Kerajaan MY' : '🇲🇾 全马政府补贴与援助卡片');
+      document.getElementById('hdTitle').textContent = l === 'en' ? '🇲🇾 MY Gov Aid & Step-by-Step Guide' : (l === 'ms' ? '🇲🇾 Bantuan Kerajaan & Panduan MY' : '🇲🇾 全马政府补贴与操作教程');
       document.getElementById('qInput').placeholder = l === 'en' ? 'Search SARA, STR, diesel, school, MyKasih...' : (l === 'ms' ? 'Cari SARA, STR, diesel, sekolah, MyKasih...' : '搜 SARA / STR / 柴油 / 开学 / MyKasih...');
+      document.getElementById('guideSecTitle').textContent = l === 'en' ? '📖 Step-by-Step Claim & Usage Guides' : (l === 'ms' ? '📖 Panduan Langkah Demi Langkah' : '📖 手把手领取与使用教程');
+      document.getElementById('guideSecSub').textContent = l === 'en' ? 'Follow official steps safely' : (l === 'ms' ? 'Ikut langkah rasmi dengan selamat' : '按步骤操作 · 防踩坑防诈骗');
       document.getElementById('appBoxTitle').textContent = l === 'en' ? '📲 Official Portals & Apps' : (l === 'ms' ? '📲 Portal Rasmi & Aplikasi' : '📲 官方查询入口与指定 App 下载');
       document.getElementById('noteTxt').textContent = l === 'en'
         ? 'Compiled from public Malaysian government info for reference only; check official portals for final eligibility & deadlines.'
@@ -188,6 +312,18 @@
              class="w-full py-2 px-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black text-center transition">
             ${c.btn[lang]}
           </a>
+        </article>
+      `).join('');
+
+      document.getElementById('guidesWrap').innerHTML = GUIDES.map(g => `
+        <article class="rounded-2xl p-4 border ${g.accent} bg-white shadow-xs space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="text-xl shrink-0">${g.icon}</span>
+            <h3 class="font-black text-sm text-slate-900 leading-snug">${g.title[lang]}</h3>
+          </div>
+          <div class="space-y-1.5 text-xs text-slate-700 leading-relaxed">
+            ${(g.steps[lang] || g.steps.zh).map(st => `<p>${st}</p>`).join('')}
+          </div>
         </article>
       `).join('');
 
