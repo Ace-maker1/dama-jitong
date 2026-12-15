@@ -191,6 +191,7 @@
         <a href="/cars.html" id="pcNavCars" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl hover:bg-slate-100 transition">🚗 二手车</a>
         <a href="/visa.html" id="pcNavVisa" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl hover:bg-violet-50 text-violet-700 transition">🛂 签证陪读</a>
         <a href="/subsidies.html" id="pcNavSubsidies" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl hover:bg-amber-50 text-amber-700 transition">🇲🇾 政府补贴</a>
+        <a href="/tng-fee.html" id="pcNavTngFee" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl hover:bg-blue-50 text-blue-700 transition">💳 TNG 0.5%</a>
         <a href="/biz.html" id="pcNavBiz" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl hover:bg-slate-100 transition">🏪 本地黄页</a>
         <a href="/promos.html" id="pcNavPromos" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl hover:bg-slate-100 text-rose-600 transition">🎟️ 每日神券</a>
         <a href="/travel.html" id="pcNavTravel" class="whitespace-nowrap shrink-0 px-2 py-1.5 rounded-xl hover:bg-slate-100 transition">✈️ 机酒比价</a>
@@ -274,6 +275,7 @@
       <div id="smartIntentQuickBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5 text-[10px]">
         <a href="/visa.html" id="quickIntentVisa" class="px-2.5 py-0.5 rounded-full bg-violet-600 text-white font-black shrink-0 shadow-2xs transition">🛂 签证陪读 ›</a>
         <a href="/subsidies.html" id="quickIntentSubsidy" class="px-2.5 py-0.5 rounded-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-black shrink-0 shadow-2xs transition">🇲🇾 政府补贴 ›</a>
+        <a href="/tng-fee.html" id="quickIntentTngFee" class="px-2.5 py-0.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-black shrink-0 shadow-2xs transition">💳 TNG 0.5% 计算器 ›</a>
         <button type="button" id="quickIntentRent" onclick="applySearchHistoryTerm(I18N[currentLang].quickIntentRentQ || '租房')" class="px-2 py-0.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/80 font-bold shrink-0 transition">🏠 租房</button>
         <button type="button" id="quickIntentCar" onclick="applySearchHistoryTerm(I18N[currentLang].quickIntentCarQ || '二手车')" class="px-2 py-0.5 rounded-full bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200/80 font-bold shrink-0 transition">🚗 二手车</button>
         <button type="button" id="quickIntentHotel" onclick="applySearchHistoryTerm(I18N[currentLang].quickIntentHotelQ || '酒店')" class="px-2 py-0.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 font-bold shrink-0 transition">🏨 搜酒店</button>
@@ -4165,6 +4167,8 @@ Direktori Tempatan DamaJitong
       if (document.getElementById('bigSubsidyBadge')) document.getElementById('bigSubsidyBadge').textContent = (lang === 'en' ? 'SARA Alert' : (lang === 'ms' ? 'Info SARA' : 'SARA 提醒'));
       if (document.getElementById('bigSubsidySub')) document.getElementById('bigSubsidySub').textContent = (lang === 'en' ? 'SARA MyKad balance · STR · BUDI fuel & school aid portals' : (lang === 'ms' ? 'Baki MyKad SARA · STR · Subsidi BUDI & bantuan sekolah' : 'SARA 大马卡余额 · STR · 柴油与开学补贴官方入口'));
       if (document.getElementById('bigSubsidyCta')) document.getElementById('bigSubsidyCta').textContent = (lang === 'en' ? 'Check ›' : (lang === 'ms' ? 'Semak ›' : '立即查询 ›'));
+      if (document.getElementById('quickIntentTngFee')) document.getElementById('quickIntentTngFee').innerText = (lang === 'en' ? '💳 TNG 0.5% Calc ›' : (lang === 'ms' ? '💳 Kalkulator TNG 0.5% ›' : '💳 TNG 0.5% 计算器 ›'));
+      if (document.getElementById('pcNavTngFee')) document.getElementById('pcNavTngFee').textContent = (lang === 'en' ? '💳 TNG 0.5%' : (lang === 'ms' ? '💳 Caj TNG 0.5%' : '💳 TNG 0.5%'));
       refreshExplorerPointsBadge();
 
       const hotLabel = document.getElementById('hotCityLabel');
