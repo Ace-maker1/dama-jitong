@@ -65,7 +65,7 @@
         </div>
         <div class="flex flex-wrap gap-1.5 pt-1 text-[11px] font-bold">
           <button type="button" onclick="setPreset(2500)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700">RM 2,500</button>
-          <button type="button" onclick="setPreset(4000)" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200">RM 4,000（回扣临界点）</button>
+          <button type="button" id="preset4000Btn" onclick="setPreset(4000)" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200">RM 4,000（回扣临界点）</button>
           <button type="button" onclick="setPreset(6000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700">RM 6,000</button>
           <button type="button" onclick="setPreset(15000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700">RM 15,000</button>
           <button type="button" onclick="setPreset(30000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700">RM 30,000</button>
@@ -136,6 +136,7 @@
         share: '📤 分享计算器',
         copied: '✅ 已复制链接，可直接发到商家群或好友！',
         inpLbl: '每月通过 TNG QR 预计收款总额（RM）：',
+        preset4000: 'RM 4,000（回扣临界点）',
         gFee: '账面 0.5% 手续费',
         rebate: '次月预计回扣',
         netM: '实际净承担 / 月',
@@ -175,6 +176,7 @@
         share: '📤 Share Tool',
         copied: '✅ Link copied! Share it with friends or business groups.',
         inpLbl: 'Estimated Monthly TNG QR Sales (RM):',
+        preset4000: 'RM 4,000 (Rebate Cap)',
         gFee: 'Gross 0.5% MDR',
         rebate: 'Next-Month Rebate',
         netM: 'Net Cost / Month',
@@ -214,6 +216,7 @@
         share: '📤 Kongsi',
         copied: '✅ Pautan disalin! Kongsikan kepada rakan & peniaga.',
         inpLbl: 'Anggaran Jualan QR TNG Bulanan (RM):',
+        preset4000: 'RM 4,000 (Had Rebat)',
         gFee: 'Caj Kasar 0.5%',
         rebate: 'Rebat Bulan Depan',
         netM: 'Kos Bersih / Bulan',
@@ -291,6 +294,7 @@
       document.getElementById('calcHeading').textContent = t.calcH;
       document.getElementById('shareBtn').textContent = t.share;
       document.getElementById('inputLabel').textContent = t.inpLbl;
+      document.getElementById('preset4000Btn').textContent = t.preset4000;
       document.getElementById('lblGrossFee').textContent = t.gFee;
       document.getElementById('lblRebate').textContent = t.rebate;
       document.getElementById('lblNetMonthly').textContent = t.netM;
