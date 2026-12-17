@@ -250,6 +250,57 @@
     }
   </style>
 
+
+  <!-- ==================== [DamaJitong Clean Portal Row v16: Keep Only Active Entries] ==================== -->
+  <style id="dmjt-portal-clean-v16">
+    /* Hide the 8 empty/redirect-only category tiles so only real entries remain */
+    #portalIconGrid button[onclick*="'auto'"],
+    #portalIconGrid button[onclick*="'home_fix'"],
+    #portalIconGrid button[onclick*="'reno'"],
+    #portalIconGrid button[onclick*="'clinic'"],
+    #portalIconGrid button[onclick*="'education'"],
+    #portalIconGrid button[onclick*="'food'"],
+    #portalIconGrid button[onclick*="'beauty'"],
+    #portalIconGrid button[onclick*="'mart'"] {
+      display: none !important;
+    }
+    /* Make the remaining 2 tiles (签证陪读 + 全部商家) look balanced and spacious */
+    #portalIconGrid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+      padding-top: 4px !important;
+    }
+    #portalIconGrid > button {
+      flex-direction: row !important;
+      justify-content: center !important;
+      gap: 10px !important;
+      background: #f8fafc !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 12px !important;
+      padding: 10px 14px !important;
+    }
+    #portalIconGrid > button:hover {
+      background: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+    }
+    #portalIconGrid > button > div {
+      width: 40px !important;
+      height: 40px !important;
+      flex-shrink: 0 !important;
+    }
+    #portalIconGrid > button svg {
+      width: 34px !important;
+      height: 34px !important;
+    }
+    #portalIconGrid > button > span {
+      margin-top: 0 !important;
+      font-size: 13.5px !important;
+      font-weight: 700 !important;
+      color: #0f172a !important;
+    }
+  </style>
+
 </head>
 <body data-theme="default" style="background-color: var(--page-bg);" class="w-full min-h-screen flex flex-col relative overflow-x-hidden transition-colors duration-300">
 
