@@ -244,6 +244,26 @@
     </div>
   </section></div>
 
+  <!-- 原创地区租房与看房指南（白帽 SEO 长尾词结构，无外部抓取） -->
+  <div id="propSeoGuideSection" class="max-w-7xl mx-auto px-3 md:px-6 mt-3">
+    <section class="bg-white rounded-2xl p-3.5 md:p-4 shadow-xs border border-slate-200/70 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm">🗺️</span>
+            <h2 id="propGuideTitleTxt" class="font-black text-xs md:text-sm text-slate-900 truncate">马来西亚热门片区租房与看房指南</h2>
+          </div>
+          <p id="propGuideSubTxt" class="text-[11px] text-slate-500 truncate">不抓外部房源，靠原创地区参考与真实放盘积累本地长尾搜索</p>
+        </div>
+        <button type="button" onclick="togglePropSeoGuide()" id="propGuideToggleBtn"
+                class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold shrink-0 transition">
+          查看片区指南
+        </button>
+      </div>
+      <div id="propGuideGrid" class="hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1 text-xs"></div>
+    </section>
+  </div>
+
   <!-- 房源列表标题栏 -->
   <div class="max-w-7xl mx-auto px-4 md:px-6 mt-4 mb-2 flex items-center justify-between">
     <div class="flex items-center gap-2">
@@ -478,6 +498,11 @@
         perMonth: '/月', fullSalePrice: '售价 (For Sale)',
         navHome: '返回首页', navList: '免费放盘', navMap: '导航看房',
         detailRooms: '房间', detailSqft: '面积', detailFurn: '家具', detailKind: '类型',
+        guideTitle: '马来西亚热门片区租房与看房指南',
+        guideSub: '不抓外部房源，靠原创地区参考与真实放盘积累本地长尾搜索',
+        guideOpenBtn: '查看片区指南',
+        guideCloseBtn: '收起指南',
+        guideFilterCityBtn: '看该州房源',
         detailNoDesc: '发布者未填写更多房源描述。', detailNavBtn: '🧭 导航去看房', detailWaBtn: '💬 WhatsApp 约看房',
         modalTitle: '🏠 发布租房 / 买房信息', modalSub: '请如实填写户型、面积与租金/售价，拒绝假房源钓鱼',
         lblPhotos: '实拍房源照片（最多 6 张，建议含客厅、卧室、厨房、卫浴）', addPhoto: '添加实拍',
@@ -517,6 +542,11 @@
         perMonth: '/mo', fullSalePrice: 'Asking Price (Sale)',
         navHome: 'Home', navList: 'List Prop', navMap: 'Navigate',
         detailRooms: 'Rooms', detailSqft: 'Size', detailFurn: 'Furnishing', detailKind: 'Listing',
+        guideTitle: 'Malaysia Area Rental & Viewing Guide',
+        guideSub: 'Original local area notes & real listings—no third-party scraping',
+        guideOpenBtn: 'Area Guide',
+        guideCloseBtn: 'Hide Guide',
+        guideFilterCityBtn: 'View State',
         detailNoDesc: 'No additional property details provided.', detailNavBtn: '🧭 Navigate to View', detailWaBtn: '💬 WhatsApp Lister',
         modalTitle: '🏠 List Property (Rent / Sale)', modalSub: 'Enter accurate rooms, sqft & price (no fake bait listings)',
         lblPhotos: 'Real Property Photos (Up to 6: living, rooms, kitchen)', addPhoto: 'Add Photo',
@@ -556,6 +586,11 @@
         perMonth: '/bln', fullSalePrice: 'Harga Jualan',
         navHome: 'Utama', navList: 'Iklan', navMap: 'Navigasi',
         detailRooms: 'Bilik', detailSqft: 'Keluasan', detailFurn: 'Perabot', detailKind: 'Jenis',
+        guideTitle: 'Panduan Sewa & Kawasan Hartanah Malaysia',
+        guideSub: 'Nota kawasan asli & iklan sebenar—tanpa menyalin laman luar',
+        guideOpenBtn: 'Panduan Kawasan',
+        guideCloseBtn: 'Tutup Panduan',
+        guideFilterCityBtn: 'Lihat Negeri',
         detailNoDesc: 'Tiada keterangan tambahan diberikan.', detailNavBtn: '🧭 Navigasi Lihat Rumah', detailWaBtn: '💬 WhatsApp Pengiklan',
         modalTitle: '🏠 Iklankan Hartanah (Sewa / Jual)', modalSub: 'Isi bilangan bilik, keluasan & harga sebenar dengan tepat',
         lblPhotos: 'Gambar Sebenar Hartanah (Maksimum 6)', addPhoto: 'Tambah Foto',
@@ -803,7 +838,7 @@
         },
         () => {
           if (btn) btn.innerText = t.gpsBtn;
-          if (showAlert) alert('Please allow browser GPS permission.');
+          if (showAlert) alert(currentLang === 'en' ? 'Please allow browser GPS permission.' : (currentLang === 'ms' ? 'Sila benarkan kebenaran GPS pelayar.' : '请先允许浏览器定位权限，以便为你计算看房距离。'));
         },
         { enableHighAccuracy: true, timeout: 8000 }
       );
@@ -1567,7 +1602,7 @@
       let wa = document.getElementById('pWhatsapp').value.replace(/[^0-9]/g, '');
       if (wa.startsWith('01')) wa = '60' + wa.slice(1);
       if (!wa.startsWith('601') || wa.length < 10) {
-        alert('⚠️ Please enter a valid Malaysia WhatsApp number (e.g. 0123456789).');
+        alert(currentLang === 'en' ? '⚠️ Please enter a valid Malaysia WhatsApp number (e.g. 0123456789).' : (currentLang === 'ms' ? '⚠️ Sila masukkan nombor WhatsApp Malaysia yang sah (cth: 0123456789).' : '⚠️ 请输入有效的马来西亚 WhatsApp 号码（例如：0123456789）。'));
         return;
       }
 
@@ -1642,7 +1677,7 @@
       btn.innerText = t.btnSubmit;
 
       if (error) {
-        alert('Error: ' + error.message);
+        alert((currentLang === 'en' ? 'Publish failed: ' : (currentLang === 'ms' ? 'Gagal dihantar: ' : '发布失败：')) + error.message);
         return;
       }
 
@@ -1817,13 +1852,13 @@
           const staffV = (document.getElementById('pPropStaffCode')?.value || '').trim().toUpperCase();
           if (HIGH_RISK_PROP_RX.test(`${titleV} ${descV} ${addrV}`)) {
             ev.preventDefault();
-            alert('⚠️ 检测到违规敏感内容，系统已自动拦截提交。');
+            alert(currentLang === 'en' ? '⚠️ Prohibited content detected. Submission blocked.' : (currentLang === 'ms' ? '⚠️ Kandungan terlarang dikesan. Penghantaran disekat.' : '⚠️ 检测到违规敏感内容，系统已自动拦截提交。'));
             return;
           }
           const dEl = document.getElementById('pDesc');
           if (dEl && staffV && !dEl.value.includes(staffV)) {
             dEl.value = `${dEl.value.trim()}
-🏷️ 推荐编号：${staffV}`.trim();
+${currentLang === 'en' ? '🏷️ Staff Ref: ' : (currentLang === 'ms' ? '🏷️ Kod Staf: ' : '🏷️ 推荐编号：')}${staffV}`.trim();
           }
           return origSubmitProp.apply(this, arguments);
         };
@@ -1831,5 +1866,117 @@
     })();
   </script>
 
+
+  <script>
+    (function() {
+
+      const PROP_SEO_ZONES = [
+        {
+          city: '槟城',
+          zhTitle: '槟城岛与威省租房参考',
+          enTitle: 'Penang Island & Mainland Rent Guide',
+          msTitle: 'Panduan Sewa Pulau Pinang & Seberang Perai',
+          zhBody: '重点关注 Tanjung Tokong、Gurney、峇六拜工业区与大山脚/双溪峇甲；看房先核对停车位、冷气数量与押金明细。',
+          enBody: 'Key areas include Tanjung Tokong, Gurney, Bayan Lepas & Bukit Mertajam; verify carpark, aircond units & deposit terms before viewing.',
+          msBody: 'Kawasan tumpuan termasuk Tanjung Tokong, Gurney, Bayan Lepas & Bukit Mertajam; semak parkir, aircond & terma deposit.'
+        },
+        {
+          city: '吉隆坡',
+          zhTitle: '吉隆坡市区与交通沿线选房',
+          enTitle: 'KL City & Transit Corridor Guide',
+          msTitle: 'Panduan Sewa KL & Laluan Transit',
+          zhBody: '重点关注 Bukit Bintang、KLCC、Mont Kiara 及 LRT/MRT 沿线公寓；通勤族优先核对步行到站距离与管理费分摊。',
+          enBody: 'Focus on Bukit Bintang, KLCC, Mont Kiara & LRT/MRT condos; check walking distance to stations and utility split rules.',
+          msBody: 'Tumpu Bukit Bintang, KLCC, Mont Kiara & kondo laluan LRT/MRT; semak jarak ke stesen & pembahagian bil utiliti.'
+        },
+        {
+          city: '雪兰莪',
+          zhTitle: '雪兰莪家庭排屋与高性价比租盘',
+          enTitle: 'Selangor Family Homes & Value Rentals',
+          msTitle: 'Panduan Rumah Keluarga & Sewa Selangor',
+          zhBody: 'Petaling Jaya、Subang、Shah Alam、Puchong 家庭型排屋与公寓较多；签约前确认保安费、门禁卡与维修责任归属。',
+          enBody: 'Petaling Jaya, Subang, Shah Alam & Puchong offer many family terraces and condos; confirm security fees & repair terms.',
+          msBody: 'Petaling Jaya, Subang, Shah Alam & Puchong banyak rumah teres & kondo keluarga; sahkan yuran sekuriti & penyelenggaraan.'
+        },
+        {
+          city: '柔佛',
+          zhTitle: '新山与依斯干达生活圈看房提示',
+          enTitle: 'Johor Bahru & Iskandar Viewing Tips',
+          msTitle: 'Tip Tengok Rumah Johor Bahru & Iskandar',
+          zhBody: 'Mount Austin、Tebrau、JB Town 租售需求活跃；跨城或往返新加坡通勤者建议提前对比早晚高峰车流与家具配置。',
+          enBody: 'Mount Austin, Tebrau & JB Town see active rent/sale demand; check peak traffic and furnishing details for daily commutes.',
+          msBody: 'Mount Austin, Tebrau & JB Town aktif untuk sewa/beli; semak aliran trafik waktu puncak & kelengkapan perabot.'
+        }
+      ];
+
+      window.togglePropSeoGuide = function() {
+        const grid = document.getElementById('propGuideGrid');
+        if (!grid) return;
+        const isHidden = grid.classList.contains('hidden');
+        grid.classList.toggle('hidden', !isHidden);
+        grid.classList.toggle('grid', isHidden);
+        renderPropSeoGuide();
+      };
+
+      window.jumpPropCity = function(cityVal) {
+        const sel = document.getElementById('propCityFilter');
+        if (sel) {
+          sel.value = cityVal;
+          renderProperties();
+          document.getElementById('propListHeading')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      };
+
+      function renderPropSeoGuide() {
+        const t = PROP_I18N[currentLang] || PROP_I18N.zh;
+        const titleEl = document.getElementById('propGuideTitleTxt');
+        const subEl = document.getElementById('propGuideSubTxt');
+        const btnEl = document.getElementById('propGuideToggleBtn');
+        const gridEl = document.getElementById('propGuideGrid');
+        if (titleEl) titleEl.innerText = t.guideTitle;
+        if (subEl) subEl.innerText = t.guideSub;
+        if (btnEl && gridEl) {
+          const opened = !gridEl.classList.contains('hidden');
+          btnEl.innerText = opened ? t.guideCloseBtn : t.guideOpenBtn;
+        }
+        if (!gridEl) return;
+        gridEl.innerHTML = PROP_SEO_ZONES.map(z => {
+          const zTitle = currentLang === 'en' ? z.enTitle : (currentLang === 'ms' ? z.msTitle : z.zhTitle);
+          const zBody = currentLang === 'en' ? z.enBody : (currentLang === 'ms' ? z.msBody : z.zhBody);
+          return `
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3 flex flex-col justify-between space-y-2">
+              <div>
+                <div class="font-extrabold text-slate-900 text-xs">${zTitle}</div>
+                <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">${zBody}</p>
+              </div>
+              <button type="button" onclick="jumpPropCity('${z.city}')"
+                      class="self-start text-[11px] font-extrabold text-emerald-700 hover:underline">
+                ${t.guideFilterCityBtn} →
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const origSetLang = window.setPropLang;
+      if (typeof origSetLang === 'function') {
+        window.setPropLang = function(lang) {
+          origSetLang.apply(this, arguments);
+          renderPropSeoGuide();
+          const staffLbl = document.getElementById('propV4StaffLbl');
+          const staffInp = document.getElementById('pPropStaffCode');
+          if (staffLbl) {
+            staffLbl.textContent = currentLang === 'en'
+              ? 'Staff Referral Code (Optional)'
+              : (currentLang === 'ms' ? 'Kod Rujukan Staf (Pilihan)' : '业务员推荐码（选填）');
+          }
+          if (staffInp) {
+            staffInp.placeholder = currentLang === 'en' ? 'e.g. EMP01' : (currentLang === 'ms' ? 'Cth: EMP01' : '例如：EMP01');
+          }
+        };
+      }
+      renderPropSeoGuide();
+    })();
+  </script>
 </body>
 </html>
