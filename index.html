@@ -168,6 +168,88 @@
       document.documentElement.setAttribute('lang', l === 'ms' ? 'ms' : (l === 'en' ? 'en' : 'zh-CN'));
     })();
   </script>
+
+  <!-- ==================== [DamaJitong Critical Anti-FOUC & Clean UI v15] ==================== -->
+  <style id="dmjt-critical-fouc-v15">
+    :root {
+      --hero-gradient: #ffffff !important;
+      --promo-gradient: #fef2f2 !important;
+      --accent-primary: #dc2626 !important;
+      --accent-gradient: #dc2626 !important;
+      --page-bg: #f8fafc !important;
+    }
+    body,
+    body[data-theme="default"],
+    body[data-theme="xmas"],
+    body[data-theme="cny"] {
+      background-color: #f8fafc !important;
+      color: #0f172a !important;
+    }
+    #dama-holiday-layer,
+    #homeHeader .festive-float,
+    #homeHeader .blur-xl,
+    #homeHeader .blur-lg,
+    #themeBtn-default,
+    #themeBtn-xmas,
+    #themeBtn-cny,
+    #festiveHeroEmoji,
+    #homeHeader > div > div.mt-2\.5,
+    #homeHeader .bg-black\/15.glass-pill {
+      display: none !important;
+    }
+    #homeHeader,
+    #homeHeader.theme-hero-bg,
+    body[data-theme="xmas"] #homeHeader,
+    body[data-theme="cny"] #homeHeader {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border-top: none !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+      padding-top: 0.65rem !important;
+      padding-bottom: 0.65rem !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+    }
+    #homeHeader::before {
+      display: none !important;
+      content: none !important;
+    }
+    #homeHeader #brandTitle {
+      color: #0f172a !important;
+    }
+    #homeHeader #cityFilter {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      border: 1px solid #e2e8f0 !important;
+      font-weight: 600 !important;
+    }
+    #homeHeader #liveLocationBadge {
+      color: #475569 !important;
+    }
+    #homeHeader #v4NotifBellMobile {
+      background: #f1f5f9 !important;
+      border-color: #e2e8f0 !important;
+    }
+    #homeHeader #langBtn-zh:not(.bg-white),
+    #homeHeader #langBtn-en:not(.bg-white),
+    #homeHeader #langBtn-ms:not(.bg-white) {
+      color: #475569 !important;
+    }
+    @media (min-width: 768px) {
+      #homeHeader {
+        display: none !important;
+      }
+      #homeSearchCard {
+        margin-top: 1rem !important;
+      }
+      .hidden.md\:block.sticky.top-0 nav > a,
+      #dmjtMoreNavWrap,
+      #dmjtAllMenuWrap {
+        display: none !important;
+      }
+    }
+  </style>
+
 </head>
 <body data-theme="default" style="background-color: var(--page-bg);" class="w-full min-h-screen flex flex-col relative overflow-x-hidden transition-colors duration-300">
 
@@ -1330,7 +1412,7 @@
       },
       {
         key: 'all', cat: '全部', filterMode: 'all',
-        zh: '全部黄页', en: 'All Directory', ms: 'Semua',
+        zh: '全部商家', en: 'All Merchants', ms: 'Semua Kedai',
         badge: null,
         svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 md:w-13 md:h-13 drop-shadow-[0_4px_6px_rgba(15,23,42,0.16)]">
           <ellipse cx="32" cy="55" rx="18" ry="3.8" fill="#CBD5E1" opacity="0.45"/>
@@ -8999,7 +9081,7 @@ Direktori Tempatan DamaJitong
             id: 'life', label: '生活服务',
             items: [
               { href: '/market.html', text: '个人集市 (闲置发布)' },
-              { href: '/biz.html', text: '本地黄页' },
+              { href: '/biz.html', text: '全部商家' },
               { href: '/promos.html', text: '每日神券 (50+平台)' },
               { href: '/travel.html', text: '机酒比价' }
             ]
@@ -9040,7 +9122,7 @@ Direktori Tempatan DamaJitong
             id: 'life', label: 'Local Life',
             items: [
               { href: '/market.html', text: 'Personal Market' },
-              { href: '/biz.html', text: 'Directory' },
+              { href: '/biz.html', text: 'All Merchants' },
               { href: '/promos.html', text: 'Daily Promos' },
               { href: '/travel.html', text: 'Flights & Hotels' }
             ]
@@ -9081,7 +9163,7 @@ Direktori Tempatan DamaJitong
             id: 'life', label: 'Kehidupan',
             items: [
               { href: '/market.html', text: 'Pasar Peribadi' },
-              { href: '/biz.html', text: 'Direktori Tempatan' },
+              { href: '/biz.html', text: 'Semua Kedai' },
               { href: '/promos.html', text: 'Baucar Harian' },
               { href: '/travel.html', text: 'Tiket & Hotel' }
             ]
@@ -9471,6 +9553,128 @@ Direktori Tempatan DamaJitong
       }
     }
   </style>
+
+
+  <!-- ==================== [DamaJitong All Merchants (/biz.html) & Smart Empty-Tile Guard v15] ==================== -->
+  <script>
+    (function() {
+      var ALL_MERCHANTS_LABELS = {
+        zh: '全部商家',
+        en: 'All Merchants',
+        ms: 'Semua Kedai'
+      };
+
+      var MARKET_STRIP_I18N = {
+        zh: {
+          title: '🛍️ 个人闲置与普通信息集市',
+          sub: '二手好物 · 转租房间 · 一键生成分享海报与 WhatsApp 直聊',
+          cta: '进入集市 ›'
+        },
+        en: {
+          title: '🛍️ Personal Marketplace & Classifieds',
+          sub: 'Preloved items · Room shares · Share posters & direct WhatsApp',
+          cta: 'Open Market ›'
+        },
+        ms: {
+          title: '🛍️ Pasar Peribadi & Iklan Terpakai',
+          sub: 'Barangan terpakai · Sewa bilik · Poster kongsi & WhatsApp terus',
+          cta: 'Buka Pasar ›'
+        }
+      };
+
+      function syncAllMerchantsText() {
+        var lang = (typeof currentLang === 'string' && ALL_MERCHANTS_LABELS[currentLang])
+          ? currentLang
+          : (localStorage.getItem('dama_lang') || 'zh');
+        var allLabel = ALL_MERCHANTS_LABELS[lang] || ALL_MERCHANTS_LABELS.zh;
+
+        // Update portal tile 'all' label & hide tiles with 0 matching items in current pool (except 'all' and 'visa')
+        if (Array.isArray(window.PORTAL_TILES)) {
+          window.PORTAL_TILES.forEach(function(tile) {
+            if (tile && tile.key === 'all') {
+              tile.zh = '全部商家';
+              tile.en = 'All Merchants';
+              tile.ms = 'Semua Kedai';
+            }
+          });
+        }
+
+        // Insert a clean, balanced Personal Market strip right before promos so the page never feels empty
+        var promoSection = document.querySelector('main#mainTab a[href="/promos.html"]');
+        var promoParentSec = promoSection ? promoSection.closest('section') : null;
+        if (promoParentSec && promoParentSec.parentNode && !document.getElementById('dmjtPersonalMarketStrip')) {
+          var mPack = MARKET_STRIP_I18N[lang] || MARKET_STRIP_I18N.zh;
+          var mSec = document.createElement('section');
+          mSec.id = 'dmjtPersonalMarketStrip';
+          mSec.className = 'mx-3 mt-2.5';
+          mSec.innerHTML =
+            '<a href="/market.html" class="flex items-center justify-between gap-3 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200/85 px-4 py-3 transition">' +
+              '<div class="min-w-0">' +
+                '<div id="dmjtMarketStripTitle" class="font-bold text-sm text-slate-900 truncate">' + mPack.title + '</div>' +
+                '<div id="dmjtMarketStripSub" class="text-[11px] text-slate-500 truncate mt-0.5">' + mPack.sub + '</div>' +
+              '</div>' +
+              '<span id="dmjtMarketStripCta" class="bg-slate-900 text-white font-bold text-xs px-3 py-1.5 rounded-lg shrink-0">' + mPack.cta + '</span>' +
+            '</a>';
+          promoParentSec.parentNode.insertBefore(mSec, promoParentSec);
+        } else if (document.getElementById('dmjtMarketStripTitle')) {
+          var mPack2 = MARKET_STRIP_I18N[lang] || MARKET_STRIP_I18N.zh;
+          document.getElementById('dmjtMarketStripTitle').textContent = mPack2.title;
+          document.getElementById('dmjtMarketStripSub').textContent = mPack2.sub;
+          document.getElementById('dmjtMarketStripCta').textContent = mPack2.cta;
+        }
+
+        // Ensure '全部商家' label is shown on the 'all' tile button
+        var grid = document.getElementById('portalIconGrid');
+        if (grid) {
+          grid.querySelectorAll('button').forEach(function(btn) {
+            var oc = btn.getAttribute('onclick') || '';
+            if (oc.indexOf("'all'") !== -1 || oc.indexOf("'全部'") !== -1) {
+              var sp = btn.querySelector('span:last-child');
+              if (sp) sp.textContent = allLabel;
+            }
+          });
+        }
+      }
+
+      // Override selectPortalTile so 'all' goes straight to /biz.html, and empty categories jump to /biz.html instead of showing 0 posts
+      var _origSelectPortalTileV15 = window.selectPortalTile;
+      window.selectPortalTile = function(cat, filterMode, key) {
+        if (key === 'visa' || filterMode === 'page_visa') {
+          window.location.href = '/visa.html';
+          return;
+        }
+        if (key === 'all' || filterMode === 'all' || cat === '全部') {
+          window.location.href = '/biz.html';
+          return;
+        }
+        if (typeof _origSelectPortalTileV15 === 'function') {
+          _origSelectPortalTileV15.apply(this, arguments);
+        }
+        // If current filtered result is 0 after selecting a category tile, redirect directly to /biz.html so user sees rich merchants
+        setTimeout(function() {
+          if (Array.isArray(window.lastFilteredList) && window.lastFilteredList.length === 0) {
+            window.location.href = '/biz.html';
+          }
+        }, 60);
+      };
+
+      var _origSetLangV15 = window.setLang;
+      if (typeof _origSetLangV15 === 'function') {
+        window.setLang = function() {
+          var res = _origSetLangV15.apply(this, arguments);
+          setTimeout(syncAllMerchantsText, 0);
+          return res;
+        };
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', syncAllMerchantsText);
+      } else {
+        syncAllMerchantsText();
+      }
+      setTimeout(syncAllMerchantsText, 200);
+    })();
+  </script>
 
 </body>
 </html>
