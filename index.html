@@ -9178,5 +9178,140 @@ Direktori Tempatan DamaJitong
     })();
   </script>
 
+
+  <!-- ==================== [DamaJitong Auto-Date Static Festive Atmosphere v11] ==================== -->
+  <!-- Zero lines deleted. Removes manual theme buttons & adds a clean, static, date-driven festive strip (no animations). -->
+  <style id="dmjt-auto-festive-v11">
+    /* Remove manual theme buttons & floating festive icons so UI stays calm and clean */
+    #themeBtn-default,
+    #themeBtn-xmas,
+    #themeBtn-cny,
+    #festiveHeroEmoji,
+    #dama-holiday-layer {
+      display: none !important;
+    }
+
+    /* Static subtle atmosphere strip for first-glance seasonal feel */
+    #dmjtAutoFestiveBanner {
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      border: 1px solid transparent;
+    }
+    #dmjtAutoFestiveBanner.is-xmas {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: #14532d;
+    }
+    #dmjtAutoFestiveBanner.is-newyear {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #7f1d1d;
+    }
+    #dmjtAutoFestiveBanner a {
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    #dmjtAutoFestiveBanner.is-xmas a {
+      color: #15803d;
+    }
+    #dmjtAutoFestiveBanner.is-newyear a {
+      color: #b91c1c;
+    }
+  </style>
+
+  <script>
+    (function() {
+      var AUTO_FESTIVE_COPY = {
+        xmas: {
+          zh: { text: '圣诞精选好店与节庆礼遇 · 欢迎参与逛店与发闲置', cta: '去看看 ›', href: '/biz.html' },
+          en: { text: 'Festive picks & seasonal deals · Explore local spots or list preloved', cta: 'Explore ›', href: '/biz.html' },
+          ms: { text: 'Pilihan perayaan & promosi musim ini · Terokai kedai atau jual terpakai', cta: 'Terokai ›', href: '/biz.html' }
+        },
+        newyear: {
+          zh: { text: '元旦新年特辑 · 全马连假与省钱神券已上线', cta: '领神券 ›', href: '/promos.html' },
+          en: { text: 'New Year edition · Holiday guides & daily vouchers live', cta: 'View Deals ›', href: '/promos.html' },
+          ms: { text: 'Edisi Tahun Baru · Panduan cuti & baucar harian sedia', cta: 'Lihat ›', href: '/promos.html' }
+        }
+      };
+
+      function getCurrentStaticSeason() {
+        var now = new Date();
+        var month = now.getMonth() + 1;
+        var day = now.getDate();
+        // Before Dec 28: Christmas static atmosphere; Dec 28 - Jan 5: New Year static atmosphere; otherwise normal
+        if (month === 12 && day <= 27) return 'xmas';
+        if ((month === 12 && day >= 28) || (month === 1 && day <= 5)) return 'newyear';
+        return 'none';
+      }
+
+      function syncAutoStaticFestive() {
+        var season = getCurrentStaticSeason();
+        var oldSeasonRow = document.getElementById('festiveSeasonTitle');
+        var oldRowWrap = oldSeasonRow ? oldSeasonRow.parentElement : null;
+        if (oldRowWrap) {
+          oldRowWrap.style.display = 'none';
+        }
+
+        var existing = document.getElementById('dmjtAutoFestiveBanner');
+        if (season === 'none') {
+          if (existing) existing.style.display = 'none';
+          return;
+        }
+
+        var lang = (typeof currentLang === 'string' && AUTO_FESTIVE_COPY[season][currentLang])
+          ? currentLang
+          : (localStorage.getItem('dama_lang') || 'zh');
+        var pack = (AUTO_FESTIVE_COPY[season] && AUTO_FESTIVE_COPY[season][lang]) || AUTO_FESTIVE_COPY[season].zh;
+
+        if (!existing) {
+          var searchCard = document.getElementById('homeSearchCard');
+          if (!searchCard || !searchCard.parentNode) return;
+          existing = document.createElement('div');
+          existing.id = 'dmjtAutoFestiveBanner';
+          existing.className = 'max-w-7xl mx-auto px-3 sm:px-6 w-full';
+          existing.innerHTML = '<div id="dmjtAutoFestiveInner" class="w-full flex items-center justify-between gap-2"></div>';
+          searchCard.parentNode.insertBefore(existing, searchCard.nextSibling);
+        }
+
+        existing.style.display = 'block';
+        var inner = document.getElementById('dmjtAutoFestiveInner');
+        if (inner) {
+          inner.className = 'w-full flex items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold border ' +
+            (season === 'xmas'
+              ? 'bg-emerald-50/90 border-emerald-200 text-emerald-950'
+              : 'bg-rose-50/90 border-rose-200 text-rose-950');
+          inner.innerHTML =
+            '<span class="truncate">' + pack.text + '</span>' +
+            '<a href="' + pack.href + '" class="shrink-0 font-bold ' +
+            (season === 'xmas' ? 'text-emerald-700 hover:text-emerald-900' : 'text-red-700 hover:text-red-900') +
+            '">' + pack.cta + '</a>';
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', syncAutoStaticFestive);
+      } else {
+        syncAutoStaticFestive();
+      }
+
+      var _origSetLangV11 = window.setLang;
+      if (typeof _origSetLangV11 === 'function') {
+        window.setLang = function() {
+          var res = _origSetLangV11.apply(this, arguments);
+          setTimeout(syncAutoStaticFestive, 0);
+          return res;
+        };
+      }
+    })();
+  </script>
+
 </body>
 </html>
