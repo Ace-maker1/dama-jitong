@@ -9410,5 +9410,67 @@ Direktori Tempatan DamaJitong
     }
   </style>
 
+
+  <!-- ==================== [DamaJitong Pure White Minimal Header v14] ==================== -->
+  <!-- Zero lines deleted from original HTML. Removes the flag banner & empty theme bar for a crisp, unified look. -->
+  <style id="dmjt-pure-white-v14">
+    /* Remove the Malaysian flag banner colors & tri-color stripes completely */
+    #homeHeader,
+    #homeHeader.theme-hero-bg,
+    body[data-theme="default"] #homeHeader,
+    body[data-theme="xmas"] #homeHeader,
+    body[data-theme="cny"] #homeHeader {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border-top: none !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+      padding-top: 0.65rem !important;
+      padding-bottom: 0.65rem !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+    }
+    #homeHeader::before {
+      display: none !important;
+      content: none !important;
+    }
+    #homeHeader #brandTitle {
+      color: #0f172a !important;
+    }
+    #homeHeader #cityFilter {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      border: 1px solid #e2e8f0 !important;
+      font-weight: 600 !important;
+    }
+    #homeHeader #liveLocationBadge {
+      color: #475569 !important;
+    }
+    #homeHeader #v4NotifBellMobile {
+      background: #f1f5f9 !important;
+      border-color: #e2e8f0 !important;
+    }
+    #homeHeader #langBtn-zh:not(.bg-white),
+    #homeHeader #langBtn-en:not(.bg-white),
+    #homeHeader #langBtn-ms:not(.bg-white) {
+      color: #475569 !important;
+    }
+
+    /* Hide the empty manual theme bar container completely */
+    #homeHeader > div > div.mt-2\.5,
+    #homeHeader .bg-black\/15.glass-pill {
+      display: none !important;
+    }
+
+    /* On desktop, hide the duplicate mobile header row so there is only ONE clean navbar */
+    @media (min-width: 768px) {
+      #homeHeader {
+        display: none !important;
+      }
+      #homeSearchCard {
+        margin-top: 1rem !important;
+      }
+    }
+  </style>
+
 </body>
 </html>
