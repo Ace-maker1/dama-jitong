@@ -301,6 +301,27 @@
     }
   </style>
 
+
+  <!-- ==================== [DamaJitong Navbar Dropdown Z-Index & Stacking Fix v17] ==================== -->
+  <style id="dmjt-navbar-zindex-v17">
+    /* Ensure PC top navbar & its dropdown menus always sit above #homeSearchCard and main sections */
+    .hidden.md\:block.sticky.top-0 {
+      z-index: 120 !important;
+    }
+    .dmjt-pg-group {
+      z-index: 130 !important;
+    }
+    .dmjt-pg-panel {
+      z-index: 150 !important;
+      background: #ffffff !important;
+      opacity: 1 !important;
+    }
+    /* Keep search card below open dropdowns */
+    #homeSearchCard {
+      z-index: 30 !important;
+    }
+  </style>
+
 </head>
 <body data-theme="default" style="background-color: var(--page-bg);" class="w-full min-h-screen flex flex-col relative overflow-x-hidden transition-colors duration-300">
 
