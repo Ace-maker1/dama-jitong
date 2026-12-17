@@ -9350,5 +9350,65 @@ Direktori Tempatan DamaJitong
     }
   </style>
 
+
+  <!-- ==================== [DamaJitong MY Flag Color Banner - High Visibility v13] ==================== -->
+  <!-- Zero lines deleted. Makes the Malaysian flag-inspired palette clearly visible while keeping text crisp. -->
+  <style id="dmjt-my-flag-banner-v13">
+    #homeHeader,
+    #homeHeader.theme-hero-bg,
+    body[data-theme="default"] #homeHeader,
+    body[data-theme="xmas"] #homeHeader,
+    body[data-theme="cny"] #homeHeader {
+      background: linear-gradient(105deg, #0b2566 0%, #1d3f91 48%, #991b1b 82%, #cc0001 100%) !important;
+      color: #ffffff !important;
+      border-top: none !important;
+      border-bottom: 4px solid #facc15 !important;
+      padding-top: 0.9rem !important;
+      padding-bottom: 1.1rem !important;
+      position: relative;
+    }
+    /* Bold crisp tri-color top stripe (Navy / Gold / Red) */
+    #homeHeader::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, #010066 0% 34%, #ffcc00 34% 66%, #cc0001 66% 100%);
+      pointer-events: none;
+      z-index: 20;
+    }
+    #homeHeader #brandTitle {
+      color: #ffffff !important;
+    }
+    #homeHeader #cityFilter {
+      background: rgba(255, 255, 255, 0.18) !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(255, 255, 255, 0.4) !important;
+      font-weight: 700 !important;
+    }
+    #homeHeader #cityFilter option,
+    #homeHeader #cityFilter optgroup {
+      color: #0f172a !important;
+      background: #ffffff !important;
+    }
+    #homeHeader #liveLocationBadge {
+      color: #fde047 !important;
+    }
+    #homeHeader #liveLocationBadge:hover {
+      color: #ffffff !important;
+    }
+    #homeHeader #v4NotifBellMobile {
+      background: rgba(255, 255, 255, 0.18) !important;
+      border-color: rgba(255, 255, 255, 0.35) !important;
+    }
+    #homeHeader #langBtn-zh:not(.bg-white),
+    #homeHeader #langBtn-en:not(.bg-white),
+    #homeHeader #langBtn-ms:not(.bg-white) {
+      color: #e2e8f0 !important;
+    }
+  </style>
+
 </body>
 </html>
