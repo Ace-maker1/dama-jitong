@@ -898,9 +898,12 @@
       }
 
       const cleanDesc = rawDesc
-        .replace(/\[\[PROP:\{[\s\S]*?\}\]\]/g, '')
+        .replace(/\[\[PROP:[\s\S]*?\]\]/g, '')
+        .replace(/\[\[PROP:[\s\S]*$/g, '')
         .replace(/\[\[IMGS:[\s\S]*?\]\]/g, '')
-        .replace(/\[\[MAP:[^\]]+\]\]/g, '')
+        .replace(/\[\[IMGS:[\s\S]*$/g, '')
+        .replace(/\[\[MAP:[\s\S]*?\]\]/g, '')
+        .replace(/\[\[MAP:[\s\S]*$/g, '')
         .trim();
 
       return {
@@ -1283,12 +1286,12 @@
       const pr = p._prop || {};
       if (currentLang === 'en') {
         if (pr.cleanDesc_en) return pr.cleanDesc_en;
-        if (p.desc_en && p.desc_en !== p.description) return p.desc_en.replace(/\[\[PROP:[\s\S]*?\]\]/g, '').replace(/\[\[IMGS:[\s\S]*?\]\]/g, '').replace(/\[\[MAP:[^\]]+\]\]/g, '').trim();
+        if (p.desc_en && p.desc_en !== p.description) return p.desc_en.replace(/\[\[PROP:[\s\S]*?\]\]/g, '').replace(/\[\[PROP:[\s\S]*$/g, '').replace(/\[\[IMGS:[\s\S]*?\]\]/g, '').replace(/\[\[IMGS:[\s\S]*$/g, '').replace(/\[\[MAP:[\s\S]*?\]\]/g, '').replace(/\[\[MAP:[\s\S]*$/g, '').trim();
         return applyDictionaryTrans(pr.cleanDesc || '', 'en');
       }
       if (currentLang === 'ms') {
         if (pr.cleanDesc_ms) return pr.cleanDesc_ms;
-        if (p.desc_ms && p.desc_ms !== p.description) return p.desc_ms.replace(/\[\[PROP:[\s\S]*?\]\]/g, '').replace(/\[\[IMGS:[\s\S]*?\]\]/g, '').replace(/\[\[MAP:[^\]]+\]\]/g, '').trim();
+        if (p.desc_ms && p.desc_ms !== p.description) return p.desc_ms.replace(/\[\[PROP:[\s\S]*?\]\]/g, '').replace(/\[\[PROP:[\s\S]*$/g, '').replace(/\[\[IMGS:[\s\S]*?\]\]/g, '').replace(/\[\[IMGS:[\s\S]*$/g, '').replace(/\[\[MAP:[\s\S]*?\]\]/g, '').replace(/\[\[MAP:[\s\S]*$/g, '').trim();
         return applyDictionaryTrans(pr.cleanDesc || '', 'ms');
       }
       return pr.cleanDesc_zh || p.desc_zh || pr.cleanDesc || '';
@@ -2133,7 +2136,7 @@ ${currentLang === 'en' ? '🏷️ Staff Ref: ' : (currentLang === 'ms' ? '🏷�
           : (meta.price > 0 ? 'RM ' + meta.price.toLocaleString() : (item.price || ''));
         const regionLabel = isProp ? getPropRegionLabel(item.city || '全马') : getRegionLabel(item.city || '全马');
         const shareUrl = `${window.location.origin}/detail.html?id=${item.id}`;
-        _lastPosterFileName = `damajitong-${'property' if is_prop else 'car'}-${item.id}.png`;
+        _lastPosterFileName = `damajitong-property-${item.id}.png`;
 
         const specs = isProp
           ? [meta.pType, meta.rooms ? `${meta.rooms}R` : '', meta.sqft ? `${meta.sqft.toLocaleString()} sqft` : '', meta.furnish].filter(Boolean).join(' · ')
