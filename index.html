@@ -8413,7 +8413,7 @@ Direktori Tempatan DamaJitong
       };
 
       function setupCompactPcNavbar() {
-        var nav = document.querySelector('.hidden.md\:block.sticky.top-0 nav');
+        var nav = document.querySelector('.sticky.top-0 nav');
         if (!nav || nav.dataset.dmjtV5Compact === '1') return;
         nav.dataset.dmjtV5Compact = '1';
 
@@ -8737,7 +8737,7 @@ Direktori Tempatan DamaJitong
       };
 
       function buildSingleDropdownMenu() {
-        var nav = document.querySelector('.hidden.md\:block.sticky.top-0 nav');
+        var nav = document.querySelector('.sticky.top-0 nav');
         if (!nav || document.getElementById('dmjtAllMenuWrap')) return;
 
         var wrap = document.createElement('div');
@@ -9109,7 +9109,7 @@ Direktori Tempatan DamaJitong
       }
 
       function renderPgNavbar() {
-        var nav = document.querySelector('.hidden.md\:block.sticky.top-0 nav');
+        var nav = document.querySelector('.sticky.top-0 nav');
         if (!nav) return;
 
         var oldContainer = document.getElementById('dmjtPgGroupsWrap');
