@@ -1194,7 +1194,7 @@
       },
       {
         key: 'auto', cat: '本地优惠', filterMode: 'type_auto',
-        zh: '汽车出行', en: 'Auto Care', ms: 'Bengkel Kereta',
+        zh: '汽车服务', en: 'Auto Care', ms: 'Servis Kereta',
         badge: null,
         svg: `<svg viewBox="0 0 64 64" class="w-12 h-12 md:w-13 md:h-13 drop-shadow-[0_4px_6px_rgba(16,185,129,0.22)]">
           <defs>
@@ -9312,6 +9312,43 @@ Direktori Tempatan DamaJitong
       }
     })();
   </script>
+
+
+  <!-- ==================== [DamaJitong MY Flag-Inspired Palette & Auto Service Label v12] ==================== -->
+  <!-- Zero lines deleted. Applies a subtle, compliant MY flag-inspired color accent (navy, red, gold, white) to the top header. -->
+  <style id="dmjt-my-flag-palette-v12">
+    #homeHeader,
+    #homeHeader.theme-hero-bg,
+    body[data-theme="default"] #homeHeader,
+    body[data-theme="xmas"] #homeHeader,
+    body[data-theme="cny"] #homeHeader {
+      background: linear-gradient(180deg, #eff6ff 0%, #ffffff 78%, #fef2f2 100%) !important;
+      border-top: 4px solid #1e3a8a !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+      position: relative;
+    }
+    /* Subtle gold & red accent trim along the very top edge (Jalur Gemilang palette inspiration) */
+    #homeHeader::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #1e3a8a 0% 34%, #facc15 34% 66%, #dc2626 66% 100%);
+      pointer-events: none;
+      z-index: 20;
+    }
+    #homeHeader #cityFilter {
+      background: #eff6ff !important;
+      color: #1e3a8a !important;
+      border: 1px solid #bfdbfe !important;
+      font-weight: 700 !important;
+    }
+    #homeHeader #liveLocationBadge {
+      color: #1e3a8a !important;
+    }
+  </style>
 
 </body>
 </html>
