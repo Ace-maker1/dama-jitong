@@ -7994,5 +7994,314 @@ Direktori Tempatan DamaJitong
     })();
   </script>
 
+
+  <!-- ==================== [DamaJitong Clean Editorial UI v3] ==================== -->
+  <!-- Zero lines deleted from original HTML. Overrides heavy gradients & rainbow cards across ALL themes. -->
+  <style id="dmjt-clean-ui-v3">
+    :root {
+      --hero-gradient: #ffffff !important;
+      --promo-gradient: #fef2f2 !important;
+      --accent-primary: #dc2626 !important;
+      --accent-gradient: #dc2626 !important;
+      --page-bg: #f8fafc !important;
+    }
+
+    body,
+    body[data-theme="default"],
+    body[data-theme="xmas"],
+    body[data-theme="cny"] {
+      background-color: #f8fafc !important;
+      color: #0f172a !important;
+    }
+
+    /* Hide flying Santa / holiday canvas overlay so it never blocks navigation text */
+    #dama-holiday-layer {
+      display: none !important;
+    }
+
+    /* 1. Crisp white top header (removes red/green/orange gradients on ALL themes) */
+    #homeHeader,
+    #homeHeader.theme-hero-bg,
+    body[data-theme="xmas"] #homeHeader,
+    body[data-theme="cny"] #homeHeader {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      padding-top: 0.65rem !important;
+      padding-bottom: 0.75rem !important;
+    }
+    #homeHeader #brandTitle {
+      color: #0f172a !important;
+    }
+    #homeHeader #cityFilter {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      border: 1px solid #e2e8f0 !important;
+    }
+    #homeHeader #liveLocationBadge {
+      color: #475569 !important;
+    }
+    #homeHeader .festive-float,
+    #homeHeader .blur-xl,
+    #homeHeader .blur-lg {
+      display: none !important;
+    }
+    #homeHeader > div > div:last-child {
+      background: #f8fafc !important;
+      border: 1px solid #e2e8f0 !important;
+      backdrop-filter: none !important;
+      margin-top: 0.5rem !important;
+    }
+    #homeHeader #festiveSeasonTitle {
+      color: #334155 !important;
+    }
+    #homeHeader #themeBtn-default,
+    #homeHeader #themeBtn-xmas,
+    #homeHeader #themeBtn-cny {
+      background: #e2e8f0 !important;
+      color: #334155 !important;
+      box-shadow: none !important;
+    }
+    #homeHeader #langBtn-zh.bg-white,
+    #homeHeader #langBtn-en.bg-white,
+    #homeHeader #langBtn-ms.bg-white {
+      background: #dc2626 !important;
+      color: #ffffff !important;
+    }
+    #homeHeader #langBtn-zh:not(.bg-white),
+    #homeHeader #langBtn-en:not(.bg-white),
+    #homeHeader #langBtn-ms:not(.bg-white) {
+      color: #475569 !important;
+    }
+
+    /* 2. Compact search card so real content appears higher */
+    #homeSearchCard {
+      margin-top: 0.6rem !important;
+      padding: 0.75rem !important;
+      border-radius: 12px !important;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+      border: 1px solid #e2e8f0 !important;
+    }
+    #searchSubmitBtn {
+      background: #dc2626 !important;
+      box-shadow: none !important;
+    }
+    #searchSubmitBtn:hover {
+      background: #b91c1c !important;
+    }
+
+    /* 3. Calm down quick intent pills */
+    #smartIntentQuickBar a,
+    #smartIntentQuickBar button {
+      background: #f1f5f9 !important;
+      color: #334155 !important;
+      border: 1px solid #e2e8f0 !important;
+      box-shadow: none !important;
+      font-weight: 600 !important;
+    }
+    #smartIntentQuickBar a:hover,
+    #smartIntentQuickBar button:hover {
+      background: #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+
+    /* 4. Unify 4 portal cards & remove pastel rainbow gradients */
+    main#mainTab section button[onclick*="property.html"],
+    main#mainTab section button[onclick*="cars.html"],
+    main#mainTab section button[onclick*="travel.html"],
+    main#mainTab section button[onclick*="merchant.html"] {
+      background: #f8fafc !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 12px !important;
+      box-shadow: none !important;
+      padding: 0.75rem !important;
+    }
+    main#mainTab section button[onclick*="property.html"]:hover,
+    main#mainTab section button[onclick*="cars.html"]:hover,
+    main#mainTab section button[onclick*="travel.html"]:hover,
+    main#mainTab section button[onclick*="merchant.html"]:hover {
+      background: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+    }
+
+    /* 5. Clean promo & subsidy bars on ALL themes */
+    a[href="/promos.html"].theme-promo-bg,
+    body[data-theme="xmas"] a[href="/promos.html"].theme-promo-bg,
+    body[data-theme="cny"] a[href="/promos.html"].theme-promo-bg {
+      background: #fef2f2 !important;
+      color: #991b1b !important;
+      border: 1px solid #fecaca !important;
+      box-shadow: none !important;
+      border-radius: 12px !important;
+      padding: 0.7rem 0.9rem !important;
+    }
+    a[href="/promos.html"].theme-promo-bg #bigPromoTitle {
+      color: #991b1b !important;
+    }
+    a[href="/promos.html"].theme-promo-bg #bigPromoSub {
+      color: #7f1d1d !important;
+    }
+    a[href="/promos.html"].theme-promo-bg #bigPromoBadge {
+      background: #fee2e2 !important;
+      color: #b91c1c !important;
+    }
+    a[href="/promos.html"].theme-promo-bg #bigPromoCta {
+      background: #dc2626 !important;
+      color: #ffffff !important;
+      box-shadow: none !important;
+    }
+
+    a[href="/subsidies.html"] {
+      background: #f8fafc !important;
+      color: #0f172a !important;
+      border: 1px solid #cbd5e1 !important;
+      box-shadow: none !important;
+      border-radius: 12px !important;
+      padding: 0.7rem 0.9rem !important;
+    }
+    a[href="/subsidies.html"] #bigSubsidySub {
+      color: #475569 !important;
+    }
+    a[href="/subsidies.html"] #bigSubsidyBadge {
+      background: #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+    a[href="/subsidies.html"] #bigSubsidyCta {
+      background: #0f172a !important;
+      color: #ffffff !important;
+      box-shadow: none !important;
+    }
+
+    /* 6. Unify 6 utility tiles & desktop sidebar */
+    main#mainTab section a.card-elevated {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 10px !important;
+    }
+    main#mainTab section a.card-elevated span[id^="idx"][id$="Title"] {
+      color: #0f172a !important;
+    }
+    main#mainTab section a.card-elevated span[id^="idx"][id$="Sub"] {
+      color: #64748b !important;
+    }
+    main#mainTab > section,
+    #postList > div {
+      border-radius: 12px !important;
+      box-shadow: none !important;
+    }
+    #postList > div {
+      border: 1px solid #e2e8f0 !important;
+    }
+    #postList > div:hover {
+      border-color: #cbd5e1 !important;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06) !important;
+    }
+    #postList .bg-gradient-to-r.from-orange-500.to-red-500 {
+      background: rgba(15, 23, 42, 0.86) !important;
+    }
+
+    /* 7. Stop distracting idle animations & shine sweep */
+    .anim-float,
+    .anim-drive,
+    .anim-icon-idle,
+    .anim-plane,
+    .anim-pulse-glow {
+      animation: none !important;
+    }
+    .btn-shine::after {
+      display: none !important;
+    }
+  </style>
+  <script>
+    (function() {
+      // Force clean factual copy & calm default presentation
+      function applyCleanV3() {
+        var lang = localStorage.getItem('dama_lang') || 'zh';
+        if (lang !== 'zh') return;
+        var map = {
+          bigCardHouseSub: '槟城·KL·全马实价租房',
+          bigCardJobSub: '车主直卖·看车导航',
+          bigCardTravelSub: '机票酒店官方链接',
+          bigCardBizSub: '免费收录本地门店',
+          bigPromoSub: 'Shopee / Trip / Agoda 等官方券码',
+          bigSubsidySub: 'SARA / STR / BUDI 官方查询入口',
+          sidePublishSub: '直连 WhatsApp · 免费发帖',
+          sidePromoSub: '汇总常用平台可用折扣码',
+          sideAdsSub: '置顶展示本地房源、车源与门店信息'
+        };
+        Object.keys(map).forEach(function(id) {
+          var el = document.getElementById(id);
+          if (el) el.textContent = map[id];
+        });
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyCleanV3);
+      } else {
+        applyCleanV3();
+      }
+      var _origSetLangV3 = window.setLang;
+      if (typeof _origSetLangV3 === 'function') {
+        window.setLang = function() {
+          var res = _origSetLangV3.apply(this, arguments);
+          setTimeout(applyCleanV3, 0);
+          return res;
+        };
+      }
+    })();
+  </script>
+
+
+  <!-- ==================== [DamaJitong Typography Refinement v4] ==================== -->
+  <!-- Zero lines deleted. Restores Google Fonts (Plus Jakarta Sans / Inter / Noto Sans SC) & refines weight hierarchy. -->
+  <style id="dmjt-typography-v4">
+    :root {
+      --font-ui: 'Plus Jakarta Sans', 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif !important;
+    }
+
+    html, body, button, input, select, textarea {
+      font-family: 'Plus Jakarta Sans', 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif !important;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    /* Tighten overly heavy 900/800 weights into a cleaner editorial hierarchy */
+    h1, h2, h3, #brandTitle, #pcBrandTitle {
+      letter-spacing: -0.02em;
+    }
+    #pcBrandTitle, #brandTitle {
+      font-weight: 800 !important;
+    }
+    #bigCardHouseTitle, #bigCardJobTitle, #bigCardTravelTitle, #bigCardBizTitle,
+    #bigPromoTitle, #bigSubsidyTitle, #listHeaderTitle {
+      font-weight: 700 !important;
+      letter-spacing: -0.015em;
+    }
+    #postList h3 {
+      font-weight: 600 !important;
+      line-height: 1.42 !important;
+      font-size: 13.5px !important;
+    }
+    nav a, nav button, #smartIntentQuickBar a, #smartIntentQuickBar button {
+      font-weight: 600 !important;
+      letter-spacing: -0.005em;
+    }
+    #bigCardHouseSub, #bigCardJobSub, #bigCardTravelSub, #bigCardBizSub,
+    #bigPromoSub, #bigSubsidySub, #sidePublishSub, #sidePromoSub, #sideAdsSub {
+      font-weight: 400 !important;
+      line-height: 1.4;
+    }
+    #fuelPriceDisplay, #rateCnyDisplay, #rateSgdDisplay, #postCountBadge {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+
 </body>
 </html>
