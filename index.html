@@ -8608,5 +8608,572 @@ Direktori Tempatan DamaJitong
     }
   </style>
 
+
+  <!-- ==================== [DamaJitong PC Single-Button Dropdown Menu v7] ==================== -->
+  <!-- Zero lines deleted. Collapses the crowded desktop top navbar row into one clean dropdown button. -->
+  <style id="dmjt-pc-dropdown-v7">
+    @media (min-width: 768px) {
+      /* Hide the crowded inline nav links on desktop */
+      .hidden.md\:block.sticky.top-0 nav > a,
+      #dmjtMoreNavWrap {
+        display: none !important;
+      }
+      .hidden.md\:block.sticky.top-0 nav {
+        overflow: visible !important;
+        flex: 0 0 auto !important;
+      }
+      /* Clean single dropdown trigger button */
+      #dmjtAllMenuWrap {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+      }
+      #dmjtAllMenuBtn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 14px;
+        border-radius: 10px;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        color: #0f172a;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 0.15s ease;
+      }
+      #dmjtAllMenuBtn:hover {
+        background: #f1f5f9;
+        border-color: #94a3b8;
+      }
+      #dmjtAllMenuPanel {
+        position: absolute;
+        left: 0;
+        top: calc(100% + 8px);
+        width: 240px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
+        padding: 8px;
+        z-index: 90;
+        display: none;
+        max-height: 72vh;
+        overflow-y: auto;
+      }
+      #dmjtAllMenuPanel a {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 12px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #334155;
+        text-decoration: none;
+        transition: background 0.12s ease, color 0.12s ease;
+      }
+      #dmjtAllMenuPanel a:hover {
+        background: #f8fafc;
+        color: #dc2626;
+      }
+      #dmjtAllMenuPanel .dmjt-menu-divider {
+        height: 1px;
+        background: #f1f5f9;
+        margin: 6px 4px;
+      }
+    }
+  </style>
+
+  <script>
+    (function() {
+      var MENU_I18N = {
+        zh: {
+          btn: '☰ 导航菜单 ▾',
+          home: '首页',
+          prop: '房屋出租',
+          cars: '二手车',
+          biz: '本地黄页',
+          promos: '每日神券',
+          map: '出行导航',
+          visa: '签证陪读',
+          subsidies: '政府补贴',
+          tngFee: 'TNG 0.5%',
+          travel: '机酒比价',
+          forum: '吹水站',
+          news: '新闻'
+        },
+        en: {
+          btn: '☰ Menu ▾',
+          home: 'Home',
+          prop: 'Property',
+          cars: 'Used Cars',
+          biz: 'Directory',
+          promos: 'Promos',
+          map: 'Navigate',
+          visa: 'Visa & Study',
+          subsidies: 'Gov Aid',
+          tngFee: 'TNG 0.5%',
+          travel: 'Travel',
+          forum: 'Forum',
+          news: 'News'
+        },
+        ms: {
+          btn: '☰ Menu ▾',
+          home: 'Utama',
+          prop: 'Rumah Sewa',
+          cars: 'Kereta',
+          biz: 'Direktori',
+          promos: 'Baucar',
+          map: 'Navigasi',
+          visa: 'Visa & Pelajar',
+          subsidies: 'Bantuan MY',
+          tngFee: 'Caj TNG 0.5%',
+          travel: 'Tiket & Hotel',
+          forum: 'Forum',
+          news: 'Berita'
+        }
+      };
+
+      function buildSingleDropdownMenu() {
+        var nav = document.querySelector('.hidden.md\:block.sticky.top-0 nav');
+        if (!nav || document.getElementById('dmjtAllMenuWrap')) return;
+
+        var wrap = document.createElement('div');
+        wrap.id = 'dmjtAllMenuWrap';
+
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'dmjtAllMenuBtn';
+        btn.textContent = '☰ 导航菜单 ▾';
+
+        var panel = document.createElement('div');
+        panel.id = 'dmjtAllMenuPanel';
+
+        var group1 = [
+          { href: '/', key: 'home', label: '首页' },
+          { href: '/property.html', key: 'prop', label: '房屋出租' },
+          { href: '/cars.html', key: 'cars', label: '二手车' },
+          { href: '/biz.html', key: 'biz', label: '本地黄页' },
+          { href: '/promos.html', key: 'promos', label: '每日神券' },
+          { href: '/map.html', key: 'map', label: '出行导航' }
+        ];
+        var group2 = [
+          { href: '/visa.html', key: 'visa', label: '签证陪读' },
+          { href: '/subsidies.html', key: 'subsidies', label: '政府补贴' },
+          { href: '/tng-fee.html', key: 'tngFee', label: 'TNG 0.5%' },
+          { href: '/travel.html', key: 'travel', label: '机酒比价' },
+          { href: '/forum.html', key: 'forum', label: '吹水站' },
+          { href: '/news.html', key: 'news', label: '新闻' }
+        ];
+
+        var html = '';
+        group1.forEach(function(item) {
+          html += '<a href="' + item.href + '" data-v7-key="' + item.key + '"><span>' + item.label + '</span><span style="color:#94a3b8;">›</span></a>';
+        });
+        html += '<div class="dmjt-menu-divider"></div>';
+        group2.forEach(function(item) {
+          html += '<a href="' + item.href + '" data-v7-key="' + item.key + '"><span>' + item.label + '</span><span style="color:#94a3b8;">›</span></a>';
+        });
+        panel.innerHTML = html;
+
+        btn.addEventListener('click', function(ev) {
+          ev.stopPropagation();
+          panel.style.display = (panel.style.display === 'block') ? 'none' : 'block';
+        });
+        document.addEventListener('click', function(ev) {
+          if (!wrap.contains(ev.target)) {
+            panel.style.display = 'none';
+          }
+        });
+
+        wrap.appendChild(btn);
+        wrap.appendChild(panel);
+        nav.appendChild(wrap);
+      }
+
+      function syncV7MenuLang() {
+        buildSingleDropdownMenu();
+        var lang = (typeof currentLang === 'string' && MENU_I18N[currentLang])
+          ? currentLang
+          : (localStorage.getItem('dama_lang') || 'zh');
+        var pack = MENU_I18N[lang] || MENU_I18N.zh;
+        var btn = document.getElementById('dmjtAllMenuBtn');
+        if (btn) btn.textContent = pack.btn;
+        var panel = document.getElementById('dmjtAllMenuPanel');
+        if (panel) {
+          panel.querySelectorAll('a[data-v7-key]').forEach(function(a) {
+            var k = a.getAttribute('data-v7-key');
+            if (pack[k]) {
+              a.innerHTML = '<span>' + pack[k] + '</span><span style="color:#94a3b8;">›</span>';
+            }
+          });
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', syncV7MenuLang);
+      } else {
+        syncV7MenuLang();
+      }
+      var _origSetLangV7 = window.setLang;
+      if (typeof _origSetLangV7 === 'function') {
+        window.setLang = function() {
+          var res = _origSetLangV7.apply(this, arguments);
+          setTimeout(syncV7MenuLang, 0);
+          return res;
+        };
+      }
+    })();
+  </script>
+
+
+  <!-- ==================== [DamaJitong PropertyGuru-Style Grouped Navbar v8] ==================== -->
+  <!-- Zero lines deleted. Replaces single menu with 5 clean grouped dropdowns (Buy/Rent style) + pill right actions. -->
+  <style id="dmjt-pg-navbar-v8">
+    @media (min-width: 768px) {
+      /* Hide old inline nav & v7 single-button wrapper */
+      .hidden.md\:block.sticky.top-0 nav > a,
+      #dmjtMoreNavWrap,
+      #dmjtAllMenuWrap {
+        display: none !important;
+      }
+      .hidden.md\:block.sticky.top-0 > div {
+        height: 68px !important;
+        gap: 16px !important;
+      }
+      .hidden.md\:block.sticky.top-0 nav {
+        overflow: visible !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 4px !important;
+        flex: 1 1 auto !important;
+        margin-left: 12px !important;
+      }
+
+      /* Grouped dropdown items (PropertyGuru style) */
+      .dmjt-pg-group {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+      }
+      .dmjt-pg-trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        background: transparent;
+        border: none;
+        color: #0f172a;
+        font-size: 13.5px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background 0.14s ease, color 0.14s ease;
+      }
+      .dmjt-pg-trigger:hover,
+      .dmjt-pg-group.is-open .dmjt-pg-trigger {
+        background: #f8fafc;
+        color: #dc2626;
+      }
+      .dmjt-pg-chevron {
+        font-size: 11px;
+        color: #475569;
+        transition: transform 0.15s ease;
+        line-height: 1;
+      }
+      .dmjt-pg-group.is-open .dmjt-pg-chevron {
+        transform: rotate(180deg);
+        color: #dc2626;
+      }
+      .dmjt-pg-panel {
+        position: absolute;
+        left: 0;
+        top: calc(100% + 6px);
+        min-width: 204px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        box-shadow: 0 16px 38px rgba(15, 23, 42, 0.13);
+        padding: 8px;
+        z-index: 95;
+        display: none;
+      }
+      .dmjt-pg-group.is-open .dmjt-pg-panel {
+        display: block;
+      }
+      .dmjt-pg-panel a {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 12px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #334155;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background 0.12s ease, color 0.12s ease;
+      }
+      .dmjt-pg-panel a:hover {
+        background: #fef2f2;
+        color: #dc2626;
+      }
+
+      /* Right side pill actions matching PropertyGuru aesthetic */
+      #pcPostCta {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1.5px solid #cbd5e1 !important;
+        border-radius: 9999px !important;
+        padding: 7px 14px !important;
+        font-size: 12.5px !important;
+        font-weight: 700 !important;
+        box-shadow: none !important;
+        position: relative !important;
+      }
+      #pcPostCta:hover {
+        border-color: #0f172a !important;
+        background: #f8fafc !important;
+      }
+      #pcNavFav {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1.5px solid #cbd5e1 !important;
+        border-radius: 9999px !important;
+        padding: 7px 13px !important;
+        font-size: 12.5px !important;
+        font-weight: 700 !important;
+      }
+      #pcNavFav:hover {
+        border-color: #0f172a !important;
+        background: #f8fafc !important;
+      }
+      #pcNavProfile {
+        background: #b91c1c !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 9999px !important;
+        padding: 8px 16px !important;
+        font-size: 12.5px !important;
+        font-weight: 700 !important;
+        box-shadow: 0 4px 12px rgba(185, 28, 28, 0.25) !important;
+      }
+      #pcNavProfile:hover {
+        background: #991b1b !important;
+      }
+      #v4NotifBellPc {
+        background: transparent !important;
+        border: none !important;
+        border-radius: 9999px !important;
+        width: 36px !important;
+        height: 36px !important;
+      }
+      #v4NotifBellPc:hover {
+        background: #f1f5f9 !important;
+      }
+    }
+  </style>
+
+  <script>
+    (function() {
+      var PG_GROUPS = {
+        zh: [
+          {
+            id: 'prop', label: '房产',
+            items: [
+              { href: '/property.html', text: '房屋出租 / 买房' },
+              { href: '/property.html', text: '房源发布' }
+            ]
+          },
+          {
+            id: 'cars', label: '车务',
+            items: [
+              { href: '/cars.html', text: '二手车买卖' },
+              { href: '/map.html', text: '出行导航 / 查路线' }
+            ]
+          },
+          {
+            id: 'life', label: '生活服务',
+            items: [
+              { href: '/biz.html', text: '本地黄页' },
+              { href: '/promos.html', text: '每日神券 (50+平台)' },
+              { href: '/travel.html', text: '机酒比价' }
+            ]
+          },
+          {
+            id: 'tools', label: '实用工具',
+            items: [
+              { href: '/visa.html', text: '签证陪读' },
+              { href: '/subsidies.html', text: '政府补贴查询' },
+              { href: '/tng-fee.html', text: 'TNG 0.5% 计算器' }
+            ]
+          },
+          {
+            id: 'more', label: '更多',
+            items: [
+              { href: '/', text: '返回首页' },
+              { href: '/forum.html', text: '大马吹水站' },
+              { href: '/news.html', text: '本地新闻资讯' }
+            ]
+          }
+        ],
+        en: [
+          {
+            id: 'prop', label: 'Property',
+            items: [
+              { href: '/property.html', text: 'Rent & Buy' },
+              { href: '/property.html', text: 'List Property' }
+            ]
+          },
+          {
+            id: 'cars', label: 'Auto',
+            items: [
+              { href: '/cars.html', text: 'Used Cars' },
+              { href: '/map.html', text: 'Navigation & Routes' }
+            ]
+          },
+          {
+            id: 'life', label: 'Local Life',
+            items: [
+              { href: '/biz.html', text: 'Directory' },
+              { href: '/promos.html', text: 'Daily Promos' },
+              { href: '/travel.html', text: 'Flights & Hotels' }
+            ]
+          },
+          {
+            id: 'tools', label: 'Tools',
+            items: [
+              { href: '/visa.html', text: 'Visa & Study' },
+              { href: '/subsidies.html', text: 'Gov Aid Check' },
+              { href: '/tng-fee.html', text: 'TNG 0.5% Calc' }
+            ]
+          },
+          {
+            id: 'more', label: 'More',
+            items: [
+              { href: '/', text: 'Home' },
+              { href: '/forum.html', text: 'MY Forum' },
+              { href: '/news.html', text: 'Local News' }
+            ]
+          }
+        ],
+        ms: [
+          {
+            id: 'prop', label: 'Hartanah',
+            items: [
+              { href: '/property.html', text: 'Sewa & Beli Rumah' },
+              { href: '/property.html', text: 'Iklan Hartanah' }
+            ]
+          },
+          {
+            id: 'cars', label: 'Kereta',
+            items: [
+              { href: '/cars.html', text: 'Kereta Terpakai' },
+              { href: '/map.html', text: 'Navigasi & Laluan' }
+            ]
+          },
+          {
+            id: 'life', label: 'Kehidupan',
+            items: [
+              { href: '/biz.html', text: 'Direktori Tempatan' },
+              { href: '/promos.html', text: 'Baucar Harian' },
+              { href: '/travel.html', text: 'Tiket & Hotel' }
+            ]
+          },
+          {
+            id: 'tools', label: 'Alatan',
+            items: [
+              { href: '/visa.html', text: 'Visa & Pelajar' },
+              { href: '/subsidies.html', text: 'Bantuan Kerajaan' },
+              { href: '/tng-fee.html', text: 'Kalkulator TNG 0.5%' }
+            ]
+          },
+          {
+            id: 'more', label: 'Lagi',
+            items: [
+              { href: '/', text: 'Utama' },
+              { href: '/forum.html', text: 'Forum Malaysia' },
+              { href: '/news.html', text: 'Berita Tempatan' }
+            ]
+          }
+        ]
+      };
+
+      function closeAllPgGroups() {
+        document.querySelectorAll('.dmjt-pg-group.is-open').forEach(function(g) {
+          g.classList.remove('is-open');
+        });
+      }
+
+      function renderPgNavbar() {
+        var nav = document.querySelector('.hidden.md\:block.sticky.top-0 nav');
+        if (!nav) return;
+
+        var oldContainer = document.getElementById('dmjtPgGroupsWrap');
+        if (oldContainer) oldContainer.remove();
+
+        var lang = (typeof currentLang === 'string' && PG_GROUPS[currentLang])
+          ? currentLang
+          : (localStorage.getItem('dama_lang') || 'zh');
+        var groups = PG_GROUPS[lang] || PG_GROUPS.zh;
+
+        var container = document.createElement('div');
+        container.id = 'dmjtPgGroupsWrap';
+        container.style.display = 'inline-flex';
+        container.style.alignItems = 'center';
+        container.style.gap = '2px';
+
+        groups.forEach(function(grp) {
+          var gWrap = document.createElement('div');
+          gWrap.className = 'dmjt-pg-group';
+
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'dmjt-pg-trigger';
+          btn.innerHTML = '<span>' + grp.label + '</span><span class="dmjt-pg-chevron">▾</span>';
+
+          var panel = document.createElement('div');
+          panel.className = 'dmjt-pg-panel';
+          panel.innerHTML = grp.items.map(function(it) {
+            return '<a href="' + it.href + '"><span>' + it.text + '</span><span style="color:#cbd5e1;">›</span></a>';
+          }).join('');
+
+          btn.addEventListener('click', function(ev) {
+            ev.stopPropagation();
+            var wasOpen = gWrap.classList.contains('is-open');
+            closeAllPgGroups();
+            if (!wasOpen) gWrap.classList.add('is-open');
+          });
+
+          gWrap.appendChild(btn);
+          gWrap.appendChild(panel);
+          container.appendChild(gWrap);
+        });
+
+        nav.appendChild(container);
+      }
+
+      document.addEventListener('click', closeAllPgGroups);
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', renderPgNavbar);
+      } else {
+        renderPgNavbar();
+      }
+
+      var _origSetLangV8 = window.setLang;
+      if (typeof _origSetLangV8 === 'function') {
+        window.setLang = function() {
+          var res = _origSetLangV8.apply(this, arguments);
+          setTimeout(renderPgNavbar, 0);
+          return res;
+        };
+      }
+    })();
+  </script>
+
 </body>
 </html>
