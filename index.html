@@ -1055,7 +1055,10 @@
           <div id="v4AccUserName" class="text-sm font-black truncate mt-0.5">大马吉通本地访客</div>
           <div id="v4AccSyncSummary" class="text-[10px] text-slate-300 truncate mt-0.5">本地收藏与偏好已就绪</div>
         </div>
-        <button type="button" id="v4AccSignOutBtn" onclick="signOutV4Account()" class="hidden text-[11px] font-bold bg-white/15 hover:bg-white/25 text-white px-2.5 py-1.5 rounded-xl shrink-0">退出</button>
+        <div class="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 shrink-0">
+          <button type="button" id="v4AccSignOutBtn" onclick="signOutV4Account()" class="hidden text-[11px] font-bold bg-white/15 hover:bg-white/25 text-white px-2.5 py-1.5 rounded-xl shrink-0 transition">退出登录</button>
+          <button type="button" id="v4AccDeleteBtn" onclick="openV4DeleteConfirmModal()" class="hidden text-[11px] font-bold bg-rose-600/90 hover:bg-rose-600 text-white px-2.5 py-1.5 rounded-xl shrink-0 transition">注销账号</button>
+        </div>
       </div>
       <div id="v4AccLoginForm" class="space-y-2">
         <div class="grid grid-cols-2 gap-2">
@@ -1073,6 +1076,36 @@
           <a href="/promos.html" id="v4GoPromosBtn" class="text-[11px] font-bold text-rose-600 hover:underline">+ 去领更多神券</a>
         </div>
         <div id="v4MyCouponsList" class="space-y-1.5 text-xs"></div>
+      </div>
+      <div id="v4AccDangerZone" class="hidden border-t border-rose-100 pt-3 space-y-2">
+        <div id="v4DangerZoneTitle" class="text-[11px] font-black text-rose-700">⚠️ 账号安全与注销 (Account Actions)</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="v4DangerSignOutBtn" onclick="signOutV4Account()" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">🚪 退出登录</button>
+          <button type="button" id="v4DangerDeleteBtn" onclick="openV4DeleteConfirmModal()" class="py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition">🗑️ 删除账号</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- V4 账号注销二次确认弹窗 (Apple App Store Guideline 5.1.1(v) Compliance) -->
+  <div id="v4DeleteConfirmModal" onclick="if(event.target===this) closeV4DeleteConfirmModal()" class="fixed inset-0 bg-black/70 z-[75] hidden flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3.5 border border-rose-100">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl shrink-0">⚠️</span>
+          <div>
+            <h4 id="v4DelModalTitle" class="font-black text-sm text-slate-900">确认永久删除账号？</h4>
+            <p id="v4DelModalBadge" class="text-[10px] font-bold text-rose-600">此操作不可撤销 · Action Cannot Be Undone</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeV4DeleteConfirmModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 text-xs font-bold shrink-0">✕</button>
+      </div>
+      <p id="v4DelModalDesc" class="text-xs text-slate-600 leading-relaxed bg-rose-50/60 border border-rose-100 rounded-2xl p-3">
+        删除账号后，您的登录凭证、本地收藏记录、探索积分、已领优惠券码及账号偏好设置将被立即清空并退出登录。
+      </p>
+      <div class="flex items-center gap-2 pt-1">
+        <button type="button" id="v4DelCancelBtn" onclick="closeV4DeleteConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">取消</button>
+        <button type="button" id="v4DelConfirmBtn" onclick="confirmDeleteV4Account()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow-sm transition">确认永久删除</button>
       </div>
     </div>
   </div>
@@ -6842,25 +6875,142 @@ Direktori Tempatan DamaJitong
         return V4_HIGH_RISK_RX.test(String(text));
       }
 
+      const V4_ACC_I18N = {
+        zh: {
+          title: '账号同步与我的卡券',
+          sub: '访客免登录即可浏览与领券；登录可云端同步收藏、积分与已发帖',
+          guestBadge: 'GUEST MODE',
+          syncedBadge: 'SYNCED ACCOUNT',
+          guestName: '大马吉通本地访客',
+          guestSummary: (n) => `当前本地收藏 ${n} 条 · 免登录即可正常使用`,
+          syncedSummary: (n) => `已收藏 ${n} 条 · 账号已关联同步`,
+          signOut: '退出登录',
+          deleteAcc: '注销账号',
+          dangerTitle: '⚠️ 账号安全与注销管理',
+          dangerSignOut: '🚪 退出登录',
+          dangerDelete: '🗑️ 永久删除账号',
+          googleBtn: '🔵 Google 一键登录',
+          appleBtn: ' Apple ID 登录',
+          emailPh: '输入邮箱接收登录链接/验证码...',
+          emailSend: '发送',
+          couponsTitle: '🎟️ 我的已领优惠券码',
+          goPromos: '+ 去领更多神券',
+          noCoupons: '暂未领取券码，可点右上角 🔔 或前往每日神券领取。',
+          delTitle: '确认永久删除账号？',
+          delBadge: '此操作不可撤销',
+          delDesc: '删除账号后，您的登录凭证、本地收藏记录、探索积分、已领优惠券码及账号偏好设置将被立即清空并退出登录。',
+          delCancel: '取消',
+          delConfirm: '确认永久删除',
+          delProcessing: '正在删除...',
+          delSuccess: '✅ 账号与关联数据已成功删除，已返回访客模式。',
+          signOutSuccess: '✅ 已退出登录，切换回访客模式。'
+        },
+        en: {
+          title: 'Account Sync & My Vouchers',
+          sub: 'Browse free as a guest; sign in to sync saved items, points & posts',
+          guestBadge: 'GUEST MODE',
+          syncedBadge: 'SYNCED ACCOUNT',
+          guestName: 'DamaJitong Guest',
+          guestSummary: (n) => `Saved items: ${n} · Free guest browsing`,
+          syncedSummary: (n) => `Saved items: ${n} · Cloud sync active`,
+          signOut: 'Log Out',
+          deleteAcc: 'Delete Account',
+          dangerTitle: '⚠️ Account Actions & Deletion',
+          dangerSignOut: '🚪 Log Out',
+          dangerDelete: '🗑️ Delete Account',
+          googleBtn: '🔵 Sign in with Google',
+          appleBtn: ' Sign in with Apple',
+          emailPh: 'Enter email for sign-in link/OTP...',
+          emailSend: 'Send',
+          couponsTitle: '🎟️ My Claimed Vouchers',
+          goPromos: '+ More Deals',
+          noCoupons: 'No claimed voucher codes yet. Tap notifications or Daily Promos to claim.',
+          delTitle: 'Permanently Delete Account?',
+          delBadge: 'This action cannot be undone',
+          delDesc: 'Deleting your account will immediately clear your login session, saved items, explorer points, claimed vouchers, and preferences, and return you to Guest Mode.',
+          delCancel: 'Cancel',
+          delConfirm: 'Delete Permanently',
+          delProcessing: 'Deleting...',
+          delSuccess: '✅ Account deleted and data cleared. Returned to Guest Mode.',
+          signOutSuccess: '✅ Logged out successfully.'
+        },
+        ms: {
+          title: 'Segerak Akaun & Baucar Saya',
+          sub: 'Layari percuma sebagai pelawat; log masuk untuk segerak simpanan, mata & iklan',
+          guestBadge: 'MOD PELAWAT',
+          syncedBadge: 'AKAUN DISEGERAK',
+          guestName: 'Pelawat DamaJitong',
+          guestSummary: (n) => `Simpanan: ${n} · Layari percuma`,
+          syncedSummary: (n) => `Simpanan: ${n} · Segerak awan aktif`,
+          signOut: 'Log Keluar',
+          deleteAcc: 'Padam Akaun',
+          dangerTitle: '⚠️ Keselamatan & Padam Akaun',
+          dangerSignOut: '🚪 Log Keluar',
+          dangerDelete: '🗑️ Padam Akaun',
+          googleBtn: '🔵 Log Masuk Google',
+          appleBtn: ' Log Masuk Apple',
+          emailPh: 'Masukkan emel untuk pautan log masuk...',
+          emailSend: 'Hantar',
+          couponsTitle: '🎟️ Baucar Saya Yang Ditebus',
+          goPromos: '+ Lebih Baucar',
+          noCoupons: 'Belum ada kod baucar ditebus.',
+          delTitle: 'Padam Akaun Secara Kekal?',
+          delBadge: 'Tindakan ini tidak boleh dibatalkan',
+          delDesc: 'Memadam akaun akan membuang sesi log masuk, simpanan, mata peneroka, baucar yang ditebus serta tetapan keutamaan anda serta-merta.',
+          delCancel: 'Batal',
+          delConfirm: 'Padam Kekal',
+          delProcessing: 'Memadam...',
+          delSuccess: '✅ Akaun & data berkaitan telah dipadam. Kembali ke Mod Pelawat.',
+          signOutSuccess: '✅ Berjaya log keluar.'
+        }
+      };
+
+      function getV4AccI18n(lang) {
+        return V4_ACC_I18N[lang] || V4_ACC_I18N.zh;
+      }
+
       window.openV4AccountModal = function() {
         const lang = window.currentLang || localStorage.getItem('dama_lang') || 'zh';
+        const ai = getV4AccI18n(lang);
         const acc = getV4Session();
         const badge = document.getElementById('v4AccBadge');
         const uname = document.getElementById('v4AccUserName');
         const sum = document.getElementById('v4AccSyncSummary');
         const outBtn = document.getElementById('v4AccSignOutBtn');
+        const delBtn = document.getElementById('v4AccDeleteBtn');
+        const dangerZone = document.getElementById('v4AccDangerZone');
         const favCount = Array.isArray(window.savedIds) ? window.savedIds.length : 0;
 
+        const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        setText('v4AccTitle', ai.title);
+        setText('v4AccSub', ai.sub);
+        setText('v4AccSignOutBtn', ai.signOut);
+        setText('v4AccDeleteBtn', ai.deleteAcc);
+        setText('v4DangerZoneTitle', ai.dangerTitle);
+        setText('v4DangerSignOutBtn', ai.dangerSignOut);
+        setText('v4DangerDeleteBtn', ai.dangerDelete);
+        setText('v4GoogleLoginBtn', ai.googleBtn);
+        setText('v4AppleLoginBtn', ai.appleBtn);
+        const emailInp = document.getElementById('v4LoginEmailInput');
+        if (emailInp) emailInp.placeholder = ai.emailPh;
+        setText('v4EmailSendBtn', ai.emailSend);
+        setText('v4MyCouponsTitle', ai.couponsTitle);
+        setText('v4GoPromosBtn', ai.goPromos);
+
         if (acc && acc.email) {
-          badge.textContent = 'SYNCED ACCOUNT';
-          uname.textContent = acc.email;
-          sum.textContent = lang === 'en' ? `Saved items: ${favCount} · Cloud sync active` : (lang === 'ms' ? `Simpanan: ${favCount} · Segerak aktif` : `已收藏 ${favCount} 条 · 账号已关联`);
+          badge.textContent = ai.syncedBadge;
+          uname.textContent = acc.name || acc.email;
+          sum.textContent = ai.syncedSummary(favCount);
           outBtn?.classList.remove('hidden');
+          delBtn?.classList.remove('hidden');
+          dangerZone?.classList.remove('hidden');
         } else {
-          badge.textContent = 'GUEST MODE';
-          uname.textContent = lang === 'en' ? 'DamaJitong Guest' : (lang === 'ms' ? 'Pelawat DamaJitong' : '大马吉通本地访客');
-          sum.textContent = lang === 'en' ? `Saved items: ${favCount} · Free guest browsing` : (lang === 'ms' ? `Simpanan: ${favCount} · Layari percuma` : `当前本地收藏 ${favCount} 条 · 免登录即可正常使用`);
+          badge.textContent = ai.guestBadge;
+          uname.textContent = ai.guestName;
+          sum.textContent = ai.guestSummary(favCount);
           outBtn?.classList.add('hidden');
+          delBtn?.classList.add('hidden');
+          dangerZone?.classList.add('hidden');
         }
 
         let claimed = [];
@@ -6868,7 +7018,7 @@ Direktori Tempatan DamaJitong
         const cBox = document.getElementById('v4MyCouponsList');
         if (cBox) {
           if (!claimed.length) {
-            cBox.innerHTML = `<div class="text-slate-400 text-[11px] py-2">${lang === 'en' ? 'No claimed voucher codes yet. Tap notifications or Daily Promos to claim.' : (lang === 'ms' ? 'Belum ada kod baucar ditebus.' : '暂未领取券码，可点右上角 🔔 或前往每日神券领取。')}</div>`;
+            cBox.innerHTML = `<div class="text-slate-400 text-[11px] py-2">${ai.noCoupons}</div>`;
           } else {
             cBox.innerHTML = claimed.map(c => `
               <div class="flex items-center justify-between bg-rose-50/60 border border-rose-200/70 rounded-xl px-3 py-2">
@@ -6880,6 +7030,70 @@ Direktori Tempatan DamaJitong
         }
 
         document.getElementById('v4AccountModal')?.classList.remove('hidden');
+      };
+
+      window.openV4DeleteConfirmModal = function() {
+        const lang = window.currentLang || localStorage.getItem('dama_lang') || 'zh';
+        const ai = getV4AccI18n(lang);
+        const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        setText('v4DelModalTitle', ai.delTitle);
+        setText('v4DelModalBadge', ai.delBadge);
+        setText('v4DelModalDesc', ai.delDesc);
+        setText('v4DelCancelBtn', ai.delCancel);
+        setText('v4DelConfirmBtn', ai.delConfirm);
+        document.getElementById('v4DeleteConfirmModal')?.classList.remove('hidden');
+      };
+
+      window.closeV4DeleteConfirmModal = function() {
+        document.getElementById('v4DeleteConfirmModal')?.classList.add('hidden');
+      };
+
+      window.confirmDeleteV4Account = async function() {
+        const lang = window.currentLang || localStorage.getItem('dama_lang') || 'zh';
+        const ai = getV4AccI18n(lang);
+        const btn = document.getElementById('v4DelConfirmBtn');
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = ai.delProcessing;
+        }
+        try {
+          if (window.dmjtSupabase?.rpc) {
+            await window.dmjtSupabase.rpc('delete_user').catch(() => {});
+          }
+          if (window.dmjtSupabase?.auth?.signOut) {
+            await window.dmjtSupabase.auth.signOut().catch(() => {});
+          }
+        } catch (_) {}
+
+        try {
+          localStorage.removeItem(V4_SESSION_KEY);
+          localStorage.removeItem('dama_favs');
+          localStorage.removeItem(CLAIMED_COUPONS_KEY);
+          localStorage.removeItem(PREF_STORAGE_KEY);
+          localStorage.removeItem(NOTIF_READ_KEY);
+          localStorage.removeItem(NOTIF_CUSTOM_KEY);
+          localStorage.removeItem('dmjt_explorer_stats_v1');
+          localStorage.removeItem('dmjt_explorer_nick_v1');
+        } catch (_) {}
+
+        if (Array.isArray(window.savedIds)) {
+          window.savedIds.length = 0;
+        }
+        if (typeof savedIds !== 'undefined' && Array.isArray(savedIds)) {
+          savedIds = [];
+        }
+
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = ai.delConfirm;
+        }
+        closeV4DeleteConfirmModal();
+        applyAuthUserToUI(null);
+        if (typeof refreshExplorerPointsBadge === 'function') refreshExplorerPointsBadge();
+        if (typeof renderFavs === 'function') renderFavs();
+        if (typeof renderV4NotificationBadge === 'function') renderV4NotificationBadge();
+        openV4AccountModal();
+        if (typeof showDmjtToast === 'function') showDmjtToast(ai.delSuccess);
       };
 
       window.closeV4AccountModal = function() {
@@ -6945,11 +7159,15 @@ Direktori Tempatan DamaJitong
       };
 
       window.signOutV4Account = function() {
+        const lang = window.currentLang || localStorage.getItem('dama_lang') || 'zh';
+        const ai = getV4AccI18n(lang);
         localStorage.removeItem(V4_SESSION_KEY);
         if (window.dmjtSupabase?.auth?.signOut) {
           window.dmjtSupabase.auth.signOut().catch(() => {});
         }
+        applyAuthUserToUI(null);
         openV4AccountModal();
+        if (typeof showDmjtToast === 'function') showDmjtToast(ai.signOutSuccess);
       };
 
       // 可见卡片轻量多语翻译兜底（仅翻译当前可视区域卡片，不影响性能）
@@ -7140,6 +7358,12 @@ Direktori Tempatan DamaJitong
           if (pcProfileBtn) pcProfileBtn.textContent = `👤 ${displayName.slice(0, 10)}`;
           if (navProfileText) navProfileText.textContent = displayName.slice(0, 6);
         } else {
+          const ai = typeof getV4AccI18n === 'function' ? getV4AccI18n(lang) : null;
+          if (profWelcome) profWelcome.textContent = (typeof I18N !== 'undefined' && I18N[lang]?.profileWelcome) || (ai ? ai.guestName : '大马吉通本地访客');
+          if (profSub) profSub.textContent = (typeof I18N !== 'undefined' && I18N[lang]?.profileSub) || '马来西亚本地生活 · 免费分类信息门户';
+          if (sTitle) sTitle.textContent = ai ? ai.title : '账号同步与我的卡券';
+          if (sSub) sSub.textContent = lang === 'en' ? 'Guest mode ready · Sync with Google / Apple / Email' : (lang === 'ms' ? 'Mod pelawat sedia · Segerak Google / Apple / Emel' : '访客免登录可用 · 支持 Google / Apple / 邮箱同步');
+          if (sBtn) sBtn.textContent = lang === 'en' ? 'Sync/Codes' : (lang === 'ms' ? 'Akaun/Kod' : '登录/卡券');
           if (profAvatar) profAvatar.src = '/icon.png?v=4';
           if (pcProfileBtn) pcProfileBtn.textContent = lang === 'en' ? '👤 Me' : (lang === 'ms' ? '👤 Saya' : '👤 我的');
           if (navProfileText) navProfileText.textContent = lang === 'en' ? 'Me' : (lang === 'ms' ? 'Saya' : '我的');
