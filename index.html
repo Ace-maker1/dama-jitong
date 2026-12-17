@@ -8553,5 +8553,60 @@ Direktori Tempatan DamaJitong
     })();
   </script>
 
+
+  <!-- ==================== [DamaJitong Mobile Header Location & Lang Spacing Fix v6] ==================== -->
+  <!-- Zero lines deleted. Fixes mobile header overlap between location badge and language switcher/bell. -->
+  <style id="dmjt-mobile-header-fix-v6">
+    @media (max-width: 767px) {
+      /* Give the left brand+location block full room to shrink cleanly without overlapping right controls */
+      #homeHeader .relative.z-10.flex.items-center.justify-between {
+        align-items: flex-start !important;
+        gap: 8px !important;
+      }
+      #homeHeader .relative.z-10.flex.items-center.justify-between > div:first-child {
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
+        overflow: hidden !important;
+      }
+      /* Keep the right-side language switcher & bell compact and pinned cleanly */
+      #homeHeader .relative.z-10.flex.items-center.justify-between > div:last-child {
+        flex: 0 0 auto !important;
+        gap: 4px !important;
+        margin-top: 2px !important;
+      }
+      #homeHeader #langBtn-zh,
+      #homeHeader #langBtn-en,
+      #homeHeader #langBtn-ms {
+        padding: 2px 6px !important;
+        font-size: 10px !important;
+      }
+      #v4NotifBellMobile {
+        width: 28px !important;
+        height: 28px !important;
+        font-size: 12px !important;
+      }
+      /* Make location badge wrap/truncate nicely inside its own row below brand name */
+      #homeHeader #brandTitle {
+        font-size: 14px !important;
+        white-space: nowrap !important;
+      }
+      #homeHeader #cityFilter {
+        max-width: 96px !important;
+        font-size: 10.5px !important;
+        padding: 1px 6px !important;
+      }
+      #homeHeader #liveLocationBadge {
+        display: block !important;
+        max-width: 100% !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+        margin-top: 3px !important;
+        font-size: 10.5px !important;
+        line-height: 1.3 !important;
+      }
+    }
+  </style>
+
 </body>
 </html>
