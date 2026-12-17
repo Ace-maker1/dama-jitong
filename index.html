@@ -8303,5 +8303,255 @@ Direktori Tempatan DamaJitong
     }
   </style>
 
+
+  <!-- ==================== [DamaJitong Layout, Navbar & Typography Polish v5] ==================== -->
+  <!-- Zero lines deleted. Fixes PC top navbar crowding via a trilingual "More" menu & refines layout/typography. -->
+  <style id="dmjt-layout-polish-v5">
+    /* 1. Prevent PC navbar overflow & text truncation */
+    .hidden.md\:block.sticky.top-0 nav {
+      overflow: visible !important;
+      gap: 0.25rem !important;
+    }
+    .hidden.md\:block.sticky.top-0 nav a,
+    .hidden.md\:block.sticky.top-0 #dmjtMoreNavBtn {
+      font-size: 12px !important;
+      font-weight: 600 !important;
+      padding: 6px 9px !important;
+      border-radius: 8px !important;
+      white-space: nowrap !important;
+    }
+    #dmjtMoreDropdown {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      min-width: 176px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+      padding: 6px;
+      z-index: 80;
+    }
+    #dmjtMoreDropdown a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      text-decoration: none;
+    }
+    #dmjtMoreDropdown a:hover {
+      background: #f8fafc;
+      color: #dc2626;
+    }
+
+    /* 2. Crisp typography & balanced hierarchy across CN / EN / BM */
+    body, button, input, select, textarea {
+      font-family: 'Plus Jakarta Sans', 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif !important;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    h1, h2, h3 {
+      letter-spacing: -0.015em;
+    }
+    #postList h3 {
+      font-size: 13.5px !important;
+      font-weight: 600 !important;
+      line-height: 1.42 !important;
+      color: #0f172a !important;
+    }
+
+    /* 3. Clean spacing & calm visual rhythm */
+    #feedAnchor {
+      margin-top: 14px !important;
+      margin-bottom: 10px !important;
+    }
+    #postList > div {
+      border-radius: 12px !important;
+      border-color: #e2e8f0 !important;
+      box-shadow: none !important;
+    }
+    #postList > div:hover {
+      border-color: #cbd5e1 !important;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05) !important;
+    }
+  </style>
+
+  <script>
+    (function() {
+      var MORE_LABELS = {
+        zh: {
+          moreBtn: '更多 ▾',
+          visa: '签证陪读',
+          subsidies: '政府补贴',
+          tngFee: 'TNG 0.5%',
+          travel: '机酒比价',
+          forum: '吹水站',
+          news: '新闻'
+        },
+        en: {
+          moreBtn: 'More ▾',
+          visa: 'Visa & Study',
+          subsidies: 'Gov Aid',
+          tngFee: 'TNG 0.5%',
+          travel: 'Travel',
+          forum: 'Forum',
+          news: 'News'
+        },
+        ms: {
+          moreBtn: 'Lagi ▾',
+          visa: 'Visa & Pelajar',
+          subsidies: 'Bantuan MY',
+          tngFee: 'Caj TNG 0.5%',
+          travel: 'Tiket & Hotel',
+          forum: 'Forum',
+          news: 'Berita'
+        }
+      };
+
+      function setupCompactPcNavbar() {
+        var nav = document.querySelector('.hidden.md\:block.sticky.top-0 nav');
+        if (!nav || nav.dataset.dmjtV5Compact === '1') return;
+        nav.dataset.dmjtV5Compact = '1';
+
+        var secondaryHrefs = ['/visa.html', '/subsidies.html', '/tng-fee.html', '/travel.html', '/forum.html', '/news.html'];
+        var movedLinks = [];
+        Array.from(nav.querySelectorAll('a')).forEach(function(a) {
+          var href = a.getAttribute('href') || '';
+          if (secondaryHrefs.indexOf(href) !== -1) {
+            movedLinks.push(a);
+            a.style.display = 'none';
+          }
+        });
+
+        var wrapper = document.createElement('div');
+        wrapper.id = 'dmjtMoreNavWrap';
+        wrapper.style.position = 'relative';
+        wrapper.style.display = 'inline-flex';
+        wrapper.style.alignItems = 'center';
+
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'dmjtMoreNavBtn';
+        btn.className = 'whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 text-slate-700 transition';
+        btn.textContent = '更多 ▾';
+
+        var menu = document.createElement('div');
+        menu.id = 'dmjtMoreDropdown';
+        menu.style.display = 'none';
+
+        var itemsMeta = [
+          { href: '/visa.html', key: 'visa', fallback: '签证陪读' },
+          { href: '/subsidies.html', key: 'subsidies', fallback: '政府补贴' },
+          { href: '/tng-fee.html', key: 'tngFee', fallback: 'TNG 0.5%' },
+          { href: '/travel.html', key: 'travel', fallback: '机酒比价' },
+          { href: '/forum.html', key: 'forum', fallback: '吹水站' },
+          { href: '/news.html', key: 'news', fallback: '新闻' }
+        ];
+
+        menu.innerHTML = itemsMeta.map(function(m) {
+          return '<a href="' + m.href + '" data-more-key="' + m.key + '"><span>' + m.fallback + '</span><span style="color:#94a3b8;">›</span></a>';
+        }).join('');
+
+        btn.addEventListener('click', function(ev) {
+          ev.stopPropagation();
+          var isOpen = menu.style.display === 'block';
+          menu.style.display = isOpen ? 'none' : 'block';
+        });
+
+        document.addEventListener('click', function(ev) {
+          if (!wrapper.contains(ev.target)) {
+            menu.style.display = 'none';
+          }
+        });
+
+        wrapper.appendChild(btn);
+        wrapper.appendChild(menu);
+        nav.appendChild(wrapper);
+      }
+
+      function syncV5TrilingualLabels() {
+        setupCompactPcNavbar();
+        var lang = (typeof currentLang === 'string' && MORE_LABELS[currentLang])
+          ? currentLang
+          : (localStorage.getItem('dama_lang') || 'zh');
+        var pack = MORE_LABELS[lang] || MORE_LABELS.zh;
+
+        var moreBtn = document.getElementById('dmjtMoreNavBtn');
+        if (moreBtn) moreBtn.textContent = pack.moreBtn;
+
+        var menu = document.getElementById('dmjtMoreDropdown');
+        if (menu) {
+          menu.querySelectorAll('a[data-more-key]').forEach(function(a) {
+            var k = a.getAttribute('data-more-key');
+            if (pack[k]) {
+              a.innerHTML = '<span>' + pack[k] + '</span><span style="color:#94a3b8;">›</span>';
+            }
+          });
+        }
+
+        // Keep clean labels for PC top primary nav items without breaking trilingual switches
+        var pcPrimary = {
+          zh: {
+            pcNavHome: '首页',
+            pcNavProp: '房屋出租',
+            pcNavCars: '二手车',
+            pcNavBiz: '本地黄页',
+            pcNavPromos: '每日神券',
+            pcNavMap: '出行导航',
+            pcNavFav: '收藏',
+            pcNavProfile: '我的',
+            pcPostCta: '+ 免费发布'
+          },
+          en: {
+            pcNavHome: 'Home',
+            pcNavProp: 'Property',
+            pcNavCars: 'Used Cars',
+            pcNavBiz: 'Directory',
+            pcNavPromos: 'Promos',
+            pcNavMap: 'Navigate',
+            pcNavFav: 'Saved',
+            pcNavProfile: 'Me',
+            pcPostCta: '+ Post Ad'
+          },
+          ms: {
+            pcNavHome: 'Utama',
+            pcNavProp: 'Rumah Sewa',
+            pcNavCars: 'Kereta',
+            pcNavBiz: 'Direktori',
+            pcNavPromos: 'Baucar',
+            pcNavMap: 'Navigasi',
+            pcNavFav: 'Simpanan',
+            pcNavProfile: 'Saya',
+            pcPostCta: '+ Iklan'
+          }
+        };
+        var pMap = pcPrimary[lang] || pcPrimary.zh;
+        Object.keys(pMap).forEach(function(id) {
+          var el = document.getElementById(id);
+          if (el) el.textContent = pMap[id];
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', syncV5TrilingualLabels);
+      } else {
+        syncV5TrilingualLabels();
+      }
+
+      var _origSetLangV5 = window.setLang;
+      if (typeof _origSetLangV5 === 'function') {
+        window.setLang = function() {
+          var res = _origSetLangV5.apply(this, arguments);
+          setTimeout(syncV5TrilingualLabels, 0);
+          return res;
+        };
+      }
+    })();
+  </script>
+
 </body>
 </html>
