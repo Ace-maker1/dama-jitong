@@ -2494,5 +2494,102 @@
     })();
   </script>
 
+
+  <!-- ==================== [DamaJitong Strict Merchant-Only Filter v1: Exclude Cars, Property & Personal Classifieds] ==================== -->
+  <script>
+    (function() {
+      var NON_MERCHANT_VEHICLE_RX = /(?:(?:19|20)\d{2}\s+(?:proton|perodua|honda|toyota|nissan|mazda|hyundai|kia|bmw|mercedes|audi|volkswagen|ford|mitsubishi|subaru|suzuki|isuzu|byd|tesla|chery|jetour|jaecoo|omoda|x50|x70|x90|s70|myvi|axia|bezza|alza|ativa|aruz|saga|iriz|persona|city|civic|accord|cr-v|hr-v|vios|camry|hilux|fortuner|yaris|veloz)|(?:二手车|买卖车|车主直卖|车源|卖车|新车报价|贷款买车|供期|首付|车牌|used\s*car|car\s*for\s*sale|kereta\s*terpakai|kereta\s*untuk\s*dijual))/i;
+
+      var NON_MERCHANT_PROPERTY_RX = /(?:房屋出租|屋主直租|整套出租|房间出租|单间出租|合租|转租|买房|卖房|新盘|公寓出租|排屋出租|condo\s*for\s*rent|room\s*for\s*rent|house\s*for\s*rent|rumah\s*sewa|bilik\s*sewa|for\s*rent|for\s*sale)/i;
+
+      var NON_MERCHANT_PRELOVED_RX = /(?:二手闲置|个人闲置|出闲置|转让闲置|清仓闲置|preloved|second\s*hand\s*item|barangan\s*terpakai)/i;
+
+      var LEGIT_AUTO_MERCHANT_RX = /(?:修车|汽修|汽车维修|保养|黑油|机油|波箱|汽车冷气|轮胎|定位|电箱|洗车|镀膜|隔热膜|喷漆|钣金|car\s*repair|car\s*service|auto\s*workshop|car\s*aircond|tyre|tire|alignment|battery|car\s*wash|bengkel\s*kereta|bengkel)/i;
+
+      function isNonMerchantClassified(row) {
+        if (!row || typeof row !== 'object') return false;
+        var cat = String(row.category || '').trim();
+        if (cat && ['找房子', '找工作', '二手闲置', '二手车', '房屋出租'].indexOf(cat) !== -1) {
+          return true;
+        }
+        var title = String(row.title || row.title_zh || row.title_en || row.title_ms || '');
+        var desc = String(row.description || row.desc_zh || row.desc_en || row.desc_ms || '');
+        var cleanBody = desc.replace(/(?:📍\s*)?(?:地址|门店地址|address|alamat)[：:][^
+]*/gi, ' ');
+        var surface = title + ' ' + cleanBody;
+
+        if (NON_MERCHANT_VEHICLE_RX.test(surface) && !LEGIT_AUTO_MERCHANT_RX.test(title)) {
+          return true;
+        }
+        if (NON_MERCHANT_PROPERTY_RX.test(surface)) {
+          return true;
+        }
+        if (NON_MERCHANT_PRELOVED_RX.test(surface)) {
+          return true;
+        }
+        return false;
+      }
+
+      function purgeNonMerchantsFromPool() {
+        if (Array.isArray(window.allRows) && window.allRows.length > 0) {
+          for (var i = window.allRows.length - 1; i >= 0; i--) {
+            if (isNonMerchantClassified(window.allRows[i])) {
+              window.allRows.splice(i, 1);
+            }
+          }
+        }
+        if (typeof allRows !== 'undefined' && Array.isArray(allRows) && allRows.length > 0) {
+          for (var j = allRows.length - 1; j >= 0; j--) {
+            if (isNonMerchantClassified(allRows[j])) {
+              allRows.splice(j, 1);
+            }
+          }
+        }
+        if (Array.isArray(window.filteredRows) && window.filteredRows.length > 0) {
+          for (var k = window.filteredRows.length - 1; k >= 0; k--) {
+            if (isNonMerchantClassified(window.filteredRows[k])) {
+              window.filteredRows.splice(k, 1);
+            }
+          }
+        }
+        if (typeof filteredRows !== 'undefined' && Array.isArray(filteredRows) && filteredRows.length > 0) {
+          for (var m = filteredRows.length - 1; m >= 0; m--) {
+            if (isNonMerchantClassified(filteredRows[m])) {
+              filteredRows.splice(m, 1);
+            }
+          }
+        }
+      }
+
+      var _origRenderBizStrict = window.renderBizList;
+      window.renderBizList = function() {
+        purgeNonMerchantsFromPool();
+        var res = _origRenderBizStrict ? _origRenderBizStrict.apply(this, arguments) : undefined;
+        purgeNonMerchantsFromPool();
+
+        if (Array.isArray(window.filteredRows)) {
+          var badge = document.getElementById('bizCountBadge');
+          var unit = (typeof BIZ_UI !== 'undefined' && BIZ_UI[currentLang] && BIZ_UI[currentLang].countUnit) ? BIZ_UI[currentLang].countUnit : '条';
+          if (badge) badge.textContent = window.filteredRows.length + ' ' + unit;
+        }
+        if (typeof window.paintBizSlice === 'function') {
+          window.paintBizSlice();
+        }
+        return res;
+      };
+
+      var _origPaintBizStrict = window.paintBizSlice;
+      window.paintBizSlice = function() {
+        purgeNonMerchantsFromPool();
+        return _origPaintBizStrict ? _origPaintBizStrict.apply(this, arguments) : undefined;
+      };
+
+      purgeNonMerchantsFromPool();
+      if (typeof window.renderBizList === 'function') {
+        window.renderBizList();
+      }
+    })();
+  </script>
+
 </body>
 </html>
