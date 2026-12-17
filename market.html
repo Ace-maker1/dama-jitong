@@ -1333,5 +1333,226 @@
       setTimeout(openPostModal, 250);
     }
   </script>
+
+  <!-- ==================== [DamaJitong Market Content Trilingual Engine v2: CN / EN / BM] ==================== -->
+  <script>
+    (function() {
+      var MKT_CONTENT_CACHE = {};
+
+      // Common Malaysia marketplace & phone/item phrase replacements for fast, clean EN / BM display
+      var PHRASE_MAP_EN = [
+        [/原色钛金属/g, 'Natural Titanium'],
+        [/钛金属/g, 'Titanium'],
+        [/原装机/g, 'Original MY Set'],
+        [/电池健康度/g, 'Battery Health'],
+        [/自用/g, 'Personal Use'],
+        [/九成新|95\s*新|95新/gi, '95% New'],
+        [/八成新|85\s*新|85新/gi, '85% New'],
+        [/搬家出/g, 'Moving Sale'],
+        [/个人转租/g, 'Personal Sublet'],
+        [/转租/g, 'Sublet'],
+        [/合租/g, 'Room Share'],
+        [/主卧/g, 'Master Room'],
+        [/带独立卫浴/g, 'with Attached Bath'],
+        [/拎包入住/g, 'Move-in Ready'],
+        [/实木书桌/g, 'Solid Wood Desk'],
+        [/人体工学椅/g, 'Ergonomic Chair'],
+        [/个人一手车/g, '1st Owner Personal Car'],
+        [/无重大事故无泡水/g, 'No Major Accident, No Flood'],
+        [/原厂保养/g, 'Full Service Record'],
+        [/支持当面验机交易/g, 'Meet-up & Inspect Welcome'],
+        [/当面验机/g, 'In-person Inspection'],
+        [/附原装盒与线/g, 'Includes Original Box & Cable'],
+        [/使用不到半年/g, 'Used Less Than 6 Months'],
+        [/桌面无划痕/g, 'Scratch-free Tabletop'],
+        [/需自提或自叫/g, 'Self-pickup or arrange'],
+        [/槟岛/g, 'Penang Island'],
+        [/槟城/g, 'Penang'],
+        [/吉隆坡/g, 'Kuala Lumpur'],
+        [/雪兰莪/g, 'Selangor'],
+        [/柔佛/g, 'Johor'],
+        [/新山/g, 'Johor Bahru'],
+        [/月/g, 'mo']
+      ];
+
+      var PHRASE_MAP_MS = [
+        [/原色钛金属/g, 'Titanium Asli'],
+        [/钛金属/g, 'Titanium'],
+        [/原装机/g, 'Set Asli MY'],
+        [/电池健康度/g, 'Kesihatan Bateri'],
+        [/自用/g, 'Kegunaan Sendiri'],
+        [/九成新|95\s*新|95新/gi, '95% Baru'],
+        [/八成新|85\s*新|85新/gi, '85% Baru'],
+        [/搬家出/g, 'Jualan Pindah'],
+        [/个人转租/g, 'Sewa Sambung Peribadi'],
+        [/转租/g, 'Sewa Sambung'],
+        [/合租/g, 'Kongsi Bilik'],
+        [/主卧/g, 'Bilik Utama'],
+        [/带独立卫浴/g, 'Bilik Air Sendiri'],
+        [/拎包入住/g, 'Sedia Didiami'],
+        [/实木书桌/g, 'Meja Kayu Solid'],
+        [/人体工学椅/g, 'Kerusi Ergonomik'],
+        [/个人一手车/g, 'Pemilik Pertama Peribadi'],
+        [/无重大事故无泡水/g, 'Tiada Kemalangan Besar & Banjir'],
+        [/原厂保养/g, 'Servis Penuh'],
+        [/支持当面验机交易/g, 'Boleh Periksa Semasa COD'],
+        [/当面验机/g, 'Periksa Semasa COD'],
+        [/附原装盒与线/g, 'Termasuk Kotak & Kabel Asal'],
+        [/使用不到半年/g, 'Diguna Kurang 6 Bulan'],
+        [/桌面无划痕/g, 'Permukaan Tiada Calar'],
+        [/需自提或自叫/g, 'Ambil Sendiri atau Atur'],
+        [/槟岛/g, 'Pulau Pinang'],
+        [/槟城/g, 'Pulau Pinang'],
+        [/吉隆坡/g, 'Kuala Lumpur'],
+        [/雪兰莪/g, 'Selangor'],
+        [/柔佛/g, 'Johor'],
+        [/新山/g, 'Johor Bahru'],
+        [/月/g, 'bln']
+      ];
+
+      function localFastTranslate(text, targetLang) {
+        var s = String(text || '');
+        if (!s || targetLang === 'zh') return s;
+        var rules = targetLang === 'ms' ? PHRASE_MAP_MS : PHRASE_MAP_EN;
+        var out = s;
+        for (var i = 0; i < rules.length; i++) {
+          out = out.replace(rules[i][0], rules[i][1]);
+        }
+        return out;
+      }
+
+      async function fetchRemoteTrilingual(text, targetLang) {
+        var raw = String(text || '');
+        if (!raw.trim() || targetLang === 'zh') return raw;
+        var quick = localFastTranslate(raw, targetLang);
+        if (!/[一-龥]/.test(quick)) return quick;
+
+        var tl = targetLang === 'ms' ? 'ms' : 'en';
+        var key = tl + '::' + raw;
+        if (MKT_CONTENT_CACHE[key]) return MKT_CONTENT_CACHE[key];
+
+        try {
+          var url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=' + tl + '&dt=t&q=' + encodeURIComponent(raw);
+          var res = await fetch(url);
+          var json = await res.json();
+          var translated = (json && json[0] ? json[0] : []).map(function(seg) { return seg[0]; }).join('').trim();
+          if (translated && /[a-z0-9]/i.test(translated)) {
+            MKT_CONTENT_CACHE[key] = translated;
+            return translated;
+          }
+        } catch (_) {}
+        return quick;
+      }
+
+      function scheduleAsyncMarketTranslation(lang) {
+        if (!lang || lang === 'zh' || !Array.isArray(window.allMarketPosts)) return;
+        var changed = false;
+        var items = window.allMarketPosts.slice(0, 20);
+        Promise.all(items.map(async function(p) {
+          if (!p) return;
+          if (lang === 'en') {
+            if (!p.title_en && p.title) p.title_en = await fetchRemoteTrilingual(p.title, 'en');
+            if (!p.description_en && p.description) p.description_en = await fetchRemoteTrilingual(p.description, 'en');
+            if (!p.area_en && p.area) p.area_en = await fetchRemoteTrilingual(p.area, 'en');
+            if (p.title_en || p.description_en) changed = true;
+          } else if (lang === 'ms') {
+            if (!p.title_ms && p.title) p.title_ms = await fetchRemoteTrilingual(p.title, 'ms');
+            if (!p.description_ms && p.description) p.description_ms = await fetchRemoteTrilingual(p.description, 'ms');
+            if (!p.area_ms && p.area) p.area_ms = await fetchRemoteTrilingual(p.area, 'ms');
+            if (p.title_ms || p.description_ms) changed = true;
+          }
+        })).then(function() {
+          if (changed && typeof window.renderList === 'function') {
+            window.renderList();
+          }
+        }).catch(function() {});
+      }
+
+      function getLocalizedPostFields(p, lang) {
+        if (!p) return { title: '', description: '', area: '', price: '' };
+        if (lang === 'en') {
+          return {
+            title: p.title_en || localFastTranslate(p.title, 'en'),
+            description: p.description_en || localFastTranslate(p.description, 'en'),
+            area: p.area_en || localFastTranslate(p.area, 'en'),
+            price: localFastTranslate(p.price, 'en')
+          };
+        }
+        if (lang === 'ms') {
+          return {
+            title: p.title_ms || localFastTranslate(p.title, 'ms'),
+            description: p.description_ms || localFastTranslate(p.description, 'ms'),
+            area: p.area_ms || localFastTranslate(p.area, 'ms'),
+            price: localFastTranslate(p.price, 'ms')
+          };
+        }
+        return {
+          title: p.title || '',
+          description: p.description || '',
+          area: p.area || '',
+          price: p.price || ''
+        };
+      }
+
+      // Wrap renderList so every card's title, price, and area reflect the selected language immediately
+      var _origRenderList = window.renderList;
+      window.renderList = function() {
+        var lang = (typeof currentLang === 'string') ? currentLang : (localStorage.getItem('dama_lang') || 'zh');
+        if (Array.isArray(window.allMarketPosts)) {
+          window.allMarketPosts.forEach(function(p) {
+            if (!p || p._origTitleSaved) return;
+            p._origTitleSaved = true;
+            p._rawTitle = p.title;
+            p._rawDesc = p.description;
+            p._rawArea = p.area;
+            p._rawPrice = p.price;
+          });
+          window.allMarketPosts.forEach(function(p) {
+            if (!p) return;
+            var baseT = p._rawTitle || p.title || '';
+            var baseD = p._rawDesc || p.description || '';
+            var baseA = p._rawArea || p.area || '';
+            var basePr = p._rawPrice || p.price || '';
+            if (lang === 'zh') {
+              p.title = baseT;
+              p.description = baseD;
+              p.area = baseA;
+              p.price = basePr;
+            } else if (lang === 'en') {
+              p.title = p.title_en || localFastTranslate(baseT, 'en');
+              p.description = p.description_en || localFastTranslate(baseD, 'en');
+              p.area = p.area_en || localFastTranslate(baseA, 'en');
+              p.price = localFastTranslate(basePr, 'en');
+            } else if (lang === 'ms') {
+              p.title = p.title_ms || localFastTranslate(baseT, 'ms');
+              p.description = p.description_ms || localFastTranslate(baseD, 'ms');
+              p.area = p.area_ms || localFastTranslate(baseA, 'ms');
+              p.price = localFastTranslate(basePr, 'ms');
+            }
+          });
+        }
+        var res = _origRenderList ? _origRenderList.apply(this, arguments) : undefined;
+        if (lang !== 'zh') scheduleAsyncMarketTranslation(lang);
+        return res;
+      };
+
+      var _origSetLangMkt = window.setLang;
+      window.setLang = function(lang) {
+        var res = _origSetLangMkt ? _origSetLangMkt.apply(this, arguments) : undefined;
+        var activeL = (typeof currentLang === 'string') ? currentLang : (lang || 'zh');
+        if (activeL !== 'zh') scheduleAsyncMarketTranslation(activeL);
+        return res;
+      };
+
+      var initLang = (typeof currentLang === 'string') ? currentLang : (localStorage.getItem('dama_lang') || 'zh');
+      if (initLang !== 'zh') {
+        scheduleAsyncMarketTranslation(initLang);
+      }
+      if (typeof window.renderList === 'function') {
+        window.renderList();
+      }
+    })();
+  </script>
+
 </body>
 </html>
