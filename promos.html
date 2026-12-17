@@ -178,7 +178,7 @@
         <!-- 券码展示（如有） -->
         <div id="mCodeWrap" class="hidden bg-slate-100 border border-dashed border-slate-300 rounded-xl p-3 flex items-center justify-between">
           <div>
-            <div class="text-[10px] text-slate-500 font-bold">专属优惠码 / Promo Code</div>
+            <div id="mCodeLabel" class="text-[10px] text-slate-500 font-bold">专属优惠码</div>
             <div id="mCodeTxt" class="font-mono font-black text-sm text-slate-900 mt-0.5"></div>
           </div>
           <button type="button" id="mCopyOnlyBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-[11px] font-bold">复制</button>
@@ -602,7 +602,7 @@
         offerSubZh: '+ 节庆家庭套装',
         offerBigEn: 'FREE SHIPPING',
         offerSubEn: '+ Festive Sale',
-        offerBigMs: 'TAOBAO MY',
+        offerBigMs: 'POS PERCUMA',
         offerSubMs: '+ Koleksi Raya',
         perkZh: '全马满额包邮 · 亲子母女装优惠 · 季末折扣专区',
         perkEn: 'MY Free Shipping · Mother-Daughter Sets · Sale Markdowns',
@@ -1046,6 +1046,7 @@
       {
         id: 'traveloka-my-1212',
         cat: 'travel',
+        expiresAt: '2026-12-31',
         icon: '✈️',
         domain: 'traveloka.com',
         offerBigZh: '最高 50% OFF',
@@ -1072,6 +1073,7 @@
       {
         id: 'hopegoo-xmas',
         cat: 'travel',
+        expiresAt: '2026-12-27',
         icon: '🎄',
         domain: 'hopegoo.com',
         offerBigZh: '往返RM1 / RM99',
@@ -1519,6 +1521,7 @@
       {
         id: 'seagm-paypal',
         cat: 'gaming_tv',
+        expiresAt: '2026-12-31',
         icon: '🎮',
         domain: 'seagm.com',
         offerBigZh: 'PayPal 15% OFF',
@@ -1792,6 +1795,8 @@
         goBtn: '🔥 直达官方领券',
         copyGoBtn: '📋 复制券码并前往',
         modalOfferLabel: '核心优惠亮点',
+        modalCodeLabel: '专属优惠码',
+        copyOnlyBtn: '复制',
         modalDescLabel: '活动与使用说明',
         modalHowLabel: '领券步骤提示',
         modalHowText: '1. 点击下方按钮跳转至官方合作活动页；\n2. 登录账号并领取页面显示的折扣券/免运券（如有券码已自动为您复制）；\n3. 结账时选择对应优惠券或输入券码即可享受立减。',
@@ -1812,6 +1817,8 @@
         goBtn: '🔥 Claim Official Offer',
         copyGoBtn: '📋 Copy Code & Go',
         modalOfferLabel: 'Key Voucher Highlights',
+        modalCodeLabel: 'Promo Code',
+        copyOnlyBtn: 'Copy',
         modalDescLabel: 'Offer Description & Terms',
         modalHowLabel: 'How to Claim',
         modalHowText: '1. Tap the button below to open the official partner page;\n2. Sign in and claim available vouchers (any promo code is auto-copied);\n3. Apply the voucher or code at checkout.',
@@ -1832,6 +1839,8 @@
         goBtn: '🔥 Tebus Tawaran Rasmi',
         copyGoBtn: '📋 Salin Kod & Pergi',
         modalOfferLabel: 'Sorotan Utama Baucar',
+        modalCodeLabel: 'Kod Promosi',
+        copyOnlyBtn: 'Salin',
         modalDescLabel: 'Penerangan & Syarat Tawaran',
         modalHowLabel: 'Cara Menebus',
         modalHowText: '1. Tekan butang di bawah untuk buka halaman rasmi rakan kongsi;\n2. Log masuk & tuntut baucar tersedia (kod promo disalin automatik);\n3. Guna baucar atau kod semasa pembayaran.',
@@ -1935,10 +1944,20 @@
       const kw = (document.getElementById('promoSearchInput')?.value || '').trim().toLowerCase();
       document.getElementById('clearPromoSearchBtn')?.classList.toggle('hidden', !kw);
 
+      function isPromoExpired(p) {
+        if (!p || !p.expiresAt) return false;
+        const raw = String(p.expiresAt).trim();
+        if (!raw) return false;
+        const normalized = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T23:59:59+08:00` : raw;
+        const expMs = Date.parse(normalized);
+        return !Number.isNaN(expMs) && Date.now() > expMs;
+      }
+
       const list = PROMO_ITEMS.filter(p => {
+        if (isPromoExpired(p)) return false;
         if (activeCat !== 'all' && p.cat !== activeCat) return false;
         if (kw) {
-          const blob = `${p.titleZh} ${p.titleEn} ${p.titleMs} ${p.descZh} ${p.descEn} ${p.descMs} ${p.badgeZh} ${p.badgeEn} ${p.offerBigZh} ${p.offerBigEn} ${p.perkZh} ${p.perkEn}`.toLowerCase();
+          const blob = `${p.titleZh} ${p.titleEn} ${p.titleMs} ${p.descZh} ${p.descEn} ${p.descMs} ${p.badgeZh} ${p.badgeEn} ${p.badgeMs} ${p.offerBigZh} ${p.offerBigEn} ${p.offerBigMs} ${p.perkZh} ${p.perkEn} ${p.perkMs}`.toLowerCase();
           if (!blob.includes(kw)) return false;
         }
         return true;
@@ -1947,7 +1966,7 @@
       document.getElementById('totalBadgeTxt').textContent = ui.countFmt(list.length);
 
       if (list.length === 0) {
-        box.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs text-gray-400 border border-gray-100">${ui.empty}</div>`;
+        box.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center text-xs text-gray-400 border border-gray-100">${ui.empty}</div>`;
         return;
       }
 
@@ -1985,7 +2004,7 @@
                   <div class="flex items-center justify-between gap-1.5 mb-1">
                     <div class="flex items-center gap-1.5 flex-wrap min-w-0">
                       <span class="text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-full">${badge}</span>
-                      ${p.code ? `<span class="text-[10px] font-mono font-bold bg-slate-100 text-slate-800 px-2 py-0.5 rounded">码: ${p.code}</span>` : ''}
+                      ${p.code ? `<span class="text-[10px] font-mono font-bold bg-slate-100 text-slate-800 px-2 py-0.5 rounded">${currentLang === 'en' ? 'Code' : (currentLang === 'ms' ? 'Kod' : '码')}: ${p.code}</span>` : ''}
                     </div>
                     <span class="text-[10px] font-bold text-orange-600 shrink-0">${ui.detailBtn} ›</span>
                   </div>
@@ -2044,6 +2063,8 @@
       document.getElementById('mCloseBtn').textContent = ui.modalClose;
 
       const codeWrap = document.getElementById('mCodeWrap');
+      if (document.getElementById('mCodeLabel')) document.getElementById('mCodeLabel').textContent = ui.modalCodeLabel;
+      if (document.getElementById('mCopyOnlyBtn')) document.getElementById('mCopyOnlyBtn').textContent = ui.copyOnlyBtn;
       if (p.code) {
         codeWrap.classList.remove('hidden');
         document.getElementById('mCodeTxt').textContent = p.code;
