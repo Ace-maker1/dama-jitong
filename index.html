@@ -989,8 +989,8 @@
         <button type="button" onclick="closePublishChoiceModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center font-bold">✕</button>
       </div>
       <p id="pubChoiceSub" class="text-xs text-gray-500">请选择你要发布的身份或页面：</p>
-      <button type="button" onclick="closePublishChoiceModal(); openPostModal();"
-              class="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-gray-200 hover:border-red-400 hover:bg-red-50/40 transition text-left">
+      <a href="/market.html?action=post"
+         class="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-gray-200 hover:border-red-400 hover:bg-red-50/40 transition text-left">
         <div class="flex items-center gap-3 min-w-0">
           <span class="w-10 h-10 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-xl shrink-0">📝</span>
           <div class="min-w-0">
@@ -999,7 +999,7 @@
           </div>
         </div>
         <span class="text-gray-400 font-bold text-lg shrink-0">›</span>
-      </button>
+      </a>
       <a href="/merchant.html"
          class="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100/70 transition text-left">
         <div class="flex items-center gap-3 min-w-0">
@@ -8998,6 +8998,7 @@ Direktori Tempatan DamaJitong
           {
             id: 'life', label: '生活服务',
             items: [
+              { href: '/market.html', text: '个人集市 (闲置发布)' },
               { href: '/biz.html', text: '本地黄页' },
               { href: '/promos.html', text: '每日神券 (50+平台)' },
               { href: '/travel.html', text: '机酒比价' }
@@ -9038,6 +9039,7 @@ Direktori Tempatan DamaJitong
           {
             id: 'life', label: 'Local Life',
             items: [
+              { href: '/market.html', text: 'Personal Market' },
               { href: '/biz.html', text: 'Directory' },
               { href: '/promos.html', text: 'Daily Promos' },
               { href: '/travel.html', text: 'Flights & Hotels' }
@@ -9078,6 +9080,7 @@ Direktori Tempatan DamaJitong
           {
             id: 'life', label: 'Kehidupan',
             items: [
+              { href: '/market.html', text: 'Pasar Peribadi' },
               { href: '/biz.html', text: 'Direktori Tempatan' },
               { href: '/promos.html', text: 'Baucar Harian' },
               { href: '/travel.html', text: 'Tiket & Hotel' }
