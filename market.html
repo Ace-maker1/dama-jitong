@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="zh-CN" translate="no" class="notranslate">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="google" content="notranslate">
+  <title>个人集市 · 闲置与普通信息发布 - 大马吉通 DamaJitong</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" sizes="1024x1024" href="/icon.png?v=4">
+  <link rel="apple-touch-icon" sizes="1024x1024" href="/icon.png?v=4">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-ui: 'Plus Jakarta Sans', 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    html, body, button, input, select, textarea {
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .num-tabular { font-variant-numeric: tabular-nums; }
+    .card-hover {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .card-hover:hover {
+      border-color: #cbd5e1;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    }
+    .card-hover:active { transform: scale(0.992); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 顶部导航栏（与首页 PropertyGuru 风格统一，清爽不挤） -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="/" class="flex items-center gap-2 shrink-0">
+          <img src="/icon.png?v=4" alt="大马吉通" onerror="this.onerror=null;this.src='/icon.png';" class="w-9 h-9 rounded-xl object-cover border border-slate-200 bg-[#F8F6F0]">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span id="navBrand" class="font-extrabold text-sm sm:text-base text-slate-900 whitespace-nowrap">大马吉通</span>
+              <span id="navPageBadge" class="text-[10px] font-bold bg-red-50 text-red-600 border border-red-200 px-1.5 py-0.5 rounded-full whitespace-nowrap">个人集市</span>
+            </div>
+            <div id="navSub" class="hidden sm:block text-[11px] text-slate-500 truncate">个人闲置 · 转租房间 · 普通信息独立交易区（非商家黄页）</div>
+          </div>
+        </a>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <a href="/" id="btnBackHome" class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+          ← 返回首页
+        </a>
+        <div class="flex items-center bg-slate-100 rounded-full p-0.5 text-[10.5px] font-bold border border-slate-200">
+          <button type="button" onclick="setLang('zh')" id="langBtn-zh" class="px-2 py-1 rounded-full bg-red-600 text-white transition">CN</button>
+          <button type="button" onclick="setLang('en')" id="langBtn-en" class="px-2 py-1 rounded-full text-slate-600 hover:text-slate-900 transition">EN</button>
+          <button type="button" onclick="setLang('ms')" id="langBtn-ms" class="px-2 py-1 rounded-full text-slate-600 hover:text-slate-900 transition">BM</button>
+        </div>
+        <button type="button" onclick="openPostModal()" id="btnTopPost"
+                class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-full shadow-xs whitespace-nowrap transition">
+          + 免费发布
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 顶部介绍与搜索筛选区 -->
+  <section class="bg-white border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h1 id="heroTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">个人闲置与普通信息集市</h1>
+          <p id="heroDesc" class="text-xs text-slate-500 mt-0.5">只收个人真实买卖与生活需求，支持一键生成分享海报、复制链接、多平台转发与 WhatsApp 直聊。</p>
+        </div>
+        <a href="/biz.html" id="linkSwitchBiz" class="inline-flex items-center self-start sm:self-auto text-[11px] font-semibold text-slate-600 hover:text-red-600 bg-slate-100 hover:bg-red-50 border border-slate-200 px-3 py-1.5 rounded-full transition whitespace-nowrap">
+          🏪 我是实体商家 · 去商家黄页 ›
+        </a>
+      </div>
+
+      <!-- 搜索 + 地区 + 排序 -->
+      <div class="flex flex-col sm:flex-row gap-2">
+        <div class="relative flex-1">
+          <input type="search" id="searchInput" oninput="renderList()" placeholder="搜商品名称、型号、地区或关键词..."
+                 class="w-full bg-slate-100 border border-slate-200 rounded-full pl-9 pr-4 py-2.5 text-xs focus:bg-white focus:border-red-500 focus:outline-none transition">
+          <span class="absolute left-3.5 top-2.5 text-slate-400 text-xs pointer-events-none">🔍</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <select id="cityFilter" onchange="renderList()" class="bg-slate-100 border border-slate-200 rounded-full px-3 py-2 text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer"></select>
+          <select id="sortFilter" onchange="renderList()" class="bg-slate-100 border border-slate-200 rounded-full px-3 py-2 text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer">
+            <option value="latest" id="optSortLatest">最新发布</option>
+            <option value="price_asc" id="optSortAsc">价格从低到高</option>
+            <option value="price_desc" id="optSortDesc">价格从高到低</option>
+            <option value="fav" id="optSortFav">只看我的收藏</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 分类胶囊条 -->
+      <div id="catBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5 text-xs"></div>
+    </div>
+  </section>
+
+  <!-- 交易安全提示条（风控合规） -->
+  <div class="max-w-7xl mx-auto w-full px-3 sm:px-6 pt-3">
+    <div class="bg-amber-50/90 border border-amber-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-[11px] text-amber-900">
+      <span id="safetyBannerText" class="leading-snug">🛡️ <b>风控与安全提示：</b>本区为个人发布内容，已开启违禁词、号码与图片哈希去重保护；线下交易请当面验货，切勿未见面提前转账定金。</span>
+      <span id="postCountBadge" class="font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full shrink-0 num-tabular">0</span>
+    </div>
+  </div>
+
+  <!-- 帖子列表网格 -->
+  <main class="flex-1 max-w-7xl mx-auto w-full px-3 sm:px-6 py-4">
+    <div id="postGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+  </main>
+
+  <!-- 底部合规链接 -->
+  <footer class="max-w-3xl mx-auto px-4 pt-2 pb-10 text-center text-xs text-slate-400 space-y-1">
+    <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+      <a id="footerAbout" href="/legal.html#about" class="hover:text-red-500 underline">关于我们</a>
+      <span>·</span>
+      <a id="footerPrivacy" href="/legal.html#privacy" class="hover:text-red-500 underline">隐私政策</a>
+      <span>·</span>
+      <a id="footerTerms" href="/legal.html#terms" class="hover:text-red-500 underline">服务条款</a>
+      <span>·</span>
+      <a id="footerContact" href="/legal.html#contact" class="hover:text-red-500 underline">联系我们</a>
+    </div>
+    <p class="text-[11px]">© 2026 DamaJitong.com · All Rights Reserved</p>
+  </footer>
+
+  <!-- 帖子详情 + 一键海报 + 复制链接 + 多平台转发弹窗 -->
+  <div id="detailModal" onclick="if(event.target===this) closeDetailModal()" class="fixed inset-0 bg-black/65 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[92vh] overflow-y-auto relative shadow-2xl">
+      <button type="button" onclick="closeDetailModal()" class="absolute right-3 top-3 w-8 h-8 rounded-full bg-black/60 text-white font-bold z-20 flex items-center justify-center">✕</button>
+      <div id="detailBody" class="p-4 sm:p-5 space-y-3.5"></div>
+    </div>
+  </div>
+
+  <!-- 海报预览与下载弹窗 -->
+  <div id="posterModal" onclick="if(event.target===this) closePosterModal()" class="fixed inset-0 bg-black/75 z-[60] hidden flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-sm rounded-2xl p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="posterModalTitle" class="font-bold text-sm text-slate-900">🖼️ 专属分享海报</h3>
+        <button type="button" onclick="closePosterModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 font-bold text-xs">✕</button>
+      </div>
+      <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100 flex items-center justify-center">
+        <canvas id="posterCanvas" width="720" height="1040" class="w-full h-auto block"></canvas>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="downloadPoster()" id="btnDownloadPoster" class="py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">⬇️ 保存海报图片</button>
+        <button type="button" onclick="copyCurrentPostLink()" id="btnPosterCopyLink" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">🔗 复制帖子链接</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 发布个人帖子弹窗（内置文字 + 图片 + 频次 + 号码风控） -->
+  <div id="postModal" onclick="if(event.target===this) closePostModal()" class="fixed inset-0 bg-black/65 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-4 sm:p-5 max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 id="postModalTitle" class="font-extrabold text-base text-slate-900">发布个人闲置 / 普通信息</h3>
+          <p id="postModalSub" class="text-[11px] text-slate-500">单台设备每日最多免费发布 3 条，已开启内容与图片风控</p>
+        </div>
+        <button type="button" onclick="closePostModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <form id="marketForm" onsubmit="submitMarketPost(event)" class="space-y-3 text-xs">
+        <!-- 图片上传（格式/大小/数量/哈希去重） -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label id="lblPhotos" class="font-bold text-slate-700">实拍图片（最多 6 张，首张为封面）</label>
+            <span id="photoBadge" class="text-[10.5px] font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-full">0 / 6</span>
+          </div>
+          <div id="photoGrid" class="grid grid-cols-3 gap-2"></div>
+          <p id="photoPolicyHint" class="text-[10.5px] text-slate-400 mt-1">仅支持 JPG/PNG/WebP（单张 ≤ 5MB，自动压缩洗掉异常元数据）。严禁色情、网赌、二维码引流及假证件图片。</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label id="lblType" class="block font-bold text-slate-700 mb-1">信息类型 *</label>
+            <select id="fType" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold"></select>
+          </div>
+          <div>
+            <label id="lblCity" class="block font-bold text-slate-700 mb-1">所在州属 *</label>
+            <select id="fCity" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold"></select>
+          </div>
+        </div>
+
+        <div>
+          <label id="lblTitle" class="block font-bold text-slate-700 mb-1">商品 / 信息名称 *</label>
+          <input type="text" id="fTitle" maxlength="60" required placeholder="例如：iPhone 15 Pro 256GB 原色自用 95 新"
+                 class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:bg-white focus:border-red-500 focus:outline-none">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label id="lblPrice" class="block font-bold text-slate-700 mb-1">价格 / 预算 (RM) *</label>
+            <input type="text" id="fPrice" maxlength="24" required placeholder="例如：RM 2,850"
+                   class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:bg-white focus:border-red-500 focus:outline-none">
+          </div>
+          <div>
+            <label id="lblWa" class="block font-bold text-slate-700 mb-1">WhatsApp 手机号 *</label>
+            <input type="text" id="fWhatsapp" maxlength="16" required placeholder="0123456789 / 6012..."
+                   class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:bg-white focus:border-red-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label id="lblArea" class="block font-bold text-slate-700 mb-1">具体区域 / 面交地点（选填）</label>
+          <input type="text" id="fArea" maxlength="50" placeholder="例如：槟岛 Gurney / 乔治市 / 大山脚"
+                 class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:bg-white focus:border-red-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label id="lblDesc" class="block font-bold text-slate-700 mb-1">详细信息描述 *</label>
+          <textarea id="fDesc" rows="3" maxlength="800" required placeholder="写清成色、购买时间、是否含原盒、面交方式等。请勿贴陌生短链接或二维码。"
+                    class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:bg-white focus:border-red-500 focus:outline-none"></textarea>
+        </div>
+
+        <label class="flex items-start gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5 cursor-pointer">
+          <input type="checkbox" id="fAgree" required class="mt-0.5 accent-red-600">
+          <span id="lblAgree" class="text-[11px] text-slate-600 leading-snug">我承诺本帖为个人真实信息，不含网赌、借贷、色情、假证、诈骗或违法违禁内容，并同意平台审核与下架规则。</span>
+        </label>
+
+        <button type="submit" id="btnSubmitPost" class="w-full py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow-xs transition">
+          立即发布帖子
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div id="toastWrap" class="fixed top-20 inset-x-0 z-[80] flex justify-center pointer-events-none px-4">
+    <div id="toastMsg" class="hidden bg-slate-900/95 text-white text-xs font-bold px-4 py-2 rounded-full shadow-xl"></div>
+  </div>
+
+  <script>
+    // ==================== 1. 基础配置与风控词库 ====================
+    const SUPABASE_URL = 'https://auth.damajitong.com';
+    const SUPABASE_ANON_KEY = 'sb_publishable_mJ6eEsaqtRcuikGbQiUEPQ_-tLIRrHU';
+    let supabaseClient = null;
+    try {
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch (_) {}
+
+    const FAVS_KEY = 'dama_market_favs_v1';
+    const HIDDEN_KEY = 'dama_market_hidden_v1';
+    const REPORTS_KEY = 'dama_market_reports_v1';
+    const DAILY_KEY = 'dama_market_daily_posts_v1';
+    const HASHES_KEY = 'dama_market_img_hashes_v1';
+    const LOCAL_POSTS_KEY = 'dama_market_local_posts_v1';
+    const MAX_PHOTOS = 6;
+    const MAX_IMG_BYTES = 5 * 1024 * 1024; // 5MB
+    const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+    // 高危违禁词（文字风控：网赌/博彩/非法借贷/色情/假证/刷单诈骗）
+    const RISK_WORDS_RX = /(918kiss|mega888|pussy888|xe88|jili|scr888|winbox|bk8|12play|judi|kasino|casino|slot\s*gacor|togel|cuci\s*kiss|pinjaman\s*wang|ah\s*long|大耳窿|高利贷|非法借贷|无抵押秒放|网赌|博彩|赌博|老虎机|百家乐|六合彩|洗钱|跑分|刷单|日赚过千|裸聊|约炮|色情|援交|成人影片|假证|克隆证|办假护照|偷渡|黑名单洗白|通缉令)/i;
+    // 可疑外部引流短链提醒
+    const SHORT_LINK_RX = /(bit\.ly|tinyurl\.com|t\.me\/|wa\.me\/|cutt\.ly|rb\.gy|shorturl\.at)/i;
+
+    const CATEGORIES = [
+      { key: 'all', mapCat: 'all', zh: '全部', en: 'All', ms: 'Semua' },
+      { key: 'secondhand', mapCat: '二手闲置', zh: '二手闲置', en: 'Preloved', ms: 'Terpakai' },
+      { key: 'electronics', mapCat: '二手闲置', zh: '数码手机', en: 'Electronics', ms: 'Gajet' },
+      { key: 'furniture', mapCat: '二手闲置', zh: '家具家电', en: 'Furniture', ms: 'Perabot' },
+      { key: 'rent', mapCat: '找房子', zh: '转租/合租', en: 'Room/Rent', ms: 'Sewa Bilik' },
+      { key: 'car', mapCat: '二手闲置', zh: '二手车/摩哆', en: 'Cars/Bikes', ms: 'Kereta/Motor' },
+      { key: 'other', mapCat: '二手闲置', zh: '其他需求', en: 'Others', ms: 'Lain-lain' }
+    ];
+
+    const REGIONS = [
+      { value: '全马', zh: '全马地区', en: 'All Malaysia', ms: 'Seluruh Malaysia' },
+      { value: '槟城', zh: '槟城·威省', en: 'Penang', ms: 'Pulau Pinang' },
+      { value: '吉隆坡', zh: '吉隆坡', en: 'Kuala Lumpur', ms: 'Kuala Lumpur' },
+      { value: '雪兰莪', zh: '雪兰莪', en: 'Selangor', ms: 'Selangor' },
+      { value: '柔佛', zh: '柔佛·新山', en: 'Johor', ms: 'Johor' },
+      { value: '霹雳', zh: '霹雳·怡保', en: 'Perak', ms: 'Perak' },
+      { value: '马六甲', zh: '马六甲', en: 'Melaka', ms: 'Melaka' },
+      { value: '吉打', zh: '吉打', en: 'Kedah', ms: 'Kedah' },
+      { value: '森美兰', zh: '森美兰', en: 'Negeri Sembilan', ms: 'Negeri Sembilan' },
+      { value: '彭亨', zh: '彭亨', en: 'Pahang', ms: 'Pahang' },
+      { value: '沙巴', zh: '沙巴', en: 'Sabah', ms: 'Sabah' },
+      { value: '砂拉越', zh: '砂拉越', en: 'Sarawak', ms: 'Sarawak' }
+    ];
+
+    // 三语字典（严格把关）
+    const I18N = {
+      zh: {
+        navBrand: '大马吉通',
+        navPageBadge: '个人集市',
+        navSub: '个人闲置 · 转租房间 · 普通信息独立交易区（非商家黄页）',
+        btnBackHome: '← 返回首页',
+        btnTopPost: '+ 免费发布',
+        heroTitle: '个人闲置与普通信息集市',
+        heroDesc: '只收个人真实买卖与生活需求，支持一键生成分享海报、复制链接、多平台转发与 WhatsApp 直聊。',
+        linkSwitchBiz: '🏪 我是实体商家 · 去商家黄页 ›',
+        searchPh: '搜商品名称、型号、地区或关键词...',
+        sortLatest: '最新发布',
+        sortAsc: '价格从低到高',
+        sortDesc: '价格从高到低',
+        sortFav: '只看我的收藏',
+        safetyBanner: '🛡️ <b>风控与安全提示：</b>本区为个人发布内容，已开启违禁词、号码与图片哈希去重保护；线下交易请当面验货，切勿未见面提前转账定金。',
+        unitItems: '条',
+        emptyList: '当前筛选下暂无帖子，欢迎点右上角免费发布第一条！',
+        btnPoster: '生成海报',
+        btnCopy: '复制链接',
+        btnShare: '转发分享',
+        btnFav: '收藏',
+        btnFaved: '已收藏',
+        btnWa: 'WhatsApp 联系',
+        btnReport: '🚨 举报违规',
+        safetyDetail: '安全提醒：线下交易请核实对方身份与实物，切勿在未见面验货前提前转账定金。',
+        waHello: (title, price) => `你好，我在【大马吉通个人集市】看到你发布的「${title}」（${price}），请问还在吗？方便了解详情吗？`,
+        shareText: (title, price, city, url) => `【大马吉通个人集市】${title}｜${price}｜${city}\n详情与联系：${url}`,
+        copiedLink: '✅ 链接已复制，可直接发给朋友或贴到群里',
+        copiedImgHashWarn: '⚠️ 这张图片已上传过，请勿重复刷屏同一张图片',
+        imgSizeWarn: '⚠️ 单张图片不能超过 5MB，请压缩或换一张',
+        imgTypeWarn: '⚠️ 仅支持 JPG、PNG 或 WebP 格式的图片',
+        spamWarn: '⚠️ 检测到违禁或高风险内容（如网赌、借贷、色情、假证等），系统已拦截发布。',
+        shortLinkWarn: '⚠️ 为防诈骗，请勿在标题或描述中放置陌生短链接，所有联系请统一使用 WhatsApp 号码。',
+        phoneWarn: '⚠️ 请输入有效的马来西亚 WhatsApp 手机号（例如 0123456789 或 60123456789）。',
+        limitWarn: '⚠️ 每台设备每日最多免费发布 3 条个人帖子，明日可继续发布。',
+        dupWarn: '⚠️ 你刚刚已经发过相同标题的帖子，请勿重复刷屏。',
+        reportConfirm: '确认举报这条帖子为虚假/违规信息？确认后将立即为您隐藏，满 3 次将自动移出列表。',
+        reportedDone: '✅ 已记录举报并为您隐藏该帖子',
+        publishOk: '✅ 发布成功！已上线并支持一键生成海报转发。',
+        publishPending: '✅ 提交成功！帖子已进入审核队列，通过后将自动展示在列表。',
+        posterModalTitle: '🖼️ 专属分享海报',
+        btnDownloadPoster: '⬇️ 保存海报图片',
+        btnPosterCopyLink: '🔗 复制帖子链接',
+        posterWatermark: '个人发布 · 请线下当面核实 · damajitong.com',
+        posterTag: '个人闲置集市',
+        postModalTitle: '发布个人闲置 / 普通信息',
+        postModalSub: '单台设备每日最多免费发布 3 条，已开启内容与图片风控',
+        lblPhotos: '实拍图片（最多 6 张，首张为封面）',
+        photoHint: '点击添加',
+        photoCover: '封面',
+        photoPolicy: '仅支持 JPG/PNG/WebP（单张 ≤ 5MB，自动压缩洗掉异常元数据）。严禁色情、网赌、二维码引流及假证件图片。',
+        lblType: '信息类型 *',
+        lblCity: '所在州属 *',
+        lblTitle: '商品 / 信息名称 *',
+        fTitlePh: '例如：iPhone 15 Pro 256GB 原色自用 95 新',
+        lblPrice: '价格 / 预算 (RM) *',
+        fPricePh: '例如：RM 2,850',
+        lblWa: 'WhatsApp 手机号 *',
+        lblArea: '具体区域 / 面交地点（选填）',
+        fAreaPh: '例如：槟岛 Gurney / 乔治市 / 大山脚',
+        lblDesc: '详细信息描述 *',
+        fDescPh: '写清成色、购买时间、是否含原盒、面交方式等。请勿贴陌生短链接或二维码。',
+        lblAgree: '我承诺本帖为个人真实信息，不含网赌、借贷、色情、假证、诈骗或违法违禁内容，并同意平台审核与下架规则。',
+        btnSubmit: '立即发布帖子',
+        submitting: '正在安全校验并发布...',
+        footerAbout: '关于我们',
+        footerPrivacy: '隐私政策',
+        footerTerms: '服务条款',
+        footerContact: '联系我们',
+        personalBadge: '个人直卖'
+      },
+      en: {
+        navBrand: 'DamaJitong',
+        navPageBadge: 'Marketplace',
+        navSub: 'Personal Preloved · Room Shares · Classifieds (Separate from Merchants)',
+        btnBackHome: '← Home',
+        btnTopPost: '+ Post Ad',
+        heroTitle: 'Personal Marketplace & Classifieds',
+        heroDesc: 'Real peer-to-peer listings with one-tap share poster, copy link, social sharing & direct WhatsApp chat.',
+        linkSwitchBiz: '🏪 Business Owner? Go to Directory ›',
+        searchPh: 'Search item name, model, area or keyword...',
+        sortLatest: 'Newest First',
+        sortAsc: 'Price: Low to High',
+        sortDesc: 'Price: High to Low',
+        sortFav: 'Saved Only',
+        safetyBanner: '🛡️ <b>Safety & Moderation:</b> Protected with keyword blocking, MY phone checks & image hash deduplication. Always inspect items in person before paying.',
+        unitItems: 'posts',
+        emptyList: 'No listings match your filter yet. Tap + Post Ad to list yours!',
+        btnPoster: 'Poster',
+        btnCopy: 'Copy Link',
+        btnShare: 'Share',
+        btnFav: 'Save',
+        btnFaved: 'Saved',
+        btnWa: 'WhatsApp',
+        btnReport: '🚨 Report',
+        safetyDetail: 'Safety Tip: Meet in a safe public place to verify the item before transferring any deposit.',
+        waHello: (title, price) => `Hi, I saw your listing "${title}" (${price}) on DamaJitong Marketplace. Is it still available?`,
+        shareText: (title, price, city, url) => `[DamaJitong Marketplace] ${title} | ${price} | ${city}\nDetails & Contact: ${url}`,
+        copiedLink: '✅ Link copied! Ready to paste & share.',
+        copiedImgHashWarn: '⚠️ This image was already uploaded. Please avoid duplicate images.',
+        imgSizeWarn: '⚠️ Each image must be 5MB or smaller.',
+        imgTypeWarn: '⚠️ Only JPG, PNG, or WebP images are allowed.',
+        spamWarn: '⚠️ Restricted or high-risk content detected (gambling, illegal loans, adult, fake IDs). Blocked.',
+        shortLinkWarn: '⚠️ External short links are not allowed to prevent scams. Please use your WhatsApp number.',
+        phoneWarn: '⚠️ Please enter a valid Malaysian WhatsApp number (e.g. 0123456789 or 60123456789).',
+        limitWarn: '⚠️ Daily limit of 3 free personal listings reached on this device.',
+        dupWarn: '⚠️ You recently posted an identical title. Please avoid spamming.',
+        reportConfirm: 'Report this listing as fake or violating rules? It will be hidden immediately.',
+        reportedDone: '✅ Report recorded and hidden from your view.',
+        publishOk: '✅ Published! You can now generate a poster or share the link.',
+        publishPending: '✅ Submitted for review. It will appear once approved.',
+        posterModalTitle: '🖼️ Share Poster',
+        btnDownloadPoster: '⬇️ Save Poster',
+        btnPosterCopyLink: '🔗 Copy Link',
+        posterWatermark: 'Personal Listing · Verify in Person · damajitong.com',
+        posterTag: 'PERSONAL MARKET',
+        postModalTitle: 'Post Personal Item / Classified',
+        postModalSub: 'Max 3 free posts/day per device · Text & image checks active',
+        lblPhotos: 'Photos (Up to 6, 1st is cover)',
+        photoHint: 'Add Photo',
+        photoCover: 'COVER',
+        photoPolicy: 'JPG/PNG/WebP only (≤ 5MB each, auto-compressed). Strictly no adult, gambling, QR spam, or fake documents.',
+        lblType: 'Listing Type *',
+        lblCity: 'State *',
+        lblTitle: 'Item / Listing Title *',
+        fTitlePh: 'e.g. iPhone 15 Pro 256GB Natural Titanium 95% New',
+        lblPrice: 'Price / Budget (RM) *',
+        fPricePh: 'e.g. RM 2,850',
+        lblWa: 'WhatsApp Number *',
+        lblArea: 'Meet-up Area / Town (Optional)',
+        fAreaPh: 'e.g. Gurney, George Town, Bukit Mertajam',
+        lblDesc: 'Detailed Description *',
+        fDescPh: 'Include condition, purchase date, box/accessories, and meet-up details. No short links or QR codes.',
+        lblAgree: 'I confirm this is a genuine personal listing with no gambling, illegal loans, adult, fake IDs, or scam content.',
+        btnSubmit: 'Publish Listing',
+        submitting: 'Checking & publishing...',
+        footerAbout: 'About Us',
+        footerPrivacy: 'Privacy',
+        footerTerms: 'Terms',
+        footerContact: 'Contact',
+        personalBadge: 'Owner Direct'
+      },
+      ms: {
+        navBrand: 'DamaJitong',
+        navPageBadge: 'Pasar Peribadi',
+        navSub: 'Barangan Terpakai · Sewa Bilik · Iklan Umum (Asing daripada Peniaga)',
+        btnBackHome: '← Utama',
+        btnTopPost: '+ Siar Iklan',
+        heroTitle: 'Pasar Peribadi & Iklan Terpakai',
+        heroDesc: 'Jual beli terus antara individu dengan poster kongsi, salin pautan, kongsi sosial & WhatsApp pantas.',
+        linkSwitchBiz: '🏪 Pemilik Kedai? Pergi ke Direktori ›',
+        searchPh: 'Cari nama barang, model, kawasan atau kata kunci...',
+        sortLatest: 'Terkini',
+        sortAsc: 'Harga: Rendah ke Tinggi',
+        sortDesc: 'Harga: Tinggi ke Rendah',
+        sortFav: 'Simpanan Sahaja',
+        safetyBanner: '🛡️ <b>Keselamatan & Kawalan:</b> Dilindungi penapis kata kunci, semakan nombor MY & semakan gambar pendua. Sila periksa barang sebelum bayar.',
+        unitItems: 'iklan',
+        emptyList: 'Tiada iklan sepadan buat masa ini. Tekan + Siar Iklan untuk mula!',
+        btnPoster: 'Poster',
+        btnCopy: 'Salin Pautan',
+        btnShare: 'Kongsi',
+        btnFav: 'Simpan',
+        btnFaved: 'Disimpan',
+        btnWa: 'WhatsApp',
+        btnReport: '🚨 Lapor',
+        safetyDetail: 'Tip Keselamatan: Sila berjumpa secara bersemuka di tempat awam sebelum membuat sebarang bayaran.',
+        waHello: (title, price) => `Hai, saya nampak iklan "${title}" (${price}) di Pasar Peribadi DamaJitong. Masih ada lagi?`,
+        shareText: (title, price, city, url) => `[Pasar Peribadi DamaJitong] ${title} | ${price} | ${city}\nButiran & Hubungi: ${url}`,
+        copiedLink: '✅ Pautan disalin! Sedia untuk dikongsi.',
+        copiedImgHashWarn: '⚠️ Gambar ini telah dimuat naik. Sila elakkan gambar pendua.',
+        imgSizeWarn: '⚠️ Saiz setiap gambar mestilah 5MB atau kurang.',
+        imgTypeWarn: '⚠️ Hanya format JPG, PNG atau WebP dibenarkan.',
+        spamWarn: '⚠️ Kandungan berisiko tinggi dikesan (judi, ah long, lucah, dokumen palsu). Dihalang.',
+        shortLinkWarn: '⚠️ Pautan pendek luar tidak dibenarkan. Sila guna nombor WhatsApp anda sahaja.',
+        phoneWarn: '⚠️ Sila masukkan nombor WhatsApp Malaysia yang sah (cth: 0123456789 atau 60123456789).',
+        limitWarn: '⚠️ Had 3 iklan percuma sehari bagi peranti ini telah dicapai.',
+        dupWarn: '⚠️ Tajuk iklan ini sama dengan siaran anda sebelum ini.',
+        reportConfirm: 'Laporkan iklan ini sebagai palsu atau melanggar peraturan? Ia akan disembunyikan serta-merta.',
+        reportedDone: '✅ Laporan direkodkan dan iklan disembunyikan.',
+        publishOk: '✅ Berjaya disiarkan! Anda kini boleh jana poster atau kongsi pautan.',
+        publishPending: '✅ Dihantar untuk semakan dan akan dipaparkan selepas diluluskan.',
+        posterModalTitle: '🖼️ Poster Kongsi',
+        btnDownloadPoster: '⬇️ Simpan Poster',
+        btnPosterCopyLink: '🔗 Salin Pautan',
+        posterWatermark: 'Iklan Peribadi · Semak Bersemuka · damajitong.com',
+        posterTag: 'PASAR PERIBADI',
+        postModalTitle: 'Siar Barangan / Iklan Peribadi',
+        postModalSub: 'Maksimum 3 iklan percuma sehari · Semakan teks & gambar aktif',
+        lblPhotos: 'Gambar Sebenar (Maks 6, pertama = kulit)',
+        photoHint: 'Tambah Gambar',
+        photoCover: 'KULIT',
+        photoPolicy: 'JPG/PNG/WebP sahaja (≤ 5MB setiap satu, dimampat automatik). Dilarang gambar lucah, judi, QR spam atau dokumen palsu.',
+        lblType: 'Jenis Iklan *',
+        lblCity: 'Negeri *',
+        lblTitle: 'Nama Barang / Tajuk *',
+        fTitlePh: 'Cth: iPhone 15 Pro 256GB Natural Titanium 95% Baru',
+        lblPrice: 'Harga / Bajet (RM) *',
+        fPricePh: 'Cth: RM 2,850',
+        lblWa: 'Nombor WhatsApp *',
+        lblArea: 'Kawasan COD / Jumpa (Pilihan)',
+        fAreaPh: 'Cth: Gurney, George Town, Bukit Mertajam',
+        lblDesc: 'Keterangan Lengkap *',
+        fDescPh: 'Nyatakan keadaan barang, aksesori, masa beli & lokasi COD. Tanpa pautan pendek atau kod QR.',
+        lblAgree: 'Saya mengaku iklan ini adalah benar tanpa kandungan judi, pinjaman haram, lucah, dokumen palsu atau penipuan.',
+        btnSubmit: 'Siar Iklan Sekarang',
+        submitting: 'Menyemak & menyiarkan...',
+        footerAbout: 'Tentang Kami',
+        footerPrivacy: 'Privasi',
+        footerTerms: 'Terma',
+        footerContact: 'Hubungi',
+        personalBadge: 'Terus Pemilik'
+      }
+    };
+
+    // 精选示例个人帖子（无云端或网络离线时也能完整展示页面，不留空壳）
+    const DEMO_POSTS = [
+      {
+        id: 'demo-101',
+        marketType: 'electronics',
+        category: '二手闲置',
+        city: '槟城',
+        area: 'Gurney / Tanjung Tokong',
+        title: 'iPhone 15 Pro 256GB 原色钛金属 自用 95 新',
+        price: 'RM 2,850',
+        whatsapp: '60123456789',
+        description: '马来西亚原装机，电池健康度 91%，一直贴膜戴壳无磕碰，附原装盒与线。槟岛 Gurney / Tanjung Tokong 支持当面验机交易。',
+        images: [],
+        created_at: new Date(Date.now() - 2 * 3600 * 1000).toISOString()
+      },
+      {
+        id: 'demo-102',
+        marketType: 'furniture',
+        category: '二手闲置',
+        city: '雪兰莪',
+        area: 'Subang Jaya SS15',
+        title: '搬家出九成新 IKEA 实木书桌 + 人体工学椅',
+        price: 'RM 320',
+        whatsapp: '60129876543',
+        description: '使用不到半年，桌面无划痕，椅子升降正常。搬家急出，一套拿走 RM 320，需自提或自叫 Lalamove。',
+        images: [],
+        created_at: new Date(Date.now() - 6 * 3600 * 1000).toISOString()
+      },
+      {
+        id: 'demo-103',
+        marketType: 'rent',
+        category: '找房子',
+        city: '吉隆坡',
+        area: 'Cheras Sunway Velocity 附近',
+        title: '【个人转租】Sunway Velocity 旁公寓主卧（带独立卫浴）',
+        price: 'RM 880 / 月',
+        whatsapp: '601112345678',
+        description: '因工作调动个人转租，租期还剩 8 个月，可与房东续签。水电网均摊，步行 5 分钟到 MRT 站，拎包入住。',
+        images: [],
+        created_at: new Date(Date.now() - 14 * 3600 * 1000).toISOString()
+      },
+      {
+        id: 'demo-104',
+        marketType: 'car',
+        category: '二手闲置',
+        city: '柔佛',
+        area: 'Mount Austin JB',
+        title: '2021 Perodua Myvi 1.5 AV 个人一手车',
+        price: 'RM 36,800',
+        whatsapp: '60167891234',
+        description: '按时原厂保养，无重大事故无泡水，里程 48,000km。诚意出售，欢迎新山 Mount Austin 约看车。',
+        images: [],
+        created_at: new Date(Date.now() - 26 * 3600 * 1000).toISOString()
+      }
+    ];
+
+    let currentLang = localStorage.getItem('dama_lang') || 'zh';
+    if (!I18N[currentLang]) currentLang = 'zh';
+    let activeCat = 'all';
+    let allMarketPosts = [];
+    let currentDetailPost = null;
+    let photoItems = [];
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.zh[key] || '';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastMsg');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._mToastTimer);
+      window._mToastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function normalizeMYPhone(raw) {
+      let d = String(raw || '').replace(/[^0-9]/g, '');
+      if (d.startsWith('01')) d = '60' + d.slice(1);
+      if (d.startsWith('1') && d.length >= 9 && d.length <= 10) d = '60' + d;
+      return d;
+    }
+
+    function getFavs() {
+      try { return JSON.parse(localStorage.getItem(FAVS_KEY) || '[]'); } catch (_) { return []; }
+    }
+    function getHidden() {
+      try { return JSON.parse(localStorage.getItem(HIDDEN_KEY) || '[]'); } catch (_) { return []; }
+    }
+    function getReports() {
+      try { return JSON.parse(localStorage.getItem(REPORTS_KEY) || '{}'); } catch (_) { return {}; }
+    }
+    function getLocalPosts() {
+      try { return JSON.parse(localStorage.getItem(LOCAL_POSTS_KEY) || '[]'); } catch (_) { return []; }
+    }
+
+    function getCatLabel(key) {
+      const c = CATEGORIES.find(x => x.key === key) || CATEGORIES[CATEGORIES.length - 1];
+      return c[currentLang] || c.zh;
+    }
+    function getCityLabel(val) {
+      const r = REGIONS.find(x => x.value === val);
+      return r ? (r[currentLang] || r.zh) : val;
+    }
+    function parsePriceNum(p) {
+      const m = String(p || '').replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
+      return m ? Number(m[1]) : null;
+    }
+    function getPostUrl(postId) {
+      return `${window.location.origin}/market.html?id=${encodeURIComponent(String(postId))}`;
+    }
+
+    // ==================== 2. 三语切换 ====================
+    function setLang(lang) {
+      currentLang = I18N[lang] ? lang : 'zh';
+      localStorage.setItem('dama_lang', currentLang);
+      document.documentElement.setAttribute('lang', currentLang === 'ms' ? 'ms' : (currentLang === 'en' ? 'en' : 'zh-CN'));
+
+      ['zh', 'en', 'ms'].forEach(l => {
+        const b = document.getElementById(`langBtn-${l}`);
+        if (!b) return;
+        b.className = l === currentLang
+          ? 'px-2 py-1 rounded-full bg-red-600 text-white transition'
+          : 'px-2 py-1 rounded-full text-slate-600 hover:text-slate-900 transition';
+      });
+
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setText('navBrand', t('navBrand'));
+      setText('navPageBadge', t('navPageBadge'));
+      setText('navSub', t('navSub'));
+      setText('btnBackHome', t('btnBackHome'));
+      setText('btnTopPost', t('btnTopPost'));
+      setText('heroTitle', t('heroTitle'));
+      setText('heroDesc', t('heroDesc'));
+      setText('linkSwitchBiz', t('linkSwitchBiz'));
+      setText('optSortLatest', t('sortLatest'));
+      setText('optSortAsc', t('sortAsc'));
+      setText('optSortDesc', t('sortDesc'));
+      setText('optSortFav', t('sortFav'));
+      const sb = document.getElementById('safetyBannerText');
+      if (sb) sb.innerHTML = t('safetyBanner');
+      const si = document.getElementById('searchInput');
+      if (si) si.placeholder = t('searchPh');
+
+      setText('posterModalTitle', t('posterModalTitle'));
+      setText('btnDownloadPoster', t('btnDownloadPoster'));
+      setText('btnPosterCopyLink', t('btnPosterCopyLink'));
+      setText('postModalTitle', t('postModalTitle'));
+      setText('postModalSub', t('postModalSub'));
+      setText('lblPhotos', t('lblPhotos'));
+      setText('photoPolicyHint', t('photoPolicy'));
+      setText('lblType', t('lblType'));
+      setText('lblCity', t('lblCity'));
+      setText('lblTitle', t('lblTitle'));
+      setText('lblPrice', t('lblPrice'));
+      setText('lblWa', t('lblWa'));
+      setText('lblArea', t('lblArea'));
+      setText('lblDesc', t('lblDesc'));
+      setText('lblAgree', t('lblAgree'));
+      setText('btnSubmitPost', t('btnSubmit'));
+      setText('footerAbout', t('footerAbout'));
+      setText('footerPrivacy', t('footerPrivacy'));
+      setText('footerTerms', t('footerTerms'));
+      setText('footerContact', t('footerContact'));
+
+      if (document.getElementById('fTitle')) document.getElementById('fTitle').placeholder = t('fTitlePh');
+      if (document.getElementById('fPrice')) document.getElementById('fPrice').placeholder = t('fPricePh');
+      if (document.getElementById('fArea')) document.getElementById('fArea').placeholder = t('fAreaPh');
+      if (document.getElementById('fDesc')) document.getElementById('fDesc').placeholder = t('fDescPh');
+
+      populateDropdowns();
+      renderCatBar();
+      renderPhotoGrid();
+      renderList();
+      if (currentDetailPost) openDetail(currentDetailPost.id);
+    }
+
+    function populateDropdowns() {
+      const cf = document.getElementById('cityFilter');
+      const fc = document.getElementById('fCity');
+      const prevCf = cf?.value || '全马';
+      const prevFc = fc?.value || '槟城';
+      if (cf) {
+        cf.innerHTML = REGIONS.map(r => `<option value="${r.value}">${r[currentLang] || r.zh}</option>`).join('');
+        cf.value = prevCf;
+      }
+      if (fc) {
+        fc.innerHTML = REGIONS.filter(r => r.value !== '全马').map(r => `<option value="${r.value}">${r[currentLang] || r.zh}</option>`).join('');
+        fc.value = prevFc;
+      }
+      const ft = document.getElementById('fType');
+      const prevFt = ft?.value || 'secondhand';
+      if (ft) {
+        ft.innerHTML = CATEGORIES.filter(c => c.key !== 'all').map(c => `<option value="${c.key}">${c[currentLang] || c.zh}</option>`).join('');
+        ft.value = prevFt;
+      }
+    }
+
+    function renderCatBar() {
+      const bar = document.getElementById('catBar');
+      if (!bar) return;
+      bar.innerHTML = CATEGORIES.map(c => {
+        const active = activeCat === c.key;
+        return `<button type="button" onclick="selectCat('${c.key}')" class="px-3 py-1.5 rounded-full shrink-0 font-semibold transition ${active ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${c[currentLang] || c.zh}</button>`;
+      }).join('');
+    }
+
+    function selectCat(k) {
+      activeCat = k;
+      renderCatBar();
+      renderList();
+    }
+
+    // ==================== 3. 数据加载（Supabase + 本地缓存 + 示例兜底） ====================
+    function unpackMarketMeta(row) {
+      const rawDesc = String(row.description || row.desc_zh || '');
+      const imgs = [];
+      if (row.image_url) imgs.push(row.image_url);
+      if (Array.isArray(row.images)) row.images.forEach(u => { if (u && !imgs.includes(u)) imgs.push(u); });
+      const imgsM = rawDesc.match(/\[\[IMGS:(\[[\s\S]*?\])\]\]/);
+      if (imgsM) {
+        try {
+          JSON.parse(imgsM[1]).forEach(u => { if (u && !imgs.includes(u)) imgs.push(u); });
+        } catch (_) {}
+      }
+      const mTypeM = rawDesc.match(/\[\[MARKET:([a-z_]+)\]\]/i);
+      const areaM = rawDesc.match(/\[\[AREA:([^\]]+)\]\]/);
+      const cleanDesc = rawDesc
+        .replace(/\[\[IMGS:[\s\S]*?\]\]/g, '')
+        .replace(/\[\[MARKET:[^\]]+\]\]/gi, '')
+        .replace(/\[\[AREA:[^\]]+\]\]/g, '')
+        .replace(/\[\[MAP:[^\]]+\]\]/g, '')
+        .trim();
+      return {
+        id: row.id,
+        marketType: row.marketType || (mTypeM ? mTypeM[1] : (row.category === '找房子' ? 'rent' : 'secondhand')),
+        category: row.category || '二手闲置',
+        city: row.city || '全马',
+        area: row.area || (areaM ? areaM[1] : ''),
+        title: row.title || row.title_zh || '',
+        price: row.price || row.price_zh || 'RM -',
+        whatsapp: row.whatsapp || '',
+        description: cleanDesc,
+        images: imgs,
+        created_at: row.created_at || new Date().toISOString()
+      };
+    }
+
+    async function loadPosts() {
+      const localList = getLocalPosts().map(unpackMarketMeta);
+      let cloudList = [];
+      if (supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('posts')
+            .select('id,created_at,category,city,title,title_zh,price,price_zh,whatsapp,description,desc_zh,image_url')
+            .or('description.ilike.%[[MARKET:%,category.eq.二手闲置,category.eq.找房子')
+            .order('id', { ascending: false })
+            .limit(80);
+          if (!error && Array.isArray(data)) {
+            cloudList = data.map(unpackMarketMeta).filter(p => !RISK_WORDS_RX.test(`${p.title} ${p.description}`));
+          }
+        } catch (_) {}
+      }
+      const seen = new Set();
+      allMarketPosts = [...localList, ...cloudList, ...DEMO_POSTS].filter(p => {
+        if (seen.has(String(p.id))) return false;
+        seen.add(String(p.id));
+        return true;
+      });
+      renderList();
+
+      // 支持通过链接 ?id=xxx 直接打开某条帖子
+      const qId = new URLSearchParams(window.location.search).get('id');
+      if (qId) {
+        const hit = allMarketPosts.find(p => String(p.id) === String(qId));
+        if (hit) openDetail(hit.id);
+      }
+    }
+
+    function renderList() {
+      const grid = document.getElementById('postGrid');
+      const badge = document.getElementById('postCountBadge');
+      if (!grid) return;
+
+      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const city = document.getElementById('cityFilter')?.value || '全马';
+      const sortMode = document.getElementById('sortFilter')?.value || 'latest';
+      const favs = getFavs();
+      const hidden = getHidden();
+      const reports = getReports();
+
+      let list = allMarketPosts.filter(p => {
+        if (hidden.includes(String(p.id)) || (reports[String(p.id)] || 0) >= 3) return false;
+        if (RISK_WORDS_RX.test(`${p.title} ${p.description}`)) return false;
+        if (activeCat !== 'all' && p.marketType !== activeCat) return false;
+        if (city !== '全马' && p.city !== city) return false;
+        if (sortMode === 'fav' && !favs.includes(String(p.id))) return false;
+        if (q) {
+          const blob = `${p.title} ${p.description} ${p.city} ${p.area} ${p.price}`.toLowerCase();
+          if (!blob.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (sortMode === 'price_asc') {
+        list.sort((a, b) => (parsePriceNum(a.price) ?? 999999999) - (parsePriceNum(b.price) ?? 999999999));
+      } else if (sortMode === 'price_desc') {
+        list.sort((a, b) => (parsePriceNum(b.price) ?? -1) - (parsePriceNum(a.price) ?? -1));
+      } else {
+        list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      }
+
+      if (badge) badge.textContent = `${list.length} ${t('unitItems')}`;
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white border border-slate-200 rounded-2xl p-10 text-center text-sm text-slate-400 font-medium">${t('emptyList')}</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(p => {
+        const isFav = favs.includes(String(p.id));
+        const hasImg = Array.isArray(p.images) && p.images.length > 0;
+        const cover = hasImg
+          ? `<img src="${p.images[0]}" alt="${escapeHtml(p.title)}" loading="lazy" class="w-full h-full object-cover">`
+          : `<div class="w-full h-full bg-slate-100 flex flex-col items-center justify-center p-3 text-center">
+               <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-lg mb-1.5">${iconForType(p.marketType)}</div>
+               <div class="text-xs font-bold text-slate-700 line-clamp-2">${escapeHtml(p.title)}</div>
+             </div>`;
+        return `
+          <div onclick="openDetail('${p.id}')" class="card-hover cursor-pointer bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="relative aspect-square bg-slate-100 overflow-hidden">
+                ${cover}
+                <span class="absolute top-2 left-2 bg-white/90 text-slate-800 border border-slate-200/80 text-[10px] font-bold px-2 py-0.5 rounded-full">${getCatLabel(p.marketType)}</span>
+                <button type="button" onclick="event.stopPropagation(); toggleFav('${p.id}');"
+                        class="absolute top-2 right-2 w-7 h-7 rounded-full flex items-center justify-center text-xs shadow-xs ${isFav ? 'bg-amber-400 text-slate-900' : 'bg-black/50 text-white hover:bg-black/70'}">
+                  ${isFav ? '★' : '☆'}
+                </button>
+                <div class="absolute bottom-2 left-2 bg-slate-900/85 text-white text-[11px] font-bold px-2 py-0.5 rounded-md num-tabular">${escapeHtml(p.price)}</div>
+              </div>
+              <div class="p-2.5 pb-1.5">
+                <h3 class="text-[13px] font-semibold text-slate-900 leading-snug line-clamp-2 min-h-[2.25rem]">${escapeHtml(p.title)}</h3>
+              </div>
+            </div>
+            <div class="px-2.5 pb-2.5 pt-1 flex items-center justify-between text-[10.5px] text-slate-500 border-t border-slate-100">
+              <span class="truncate">📍 ${escapeHtml(p.area || getCityLabel(p.city))}</span>
+              <span class="shrink-0 font-semibold text-emerald-700">${t('personalBadge')}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function iconForType(type) {
+      return { secondhand: '🛍️', electronics: '📱', furniture: '🪑', rent: '🏠', car: '🚗', other: '📦' }[type] || '📦';
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function toggleFav(id) {
+      const sid = String(id);
+      let favs = getFavs();
+      if (favs.includes(sid)) favs = favs.filter(x => x !== sid);
+      else favs.push(sid);
+      localStorage.setItem(FAVS_KEY, JSON.stringify(favs));
+      renderList();
+      if (currentDetailPost && String(currentDetailPost.id) === sid) openDetail(sid);
+    }
+
+    // ==================== 4. 详情页 + 分享转发 + 举报闭环 ====================
+    function openDetail(id) {
+      const post = allMarketPosts.find(p => String(p.id) === String(id));
+      if (!post) return;
+      currentDetailPost = post;
+      const isFav = getFavs().includes(String(post.id));
+      const postUrl = getPostUrl(post.id);
+      const waDigits = normalizeMYPhone(post.whatsapp);
+      const waHref = `https://wa.me/${waDigits}?text=${encodeURIComponent(t('waHello')(post.title, post.price))}`;
+      const shareStr = t('shareText')(post.title, post.price, post.area || getCityLabel(post.city), postUrl);
+
+      const waShareUrl = `https://wa.me/?text=${encodeURIComponent(shareStr)}`;
+      const fbShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(postUrl)}`;
+      const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(postUrl)}&text=${encodeURIComponent(post.title + ' · ' + post.price)}`;
+
+      const imgsHtml = (post.images && post.images.length)
+        ? `<div class="grid ${post.images.length > 1 ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+            ${post.images.map(u => `<img src="${u}" class="w-full h-52 object-cover rounded-xl border border-slate-200">`).join('')}
+           </div>`
+        : `<div class="h-40 rounded-xl bg-slate-100 border border-slate-200 flex flex-col items-center justify-center">
+            <span class="text-3xl mb-1">${iconForType(post.marketType)}</span>
+            <span class="text-xs font-semibold text-slate-500">${getCatLabel(post.marketType)}</span>
+           </div>`;
+
+      document.getElementById('detailBody').innerHTML = `
+        ${imgsHtml}
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-[11px] font-bold bg-slate-900 text-white px-2.5 py-0.5 rounded-full">${getCatLabel(post.marketType)}</span>
+          <span class="text-[11px] font-semibold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">📍 ${escapeHtml(getCityLabel(post.city))}${post.area ? ' · ' + escapeHtml(post.area) : ''}</span>
+          <span class="text-[10.5px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">${t('personalBadge')}</span>
+        </div>
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">${escapeHtml(post.title)}</h2>
+        <div class="text-xl font-extrabold text-red-600 num-tabular">${escapeHtml(post.price)}</div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700 whitespace-pre-line leading-relaxed">${escapeHtml(post.description)}</div>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-[11px] text-amber-800">${t('safetyDetail')}</div>
+
+        <!-- 主操作：收藏 + 一键联系 WhatsApp -->
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="toggleFav('${post.id}')" class="py-2.5 rounded-xl border ${isFav ? 'border-amber-400 bg-amber-50 text-amber-900' : 'border-slate-200 bg-white text-slate-800'} text-xs font-bold hover:bg-slate-50 transition">
+            ${isFav ? '★ ' + t('btnFaved') : '☆ ' + t('btnFav')}
+          </button>
+          <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold text-center transition">
+            💬 ${t('btnWa')}
+          </a>
+        </div>
+
+        <!-- 裂变分享：一键生成海报 + 复制链接 -->
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="generatePoster()" class="py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">
+            🖼️ ${t('btnPoster')}
+          </button>
+          <button type="button" onclick="copyCurrentPostLink()" class="py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+            🔗 ${t('btnCopy')}
+          </button>
+        </div>
+
+        <!-- 一键转发到各大平台 -->
+        <div class="pt-1 border-t border-slate-100">
+          <div class="text-[11px] font-bold text-slate-500 mb-1.5">${t('btnShare')}</div>
+          <div class="grid grid-cols-3 gap-2 text-[11px] font-bold">
+            <a href="${waShareUrl}" target="_blank" rel="noopener noreferrer" class="py-2 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-center hover:bg-emerald-100 transition">WhatsApp</a>
+            <a href="${fbShareUrl}" target="_blank" rel="noopener noreferrer" class="py-2 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-center hover:bg-blue-100 transition">Facebook</a>
+            <a href="${tgShareUrl}" target="_blank" rel="noopener noreferrer" class="py-2 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 text-center hover:bg-sky-100 transition">Telegram</a>
+          </div>
+        </div>
+
+        <!-- 举报违规 -->
+        <div class="flex justify-end pt-1">
+          <button type="button" onclick="reportPost('${post.id}')" class="text-[11px] text-slate-400 hover:text-red-600 font-semibold">${t('btnReport')}</button>
+        </div>
+      `;
+
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    function copyCurrentPostLink() {
+      if (!currentDetailPost) return;
+      const url = getPostUrl(currentDetailPost.id);
+      const txt = t('shareText')(currentDetailPost.title, currentDetailPost.price, currentDetailPost.area || getCityLabel(currentDetailPost.city), url);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      }
+      showToast(t('copiedLink'));
+    }
+
+    function reportPost(id) {
+      if (!confirm(t('reportConfirm'))) return;
+      const sid = String(id);
+      const hidden = getHidden();
+      if (!hidden.includes(sid)) {
+        hidden.push(sid);
+        localStorage.setItem(HIDDEN_KEY, JSON.stringify(hidden));
+      }
+      const reps = getReports();
+      reps[sid] = (reps[sid] || 0) + 1;
+      localStorage.setItem(REPORTS_KEY, JSON.stringify(reps));
+      closeDetailModal();
+      renderList();
+      showToast(t('reportedDone'));
+    }
+
+    // ==================== 5. 一键生成带水印分享海报 ====================
+    function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+      const chars = Array.from(String(text || ''));
+      let line = '';
+      let lineCount = 0;
+      for (let i = 0; i < chars.length; i++) {
+        const testLine = line + chars[i];
+        if (ctx.measureText(testLine).width > maxWidth && line) {
+          ctx.fillText(line, x, y + lineCount * lineHeight);
+          line = chars[i];
+          lineCount++;
+          if (lineCount >= maxLines - 1) {
+            ctx.fillText(line + '…', x, y + lineCount * lineHeight);
+            return y + (lineCount + 1) * lineHeight;
+          }
+        } else {
+          line = testLine;
+        }
+      }
+      if (line) ctx.fillText(line, x, y + lineCount * lineHeight);
+      return y + (lineCount + 1) * lineHeight;
+    }
+
+    function generatePoster() {
+      const post = currentDetailPost;
+      if (!post) return;
+      const canvas = document.getElementById('posterCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+
+      const finishDraw = (imgObj) => {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+
+        // 顶部品牌条
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(0, 0, W, 110);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 34px "Plus Jakarta Sans", "Noto Sans SC", sans-serif';
+        ctx.fillText(t('navBrand'), 40, 58);
+        ctx.font = '600 20px "Plus Jakarta Sans", "Noto Sans SC", sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.fillText(t('posterTag') + ' · damajitong.com', 40, 90);
+
+        // 主图区域
+        const imgY = 140, imgH = 440;
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillRect(40, imgY, W - 80, imgH);
+        if (imgObj) {
+          const ratio = Math.max((W - 80) / imgObj.width, imgH / imgObj.height);
+          const sw = (W - 80) / ratio, sh = imgH / ratio;
+          const sx = (imgObj.width - sw) / 2, sy = (imgObj.height - sh) / 2;
+          ctx.drawImage(imgObj, sx, sy, sw, sh, 40, imgY, W - 80, imgH);
+        } else {
+          ctx.fillStyle = '#334155';
+          ctx.font = 'bold 78px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(iconForType(post.marketType), W / 2, imgY + 215);
+          ctx.font = 'bold 28px "Noto Sans SC", sans-serif';
+          ctx.fillText(getCatLabel(post.marketType), W / 2, imgY + 275);
+          ctx.textAlign = 'left';
+        }
+
+        // 分类 + 地区标签
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 22px "Noto Sans SC", sans-serif';
+        ctx.fillText(`【${getCatLabel(post.marketType)}】  📍 ${getCityLabel(post.city)}${post.area ? ' · ' + post.area : ''}`, 40, 628);
+
+        // 商品名称
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 34px "Noto Sans SC", sans-serif';
+        const afterTitleY = drawWrappedText(ctx, post.title, 40, 682, W - 80, 46, 2);
+
+        // 价格
+        ctx.fillStyle = '#dc2626';
+        ctx.font = '800 44px "Plus Jakarta Sans", "Noto Sans SC", sans-serif';
+        ctx.fillText(post.price, 40, afterTitleY + 26);
+
+        // 简介
+        ctx.fillStyle = '#475569';
+        ctx.font = '400 22px "Noto Sans SC", sans-serif';
+        drawWrappedText(ctx, post.description, 40, afterTitleY + 72, W - 80, 32, 3);
+
+        // 底部安全水印与网址
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, H - 108, W, 108);
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.moveTo(0, H - 108);
+        ctx.lineTo(W, H - 108);
+        ctx.stroke();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 22px "Plus Jakarta Sans", "Noto Sans SC", sans-serif';
+        ctx.fillText('WhatsApp: +' + normalizeMYPhone(post.whatsapp), 40, H - 62);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '500 18px "Noto Sans SC", sans-serif';
+        ctx.fillText(t('posterWatermark'), 40, H - 28);
+
+        document.getElementById('posterModal').classList.remove('hidden');
+      };
+
+      if (post.images && post.images.length > 0) {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => finishDraw(img);
+        img.onerror = () => finishDraw(null);
+        img.src = post.images[0];
+      } else {
+        finishDraw(null);
+      }
+    }
+
+    function closePosterModal() {
+      document.getElementById('posterModal').classList.add('hidden');
+    }
+
+    function downloadPoster() {
+      const canvas = document.getElementById('posterCanvas');
+      const a = document.createElement('a');
+      a.download = `damajitong-market-${currentDetailPost ? currentDetailPost.id : 'poster'}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    }
+
+    // ==================== 6. 发布表单与图片压缩/哈希风控 ====================
+    function openPostModal() {
+      photoItems = [];
+      renderPhotoGrid();
+      document.getElementById('postModal').classList.remove('hidden');
+    }
+    function closePostModal() {
+      document.getElementById('postModal').classList.add('hidden');
+    }
+
+    function renderPhotoGrid() {
+      const grid = document.getElementById('photoGrid');
+      const badge = document.getElementById('photoBadge');
+      if (!grid) return;
+      if (badge) badge.textContent = `${photoItems.length} / ${MAX_PHOTOS}`;
+      const cards = photoItems.map((it, i) => `
+        <div class="relative aspect-square rounded-xl overflow-hidden border ${i === 0 ? 'border-2 border-red-500' : 'border-slate-200'} bg-slate-100">
+          <img src="${it.dataUrl}" class="w-full h-full object-cover">
+          ${i === 0 ? `<span class="absolute top-1 left-1 bg-red-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">${t('photoCover')}</span>` : ''}
+          <button type="button" onclick="removePhoto(${i})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-[10px] font-bold flex items-center justify-center">✕</button>
+        </div>
+      `).join('');
+      const addTile = photoItems.length < MAX_PHOTOS ? `
+        <label class="flex flex-col items-center justify-center aspect-square border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 hover:bg-slate-100 cursor-pointer text-center">
+          <span class="text-xl mb-0.5">📷</span>
+          <span class="text-[10.5px] font-semibold text-slate-500">${t('photoHint')}</span>
+          <input type="file" accept="image/jpeg,image/png,image/webp" multiple onchange="handlePhotoPick(event)" class="hidden">
+        </label>
+      ` : '';
+      grid.innerHTML = cards + addTile;
+    }
+
+    function removePhoto(idx) {
+      photoItems.splice(idx, 1);
+      renderPhotoGrid();
+    }
+
+    async function computeHash(dataUrl) {
+      try {
+        const res = await fetch(dataUrl);
+        const buf = await res.arrayBuffer();
+        const h = await crypto.subtle.digest('SHA-256', buf);
+        return Array.from(new Uint8Array(h)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
+      } catch (_) {
+        return String(dataUrl.length);
+      }
+    }
+
+    function compressToJpgDataUrl(file, maxW = 1080, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement('canvas');
+            let w = img.width, h = img.height;
+            if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handlePhotoPick(ev) {
+      const files = Array.from(ev.target.files || []);
+      ev.target.value = '';
+      if (!files.length) return;
+      let hashes = [];
+      try { hashes = JSON.parse(localStorage.getItem(HASHES_KEY) || '[]'); } catch (_) {}
+
+      for (const f of files.slice(0, MAX_PHOTOS - photoItems.length)) {
+        if (!ALLOWED_TYPES.includes(f.type)) { showToast(t('imgTypeWarn')); continue; }
+        if (f.size > MAX_IMG_BYTES) { showToast(t('imgSizeWarn')); continue; }
+        try {
+          const dataUrl = await compressToJpgDataUrl(f);
+          const hash = await computeHash(dataUrl);
+          if (hashes.includes(hash)) { showToast(t('copiedImgHashWarn')); continue; }
+          photoItems.push({ file: f, dataUrl, hash });
+        } catch (_) {}
+      }
+      renderPhotoGrid();
+    }
+
+    async function submitMarketPost(ev) {
+      ev.preventDefault();
+      const title = document.getElementById('fTitle').value.trim();
+      const price = document.getElementById('fPrice').value.trim();
+      const waRaw = document.getElementById('fWhatsapp').value.trim();
+      const wa = normalizeMYPhone(waRaw);
+      const city = document.getElementById('fCity').value;
+      const area = document.getElementById('fArea').value.trim();
+      const desc = document.getElementById('fDesc').value.trim();
+      const marketType = document.getElementById('fType').value;
+
+      // 1. 违禁词硬拦截
+      if (RISK_WORDS_RX.test(`${title} ${desc} ${area}`)) {
+        alert(t('spamWarn'));
+        return;
+      }
+      // 2. 陌生短链接拦截
+      if (SHORT_LINK_RX.test(`${title} ${desc}`)) {
+        alert(t('shortLinkWarn'));
+        return;
+      }
+      // 3. 马来西亚手机号校验
+      if (!wa.startsWith('601') || wa.length < 10 || wa.length > 12) {
+        alert(t('phoneWarn'));
+        return;
+      }
+      // 4. 每日发帖上限（3 条/设备）
+      const todayKey = new Date().toISOString().slice(0, 10);
+      let daily = {};
+      try { daily = JSON.parse(localStorage.getItem(DAILY_KEY) || '{}'); } catch (_) {}
+      if ((daily[todayKey] || 0) >= 3) {
+        alert(t('limitWarn'));
+        return;
+      }
+      // 5. 同标题防刷屏去重
+      if (getLocalPosts().some(p => String(p.title || '').trim().toLowerCase() === title.toLowerCase())) {
+        alert(t('dupWarn'));
+        return;
+      }
+
+      const btn = document.getElementById('btnSubmitPost');
+      btn.disabled = true;
+      btn.textContent = t('submitting');
+
+      const uploadedUrls = [];
+      let hashes = [];
+      try { hashes = JSON.parse(localStorage.getItem(HASHES_KEY) || '[]'); } catch (_) {}
+
+      if (supabaseClient && photoItems.length > 0) {
+        for (const it of photoItems) {
+          try {
+            const blob = await (await fetch(it.dataUrl)).blob();
+            const fn = `market_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.jpg`;
+            const { error: upErr } = await supabaseClient.storage.from('images').upload(fn, blob, { contentType: 'image/jpeg' });
+            if (!upErr) {
+              const { data: uData } = supabaseClient.storage.from('images').getPublicUrl(fn);
+              if (uData?.publicUrl) uploadedUrls.push(uData.publicUrl);
+            }
+          } catch (_) {}
+          if (it.hash) hashes.push(it.hash);
+        }
+        try { localStorage.setItem(HASHES_KEY, JSON.stringify(hashes.slice(-200))); } catch (_) {}
+      }
+
+      const imgsForLocal = uploadedUrls.length ? uploadedUrls : photoItems.map(x => x.dataUrl);
+      const packedDesc = `${desc}\n[[MARKET:${marketType}]]${area ? `\n[[AREA:${area}]]` : ''}${uploadedUrls.length > 1 ? `\n[[IMGS:${JSON.stringify(uploadedUrls)}]]` : ''}`;
+      const mapCat = (CATEGORIES.find(c => c.key === marketType)?.mapCat) || '二手闲置';
+
+      const newPostObj = {
+        id: 'local-' + Date.now(),
+        marketType,
+        category: mapCat,
+        city,
+        area,
+        title,
+        price,
+        whatsapp: wa,
+        description: desc,
+        images: imgsForLocal,
+        created_at: new Date().toISOString()
+      };
+
+      // 尝试写入 Supabase（失败也平滑保留本地）
+      if (supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient.from('posts').insert([{
+            category: mapCat,
+            city,
+            title,
+            title_zh: title,
+            price,
+            price_zh: price,
+            whatsapp: wa,
+            description: packedDesc,
+            desc_zh: packedDesc,
+            image_url: uploadedUrls[0] || null,
+            is_pinned: false
+          }]).select('id');
+          if (!error && data && data[0]?.id) {
+            newPostObj.id = data[0].id;
+          }
+        } catch (_) {}
+      }
+
+      const locals = getLocalPosts();
+      locals.unshift(newPostObj);
+      try { localStorage.setItem(LOCAL_POSTS_KEY, JSON.stringify(locals.slice(0, 30))); } catch (_) {}
+      daily[todayKey] = (daily[todayKey] || 0) + 1;
+      try { localStorage.setItem(DAILY_KEY, JSON.stringify(daily)); } catch (_) {}
+
+      allMarketPosts.unshift(newPostObj);
+      btn.disabled = false;
+      btn.textContent = t('btnSubmit');
+      document.getElementById('marketForm').reset();
+      photoItems = [];
+      closePostModal();
+      renderList();
+      showToast(t('publishOk'));
+      openDetail(newPostObj.id);
+    }
+
+    // 初始化
+    setLang(currentLang);
+    loadPosts();
+
+    // 若从首页「个人/普通信息发布」带 ?action=post 跳转进来，直接打开表单
+    if (new URLSearchParams(window.location.search).get('action') === 'post') {
+      setTimeout(openPostModal, 250);
+    }
+  </script>
+</body>
+</html>
