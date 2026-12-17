@@ -829,7 +829,7 @@
         },
         () => {
           if (btn) btn.innerText = t.gpsBtn;
-          if (showAlert) alert('Please allow browser GPS permission.');
+          if (showAlert) alert(currentLang === 'en' ? 'Please allow browser GPS permission.' : (currentLang === 'ms' ? 'Sila benarkan kebenaran GPS pelayar.' : '请先允许浏览器定位权限，以便为你计算看车距离。'));
         },
         { enableHighAccuracy: true, timeout: 8000 }
       );
@@ -1591,14 +1591,14 @@
       const t = CAR_I18N[currentLang];
       const fullPrice = Number(document.getElementById('fFullPrice').value || 0);
       if (fullPrice < 2500) {
-        alert('⚠️ Full car price must be at least RM 2,500 (no downpayment bait prices).');
+        alert(currentLang === 'en' ? '⚠️ Full car price must be at least RM 2,500 (no downpayment bait prices).' : (currentLang === 'ms' ? '⚠️ Harga penuh kereta mestilah sekurang-kurangnya RM 2,500 (bukan harga deposit).' : '⚠️ 全车实价至少为 RM 2,500（禁止填写头期冒充车价）。'));
         return;
       }
 
       let wa = document.getElementById('fWhatsapp').value.replace(/[^0-9]/g, '');
       if (wa.startsWith('01')) wa = '60' + wa.slice(1);
       if (!wa.startsWith('601') || wa.length < 10) {
-        alert('⚠️ Please enter a valid Malaysia WhatsApp number (e.g. 0123456789).');
+        alert(currentLang === 'en' ? '⚠️ Please enter a valid Malaysia WhatsApp number (e.g. 0123456789).' : (currentLang === 'ms' ? '⚠️ Sila masukkan nombor WhatsApp Malaysia yang sah (cth: 0123456789).' : '⚠️ 请输入有效的马来西亚 WhatsApp 号码（例如：0123456789）。'));
         return;
       }
 
@@ -1674,7 +1674,7 @@
       btn.innerText = t.btnSubmitCar;
 
       if (error) {
-        alert('Error: ' + error.message);
+        alert((currentLang === 'en' ? 'Publish failed: ' : (currentLang === 'ms' ? 'Gagal dihantar: ' : '发布失败：')) + error.message);
         return;
       }
 
@@ -1834,13 +1834,13 @@
           const staffV = (document.getElementById('fCarStaffCode')?.value || '').trim().toUpperCase();
           if (HIGH_RISK_CAR_RX.test(`${titleV} ${descV} ${addrV}`)) {
             ev.preventDefault();
-            alert('⚠️ 检测到违规敏感内容，系统已自动拦截提交。');
+            alert(currentLang === 'en' ? '⚠️ Prohibited content detected. Submission blocked.' : (currentLang === 'ms' ? '⚠️ Kandungan terlarang dikesan. Penghantaran disekat.' : '⚠️ 检测到违规敏感内容，系统已自动拦截提交。'));
             return;
           }
           const dEl = document.getElementById('fCarDesc');
           if (dEl && staffV && !dEl.value.includes(staffV)) {
             dEl.value = `${dEl.value.trim()}
-🏷️ 推荐编号：${staffV}`.trim();
+${currentLang === 'en' ? '🏷️ Staff Ref: ' : (currentLang === 'ms' ? '🏷️ Kod Staf: ' : '🏷️ 推荐编号：')}${staffV}`.trim();
           }
           return origSubmitCar.apply(this, arguments);
         };
@@ -1848,5 +1848,345 @@
     })();
   </script>
 
+
+  <!-- ==================== [DamaJitong Share Poster Generator v5] ==================== -->
+  <div id="dmjtPosterModal" onclick="closeDmjtPosterModal()" class="fixed inset-0 bg-black/75 z-[80] hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-4 sm:p-5 max-h-[94vh] overflow-y-auto space-y-3 relative">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="posterModalTitle" class="font-black text-base text-slate-900">🖼️ 一键生成分享海报</h3>
+          <p id="posterModalSub" class="text-[11px] text-slate-500">高清竖版图，可直接发微信、Telegram、WhatsApp、小红书、FB</p>
+        </div>
+        <button type="button" onclick="closeDmjtPosterModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 flex items-center justify-center min-h-[260px]">
+        <img id="dmjtPosterPreviewImg" alt="Share Poster" class="w-full h-auto max-h-[52vh] object-contain hidden" />
+        <div id="dmjtPosterLoading" class="text-xs text-slate-500 font-bold py-12">正在绘制高清海报...</div>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[11px] text-slate-700 leading-relaxed whitespace-pre-line max-h-24 overflow-y-auto" id="dmjtPosterCaptionBox"></div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="downloadDmjtPoster()" id="posterDownloadBtn"
+                class="py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs text-center transition">
+          ⬇️ 保存海报图片
+        </button>
+        <button type="button" onclick="shareDmjtPosterNative()" id="posterNativeShareBtn"
+                class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs text-center transition">
+          📤 一键分享到社交平台
+        </button>
+      </div>
+
+      <button type="button" onclick="copyDmjtPosterCaption()" id="posterCopyCaptionBtn"
+              class="w-full py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-950 font-black text-xs text-center transition">
+        📋 复制发圈文案 + 链接
+      </button>
+      <p id="posterWechatTip" class="text-[10px] text-slate-400 text-center">提示：微信内可先点「保存海报图片」或长按图片保存，再配合文案发朋友圈/群。</p>
+    </div>
+  </div>
+  <canvas id="dmjtPosterCanvas" width="1080" height="1350" class="hidden"></canvas>
+
+  <script>
+    (function() {
+      const POSTER_I18N = {
+        zh: {
+          openBtn: '🖼️ 生成分享海报',
+          modalTitle: '🖼️ 一键生成分享海报',
+          modalSub: '高清竖版图，可直接发微信、Telegram、WhatsApp、小红书、FB',
+          loading: '正在绘制高清海报...',
+          dlBtn: '⬇️ 保存海报图片',
+          shareBtn: '📤 一键分享到社交平台',
+          copyBtn: '📋 复制发圈文案 + 链接',
+          tip: '提示：微信内可先点「保存海报图片」或长按图片保存，再配合文案发朋友圈/群。',
+          copied: '📋 文案和链接已复制，可直接粘贴发送！',
+          saved: '⬇️ 海报已开始下载，也可长按预览图保存',
+          brandTag: '大马吉通 · 二手车专场',
+          cta: '拒绝假价 · 直连 WhatsApp 看车',
+          scanTip: '打开浏览器访问 damajitong.com 查看详情'
+        },
+        en: {
+          openBtn: '🖼️ Share Poster',
+          modalTitle: '🖼️ Generate Share Poster',
+          modalSub: 'HD portrait image ready for WhatsApp, Telegram, FB, XHS & WeChat',
+          loading: 'Generating HD poster...',
+          dlBtn: '⬇️ Save Poster PNG',
+          shareBtn: '📤 Share to Social Apps',
+          copyBtn: '📋 Copy Caption + Link',
+          tip: 'Tip: Save the image to your gallery and paste the caption when posting on social apps.',
+          copied: '📋 Caption & link copied!',
+          saved: '⬇️ Poster download started (or long-press preview to save)',
+          brandTag: 'DamaJitong · Used Cars',
+          cta: 'Full Price · Direct WhatsApp',
+          scanTip: 'Visit damajitong.com for full details & WhatsApp'
+        },
+        ms: {
+          openBtn: '🖼️ Jana Poster Kongsi',
+          modalTitle: '🖼️ Jana Poster Kongsi',
+          modalSub: 'Imej menegak HD untuk WhatsApp, Telegram, FB, XHS & WeChat',
+          loading: 'Menjana poster HD...',
+          dlBtn: '⬇️ Simpan Poster PNG',
+          shareBtn: '📤 Kongsi ke Aplikasi Sosial',
+          copyBtn: '📋 Salin Kapsyen + Pautan',
+          tip: 'Tip: Simpan gambar ke galeri dan tampal kapsyen semasa berkongsi.',
+          copied: '📋 Kapsyen & pautan disalin!',
+          saved: '⬇️ Muat turun poster dimulakan (atau tekan lama imej)',
+          brandTag: 'DamaJitong · Kereta',
+          cta: 'Harga Penuh · Terus WhatsApp',
+          scanTip: 'Layari damajitong.com untuk info penuh & WhatsApp'
+        }
+      };
+
+      let _lastPosterDataUrl = '';
+      let _lastPosterBlob = null;
+      let _lastPosterCaption = '';
+      let _lastPosterFileName = 'damajitong-poster.png';
+
+      function getPI18n() {
+        return POSTER_I18N[currentLang] || POSTER_I18N.zh;
+      }
+
+      function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+        const chars = String(text || '').split('');
+        let line = '';
+        let lines = [];
+        for (let i = 0; i < chars.length; i++) {
+          const test = line + chars[i];
+          if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+            lines.push(line);
+            line = chars[i];
+            if (lines.length >= maxLines) break;
+          } else {
+            line = test;
+          }
+        }
+        if (lines.length < maxLines && line) lines.push(line);
+        lines.forEach((ln, idx) => ctx.fillText(ln, x, y + idx * lineHeight));
+        return y + lines.length * lineHeight;
+      }
+
+      function loadImgSafe(url) {
+        return new Promise((resolve) => {
+          if (!url) return resolve(null);
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = url;
+        });
+      }
+
+      window.openDmjtPoster = async function(id) {
+        const t = getPI18n();
+        const item = (allCarPosts || []).find(x => Number(x.id) === Number(id));
+        if (!item) return;
+
+        document.getElementById('posterModalTitle').textContent = t.modalTitle;
+        document.getElementById('posterModalSub').textContent = t.modalSub;
+        document.getElementById('posterDownloadBtn').textContent = t.dlBtn;
+        document.getElementById('posterNativeShareBtn').textContent = t.shareBtn;
+        document.getElementById('posterCopyCaptionBtn').textContent = t.copyBtn;
+        document.getElementById('posterWechatTip').textContent = t.tip;
+
+        const preview = document.getElementById('dmjtPosterPreviewImg');
+        const loading = document.getElementById('dmjtPosterLoading');
+        loading.textContent = t.loading;
+        loading.classList.remove('hidden');
+        preview.classList.add('hidden');
+        document.getElementById('dmjtPosterModal').classList.remove('hidden');
+
+        const isProp = false;
+        const meta = isProp ? (item._prop || {}) : (item._car || {});
+        const title = isProp ? getLocalizedPropTitle(item) : getLocalizedCarTitle(item);
+        const priceText = isProp
+          ? getLocalizedPropPrice(item)
+          : (meta.price > 0 ? 'RM ' + meta.price.toLocaleString() : (item.price || ''));
+        const regionLabel = isProp ? getPropRegionLabel(item.city || '全马') : getRegionLabel(item.city || '全马');
+        const shareUrl = `${window.location.origin}/detail.html?id=${item.id}`;
+        _lastPosterFileName = `damajitong-${'property' if is_prop else 'car'}-${item.id}.png`;
+
+        const specs = isProp
+          ? [meta.pType, meta.rooms ? `${meta.rooms}R` : '', meta.sqft ? `${meta.sqft.toLocaleString()} sqft` : '', meta.furnish].filter(Boolean).join(' · ')
+          : [meta.brand, meta.bodyType, meta.year || '', meta.mileage ? `${Math.round(meta.mileage / 1000)}k km` : '', meta.trans].filter(Boolean).join(' · ');
+
+        _lastPosterCaption = `${title}\n💰 ${priceText}\n📍 ${regionLabel}\n${specs ? '✨ ' + specs + '\n' : ''}🔗 ${shareUrl}`;
+        document.getElementById('dmjtPosterCaptionBox').textContent = _lastPosterCaption;
+
+        const canvas = document.getElementById('dmjtPosterCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+
+        // Background gradient
+        const grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, '#1e3a8a');
+        grad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Top brand bar
+        ctx.fillStyle = 'rgba(255,255,255,0.12)';
+        ctx.beginPath();
+        ctx.roundRect(56, 48, W - 112, 86, 43);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 34px "Inter", "Noto Sans SC", sans-serif';
+        ctx.fillText(t.brandTag, 96, 102);
+
+        ctx.fillStyle = '#a7f3d0';
+        ctx.font = 'bold 26px "Inter", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('damajitong.com', W - 96, 100);
+        ctx.textAlign = 'left';
+
+        // White main card
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(56, 168, W - 112, 1020, 36);
+        ctx.fill();
+
+        // Try drawing hero photo safely (fallback to clean graphic banner if CORS blocked)
+        const imgUrl = (meta.imgs && meta.imgs[0]) ? meta.imgs[0] : (item.image_url || '');
+        const heroImg = await loadImgSafe(imgUrl);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(80, 192, W - 160, 560, 26);
+        ctx.clip();
+        if (heroImg) {
+          const ratio = Math.max((W - 160) / heroImg.width, 560 / heroImg.height);
+          const dw = heroImg.width * ratio, dh = heroImg.height * ratio;
+          const dx = 80 + ((W - 160) - dw) / 2;
+          const dy = 192 + (560 - dh) / 2;
+          ctx.drawImage(heroImg, dx, dy, dw, dh);
+        } else {
+          const bgG = ctx.createLinearGradient(80, 192, W - 80, 752);
+          bgG.addColorStop(0, '#f1f5f9');
+          bgG.addColorStop(1, '#e2e8f0');
+          ctx.fillStyle = bgG;
+          ctx.fillRect(80, 192, W - 160, 560);
+          ctx.fillStyle = '#64748b';
+          ctx.font = 'bold 120px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(isProp ? '🏠' : '🚗', W / 2, 505);
+          ctx.textAlign = 'left';
+        }
+        ctx.restore();
+
+        // Badge pill on photo
+        ctx.fillStyle = '#2563eb';
+        ctx.beginPath();
+        ctx.roundRect(108, 220, 240, 54, 27);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 26px "Inter", "Noto Sans SC", sans-serif';
+        ctx.fillText(`📍 ${regionLabel}`, 132, 256);
+
+        // Title
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '900 44px "Inter", "Noto Sans SC", sans-serif';
+        let nextY = wrapCanvasText(ctx, title, 92, 822, W - 184, 58, 2);
+
+        // Specs line
+        if (specs) {
+          ctx.fillStyle = '#475569';
+          ctx.font = 'bold 30px "Inter", "Noto Sans SC", sans-serif';
+          ctx.fillText(specs, 92, nextY + 34);
+          nextY += 54;
+        }
+
+        // Price block
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.roundRect(92, nextY + 36, W - 184, 128, 24);
+        ctx.fill();
+
+        ctx.fillStyle = '#047857';
+        ctx.font = '900 62px "Inter", "Noto Sans SC", sans-serif';
+        ctx.fillText(priceText, 124, nextY + 120);
+
+        // Footer CTA
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 28px "Inter", "Noto Sans SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(t.cta, W / 2, 1252);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 24px "Inter", "Noto Sans SC", sans-serif';
+        ctx.fillText(t.scanTip, W / 2, 1296);
+        ctx.textAlign = 'left';
+
+        try {
+          _lastPosterDataUrl = canvas.toDataURL('image/png');
+          canvas.toBlob(b => { _lastPosterBlob = b; }, 'image/png');
+          preview.src = _lastPosterDataUrl;
+          preview.classList.remove('hidden');
+          loading.classList.add('hidden');
+        } catch (err) {
+          loading.textContent = err.message || 'Canvas export error';
+        }
+      };
+
+      window.closeDmjtPosterModal = function() {
+        document.getElementById('dmjtPosterModal')?.classList.add('hidden');
+      };
+
+      window.downloadDmjtPoster = function() {
+        if (!_lastPosterDataUrl) return;
+        const a = document.createElement('a');
+        a.href = _lastPosterDataUrl;
+        a.download = _lastPosterFileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        if (typeof showCarToast === 'function') showCarToast(getPI18n().saved);
+      };
+
+      window.shareDmjtPosterNative = async function() {
+        const t = getPI18n();
+        if (navigator.canShare && _lastPosterBlob) {
+          const file = new File([_lastPosterBlob], _lastPosterFileName, { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({
+                files: [file],
+                title: t.brandTag,
+                text: _lastPosterCaption
+              });
+              return;
+            } catch (_) {}
+          }
+        }
+        downloadDmjtPoster();
+      };
+
+      window.copyDmjtPosterCaption = function() {
+        const t = getPI18n();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(_lastPosterCaption).then(() => {
+            if (typeof showCarToast === 'function') showCarToast(t.copied);
+          }).catch(() => {});
+        } else if (typeof showCarToast === 'function') {
+          showCarToast(t.copied);
+        }
+      };
+
+      if (typeof window.openCarDetail === 'function') {
+        const origOpen = window.openCarDetail;
+        window.openCarDetail = function(id) {
+          origOpen(id);
+          const body = document.getElementById('carDetailBody');
+          if (!body) return;
+          const btnWrap = document.createElement('div');
+          btnWrap.className = 'mt-2';
+          btnWrap.innerHTML = `<button type="button" onclick="openDmjtPoster(${id})" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:opacity-95 text-white font-black text-xs text-center shadow-xs transition">${getPI18n().openBtn}</button>`;
+          body.appendChild(btnWrap);
+        };
+      }
+
+      document.addEventListener('keydown', function(ev) {
+        if (ev.key === 'Escape') closeDmjtPosterModal();
+      });
+    })();
+  </script>
 </body>
 </html>
