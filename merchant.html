@@ -2180,6 +2180,14 @@ ${oldMapMatch[0]}`;
           const cLbl = document.getElementById('mV4CouponLbl');
           if (sLbl) sLbl.textContent = l === 'en' ? 'Staff Referral Code (Optional)' : (l === 'ms' ? 'Kod Rujukan Staf (Pilihan)' : '业务员推荐码（选填）');
           if (cLbl) cLbl.textContent = l === 'en' ? 'Store Coupon / Promo (Optional)' : (l === 'ms' ? 'Baucar / Promosi Kedai (Pilihan)' : '到店优惠 / 专属券码（选填）');
+          const sInp = document.getElementById('mStaffCode');
+          const cInp = document.getElementById('mCouponOffer');
+          if (sInp) sInp.placeholder = l === 'en' ? 'e.g. EMP01' : (l === 'ms' ? 'Cth: EMP01' : '例如：EMP01');
+          if (cInp) cInp.placeholder = l === 'en' ? 'e.g. Free drink with DamaJitong / Code: DMJT10' : (l === 'ms' ? 'Cth: Minuman percuma / Kod: DMJT10' : '例如：凭大马吉通送饮料 / 码：DMJT10');
+          const codeInp = document.getElementById('mLoginCode');
+          const waInp = document.getElementById('mEditWa');
+          if (codeInp) codeInp.placeholder = l === 'en' ? 'M1001' : (l === 'ms' ? 'M1001' : 'M1001');
+          if (waInp) waInp.placeholder = l === 'en' ? '60123456789' : (l === 'ms' ? '60123456789' : '60123456789');
         };
       }
 
@@ -2225,6 +2233,15 @@ ${oldMapMatch[0]}`;
           return ret;
         };
       }
+
+      // Initial placeholder sync for referral/coupon & login inputs
+      (function() {
+        const l = localStorage.getItem('dama_lang') || 'zh';
+        const sInp = document.getElementById('mStaffCode');
+        const cInp = document.getElementById('mCouponOffer');
+        if (sInp) sInp.placeholder = l === 'en' ? 'e.g. EMP01' : (l === 'ms' ? 'Cth: EMP01' : '例如：EMP01');
+        if (cInp) cInp.placeholder = l === 'en' ? 'e.g. Free drink with DamaJitong / Code: DMJT10' : (l === 'ms' ? 'Cth: Minuman percuma / Kod: DMJT10' : '例如：凭大马吉通送饮料 / 码：DMJT10');
+      })();
     })();
   </script>
 
