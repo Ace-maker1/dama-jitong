@@ -9748,5 +9748,220 @@ Direktori Tempatan DamaJitong
     })();
   </script>
 
+
+  <!-- ==================== [DamaJitong Daily Fortune & Safety Check-in Entry v18] ==================== -->
+  <!-- Zero lines deleted from original HTML. Adds prominent red-gold entry cards, quick pill, and PC nav link to /fortune.html -->
+  <style id="dmjt-fortune-entry-v18">
+    #dmjtFortuneEntryCard {
+      background: linear-gradient(135deg, #9f151b 0%, #7a0d13 55%, #4a060a 100%) !important;
+      border: 1px solid rgba(243, 207, 122, 0.45) !important;
+      color: #fff6e5 !important;
+      box-shadow: 0 8px 24px rgba(122, 13, 19, 0.22) !important;
+      border-radius: 14px !important;
+      padding: 0.78rem 0.95rem !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 12px !important;
+      text-decoration: none !important;
+      transition: transform 0.15s ease, opacity 0.15s ease !important;
+    }
+    #dmjtFortuneEntryCard:hover {
+      opacity: 0.96 !important;
+      transform: translateY(-1px);
+    }
+    #dmjtFortuneIconBox {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(243, 207, 122, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+    #dmjtFortuneCta {
+      background: linear-gradient(90deg, #d9a74a 0%, #f5d88b 50%, #d9a74a 100%) !important;
+      color: #3d090c !important;
+      font-weight: 800 !important;
+      font-size: 12px !important;
+      padding: 8px 14px !important;
+      border-radius: 10px !important;
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+    }
+    #quickIntentFortune {
+      background: #9f151b !important;
+      color: #ffe394 !important;
+      border: 1px solid #d9a74a !important;
+      font-weight: 800 !important;
+      text-decoration: none !important;
+    }
+    #quickIntentFortune:hover {
+      background: #7a0d13 !important;
+      color: #fff6e5 !important;
+    }
+  </style>
+
+  <script>
+    (function() {
+      var FORTUNE_I18N = {
+        zh: {
+          pill: '🧧 今日运势 ›',
+          title: '今日运势 · 平安签到',
+          badge: 'NEW · 三语',
+          sub: '红金运势卡 · 幸运数字 0000-9999 · 一键生成海报转发 · 平安守护',
+          cta: '去抽运势 ›',
+          sideTitle: '今日运势 & 平安签到',
+          sideSub: '每日签到抽 10 档吉凶运势 · 4 位幸运数字 · 独居报备守护',
+          sideCta: '立即打卡 ›',
+          menuText: '今日运势 / 平安签到'
+        },
+        en: {
+          pill: '🧧 Daily Fortune ›',
+          title: 'Daily Fortune · Safe Check-in',
+          badge: 'NEW · 3-Lang',
+          sub: 'Red-gold fortune card · Lucky number 0000-9999 · Poster share · Safety Guard',
+          cta: 'Draw Now ›',
+          sideTitle: 'Daily Fortune & Safe Check-in',
+          sideSub: '10 fortune tiers · 4-digit lucky number · Optional safety check-in',
+          sideCta: 'Check In ›',
+          menuText: 'Daily Fortune / Safe Check-in'
+        },
+        ms: {
+          pill: '🧧 Tuah Harian ›',
+          title: 'Tuah Hari Ini · Jaga Diri',
+          badge: 'BARU · 3 Bahasa',
+          sub: 'Kad merah-emas · Nombor bertuah 0000-9999 · Kongsi poster · Jaga Diri',
+          cta: 'Cabut Tuah ›',
+          sideTitle: 'Tuah Harian & Jaga Diri',
+          sideSub: '10 tahap tuah · Nombor 4 digit · Peringatan keselamatan pilihan',
+          sideCta: 'Daftar Masuk ›',
+          menuText: 'Tuah Harian / Jaga Diri'
+        }
+      };
+
+      function getLangSafe() {
+        var l = (typeof currentLang === 'string' && FORTUNE_I18N[currentLang])
+          ? currentLang
+          : (localStorage.getItem('dama_lang') || 'zh');
+        return FORTUNE_I18N[l] ? l : 'zh';
+      }
+
+      function injectFortuneEntries() {
+        var lang = getLangSafe();
+        var pack = FORTUNE_I18N[lang];
+
+        // 1. Quick intent pill inside search card (#smartIntentQuickBar)
+        var quickBar = document.getElementById('smartIntentQuickBar');
+        if (quickBar) {
+          var pill = document.getElementById('quickIntentFortune');
+          if (!pill) {
+            pill = document.createElement('a');
+            pill.id = 'quickIntentFortune';
+            pill.href = '/fortune.html';
+            pill.className = 'px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs transition';
+            quickBar.insertBefore(pill, quickBar.firstChild);
+          }
+          pill.textContent = pack.pill;
+        }
+
+        // 2. Prominent red-gold card right before Daily Promos section in mainTab
+        var promoLink = document.querySelector('main#mainTab a[href="/promos.html"]');
+        var promoSec = promoLink ? promoLink.closest('section') : null;
+        if (promoSec && promoSec.parentNode) {
+          var fSec = document.getElementById('dmjtFortuneSection');
+          if (!fSec) {
+            fSec = document.createElement('section');
+            fSec.id = 'dmjtFortuneSection';
+            fSec.className = 'mx-3 mt-2.5';
+            fSec.innerHTML =
+              '<a id="dmjtFortuneEntryCard" href="/fortune.html">' +
+                '<div class="flex items-center gap-3 min-w-0">' +
+                  '<div id="dmjtFortuneIconBox">🧧</div>' +
+                  '<div class="min-w-0">' +
+                    '<div class="flex items-center gap-1.5 flex-wrap">' +
+                      '<span id="dmjtFortuneTitle" style="font-weight:800;font-size:15px;color:#fff6e5;">' + pack.title + '</span>' +
+                      '<span id="dmjtFortuneBadge" style="font-size:10px;font-weight:800;background:#ffe394;color:#4a060a;padding:2px 8px;border-radius:9999px;">' + pack.badge + '</span>' +
+                    '</div>' +
+                    '<div id="dmjtFortuneSub" style="font-size:11px;color:rgba(255,246,229,0.88);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + pack.sub + '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<span id="dmjtFortuneCta">' + pack.cta + '</span>' +
+              '</a>';
+            promoSec.parentNode.insertBefore(fSec, promoSec);
+          } else {
+            document.getElementById('dmjtFortuneTitle').textContent = pack.title;
+            document.getElementById('dmjtFortuneBadge').textContent = pack.badge;
+            document.getElementById('dmjtFortuneSub').textContent = pack.sub;
+            document.getElementById('dmjtFortuneCta').textContent = pack.cta;
+          }
+        }
+
+        // 3. Desktop right sidebar red-gold shortcut card
+        var sidebar = document.querySelector('aside.md\:col-span-4');
+        if (sidebar) {
+          var sCard = document.getElementById('dmjtFortuneSideCard');
+          if (!sCard) {
+            sCard = document.createElement('a');
+            sCard.id = 'dmjtFortuneSideCard';
+            sCard.href = '/fortune.html';
+            sCard.className = 'block rounded-2xl p-4 shadow-sm hover:opacity-95 transition';
+            sCard.style.cssText = 'background:linear-gradient(145deg,#9f151b 0%,#6f0b11 60%,#4a060a 100%);border:1px solid rgba(243,207,122,0.45);color:#fff6e5;text-decoration:none;';
+            sCard.innerHTML =
+              '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">' +
+                '<span style="font-size:10px;font-weight:800;background:rgba(0,0,0,0.28);color:#ffe394;padding:2px 8px;border-radius:9999px;border:1px solid rgba(243,207,122,0.35);">JILI Hub</span>' +
+                '<span style="font-size:20px;">🐱</span>' +
+              '</div>' +
+              '<div id="dmjtFortuneSideTitle" style="font-weight:800;font-size:15px;color:#ffe394;">' + pack.sideTitle + '</div>' +
+              '<p id="dmjtFortuneSideSub" style="font-size:11.5px;color:rgba(255,246,229,0.88);margin-top:4px;line-height:1.4;">' + pack.sideSub + '</p>' +
+              '<div id="dmjtFortuneSideCta" style="margin-top:10px;display:inline-block;background:linear-gradient(90deg,#d9a74a,#f5d88b);color:#3d090c;font-weight:800;font-size:11px;padding:5px 12px;border-radius:8px;">' + pack.sideCta + '</div>';
+            sidebar.insertBefore(sCard, sidebar.firstChild);
+          } else {
+            document.getElementById('dmjtFortuneSideTitle').textContent = pack.sideTitle;
+            document.getElementById('dmjtFortuneSideSub').textContent = pack.sideSub;
+            document.getElementById('dmjtFortuneSideCta').textContent = pack.sideCta;
+          }
+        }
+
+        // 4. Add entry into PC grouped navbar dropdown ("工具 / Tools / Alatan")
+        var toolPanelLinks = document.querySelectorAll('.dmjt-pg-panel a[href="/tng-fee.html"]');
+        toolPanelLinks.forEach(function(anchor) {
+          var panel = anchor.parentNode;
+          if (panel && !panel.querySelector('a[href="/fortune.html"]')) {
+            var fLink = document.createElement('a');
+            fLink.href = '/fortune.html';
+            fLink.innerHTML = '<span>🧧 ' + pack.menuText + '</span><span style="color:#cbd5e1;">›</span>';
+            panel.insertBefore(fLink, panel.firstChild);
+          } else if (panel) {
+            var existing = panel.querySelector('a[href="/fortune.html"]');
+            if (existing) {
+              existing.innerHTML = '<span>🧧 ' + pack.menuText + '</span><span style="color:#cbd5e1;">›</span>';
+            }
+          }
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', injectFortuneEntries);
+      } else {
+        injectFortuneEntries();
+      }
+      setTimeout(injectFortuneEntries, 300);
+
+      var _origSetLangV18 = window.setLang;
+      if (typeof _origSetLangV18 === 'function') {
+        window.setLang = function() {
+          var res = _origSetLangV18.apply(this, arguments);
+          setTimeout(injectFortuneEntries, 50);
+          return res;
+        };
+      }
+    })();
+  </script>
+
 </body>
 </html>
