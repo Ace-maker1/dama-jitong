@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大马吉通 · 今日运势 & 平安签到</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js"></script>
+  <style>
+    body {
+      background: radial-gradient(circle at top center, #5e0d12 0%, #2c0508 48%, #160204 100%);
+      color: #fff6e5;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+      min-height: 100vh;
+    }
+    .gold-line {
+      background: linear-gradient(90deg, #f3cf7a, transparent);
+    }
+    .red-card {
+      background: linear-gradient(155deg, #9f151b 0%, #6f0b11 52%, #4a060a 100%);
+      border: 1px solid rgba(243, 207, 122, 0.38);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 226, 158, 0.25);
+    }
+    .card-glass {
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(243, 207, 122, 0.2);
+    }
+    .btn-gold {
+      background: linear-gradient(90deg, #d9a74a 0%, #f5d88b 50%, #d9a74a 100%);
+      color: #3d090c;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-start px-4 py-6 sm:py-10">
+
+  <!-- 顶部栏：品牌 + 三语切换 -->
+  <div class="w-full max-w-md flex items-center justify-between mb-5">
+    <div class="text-xs tracking-[0.2em] text-amber-200/90 uppercase font-semibold">
+      大马吉通 · DamaJitong
+    </div>
+    <div class="flex items-center gap-1 bg-black/30 border border-amber-200/20 rounded-full p-1 text-xs">
+      <button onclick="setLang('zh')" id="btn-zh" class="px-2.5 py-1 rounded-full transition">中</button>
+      <button onclick="setLang('en')" id="btn-en" class="px-2.5 py-1 rounded-full transition">EN</button>
+      <button onclick="setLang('ms')" id="btn-ms" class="px-2.5 py-1 rounded-full transition">BM</button>
+    </div>
+  </div>
+
+  <!-- 主运势卡片（导出海报区域） -->
+  <div id="fortune-card" class="w-full max-w-md rounded-3xl p-6 sm:p-7 red-card relative overflow-hidden">
+    <!-- 装饰光晕与暗纹 -->
+    <div class="absolute -top-16 -right-16 w-52 h-52 rounded-full bg-amber-300/15 blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-20 -left-16 w-56 h-56 rounded-full bg-red-400/15 blur-3xl pointer-events-none"></div>
+
+    <!-- 卡片头部 -->
+    <div class="flex items-start justify-between relative z-10">
+      <div>
+        <div class="text-[11px] tracking-[0.2em] text-amber-200/80 uppercase mb-1">JILI Hub</div>
+        <h1 id="t-title" class="text-2xl font-bold tracking-wide text-amber-50">今日运势</h1>
+        <div class="w-12 h-0.5 gold-line mt-2.5"></div>
+
+        <p id="t-user-line" class="text-sm text-amber-100/85 mt-6">今天是你的吉运日</p>
+        <div id="t-fortune" class="text-5xl font-extrabold tracking-wider text-[#ffe394] mt-2 drop-shadow">
+          大吉
+        </div>
+      </div>
+
+      <!-- 招财猫徽章 -->
+      <div class="flex flex-col items-center">
+        <div class="w-24 h-24 rounded-2xl bg-black/25 border border-amber-200/35 flex items-center justify-center text-6xl shadow-inner">
+          🐱
+        </div>
+        <div id="streak-badge" class="mt-2.5 px-2.5 py-0.5 rounded-full bg-black/30 border border-amber-300/40 text-[11px] text-amber-200">
+          连签 1 天
+        </div>
+      </div>
+    </div>
+
+    <!-- 宜 / 忌 -->
+    <div class="grid grid-cols-2 gap-3.5 mt-7 relative z-10">
+      <div class="card-glass rounded-2xl p-4">
+        <div id="t-do-label" class="text-xs font-medium text-amber-200/80 mb-1.5">宜</div>
+        <div id="t-do-text" class="text-[15px] font-medium text-amber-50 leading-snug">运动出汗、早点睡</div>
+      </div>
+      <div class="card-glass rounded-2xl p-4">
+        <div id="t-avoid-label" class="text-xs font-medium text-amber-200/80 mb-1.5">忌</div>
+        <div id="t-avoid-text" class="text-[15px] font-medium text-amber-50 leading-snug">熬夜宵夜</div>
+      </div>
+    </div>
+
+    <!-- 幸运色 / 4位幸运数字 -->
+    <div class="grid grid-cols-2 gap-3.5 mt-3.5 relative z-10">
+      <div class="card-glass rounded-2xl p-4">
+        <div id="t-color-label" class="text-xs text-amber-200/80 mb-1.5">幸运色</div>
+        <div id="t-color-text" class="text-xl font-bold text-amber-50">白色</div>
+      </div>
+      <div class="card-glass rounded-2xl p-4 border-amber-300/45 bg-black/30">
+        <div id="t-num-label" class="text-xs text-amber-200/80 mb-1.5">幸运数字</div>
+        <div id="t-num-text" class="text-2xl font-extrabold tracking-[0.16em] text-[#ffe082] tabular-nums">0728</div>
+      </div>
+    </div>
+
+    <!-- 底部短句 -->
+    <p id="t-quote" class="text-center text-sm text-amber-50/95 mt-7 tracking-wide">
+      状态满格，做什么都顺。
+    </p>
+
+    <!-- 水印、日期与免责 -->
+    <div class="flex items-center justify-between mt-7 pt-4 border-t border-amber-200/20 text-[11px] text-amber-100/65">
+      <span id="t-disclaimer">仅供娱乐参考 · damajitong.com</span>
+      <span id="t-date" class="tabular-nums">2026-12-21</span>
+    </div>
+  </div>
+
+  <!-- 主操作按钮区 -->
+  <div class="w-full max-w-md mt-5 space-y-3">
+    <button id="btn-checkin" onclick="doCheckin()" class="w-full py-3.5 rounded-2xl font-bold text-sm btn-gold shadow-lg active:scale-[0.98] transition">
+      ✨ 今日签到 · 抽运势
+    </button>
+
+    <div class="grid grid-cols-2 gap-3">
+      <button onclick="generatePosterAndShare()" id="btn-poster" class="py-3 rounded-2xl text-sm font-medium bg-white/10 border border-amber-200/30 text-amber-50 hover:bg-white/15 transition">
+        🖼️ 生成海报 / 转发
+      </button>
+      <button onclick="toggleModal(true)" id="btn-guard" class="py-3 rounded-2xl text-sm font-medium bg-black/30 border border-amber-300/35 text-amber-200 hover:bg-black/45 transition">
+        🛡️ 平安守护设置
+      </button>
+    </div>
+
+    <!-- 快捷平台转发栏 -->
+    <div class="grid grid-cols-4 gap-2 pt-1">
+      <button onclick="openShareTarget('whatsapp')" class="py-2 rounded-xl text-xs bg-white/5 border border-white/10 text-amber-100 hover:bg-white/10 transition">
+        WhatsApp
+      </button>
+      <button onclick="openShareTarget('telegram')" class="py-2 rounded-xl text-xs bg-white/5 border border-white/10 text-amber-100 hover:bg-white/10 transition">
+        Telegram
+      </button>
+      <button onclick="openShareTarget('facebook')" class="py-2 rounded-xl text-xs bg-white/5 border border-white/10 text-amber-100 hover:bg-white/10 transition">
+        Facebook
+      </button>
+      <button onclick="copyShareLink()" id="btn-copy-link" class="py-2 rounded-xl text-xs bg-white/5 border border-white/10 text-amber-100 hover:bg-white/10 transition">
+        复制链接
+      </button>
+    </div>
+
+    <div id="guard-status-bar" class="text-center text-xs text-amber-100/70 pt-1">
+      平安守护：未开启（可选）
+    </div>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-black/85 border border-amber-300/30 text-xs text-amber-100 opacity-0 pointer-events-none transition duration-300 z-50"></div>
+
+  <!-- 平安守护弹窗（默认关闭，用户自愿开启） -->
+  <div id="guard-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="w-full max-w-md rounded-3xl bg-[#2a070a] border border-amber-200/25 p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="m-title" class="text-lg font-bold text-amber-50">🛡️ 平安守护（独居报备）</h2>
+        <button onclick="toggleModal(false)" class="text-amber-200/70 hover:text-white text-2xl leading-none">×</button>
+      </div>
+
+      <p id="m-desc" class="text-xs text-amber-100/75 leading-relaxed mb-4">
+        开启后，若你连续超过设定时间未签到，系统会先提醒你本人，确认仍未响应后，将自动发邮件提醒你的紧急联系人抽空联系你。
+      </p>
+
+      <label class="flex items-center justify-between p-3.5 rounded-2xl bg-black/25 border border-amber-200/20 mb-4 cursor-pointer">
+        <span id="m-enable-label" class="text-sm font-medium text-amber-50">开启平安守护</span>
+        <input type="checkbox" id="g-enabled" class="w-5 h-5 accent-[#e5be73]" />
+      </label>
+
+      <div class="space-y-3">
+        <div>
+          <label id="m-hours-label" class="block text-xs text-amber-100/75 mb-1.5">超时提醒时间</label>
+          <select id="g-hours" class="w-full rounded-xl bg-black/40 border border-amber-200/20 px-3.5 py-2.5 text-sm text-amber-50 focus:outline-none">
+            <option value="48">48 小时未签到</option>
+            <option value="72" selected>72 小时未签到</option>
+            <option value="120">5 天未签到</option>
+          </select>
+        </div>
+
+        <div>
+          <label id="m-contact-label" class="block text-xs text-amber-100/75 mb-1.5">紧急联系人邮箱</label>
+          <input type="email" id="g-email" placeholder="example@gmail.com" class="w-full rounded-xl bg-black/40 border border-amber-200/20 px-3.5 py-2.5 text-sm text-amber-50 placeholder-amber-100/30 focus:outline-none focus:border-amber-300/60" />
+        </div>
+      </div>
+
+      <p id="m-legal" class="text-[11px] text-amber-100/55 mt-4 leading-relaxed">
+        * 提示：本功能仅作日常签到提醒参考，不替代专业紧急救援或医疗监测服务。
+      </p>
+
+      <div class="flex gap-3 mt-5">
+        <button onclick="toggleModal(false)" id="m-cancel" class="flex-1 py-2.5 rounded-xl text-sm bg-white/10 text-amber-100">取消</button>
+        <button onclick="saveGuard()" id="m-save" class="flex-1 py-2.5 rounded-xl text-sm font-bold btn-gold">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const I18N = {
+      zh: {
+        title: "今日运势",
+        userLine: "今天是你的吉运日",
+        doLabel: "宜",
+        avoidLabel: "忌",
+        colorLabel: "幸运色",
+        numLabel: "幸运数字",
+        disclaimer: "仅供娱乐参考 · damajitong.com",
+        btnCheckin: "✨ 今日签到 · 抽运势",
+        btnChecked: "✅ 今日已签到（已报平安）",
+        btnPoster: "🖼️ 生成海报 / 转发",
+        btnGuard: "🛡️ 平安守护设置",
+        btnCopyLink: "复制链接",
+        streak: n => `连签 ${n} 天`,
+        guardOff: "平安守护：未开启（可选）",
+        guardOn: (h, e) => `平安守护：已开启 · 超过 ${h}h 提醒 ${e}`,
+        copiedLink: "分享链接已复制，快去转发吧！",
+        posterSaved: "海报已保存，打开 IG/WhatsApp 即可发布！",
+        mTitle: "🛡️ 平安守护（独居报备）",
+        mDesc: "开启后，若你连续超过设定时间未签到，系统会先提醒你本人，确认仍未响应后，将自动发邮件提醒你的紧急联系人抽空联系你。",
+        mEnable: "开启平安守护",
+        mHours: "超时提醒时间",
+        mContact: "紧急联系人邮箱",
+        mLegal: "* 提示：本功能仅作日常签到提醒参考，不替代专业紧急救援或医疗监测服务。",
+        mCancel: "取消",
+        mSave: "保存设置",
+        saved: "平安守护设置已保存！"
+      },
+      en: {
+        title: "Daily Fortune",
+        userLine: "Your vibe today",
+        doLabel: "Do",
+        avoidLabel: "Avoid",
+        colorLabel: "Lucky Color",
+        numLabel: "Lucky Number",
+        disclaimer: "For entertainment only · damajitong.com",
+        btnCheckin: "✨ Check In · Draw Fortune",
+        btnChecked: "✅ Checked In (I'm Safe)",
+        btnPoster: "🖼️ Poster / Share",
+        btnGuard: "🛡️ Safety Guard",
+        btnCopyLink: "Copy Link",
+        streak: n => `${n}-Day Streak`,
+        guardOff: "Safety Guard: Off (Optional)",
+        guardOn: (h, e) => `Safety Guard: On · Alert ${e} after ${h}h`,
+        copiedLink: "Share link copied!",
+        posterSaved: "Poster saved! Ready to post on IG/WhatsApp.",
+        mTitle: "🛡️ Safety Guard Check-in",
+        mDesc: "If you miss check-ins past your limit, we'll remind you first, then email your emergency contact to check in on you.",
+        mEnable: "Enable Safety Guard",
+        mHours: "Alert after inactivity",
+        mContact: "Emergency Contact Email",
+        mLegal: "* Note: This feature is for daily reminder purposes only and does not replace professional emergency or medical services.",
+        mCancel: "Cancel",
+        mSave: "Save",
+        saved: "Safety Guard saved!"
+      },
+      ms: {
+        title: "Tuah Hari Ini",
+        userLine: "Aura anda hari ini",
+        doLabel: "Disyorkan",
+        avoidLabel: "Elakkan",
+        colorLabel: "Warna Bertuah",
+        numLabel: "Nombor Bertuah",
+        disclaimer: "Untuk hiburan sahaja · damajitong.com",
+        btnCheckin: "✨ Daftar Masuk · Cabut Tuah",
+        btnChecked: "✅ Sudah Daftar Masuk",
+        btnPoster: "🖼️ Poster / Kongsi",
+        btnGuard: "🛡️ Jaga Diri",
+        btnCopyLink: "Salin Pautan",
+        streak: n => `Berturut ${n} Hari`,
+        guardOff: "Jaga Diri: Tutup (Pilihan)",
+        guardOn: (h, e) => `Jaga Diri: Aktif · Emel ${e} selepas ${h}j`,
+        copiedLink: "Pautan kongsi telah disalin!",
+        posterSaved: "Poster disimpan! Sedia dikongsi ke IG/WhatsApp.",
+        mTitle: "🛡️ Tetapan Jaga Diri",
+        mDesc: "Jika anda tidak mendaftar masuk melebihi tempoh ditetapkan, sistem akan mengingatkan anda dahulu sebelum menghantar emel kepada kenalan kecemasan.",
+        mEnable: "Aktifkan Jaga Diri",
+        mHours: "Tempoh peringatan",
+        mContact: "Emel Kenalan Kecemasan",
+        mLegal: "* Nota: Ciri ini hanya untuk peringatan harian dan tidak menggantikan perkhidmatan kecemasan atau perubatan profesional.",
+        mCancel: "Batal",
+        mSave: "Simpan",
+        saved: "Tetapan Jaga Diri disimpan!"
+      }
+    };
+
+    const FORTUNES = [
+      {
+        zh: { level: "大吉", do: "运动出汗、早点睡", avoid: "熬夜宵夜", color: "白色", quote: "状态满格，做什么都顺。" },
+        en: { level: "Great Luck", do: "Workout & sleep early", avoid: "Late-night snacks", color: "White", quote: "Peak energy. Everything clicks today." },
+        ms: { level: "Tuah Besar", do: "Bersenam & tidur awal", avoid: "Makan lewat malam", color: "Putih", quote: "Tenaga penuh, semua urusan lancar." }
+      },
+      {
+        zh: { level: "中吉", do: "整理桌面、喝黑咖啡", avoid: "冲动消费", color: "金色", quote: "稳步前进，小惊喜正在路上。" },
+        en: { level: "Good Luck", do: "Tidy desk & black coffee", avoid: "Impulse buying", color: "Gold", quote: "Steady progress brings nice surprises." },
+        ms: { level: "Tuah Baik", do: "Kemas meja & kopi O", avoid: "Belanja ikut emosi", color: "Emas", quote: "Langkah tenang membawa rezeki kecil." }
+      },
+      {
+        zh: { level: "吉", do: "多喝水、联系老朋友", avoid: "情绪内耗", color: "藏青", quote: "放轻松，顺其自然就是最好的安排。" },
+        en: { level: "Lucky", do: "Hydrate & text a friend", avoid: "Overthinking", color: "Navy", quote: "Take it easy. Good vibes follow naturally." },
+        ms: { level: "Bertuah", do: "Minum air & sapa kawan", avoid: "Fikir berlebihan", color: "Biru Gelap", quote: "Bertenang, segalanya dipermudahkan." }
+      }
+    ];
+
+    let lang = localStorage.getItem("dmt_lang") || "zh";
+    const todayStr = new Date().toISOString().slice(0, 10);
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("opacity-0");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add("opacity-0"), 2400);
+    }
+
+    function getSeededIndex(str, mod) {
+      let h = 0;
+      for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+      return h % mod;
+    }
+
+    function getDailyData() {
+      const saved = JSON.parse(localStorage.getItem("dmt_daily_fortune") || "null");
+      if (saved && saved.date === todayStr) return saved;
+
+      let deviceId = localStorage.getItem("dmt_device_id");
+      if (!deviceId) {
+        deviceId = Math.random().toString(36).slice(2, 10);
+        localStorage.setItem("dmt_device_id", deviceId);
+      }
+
+      const seedKey = `${todayStr}_${deviceId}`;
+      const luckyNum = String(getSeededIndex(seedKey + "_num", 10000)).padStart(4, "0");
+      const fortuneIdx = getSeededIndex(seedKey + "_lvl", FORTUNES.length);
+      const data = { date: todayStr, luckyNum, fortuneIdx, checkedIn: false };
+      localStorage.setItem("dmt_daily_fortune", JSON.stringify(data));
+      return data;
+    }
+
+    let daily = getDailyData();
+    let streak = parseInt(localStorage.getItem("dmt_streak") || "1", 10);
+
+    function getGuard() {
+      return JSON.parse(localStorage.getItem("dmt_guard") || '{"enabled":false,"hours":"72","email":""}');
+    }
+
+    function render() {
+      const t = I18N[lang];
+      const f = FORTUNES[daily.fortuneIdx][lang];
+
+      ["zh", "en", "ms"].forEach(l => {
+        const el = document.getElementById("btn-" + l);
+        el.className = l === lang
+          ? "px-2.5 py-1 rounded-full bg-[#e5be73] text-[#3d090c] font-bold transition"
+          : "px-2.5 py-1 rounded-full text-amber-100/70 hover:text-white transition";
+      });
+
+      document.getElementById("t-title").textContent = t.title;
+      document.getElementById("t-user-line").textContent = t.userLine;
+      document.getElementById("t-fortune").textContent = f.level;
+      document.getElementById("t-do-label").textContent = t.doLabel;
+      document.getElementById("t-do-text").textContent = f.do;
+      document.getElementById("t-avoid-label").textContent = t.avoidLabel;
+      document.getElementById("t-avoid-text").textContent = f.avoid;
+      document.getElementById("t-color-label").textContent = t.colorLabel;
+      document.getElementById("t-color-text").textContent = f.color;
+      document.getElementById("t-num-label").textContent = t.numLabel;
+      document.getElementById("t-num-text").textContent = daily.luckyNum;
+      document.getElementById("t-quote").textContent = f.quote;
+      document.getElementById("t-disclaimer").textContent = t.disclaimer;
+      document.getElementById("t-date").textContent = todayStr;
+      document.getElementById("streak-badge").textContent = t.streak(streak);
+
+      document.getElementById("btn-checkin").textContent = daily.checkedIn ? t.btnChecked : t.btnCheckin;
+      document.getElementById("btn-poster").textContent = t.btnPoster;
+      document.getElementById("btn-guard").textContent = t.btnGuard;
+      document.getElementById("btn-copy-link").textContent = t.btnCopyLink;
+
+      document.getElementById("m-title").textContent = t.mTitle;
+      document.getElementById("m-desc").textContent = t.mDesc;
+      document.getElementById("m-enable-label").textContent = t.mEnable;
+      document.getElementById("m-hours-label").textContent = t.mHours;
+      document.getElementById("m-contact-label").textContent = t.mContact;
+      document.getElementById("m-legal").textContent = t.mLegal;
+      document.getElementById("m-cancel").textContent = t.mCancel;
+      document.getElementById("m-save").textContent = t.mSave;
+
+      const g = getGuard();
+      document.getElementById("g-enabled").checked = !!g.enabled;
+      document.getElementById("g-hours").value = g.hours || "72";
+      document.getElementById("g-email").value = g.email || "";
+      document.getElementById("guard-status-bar").textContent =
+        g.enabled && g.email ? t.guardOn(g.hours, g.email) : t.guardOff;
+    }
+
+    function setLang(l) {
+      lang = l;
+      localStorage.setItem("dmt_lang", l);
+      render();
+    }
+
+    function doCheckin() {
+      if (daily.checkedIn) {
+        showToast(I18N[lang].btnChecked);
+        return;
+      }
+      daily.checkedIn = true;
+      localStorage.setItem("dmt_daily_fortune", JSON.stringify(daily));
+
+      const lastDate = localStorage.getItem("dmt_last_checkin_date");
+      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      streak = lastDate === yesterday ? streak + 1 : 1;
+      localStorage.setItem("dmt_streak", String(streak));
+      localStorage.setItem("dmt_last_checkin_date", todayStr);
+      localStorage.setItem("dmt_last_checkin_at", new Date().toISOString());
+
+      render();
+      showToast(I18N[lang].btnChecked);
+    }
+
+    function getSharePayload() {
+      const f = FORTUNES[daily.fortuneIdx][lang];
+      const t = I18N[lang];
+      const url = `https://damajitong.com/fortune.html?ref=card&date=${todayStr}&lang=${lang}`;
+      const text = `【大马吉通 · ${t.title}】${todayStr}\n${f.level} | ${t.numLabel}: ${daily.luckyNum}\n${t.doLabel}: ${f.do}\n${t.avoidLabel}: ${f.avoid}\n"${f.quote}"`;
+      return { url, text };
+    }
+
+    async function copyShareLink() {
+      const { url } = getSharePayload();
+      await navigator.clipboard.writeText(url);
+      showToast(I18N[lang].copiedLink);
+    }
+
+    function openShareTarget(platform) {
+      const { url, text } = getSharePayload();
+      const u = encodeURIComponent(url);
+      const full = encodeURIComponent(`${text}\n${url}`);
+      const map = {
+        whatsapp: `https://wa.me/?text=${full}`,
+        telegram: `https://t.me/share/url?url=${u}&text=${encodeURIComponent(text)}`,
+        facebook: `https://www.facebook.com/sharer/sharer.php?u=${u}`
+      };
+      if (map[platform]) window.open(map[platform], "_blank", "noopener,noreferrer");
+    }
+
+    async function generatePosterAndShare() {
+      const cardEl = document.getElementById("fortune-card");
+      const { url, text } = getSharePayload();
+
+      try {
+        if (window.htmlToImage) {
+          const dataUrl = await window.htmlToImage.toPng(cardEl, { pixelRatio: 2, cacheBust: true });
+          const blob = await (await fetch(dataUrl)).blob();
+          const file = new File([blob], `damajitong-fortune-${todayStr}.png`, { type: "image/png" });
+
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: "大马吉通 · 今日运势", text, url, files: [file] });
+            return;
+          }
+
+          const a = document.createElement("a");
+          a.href = dataUrl;
+          a.download = `damajitong-fortune-${todayStr}.png`;
+          a.click();
+          showToast(I18N[lang].posterSaved);
+          return;
+        }
+      } catch (err) {
+        console.warn("Poster export fallback:", err);
+      }
+
+      if (navigator.share) {
+        await navigator.share({ title: "大马吉通 · 今日运势", text, url });
+      } else {
+        await copyShareLink();
+      }
+    }
+
+    function toggleModal(show) {
+      const m = document.getElementById("guard-modal");
+      m.classList.toggle("hidden", !show);
+      m.classList.toggle("flex", show);
+    }
+
+    function saveGuard() {
+      const g = {
+        enabled: document.getElementById("g-enabled").checked,
+        hours: document.getElementById("g-hours").value,
+        email: document.getElementById("g-email").value.trim()
+      };
+      localStorage.setItem("dmt_guard", JSON.stringify(g));
+      render();
+      toggleModal(false);
+      showToast(I18N[lang].saved);
+    }
+
+    render();
+  </script>
+</body>
+</html>
