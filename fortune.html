@@ -47,7 +47,6 @@
 
   <!-- 主运势卡片（导出海报区域） -->
   <div id="fortune-card" class="w-full max-w-md rounded-3xl p-6 sm:p-7 red-card relative overflow-hidden">
-    <!-- 装饰光晕与暗纹 -->
     <div class="absolute -top-16 -right-16 w-52 h-52 rounded-full bg-amber-300/15 blur-3xl pointer-events-none"></div>
     <div class="absolute -bottom-20 -left-16 w-56 h-56 rounded-full bg-red-400/15 blur-3xl pointer-events-none"></div>
 
@@ -64,9 +63,9 @@
         </div>
       </div>
 
-      <!-- 招财猫徽章 -->
+      <!-- 吉祥物徽章 -->
       <div class="flex flex-col items-center">
-        <div class="w-24 h-24 rounded-2xl bg-black/25 border border-amber-200/35 flex items-center justify-center text-6xl shadow-inner">
+        <div id="t-mascot" class="w-24 h-24 rounded-2xl bg-black/25 border border-amber-200/35 flex items-center justify-center text-6xl shadow-inner">
           🐱
         </div>
         <div id="streak-badge" class="mt-2.5 px-2.5 py-0.5 rounded-full bg-black/30 border border-amber-300/40 text-[11px] text-amber-200">
@@ -145,12 +144,19 @@
     <div id="guard-status-bar" class="text-center text-xs text-amber-100/70 pt-1">
       平安守护：未开启（可选）
     </div>
+
+    <!-- 反馈入口 -->
+    <div class="text-center pt-1">
+      <button onclick="toggleFeedback(true)" id="btn-feedback" class="text-xs text-amber-200/80 underline underline-offset-4 hover:text-amber-100">
+        💬 提建议 / 反馈问题
+      </button>
+    </div>
   </div>
 
   <!-- 轻提示 Toast -->
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-black/85 border border-amber-300/30 text-xs text-amber-100 opacity-0 pointer-events-none transition duration-300 z-50"></div>
 
-  <!-- 平安守护弹窗（默认关闭，用户自愿开启） -->
+  <!-- 平安守护弹窗 -->
   <div id="guard-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
     <div class="w-full max-w-md rounded-3xl bg-[#2a070a] border border-amber-200/25 p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
@@ -194,6 +200,21 @@
     </div>
   </div>
 
+  <!-- 反馈弹窗 -->
+  <div id="fb-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="w-full max-w-md rounded-3xl bg-[#2a070a] border border-amber-200/25 p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h2 id="fb-title" class="text-base font-bold text-amber-50">💬 反馈 / 想要什么新功能？</h2>
+        <button onclick="toggleFeedback(false)" class="text-amber-200/70 hover:text-white text-2xl leading-none">×</button>
+      </div>
+      <textarea id="fb-text" rows="3" placeholder="比如：希望加星座、或者我想用平安守护发邮件提醒..." class="w-full rounded-xl bg-black/40 border border-amber-200/20 p-3 text-sm text-amber-50 placeholder-amber-100/35 focus:outline-none focus:border-amber-300/60"></textarea>
+      <div class="flex gap-3 mt-4">
+        <button onclick="toggleFeedback(false)" class="flex-1 py-2.5 rounded-xl text-sm bg-white/10 text-amber-100">取消</button>
+        <button onclick="submitFeedback()" class="flex-1 py-2.5 rounded-xl text-sm font-bold btn-gold">发送反馈</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const I18N = {
       zh: {
@@ -209,6 +230,7 @@
         btnPoster: "🖼️ 生成海报 / 转发",
         btnGuard: "🛡️ 平安守护设置",
         btnCopyLink: "复制链接",
+        btnFeedback: "💬 提建议 / 反馈问题",
         streak: n => `连签 ${n} 天`,
         guardOff: "平安守护：未开启（可选）",
         guardOn: (h, e) => `平安守护：已开启 · 超过 ${h}h 提醒 ${e}`,
@@ -237,6 +259,7 @@
         btnPoster: "🖼️ Poster / Share",
         btnGuard: "🛡️ Safety Guard",
         btnCopyLink: "Copy Link",
+        btnFeedback: "💬 Feedback / Ideas",
         streak: n => `${n}-Day Streak`,
         guardOff: "Safety Guard: Off (Optional)",
         guardOn: (h, e) => `Safety Guard: On · Alert ${e} after ${h}h`,
@@ -265,6 +288,7 @@
         btnPoster: "🖼️ Poster / Kongsi",
         btnGuard: "🛡️ Jaga Diri",
         btnCopyLink: "Salin Pautan",
+        btnFeedback: "💬 Maklum Balas / Cadangan",
         streak: n => `Berturut ${n} Hari`,
         guardOff: "Jaga Diri: Tutup (Pilihan)",
         guardOn: (h, e) => `Jaga Diri: Aktif · Emel ${e} selepas ${h}j`,
@@ -284,19 +308,64 @@
 
     const FORTUNES = [
       {
+        tier: "good", mascot: "🐱", colorHex: "#ffe394",
         zh: { level: "大吉", do: "运动出汗、早点睡", avoid: "熬夜宵夜", color: "白色", quote: "状态满格，做什么都顺。" },
         en: { level: "Great Luck", do: "Workout & sleep early", avoid: "Late-night snacks", color: "White", quote: "Peak energy. Everything clicks today." },
         ms: { level: "Tuah Besar", do: "Bersenam & tidur awal", avoid: "Makan lewat malam", color: "Putih", quote: "Tenaga penuh, semua urusan lancar." }
       },
       {
-        zh: { level: "中吉", do: "整理桌面、喝黑咖啡", avoid: "冲动消费", color: "金色", quote: "稳步前进，小惊喜正在路上。" },
-        en: { level: "Good Luck", do: "Tidy desk & black coffee", avoid: "Impulse buying", color: "Gold", quote: "Steady progress brings nice surprises." },
-        ms: { level: "Tuah Baik", do: "Kemas meja & kopi O", avoid: "Belanja ikut emosi", color: "Emas", quote: "Langkah tenang membawa rezeki kecil." }
+        tier: "good", mascot: "✨", colorHex: "#ffe082",
+        zh: { level: "很好", do: "推进重点、顺手复盘", avoid: "犹豫拖延", color: "香槟金", quote: "节奏漂亮，好消息接连来。" },
+        en: { level: "Very Good", do: "Ship key tasks & review", avoid: "Procrastinating", color: "Champagne Gold", quote: "Sharp momentum and solid wins today." },
+        ms: { level: "Sangat Baik", do: "Fokus tugas & semak", avoid: "Bertangguh", color: "Emas Lembut", quote: "Rentak mantap, hasil pun memuaskan." }
       },
       {
+        tier: "good", mascot: "🍀", colorHex: "#ffd56b",
+        zh: { level: "小吉", do: "整理桌面、喝黑咖啡", avoid: "冲动消费", color: "金色", quote: "稳步前进，小惊喜正在路上。" },
+        en: { level: "Small Luck", do: "Tidy desk & black coffee", avoid: "Impulse buying", color: "Gold", quote: "Steady progress brings nice surprises." },
+        ms: { level: "Tuah Kecil", do: "Kemas meja & kopi O", avoid: "Belanja ikut emosi", color: "Emas", quote: "Langkah tenang membawa rezeki kecil." }
+      },
+      {
+        tier: "good", mascot: "🧧", colorHex: "#ffca57",
         zh: { level: "吉", do: "多喝水、联系老朋友", avoid: "情绪内耗", color: "藏青", quote: "放轻松，顺其自然就是最好的安排。" },
         en: { level: "Lucky", do: "Hydrate & text a friend", avoid: "Overthinking", color: "Navy", quote: "Take it easy. Good vibes follow naturally." },
         ms: { level: "Bertuah", do: "Minum air & sapa kawan", avoid: "Fikir berlebihan", color: "Biru Gelap", quote: "Bertenang, segalanya dipermudahkan." }
+      },
+      {
+        tier: "mid", mascot: "🙂", colorHex: "#fff2cc",
+        zh: { level: "还可以", do: "按部就班、早点收工", avoid: "临时加码", color: "米白", quote: "平稳在线，守住节奏就是赢。" },
+        en: { level: "Pretty Good", do: "Stick to plan & wrap up", avoid: "Scope creep", color: "Cream", quote: "Steady and reliable. Pace yourself." },
+        ms: { level: "Lumayan", do: "Ikut jadual & rehat", avoid: "Tambah kerja saat akhir", color: "Krim", quote: "Stabil dan teratur, jaga rentak." }
+      },
+      {
+        tier: "mid", mascot: "☁️", colorHex: "#f5e6c4",
+        zh: { level: "还好", do: "散步放空、听首老歌", avoid: "过度较真", color: "浅灰", quote: "风平浪静的一天，适合充电。" },
+        en: { level: "Fair", do: "Walk outside & unwind", avoid: "Nitpicking", color: "Light Gray", quote: "Calm skies today—good for recharging." },
+        ms: { level: "Biasa Saja", do: "Berjalan santai & rehat", avoid: "Terlalu berkira", color: "Kelabu Muda", quote: "Hari yang tenang, sesuai untuk cas semula." }
+      },
+      {
+        tier: "mid", mascot: "😐", colorHex: "#ead7b0",
+        zh: { level: "一般", do: "做好备份、少说多听", avoid: "仓促签约", color: "暖棕", quote: "不急不躁，把小事做扎实。" },
+        en: { level: "Average", do: "Backup files & listen more", avoid: "Rushed deals", color: "Warm Tan", quote: "Keep it grounded and double-check details." },
+        ms: { level: "Sederhana", do: "Sandaran data & dengar", avoid: "Keputusan terburu-buru", color: "Coklat Lembut", quote: "Sederhana saja, utamakan ketelitian." }
+      },
+      {
+        tier: "low", mascot: "🌧️", colorHex: "#f2b8a0",
+        zh: { level: "小霉", do: "出门带伞、核对账单", avoid: "赶极限", color: "深蓝", quote: "有点小插曲，提前一步就能化解。" },
+        en: { level: "Minor Slump", do: "Carry umbrella & verify", avoid: "Last-minute rush", color: "Deep Blue", quote: "Minor hiccups—buffer time saves the day." },
+        ms: { level: "Kurang Nasib", do: "Bawa payung & semak", avoid: "Terkejar-kejar", color: "Biru Tua", quote: "Gangguan kecil, sedia awal lebih selamat." }
+      },
+      {
+        tier: "low", mascot: "⚡", colorHex: "#f09d8b",
+        zh: { level: "倒霉", do: "深呼吸、保底优先", avoid: "争辩抬杠", color: "墨绿", quote: "别跟情绪较劲，今天先保平安。" },
+        en: { level: "Rough Day", do: "Breathe & protect basics", avoid: "Arguments", color: "Dark Green", quote: "Skip the friction today and protect your peace." },
+        ms: { level: "Hari Kurang Lancar", do: "Tarik nafas & utamakan asas", avoid: "Bertengkar", color: "Hijau Gelap", quote: "Elak konflik hari ini, utamakan ketenangan." }
+      },
+      {
+        tier: "low", mascot: "🛑", colorHex: "#ff8577",
+        zh: { level: "大霉", do: "早点休息、找人聊聊", avoid: "高风险决策", color: "银灰", quote: "低谷只是暂时的，停一停再出发。" },
+        en: { level: "Heavy Slump", do: "Rest early & talk to a friend", avoid: "High-risk moves", color: "Silver", quote: "Pause, reset, and save big moves for later." },
+        ms: { level: "Cabaran Besar", do: "Rehat awal & luah pada rakan", avoid: "Keputusan berisiko", color: "Perak", quote: "Berhenti seketika, mulakan semula bila bersedia." }
       }
     ];
 
@@ -344,7 +413,8 @@
 
     function render() {
       const t = I18N[lang];
-      const f = FORTUNES[daily.fortuneIdx][lang];
+      const item = FORTUNES[daily.fortuneIdx];
+      const f = item[lang];
 
       ["zh", "en", "ms"].forEach(l => {
         const el = document.getElementById("btn-" + l);
@@ -355,7 +425,10 @@
 
       document.getElementById("t-title").textContent = t.title;
       document.getElementById("t-user-line").textContent = t.userLine;
-      document.getElementById("t-fortune").textContent = f.level;
+      const fortuneEl = document.getElementById("t-fortune");
+      fortuneEl.textContent = f.level;
+      fortuneEl.style.color = item.colorHex;
+      document.getElementById("t-mascot").textContent = item.mascot;
       document.getElementById("t-do-label").textContent = t.doLabel;
       document.getElementById("t-do-text").textContent = f.do;
       document.getElementById("t-avoid-label").textContent = t.avoidLabel;
@@ -373,6 +446,7 @@
       document.getElementById("btn-poster").textContent = t.btnPoster;
       document.getElementById("btn-guard").textContent = t.btnGuard;
       document.getElementById("btn-copy-link").textContent = t.btnCopyLink;
+      document.getElementById("btn-feedback").textContent = t.btnFeedback;
 
       document.getElementById("m-title").textContent = t.mTitle;
       document.getElementById("m-desc").textContent = t.mDesc;
@@ -420,7 +494,11 @@
       const f = FORTUNES[daily.fortuneIdx][lang];
       const t = I18N[lang];
       const url = `https://damajitong.com/fortune.html?ref=card&date=${todayStr}&lang=${lang}`;
-      const text = `【大马吉通 · ${t.title}】${todayStr}\n${f.level} | ${t.numLabel}: ${daily.luckyNum}\n${t.doLabel}: ${f.do}\n${t.avoidLabel}: ${f.avoid}\n"${f.quote}"`;
+      const text = `【大马吉通 · ${t.title}】${todayStr}
+${f.level} | ${t.numLabel}: ${daily.luckyNum}
+${t.doLabel}: ${f.do}
+${t.avoidLabel}: ${f.avoid}
+"${f.quote}"`;
       return { url, text };
     }
 
@@ -433,7 +511,8 @@
     function openShareTarget(platform) {
       const { url, text } = getSharePayload();
       const u = encodeURIComponent(url);
-      const full = encodeURIComponent(`${text}\n${url}`);
+      const full = encodeURIComponent(`${text}
+${url}`);
       const map = {
         whatsapp: `https://wa.me/?text=${full}`,
         telegram: `https://t.me/share/url?url=${u}&text=${encodeURIComponent(text)}`,
@@ -491,6 +570,26 @@
       render();
       toggleModal(false);
       showToast(I18N[lang].saved);
+    }
+
+    function toggleFeedback(show) {
+      const m = document.getElementById("fb-modal");
+      m.classList.toggle("hidden", !show);
+      m.classList.toggle("flex", show);
+    }
+
+    function submitFeedback() {
+      const txt = document.getElementById("fb-text").value.trim();
+      if (!txt) {
+        showToast("先写点内容吧～");
+        return;
+      }
+      const url = `https://wa.me/?text=${encodeURIComponent("【大马吉通运势反馈】
+" + txt)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+      document.getElementById("fb-text").value = "";
+      toggleFeedback(false);
+      showToast("感谢反馈！");
     }
 
     render();
